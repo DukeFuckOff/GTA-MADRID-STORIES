@@ -113,7 +113,7 @@ function cleanupMission(keepVeh) {
   for (const n of MISSION.ents) if (PEDS.includes(n)) { if (n.seated && n.veh) { n.veh.npcDriver = null; n.veh.driver = null; } removeNPC(n); }
   MISSION.ents = [];
   for (const v of MISSION.vehs) { if (v === player.veh) { v.keep = 0; v.mission = null; v.story = null; continue; } if (keepVeh && v.keepAfter) { v.mission = null; v.story = null; continue; } if (VEHS.includes(v)) removeVehicle(v); }
-  MISSION.vehs = []; MISSION.interacts = []; DLG.q.length = 0;
+  MISSION.vehs = []; MISSION.interacts = []; DLG.q.length = 0; DLG.cur = null; UI.subtitle(null);
 }
 // ---------------------------------------------------------------------
 //  objetos de mano (paquete, caja, bolsas de dinero)

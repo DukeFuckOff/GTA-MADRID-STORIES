@@ -429,7 +429,7 @@ function addATM(x, z, rot) {
 function buildAirport() {
   const A = AIRPORT, L = lmMats(), b = new GB();
   // plataforma, pistas, rodaduras
-  const conc = new THREE.Mesh(new THREE.PlaneGeometry(420, 1300).rotateX(-PI / 2), stdMat(0xa9a7a0, .9)); conc.position.set(7210, .04, -6000); conc.receiveShadow = true; scene.add(conc);
+  const conc = new THREE.Mesh(new THREE.PlaneGeometry(420, 1300).rotateX(-PI / 2), stdMat(0x8a8984, .9)); conc.position.set(7210, .04, -6000); conc.receiveShadow = true; scene.add(conc);
   const rwT = canvasTex(64, 512, (g, w, h) => { g.fillStyle = '#2a2c2f'; g.fillRect(0, 0, w, h); g.fillStyle = '#eee'; for (let y = 0; y < h; y += 64) g.fillRect(30, y, 4, 34); g.fillRect(2, 0, 2, h); g.fillRect(60, 0, 2, h); });
   rwT.repeat.set(1, 12);
   for (const x of A.rwy) {
@@ -486,7 +486,7 @@ function makeInterior(type, ox, oz) {
   const I = { type, ox, oz, W, D, H, grp, boxes: [], props: {}, shelves: [] };
   const mb = new MB();
   const wallC = { super: 0xf2f2ee, armeria: 0x4a3a2e, ropa: 0xf4f0ea, pelu: 0xe9e2d8, gas: 0xf0f0f0, bar: 0xb08a5e, house: 0xd8cbb0 }[type];
-  const floorT = canvasTex(256, 256, (g, w, h) => { const c1 = type === 'bar' ? '#6a4a30' : type === 'house' ? '#8a6a48' : type === 'armeria' ? '#3a3a3a' : '#d8d4cc', c2 = type === 'bar' || type === 'house' ? '#5a3c26' : type === 'armeria' ? '#2a2a2a' : '#c2bdb2'; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.fillStyle = (type === 'house' || type === 'bar') ? (j % 2 ? c1 : c2) : ((i + j) % 2 ? c1 : c2); g.fillRect(i * 32, j * 32, 32, 32); } g.strokeStyle = 'rgba(0,0,0,.2)'; for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * 32, 0); g.lineTo(i * 32, h); g.stroke(); } }, [W / 4, D / 4]);
+  const floorT = canvasTex(256, 256, (g, w, h) => { const c1 = type === 'bar' ? '#6a4a30' : type === 'house' ? '#8a6a48' : type === 'armeria' ? '#3a3a3a' : '#d8d4cc', c2 = type === 'bar' || type === 'house' ? '#5a3c26' : type === 'armeria' ? '#2a2a2a' : '#c2bdb2'; const wood = type === 'house' || type === 'bar'; for (let i = 0; i < 8; i++) for (let j = 0; j < 16; j++) { g.fillStyle = wood ? (hash2(i * 7, j) > .5 ? c1 : c2) : ((i + (j >> 1)) % 2 ? c1 : c2); g.fillRect(i * 32 + (wood && j % 2 ? 16 : 0), j * 16, 32, 16); } g.strokeStyle = 'rgba(0,0,0,.25)'; for (let j = 0; j <= 16; j++) { g.beginPath(); g.moveTo(0, j * 16); g.lineTo(w, j * 16); g.stroke(); } }, [W / 4, D / 4]);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: floorT, roughness: .5, metalness: .05 })); floor.receiveShadow = true; grp.add(floor);
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D).rotateX(PI / 2), stdMat(0xf4f4f0, .9)); ceil.position.y = H; grp.add(ceil);
   const wall = stdMat(wallC, .85);
@@ -499,7 +499,7 @@ function makeInterior(type, ox, oz) {
   const mats = { wall, glass: lmMats().glassT, lamp: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff6e0, emissiveIntensity: 1.2 }), wood: stdMat(0x7a5434, .7), metal: stdMat(0xb4b8be, .35, .8), dark: stdMat(0x24262a, .6), red: stdMat(0xc81e2e, .6), green: stdMat(0x1d8a3c, .6), white: stdMat(0xf6f6f2, .5), orange: stdMat(0xf08a1c, .6), fridge: new THREE.MeshStandardMaterial({ color: 0xcfe8ff, emissive: 0xb8dcff, emissiveIntensity: .6, roughness: .1, transparent: true, opacity: .7 }), mirror: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0, metalness: 1 }), vc: VCMAT, fabric: stdMat(0x40506a, .95), skin: stdMat(0xc69276, .7) };
   I.exit = { x: ox, z: oz + D / 2 - 1.2 }; I.spawn = { x: ox, z: oz + D / 2 - 2, h: PI };
   const pv = new GB(); // productos (color por vértice)
-  const counter = (x, z, w = 3, d = .8, rot = 0) => { box(x, .55, z, w, 1.1, d, 'wood'); mb.k('dark').add(GEO.box, null, x, 1.12, z, 0, 0, 0, w + .05, .04, d + .05); I.counter = { x: ox + x, z: oz + z }; I.clerk = { x: ox + x, z: oz + z - 1, h: 0 };
+  const counter = (x, z, w = 3, d = .8, rot = 0) => { box(x, .55, z, w, 1.1, d, 'wood'); I.boxes[I.boxes.length - 1].reg = 1; mb.k('dark').add(GEO.box, null, x, 1.12, z, 0, 0, 0, w + .05, .04, d + .05); I.counter = { x: ox + x, z: oz + z }; I.clerk = { x: ox + x, z: oz + z - 1, h: 0 };
     const rx = x + w * .3, rz = z; mb.k('dark').add(GEO.box, null, rx, 1.5, rz - .1, -.3, 0, 0, .35, .25, .04);
     I.register = { x: ox + rx, y: 1.25, z: oz + rz, hw: .3, hh: .2, hd: .25 }; };
   if (type === 'super' || type === 'gas') {
@@ -533,7 +533,7 @@ function makeInterior(type, ox, oz) {
     for (let k = 0; k < 4; k++) mb.k('dark').add(GEO.box, null, W / 2 - .5, .45, -2 + k * .8, 0, 0, 0, .5, .45, .6);
   }
   if (type === 'bar') {
-    box(-1, .55, -D / 2 + 2.4, W - 5, 1.1, .7, 'wood'); mb.k('dark').add(GEO.box, null, -1, 1.12, -D / 2 + 2.4, 0, 0, 0, W - 4.9, .06, .78);
+    box(-1, .55, -D / 2 + 2.4, W - 5, 1.1, .7, 'wood'); I.boxes[I.boxes.length - 1].reg = 1; mb.k('dark').add(GEO.box, null, -1, 1.12, -D / 2 + 2.4, 0, 0, 0, W - 4.9, .06, .78);
     I.counter = { x: ox - 1, z: oz - D / 2 + 2.4 }; I.clerk = { x: ox - 1, z: oz - D / 2 + 1.3, h: 0 };
     I.register = { x: ox + W / 2 - 4.5, y: 1.25, z: oz - D / 2 + 2.4, hw: .3, hh: .2, hd: .25 };
     for (let x = -W / 2 + 1; x < W / 2 - 2; x += .3) pv.add(GEO.cylL, pick([0x2a6a2a, 0x6a2a10, 0xd8d0a0, 0x1a1a1a]), x, 1.75 + (ri(2) ? .5 : 0), -D / 2 + .25, 0, 0, 0, .05, .3, .05);

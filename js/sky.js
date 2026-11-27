@@ -94,10 +94,10 @@ function skyUpdate(dt) {
   sun.target.position.set(P.x, 0, P.z); sun.target.updateMatrixWorld();
   if (up) { sun.color.setRGB(1, .93 - SKY.dusk * .35, .84 - SKY.dusk * .5); sun.intensity = SKY.interior ? 0 : 2.4 * smooth(-.05, .2, sh); }
   else { sun.color.setRGB(.55, .65, 1); sun.intensity = SKY.interior ? 0 : .22 * smooth(-.05, .3, SKY.moonD.y); }
-  hemi.intensity = SKY.interior ? .5 : .12 + .5 * SKY.day + .05 * SKY.dusk;
+  hemi.intensity = SKY.interior ? .5 : .07 + .5 * SKY.day + .05 * SKY.dusk;
   hemi.color.setRGB(.55 + .25 * SKY.day, .65 + .25 * SKY.day, .9 + .1 * SKY.day);
   hemi.groundColor.setRGB(.25 + .1 * SKY.day, .23 + .1 * SKY.day, .22 + .08 * SKY.day);
-  ren.toneMappingExposure = SKY.interior ? 1 : 1.0 + SKY.night * .55;
+  ren.toneMappingExposure = SKY.interior ? 1 : 1.0 + SKY.night * .2;
   skyMesh.position.copy(cam.position);
   skyMesh.visible = !SKY.interior;
   scene.background = SKY.interior ? BLACKC : null;

@@ -156,7 +156,7 @@ function castRay(ox, oy, oz, dx, dy, dz, maxT, ignore) {
   if (dy < 0) { const t = -oy / dy; if (t < HIT.t) { HIT.t = t; HIT.kind = 'ground'; HIT.nx = 0; HIT.ny = 1; HIT.nz = 0; } }
   if (G.inside) {
     const I = G.inside.I;
-    for (const b of I.boxes) { const t = rayOBB(ox, oy, oz, dx, dy, dz, b.x, (b.y0 + b.y1) / 2, b.z, b.hw, (b.y1 - b.y0) / 2, b.hd, 0, HIT.t); if (t < HIT.t) { HIT.t = t; HIT.kind = 'wall'; HIT.nx = -dx; HIT.ny = 0; HIT.nz = -dz; } }
+    for (const b of I.boxes) { const t = rayOBB(ox, oy, oz, dx, dy, dz, b.x, (b.y0 + b.y1) / 2, b.z, b.hw, (b.y1 - b.y0) / 2, b.hd, 0, HIT.t); if (t < HIT.t) { HIT.t = t; HIT.kind = b.reg && G.inside.shop && !G.inside.shop.regBroken && !G.inside.shop.house ? 'register' : 'wall'; HIT.obj = G.inside.shop; HIT.nx = -dx; HIT.ny = 0; HIT.nz = -dz; } }
     if (oy + dy * HIT.t > I.H) { const t = (I.H - oy) / dy; if (t > 0 && t < HIT.t) { HIT.t = t; HIT.kind = 'wall'; HIT.ny = -1; HIT.nx = HIT.nz = 0; } }
     if (I.register && !G.inside.shop.regBroken) { const r = I.register, t = rayOBB(ox, oy, oz, dx, dy, dz, r.x, r.y, r.z, r.hw, r.hh, r.hd, 0, HIT.t); if (t < HIT.t) { HIT.t = t; HIT.kind = 'register'; HIT.obj = G.inside.shop; } }
   } else {

@@ -142,7 +142,7 @@ const UI = {
     $('clock').textContent = String(G.hour | 0).padStart(2, '0') + ':' + String((G.hour % 1) * 60 | 0).padStart(2, '0');
     $('cash').innerHTML = p.cash.toLocaleString('es-ES') + ' <small>€</small>';
     $('bank').textContent = p.bank ? '🏦 ' + p.bank.toLocaleString('es-ES') + ' €' : '';
-    const st = $('stars'); st.innerHTML = [0, 1, 2, 3, 4].map(i => `<span class="${i < G.wanted ? 'on' : ''}">★</span>`).join(''); st.classList.toggle('flash', G.wanted > 0 && (POL.flash > 0 || G.T - G.lastSeen > 6));
+    const st = $('stars'); st.innerHTML = G.wanted ? [0, 1, 2, 3, 4].map(i => `<span class="${i < G.wanted ? 'on' : ''}">★</span>`).join('') : ''; st.classList.toggle('flash', G.wanted > 0 && (POL.flash > 0 || G.T - G.lastSeen > 6));
     const w = WBYID[p.wid];
     $('wAmmo').innerHTML = w.mag ? (w.thr ? (p.ammo.grenade || 0) : `${p.mag[w.id] || 0}<em> / ${p.ammo[w.id] || 0}</em>`) + (p.reloadT > 0 ? ' ⟳' : '') : '';
     $('wpn').style.opacity = p.veh ? .4 : 1;

@@ -541,7 +541,7 @@ function buildGround() {
   // textura de usos del suelo (1px = 8 m) para el terreno
   const S = 8, W = Math.ceil((MAP.x1 - MAP.x0) / S), H = Math.ceil((MAP.z1 - MAP.z0) / S);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), img = g.createImageData(W, H);
-  const COL = { [M_FREE]: [150, 146, 138], [M_ROAD]: [70, 72, 76], [M_WALK]: [160, 156, 148], [M_PARK]: [86, 118, 58], [M_WATER]: [40, 70, 80], [M_PLAZA]: [180, 172, 158], [M_BLD]: [120, 116, 110], [M_RES]: [150, 146, 138], [M_AIR]: [128, 128, 124], [M_FIELD]: [158, 146, 100] };
+  const COL = { [M_FREE]: [150, 146, 138], [M_ROAD]: [70, 72, 76], [M_WALK]: [160, 156, 148], [M_PARK]: [86, 118, 58], [M_WATER]: [40, 70, 80], [M_PLAZA]: [180, 172, 158], [M_BLD]: [120, 116, 110], [M_RES]: [150, 146, 138], [M_AIR]: [104, 104, 100], [M_FIELD]: [158, 146, 100] };
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const v = mGet(MAP.x0 + i * S + 4, MAP.z0 + j * S + 4), C = COL[v] || COL[0], k = (j * W + i) * 4, n = (hash2(i, j) - .5) * 14;
     img.data[k] = C[0] + n; img.data[k + 1] = C[1] + n; img.data[k + 2] = C[2] + n; img.data[k + 3] = 255;

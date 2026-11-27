@@ -77,11 +77,11 @@ function updateViewModel(dt) {
   }
   A.L.visible = true;
   const two = w.cls === 2, rl = player.reloadT > 0 ? Math.sin(cl(1 - player.reloadT / w.rl, 0, 1) * PI) : 0;
-  const gx = aim ? 0 : -.14, gy = aim ? (w.scope ? -.12 : -.105) : -.17, gz = (aim ? -.32 : -.4) + rec * .07;
+  const gx = aim ? 0 : .16, gy = aim ? (w.scope ? -.125 : two ? -.115 : -.1) : -.19, gz = (aim ? (two ? -.36 : -.42) : -.5) + rec * .07;
   if (VM_W) { VM_W.position.set(gx, gy - rl * .12, gz); VM_W.rotation.set(rec * .12 - rl * .7, PI, rl * .4); VM_W.scale.setScalar(1); }
   A.R.position.set(gx, gy - .07 - rl * .12, gz + .12); A.R.rotation.set(-1.5 + rec * .1, 0, -.1);
-  if (two) { A.L.position.set(gx + .02, gy - .05 - rl * .2, gz - .2 + rl * .1); A.L.rotation.set(-1.45, 0, .5); }
-  else { A.L.position.set(gx + .04, gy - .08 - rl * .15, gz + .1); A.L.rotation.set(-1.45, 0, .55); }
+  if (two) { A.L.position.set(gx - .02, gy - .06 - rl * .2, gz - .3 + rl * .1); A.L.rotation.set(-1.4, 0, .55); }
+  else { A.L.position.set(gx - .03, gy - .09 - rl * .15, gz + .08); A.L.rotation.set(-1.45, 0, .55); }
 }
 // ---------------------------------------------------------------------
 //  entrada (ratón y teclado)
@@ -229,8 +229,7 @@ function tryEnterVehicle() {
   if (v.copUnit && v.copUnit.st === 'deployed') { /* robar patrulla */ }
   if (player.carry && player.carry.noVeh) { notify('No puedes conducir con eso.'); return; }
   player.H.setWeapon(null); player.aiming = false;
-  const f = fw(v.h), rx = -f[1], rz = f[0];
-  const side = v.d.cls === 'car' ? 1 : 1; // lado del conductor (izquierda)
+  const f = fw(v.h), rx = f[1], rz = -f[0]; // lado izquierdo (conductor en España)
   const doorL = v.d.cls === 'car' ? [v.x + rx * (v.d.W / 2 + .7) + f[0] * (v.P.cabFront - .7 || 0), v.z + rz * (v.d.W / 2 + .7) + f[1] * (v.P.cabFront - .7 || 0)] : v.d.cls === 'plane' ? [v.x + rx * 2, v.z + rz * 2] : [v.x + rx * .8, v.z + rz * .8];
   // ¿hay conductor? → sacarlo
   if (v.npcDriver && !v.npcDriver.dead) {
@@ -256,7 +255,7 @@ function exitVehicle(force) {
   const v = player.veh; if (!v) return;
   if (!force && v.d.air && v.y > 2.5) { notify('Aterriza primero.'); return; }
   const sp = hyp(v.vx, v.vz);
-  const f = fw(v.h), rx = -f[1], rz = f[0];
+  const f = fw(v.h), rx = f[1], rz = -f[0];
   let ox = v.x + rx * (v.d.W / 2 + .8), oz = v.z + rz * (v.d.W / 2 + .8);
   if (v.d.air) { ox = v.x + rx * (v.d.cls === 'plane' ? 3 : 2.4); oz = v.z + rz * (v.d.cls === 'plane' ? 3 : 2.4); }
   if (bAt(ox, oz, .3) >= 0) { ox = v.x - rx * (v.d.W / 2 + .8); oz = v.z - rz * (v.d.W / 2 + .8); }
@@ -273,7 +272,7 @@ function exitVehicle(force) {
 function updateEnter(dt) {
   const E = player.enter, v = E.v; E.t += dt; const P = v.P;
   const dr = P.doors[0];
-  if (E.t < .4) { const k = E.t / .4; player.x = lerp(E.from[0], E.door[0], k); player.z = lerp(E.from[1], E.door[1], k); player.h += ad(player.h, Math.atan2(v.x - player.x, v.z - player.z) + (v.d.cls === 'car' ? PI / 2 : 0)) * Math.min(1, dt * 10); animHuman(player.H, { mode: 'loco', spd: 2, ph: (player.ph = (player.ph || 0) + dt * 6) }, dt); if (dr) dr.open = 1; }
+  if (E.t < .4) { const k = E.t / .4; player.x = lerp(E.from[0], E.door[0], k); player.z = lerp(E.from[1], E.door[1], k); player.h += ad(player.h, k > .6 ? v.h : Math.atan2(E.door[0] - E.from[0], E.door[1] - E.from[1])) * Math.min(1, dt * 10); animHuman(player.H, { mode: 'loco', spd: 2, ph: (player.ph = (player.ph || 0) + dt * 6) }, dt); if (dr) dr.open = 1; }
   else if (E.t < E.dur) { if (!E.inSeat) { E.inSeat = 1; AU.door(); finishEnter(v); player.veh = null; v.driver = player; player.entering = 1; } }
   else { if (dr) dr.open = 0; player.veh = v; player.entering = 0; player.enter = null; if (dr) AU.door(); }
   if (!E.inSeat) { player.H.root.position.set(player.x, 0, player.z); player.H.root.rotation.y = player.h; }
@@ -492,7 +491,7 @@ function updateCamera(dt) {
     const aim = player.aiming && !v, w = WBYID[player.wid];
     let dist, height, side = 0;
     if (v) { dist = { car: 6.2, moto: 4.2, bike: 3.6, heli: 13, plane: 0 }[v.d.cls]; if (v.d.cls === 'car') dist = Math.max(5.8, v.d.L * 1.25); if (v.d.cls === 'plane') dist = v.d.L * 1.25 + 4; height = v.d.cls === 'car' ? Math.max(1.6, v.d.H * .9) : v.d.cls === 'plane' ? v.d.H * .8 + 1 : v.d.cls === 'heli' ? 3 : 1.6; }
-    else { dist = aim ? 1.75 : 3.5; height = player.crouch ? 1.05 : 1.55; side = aim ? .55 : .25; }
+    else { dist = aim ? 2.1 : 3.5; height = (player.crouch ? 1.05 : 1.55) + (aim ? .12 : 0); side = aim ? .72 : .25; }
     dist *= player.zoom;
     const px = v ? v.x : player.x, py = (v ? v.y : player.y) + height, pz = v ? v.z : player.z;
     const co = Math.cos(player.pitch), si = Math.sin(player.pitch), fx = Math.sin(player.yaw) * co, fz = Math.cos(player.yaw) * co, rx = -Math.cos(player.yaw), rz = Math.sin(player.yaw);

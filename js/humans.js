@@ -262,6 +262,7 @@ function animHuman(H, s, dt) {
       else { aR = [s.aim ? -1.3 : -.2, 0, -.15]; eR = s.aim ? -1.4 : -.9; }
     }
     else if (wc === 4 && s.swing > 0) { const p = 1 - s.swing / .6; aR = [p < .5 ? -2.6 * p * 2 : -2.6 + (p - .5) * 4, 0, -.3]; eR = p < .5 ? -1.6 : -.3; }
+    else if (wc === 1 && !s.aim) { aR = [-.28 - wA * .1, 0, -.12]; eR = -.6; hRr = [-.35, 0, 0]; aL = [aL[0] * .6, 0, .1]; }
     else if (wc === 1 || wc === 2) ikMode = 'gun';
   }
   // aplicar
@@ -271,7 +272,7 @@ function animHuman(H, s, dt) {
   lr(B.thL, tL, 0, tLz, k); lr(B.thR, tR, 0, tRz, k); lr(B.knL, kL, 0, 0, k); lr(B.knR, kR, 0, 0, k); lr(B.ftL, fL, 0, 0, k); lr(B.ftR, fR, 0, 0, k);
   if (!ikMode) {
     lr(B.shL, aL[0], aL[1], aL[2], k); lr(B.shR, aR[0], aR[1], aR[2], k); lr(B.elL, eL, 0, 0, k); lr(B.elR, eR, 0, 0, k);
-    lr(B.hL, hLr[0], hLr[1], hLr[2], k); lr(B.hR, wc === 1 && mode === 'loco' ? -.5 : hRr[0], hRr[1], hRr[2], k);
+    lr(B.hL, hLr[0], hLr[1], hLr[2], k); lr(B.hR, hRr[0], hRr[1], hRr[2], k);
     if (H.grip) H.grip.rotation.x = PI / 2 + (wc === 3 ? 0 : 0);
   } else {
     H.root.updateWorldMatrix(true, true);
@@ -287,7 +288,7 @@ function animHuman(H, s, dt) {
       if (wc === 1) {
         _tg.copy(base).addScaledVector(_aim, s.aim ? .5 * sc : .25 * sc).addScaledVector(_rt, s.aim ? .02 : .12).add(_up.set(0, s.aim ? -.06 : -.22, 0));
       } else {
-        _tg.copy(base).addScaledVector(_aim, .18 * sc).addScaledVector(_rt, .14).add(_up.set(0, -.12, 0));
+        _tg.copy(base).addScaledVector(_aim, (s.aim ? .26 : .18) * sc).addScaledVector(_rt, s.aim ? .17 : .14).add(_up.set(0, s.aim ? -.04 : -.12, 0));
       }
       if (s.fire > 0) _tg.addScaledVector(_aim, -s.fire * .5);
       _pl.copy(_tg).addScaledVector(_rt, .5).add(_up.set(0, -.6, 0)).addScaledVector(_aim, -.3);
