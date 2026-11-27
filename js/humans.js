@@ -1,0 +1,319 @@
+// =====================================================================
+//  humans.js — personajes humanoides con esqueleto jerárquico,
+//  cara (ojos, nariz, orejas, cejas, boca), pelo, barba, ropa por capas,
+//  manos con dedos y animación procedural (andar, correr, saltar,
+//  apuntar con IK de dos huesos, golpear, conducir, pedalear, morir…)
+// =====================================================================
+const HMAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .72, metalness: 0 });
+HMAT.map = canvasTex(128, 128, (g, w, h) => { noiseFill(g, w, h, '#f4f4f4', .06, 4000, 1); g.strokeStyle = 'rgba(0,0,0,.03)'; for (let i = 0; i < w; i += 3) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); } }, [3, 3]);
+const SKINS = [0xf3cfb3, 0xe8b996, 0xd9a27c, 0xc68a64, 0xa86e4a, 0x8a5636, 0x5e3a26];
+const HAIRC = [0x16110e, 0x2b1b12, 0x4a2f1c, 0x6e4426, 0x9a6a3a, 0xc9a25e, 0xd8c8a0, 0x8a8a8a, 0x7a2a1a];
+const TOPC = [0xc0392b, 0x2471a3, 0x1e8449, 0xf4d03f, 0xf2f3f4, 0x7d3c98, 0x148f77, 0xdc7633, 0x1c2833, 0x922b21, 0x5d6d7e, 0xe8daef, 0x212f3d, 0xa9cce3, 0xf5b7b1];
+const LEGC = [0x1b2631, 0x2e4053, 0x3b3b3b, 0x6e5a3a, 0x283d63, 0x7f8c8d, 0x1f1f1f, 0x4a5a6a, 0xb7a58a];
+const TOPS = ['tee', 'tee', 'shirt', 'hoodie', 'jacket', 'polo', 'tank', 'suit', 'coat'];
+const LEGS = ['jeans', 'jeans', 'trousers', 'tracksuit', 'shorts', 'skirt'];
+const HAIRS = ['short', 'short', 'buzz', 'long', 'pony', 'curly', 'mohawk', 'bald', 'side'];
+function randomLook(sex = ri(2), kind = 'civ') {
+  const o = { sex, skin: pick(SKINS), hairC: pick(HAIRC), hair: sex ? pick(['long', 'pony', 'long', 'bob', 'curly', 'bun']) : pick(HAIRS), beard: !sex && Math.random() < .35 ? pick(['full', 'goatee', 'stache', 'stubble']) : 'none',
+    top: pick(TOPS), topC: pick(TOPC), top2: pick(TOPC), legs: sex ? pick(['jeans', 'skirt', 'trousers', 'jeans', 'leggings']) : pick(['jeans', 'jeans', 'trousers', 'tracksuit', 'shorts']), legC: pick(LEGC),
+    shoe: pick(['sneaker', 'sneaker', 'boot', 'formal']), shoeC: pick([0x222222, 0xf2f2f2, 0x5a3a1c, 0x1a2a4a, 0x8a1a1a]), hat: Math.random() < .12 ? pick(['cap', 'beanie']) : null, glasses: Math.random() < .15 ? 1 : 0, fat: rnd(.92, 1.18), hs: rnd(.94, 1.06) * (sex ? .95 : 1) };
+  if (kind === 'cop') Object.assign(o, { top: 'police', topC: 0x101a33, legs: 'trousers', legC: 0x101a33, shoe: 'boot', shoeC: 0x111111, hat: 'police', hair: sex ? 'bun' : 'short', glasses: 0, beard: Math.random() < .3 ? 'stubble' : 'none' });
+  if (kind === 'clerk') Object.assign(o, { top: 'polo', hat: null });
+  if (kind === 'gang') Object.assign(o, { top: pick(['hoodie', 'tank', 'jacket']), topC: pick([0x111111, 0x8a1a1a, 0x1a1a3a]), legs: 'tracksuit', legC: 0x111111, hat: pick(['cap', 'beanie', null]) });
+  if (o.top === 'suit') { o.legs = 'trousers'; o.legC = o.topC; o.shoe = 'formal'; }
+  return o;
+}
+const HGEO = {}; // caché de geometrías de extremidades
+function hg(k, fn) { return HGEO[k] || (HGEO[k] = fn()); }
+const darken = (c, f) => { const x = new THREE.Color(c); x.multiplyScalar(f); return x.getHex(); };
+
+// ---------------------------------------------------------------------
+//  construcción del humanoide
+// ---------------------------------------------------------------------
+function makeHuman(look, opts = {}) {
+  const L = look, sx = L.sex ? .92 : 1, fat = L.fat || 1, sk = L.skin, tc = L.topC, lc = L.legC;
+  const H = { look: L, b: {}, root: new THREE.Group(), meshes: [], st: {}, t: rnd(0, 100), hs: L.hs || 1, grip: null, held: null };
+  const B = H.b, R = H.root; R.rotation.order = 'YXZ';
+  const body = new THREE.Group(); body.scale.setScalar(H.hs); R.add(body); H.body = body;
+  const grp = (name, par, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); g.name = name; par.add(g); B[name] = g; return g; };
+  const mesh = (gb, par) => { if (gb.empty) return null; const m = new THREE.Mesh(gb.build(), HMAT); m.castShadow = true; m.receiveShadow = false; par.add(m); H.meshes.push(m); return m; };
+  const sleeveL = { tee: .55, polo: .55, tank: 0, shirt: 1, hoodie: 1, jacket: 1, suit: 1, coat: 1, police: 1 }[L.top];
+  const legSkin = L.legs === 'shorts' ? 'shorts' : L.legs === 'skirt' ? 'skirt' : null;
+  // ---- caderas ----
+  const hips = grp('hips', body, 0, .94, 0);
+  { const g = new GB(); const hw = (L.sex ? .175 : .16) * fat;
+    g.add(hg("Llathe([[1e-4, -.12], [.09, -.115], [.14, -.08], [.16, -.02], [.155, .05], [.14, .1], [1e-4, .11]], 14)", () => lathe([[1e-4, -.12], [.09, -.115], [.14, -.08], [.16, -.02], [.155, .05], [.14, .1], [1e-4, .11]], 14)), lc, 0, 0, 0, 0, 0, 0, hw / .16, 1, .68 * fat);
+    g.add(hg("Cylinder(1, 1, 1, 14)", () => new THREE.CylinderGeometry(1, 1, 1, 14)), L.legs === 'tracksuit' ? darken(lc, .7) : 0x2a1d14, 0, .075, 0, 0, 0, 0, hw * .98, .035, .11 * fat);
+    if (L.legs !== 'tracksuit' && L.legs !== 'leggings') g.add(GEO.box, 0xb8b0a0, 0, .075, .108 * fat, 0, 0, 0, .04, .03, .01);
+    if (legSkin === 'skirt') g.add(hg("Llathe([[.33, -.42], [.3, -.3], [.2, -.05], [.17, .06], [1e-4, .07]], 16)", () => lathe([[.33, -.42], [.3, -.3], [.2, -.05], [.17, .06], [1e-4, .07]], 16)), lc, 0, 0, 0, 0, 0, 0, fat, 1, .75 * fat);
+    mesh(g, hips); }
+  // ---- columna / pecho ----
+  const spine = grp('spine', hips, 0, .1, 0);
+  { const g = new GB(); g.add(hg("Llathe([[1e-4, 0], [.145, .005], [.148, .1], [.152, .2], [1e-4, .21]], 14)", () => lathe([[1e-4, 0], [.145, .005], [.148, .1], [.152, .2], [1e-4, .21]], 14)), tc, 0, 0, 0, 0, 0, 0, fat * sx, 1, .66 * fat); mesh(g, spine); }
+  const chest = grp('chest', spine, 0, .2, 0);
+  { const g = new GB(), cw = sx * fat;
+    const prof = L.sex ? [[1e-4, 0], [.15, 0], [.155, .08], [.16, .16], [.165, .22], [.14, .28], [.09, .31], [1e-4, .32]] : [[1e-4, 0], [.152, 0], [.165, .08], [.178, .16], [.18, .23], [.155, .285], [.1, .31], [1e-4, .32]];
+    g.add(hg('chest' + L.sex, () => lathe(prof, 16)), tc, 0, 0, 0, 0, 0, 0, cw, 1, .64 * fat);
+    if (L.sex) for (const s of [-1, 1]) g.add(GEO.sph, tc, s * .065, .15, .075 * fat, 0, 0, 0, .065, .06, .055);
+    for (const s of [-1, 1]) g.add(GEO.sph, tc, s * .175 * sx, .25, 0, 0, 0, 0, .075, .065, .07); // hombros
+    // detalles de ropa
+    if (L.top === 'shirt' || L.top === 'polo' || L.top === 'suit') { for (const s of [-1, 1]) g.add(GEO.box, L.top === 'suit' ? 0xf4f4f4 : darken(tc, .85), s * .04, .3, .085, .5, 0, s * .6, .07, .015, .05); }
+    if (L.top === 'shirt') for (let k = 0; k < 4; k++) g.add(GEO.sph, 0xeeeeee, 0, .05 + k * .07, .104 * fat, 0, 0, 0, .007, .007, .004);
+    if (L.top === 'tee' || L.top === 'tank' || L.top === 'police') g.add(hg("Torus(.05, .012, 6, 14)", () => new THREE.TorusGeometry(.05, .012, 6, 14)), darken(tc, .8), 0, .31, .01, PI / 2, 0, 0, 1, 1.1, 1);
+    if (L.top === 'hoodie') { g.add(hg("Torus(.085, .035, 8, 16, PI * 1.4)", () => new THREE.TorusGeometry(.085, .035, 8, 16, PI * 1.4)), darken(tc, .9), 0, .3, -.03, PI / 2 + .3, 0, PI * .8, 1, 1.1, 1); g.add(GEO.box, darken(tc, .85), 0, .06, .1 * fat, 0, 0, 0, .18, .08, .015); for (const s of [-1, 1]) g.add(GEO.cylL, 0xeeeeee, s * .03, .23, .105 * fat, 0, 0, 0, .004, .1, .004); }
+    if (L.top === 'jacket' || L.top === 'suit' || L.top === 'coat') { g.add(GEO.box, L.top === 'suit' ? 0xf4f4f4 : L.top2, 0, .17, .103 * fat, 0, 0, 0, .07, .26, .01); for (const s of [-1, 1]) g.add(GEO.box, darken(tc, .75), s * .05, .2, .105 * fat, 0, 0, s * .35, .025, .22, .012); if (L.top === 'suit') g.add(GEO.box, 0x7a1a1a, 0, .17, .11 * fat, 0, 0, 0, .025, .2, .006); }
+    if (L.top === 'police') { g.add(hg("Llathe([[1e-4, -.02], [.165, -.02], [.17, .1], [.172, .2], [.15, .26], [1e-4, .27]], 14)", () => lathe([[1e-4, -.02], [.165, -.02], [.17, .1], [.172, .2], [.15, .26], [1e-4, .27]], 14)), 0x1a2238, 0, 0, 0, 0, 0, 0, cw * 1.04, 1, .7 * fat); g.add(GEO.box, 0xf2f2f2, 0, .17, -.12 * fat, 0, 0, 0, .2, .045, .01); g.add(GEO.box, 0xd8c060, .07, .2, .118 * fat, 0, 0, 0, .04, .045, .01); g.add(GEO.box, 0xf2f2f2, 0, .13, .118 * fat, 0, 0, 0, .12, .02, .01); }
+    if (L.top === 'coat') g.add(hg("Llathe([[.2, -.45], [.17, -.2], [.16, 0], [1e-4, .01]], 14)", () => lathe([[.2, -.45], [.17, -.2], [.16, 0], [1e-4, .01]], 14)), tc, 0, 0, 0, 0, 0, 0, cw, 1, .7 * fat);
+    mesh(g, chest); }
+  // ---- cuello y cabeza ----
+  const neck = grp('neck', chest, 0, .3, 0);
+  { const g = new GB(); g.add(hg("Cylinder(.046, .052, .1, 10)", () => new THREE.CylinderGeometry(.046, .052, .1, 10)), sk, 0, .03, 0); mesh(g, neck); }
+  const head = grp('head', neck, 0, .08, .005);
+  { const g = new GB(), lip = darken(sk, .78), brow = L.hairC, hc = L.hairC;
+    g.add(hg("Sphere(1, 20, 16)", () => new THREE.SphereGeometry(1, 20, 16)), sk, 0, .1, 0, 0, 0, 0, .092, .112, .102);           // cráneo
+    g.add(hg("Sphere(1, 14, 10)", () => new THREE.SphereGeometry(1, 14, 10)), sk, 0, .045, .022, 0, 0, 0, .074, .07, .078);         // mandíbula
+    g.add(hg("Sphere(1, 10, 8)", () => new THREE.SphereGeometry(1, 10, 8)), sk, 0, .025, .055, 0, 0, 0, .035, .03, .035);           // barbilla
+    for (const s of [-1, 1]) g.add(GEO.sph, sk, s * .045, .072, .07, 0, 0, 0, .03, .025, .028);    // mejillas
+    g.add(hg("Cone(1, 1, 8)", () => new THREE.ConeGeometry(1, 1, 8)), sk, 0, .085, .1, -1.35, 0, 0, .019, .04, .024);           // nariz
+    g.add(GEO.sph, sk, 0, .07, .108, 0, 0, 0, .019, .014, .014);
+    for (const s of [-1, 1]) { g.add(GEO.sph, sk, s * .092, .095, 0, 0, s * .3, 0, .014, .028, .022); }   // orejas
+    for (const s of [-1, 1]) { g.add(GEO.sph, 0xf8f8f4, s * .034, .107, .083, 0, 0, 0, .016, .012, .01); g.add(GEO.sph, L.eye || pick([0x3a2414, 0x24486a, 0x2e5a2a, 0x1a1a1a]), s * .034, .107, .092, 0, 0, 0, .0085, .0085, .004); g.add(GEO.sph, 0x050505, s * .034, .107, .095, 0, 0, 0, .004, .004, .002); }
+    for (const s of [-1, 1]) g.add(GEO.box, brow, s * .035, .128, .092, 0, 0, s * -.12, .034, .007, .01); // cejas
+    g.add(GEO.box, lip, 0, .048, .099, 0, 0, 0, .036, .008, .012); g.add(GEO.box, darken(sk, .7), 0, .04, .097, 0, 0, 0, .03, .006, .01);
+    // pelo
+    const cap = (sc, th = .55, y = .105, col = hc) => g.add(hg('Sphere-cap' + th, () => new THREE.SphereGeometry(1, 20, 12, 0, TAU, 0, PI * th)), col, 0, y, -.006, -.15, 0, 0, .097 * sc, .118 * sc, .108 * sc);
+    switch (L.hair) {
+      case 'short': cap(1.04, .5); g.add(GEO.sph, hc, 0, .085, -.035, 0, 0, 0, .092, .085, .08); break;
+      case 'buzz': cap(1.012, .52, .102, darken(hc, 1)); break;
+      case 'side': cap(1.05, .5); g.add(GEO.sph, hc, .03, .19, .03, 0, 0, .3, .07, .03, .07); g.add(GEO.sph, hc, 0, .085, -.035, 0, 0, 0, .093, .085, .08); break;
+      case 'long': cap(1.06, .55); g.add(GEO.sph, hc, 0, .03, -.05, 0, 0, 0, .1, .17, .07); for (const s of [-1, 1]) g.add(GEO.sph, hc, s * .075, .04, -.01, 0, 0, 0, .035, .14, .06); break;
+      case 'bob': cap(1.07, .58); g.add(GEO.sph, hc, 0, .06, -.035, 0, 0, 0, .108, .09, .085); break;
+      case 'pony': cap(1.04, .52); g.add(GEO.sph, hc, 0, .09, -.11, 0, 0, 0, .035, .035, .035); g.add(GEO.sph, hc, 0, .01, -.13, .3, 0, 0, .03, .1, .03); break;
+      case 'bun': cap(1.04, .52); g.add(GEO.sph, hc, 0, .16, -.09, 0, 0, 0, .045, .042, .045); break;
+      case 'curly': for (let i = 0; i < 26; i++) { const a = rnd(0, TAU), e = rnd(.1, 1.2); g.add(GEO.sphL, hc, Math.cos(a) * Math.cos(e) * .095, .12 + Math.sin(e) * .1, Math.sin(a) * Math.cos(e) * .1 - .01, 0, 0, 0, .04, .04, .04); } break;
+      case 'mohawk': cap(1.01, .5, .102, darken(hc, .7)); g.add(GEO.box, hc, 0, .215, -.01, 0, 0, 0, .025, .06, .2); break;
+      case 'afro': g.add(GEO.sph, hc, 0, .15, -.01, 0, 0, 0, .14, .13, .14); break;
+    }
+    switch (L.beard) {
+      case 'full': g.add(hg("Sphere(1, 14, 10, 0, TAU, PI * .45, PI * .55)", () => new THREE.SphereGeometry(1, 14, 10, 0, TAU, PI * .45, PI * .55)), hc, 0, .07, .025, 0, 0, 0, .082, .085, .088); break;
+      case 'goatee': g.add(GEO.sph, hc, 0, .028, .065, 0, 0, 0, .025, .03, .02); g.add(GEO.box, hc, 0, .058, .1, 0, 0, 0, .035, .008, .01); break;
+      case 'stache': g.add(GEO.box, hc, 0, .058, .102, 0, 0, 0, .04, .01, .012); break;
+      case 'stubble': g.add(hg("Sphere(1, 14, 10, 0, TAU, PI * .5, PI * .5)", () => new THREE.SphereGeometry(1, 14, 10, 0, TAU, PI * .5, PI * .5)), darken(sk, .82), 0, .07, .022, 0, 0, 0, .077, .078, .082); break;
+    }
+    if (L.hat === 'cap') { g.add(hg("Sphere(1, 16, 10, 0, TAU, 0, PI * .5)", () => new THREE.SphereGeometry(1, 16, 10, 0, TAU, 0, PI * .5)), L.top2, 0, .135, -.005, 0, 0, 0, .1, .085, .11); g.add(GEO.box, L.top2, 0, .14, .1, -.15, 0, 0, .15, .012, .09); }
+    if (L.hat === 'beanie') g.add(hg("Sphere(1, 16, 10, 0, TAU, 0, PI * .55)", () => new THREE.SphereGeometry(1, 16, 10, 0, TAU, 0, PI * .55)), L.top2, 0, .13, -.005, -.1, 0, 0, .1, .11, .11);
+    if (L.hat === 'police') { g.add(hg("Cylinder(.105, .1, .07, 16)", () => new THREE.CylinderGeometry(.105, .1, .07, 16)), 0x0c1430, 0, .2, -.005); g.add(GEO.box, 0x0c1430, 0, .17, .095, -.2, 0, 0, .17, .012, .08); g.add(GEO.box, 0xd8c060, 0, .21, .1, 0, 0, 0, .03, .03, .01); g.add(GEO.box, 0xf2f2f2, 0, .175, 0, 0, 0, 0, .212, .015, .2); }
+    if (L.glasses) { for (const s of [-1, 1]) g.add(hg("Torus(.017, .003, 4, 10)", () => new THREE.TorusGeometry(.017, .003, 4, 10)), 0x111111, s * .034, .107, .1); g.add(GEO.box, 0x111111, 0, .108, .1, 0, 0, 0, .02, .003, .003); for (const s of [-1, 1]) g.add(GEO.box, 0x111111, s * .07, .108, .06, 0, s * .2, 0, .003, .003, .08); }
+    H.headMesh = mesh(g, head); }
+  // ---- brazos ----
+  const armL = (s) => {
+    const sh = grp(s > 0 ? 'shL' : 'shR', chest, s * .2 * sx * fat, .245, 0);
+    { const g = new GB(); g.add(hg('ua', () => limbGeo(.05, .041, .28, .006)), sk, 0, 0, 0, 0, 0, 0, fat, 1, fat);
+      if (sleeveL > 0) g.add(hg('ua' + sleeveL, () => limbGeo(.058, .049, .28 * Math.min(1, sleeveL * 1.6) - .02, .004)), tc, 0, .01, 0, 0, 0, 0, fat, 1, fat);
+      if (L.top === 'police' || L.top === 'tee') g.add(GEO.box, L.top === 'police' ? 0xd8c060 : darken(tc, .85), s * .052, -.08, 0, 0, 0, 0, .006, .05, .04);
+      mesh(g, sh); }
+    const el = grp(s > 0 ? 'elL' : 'elR', sh, 0, -.28, 0);
+    { const g = new GB(); g.add(hg('fa', () => limbGeo(.04, .031, .25, .006)), sk);
+      if (sleeveL >= 1) g.add(hg('fas', () => limbGeo(.049, .04, .23, .002)), tc, 0, .005, 0);
+      if (sleeveL >= 1) g.add(hg("Cylinder(.041, .041, .03, 10)", () => new THREE.CylinderGeometry(.041, .041, .03, 10)), L.top === 'suit' ? 0xf4f4f4 : darken(tc, .8), 0, -.225, 0);
+      if (s < 0 && !opts.noWatch && Math.random() < .5) g.add(hg("Cylinder(.034, .034, .02, 10)", () => new THREE.CylinderGeometry(.034, .034, .02, 10)), 0x222222, 0, -.2, 0);
+      mesh(g, el); }
+    const hand = grp(s > 0 ? 'hL' : 'hR', el, 0, -.255, 0);
+    { const g = new GB(); g.add(GEO.sph, sk, 0, -.045, 0, 0, 0, 0, .023, .05, .041);
+      for (let k = 0; k < 4; k++) g.add(hg('fing', () => limbGeo(.0095, .008, .055, 0, 6)), sk, -s * .0, -.09, -.027 + k * .018, .25, 0, 0, 1, 1, 1);
+      g.add(hg('thumb', () => limbGeo(.011, .009, .045, 0, 6)), sk, -s * .0 + 0, -.035, .038, -.6, 0, s * .4);
+      mesh(g, hand); }
+    return { sh, el, hand };
+  };
+  armL(1); armL(-1);
+  // arma en la mano derecha
+  H.grip = grp('grip', B.hR, 0, -.075, .01); H.grip.rotation.x = PI / 2;
+  H.lgrip = grp('lgrip', B.hL, 0, -.075, .01); H.lgrip.rotation.x = PI / 2;
+  // ---- piernas ----
+  for (const s of [1, -1]) {
+    const th = grp(s > 0 ? 'thL' : 'thR', hips, s * .092 * fat * (L.sex ? 1.05 : 1), -.04, 0);
+    const legC = legSkin ? sk : lc;
+    { const g = new GB(); g.add(hg('th' + (L.sex ? 'f' : 'm'), () => limbGeo(L.sex ? .082 : .078, .055, .43, .008)), legC, 0, 0, 0, 0, 0, 0, fat, 1, fat);
+      if (legSkin === 'shorts') g.add(hg('ths', () => limbGeo(.088, .07, .22, .002)), lc, 0, .01, 0, 0, 0, 0, fat, 1, fat);
+      if (L.legs === 'tracksuit') g.add(GEO.box, 0xf2f2f2, s * .075 * fat, -.2, 0, 0, 0, 0, .006, .4, .012);
+      if (L.legs === 'jeans') g.add(GEO.box, darken(lc, .8), s * .07 * fat, -.15, -.01, 0, 0, 0, .004, .3, .006);
+      mesh(g, th); }
+    const kn = grp(s > 0 ? 'knL' : 'knR', th, 0, -.43, 0);
+    { const g = new GB(); g.add(hg('sh', () => limbGeo(.055, .038, .42, .012)), legSkin ? sk : lc);
+      if (L.legs === 'tracksuit') g.add(GEO.box, 0xf2f2f2, s * .055, -.2, 0, 0, 0, 0, .006, .4, .012);
+      mesh(g, kn); }
+    const ft = grp(s > 0 ? 'ftL' : 'ftR', kn, 0, -.43, 0);
+    { const g = new GB(), sc = L.shoeC, sole = L.shoe === 'sneaker' ? 0xf2f2f2 : 0x1a1a1a;
+      g.add(GEO.sph, sc, 0, -.025, .04, 0, 0, 0, .048, .042, .12); g.add(GEO.box, sole, 0, -.062, .04, 0, 0, 0, .095, .022, .25);
+      g.add(GEO.sph, sc, 0, -.035, .12, 0, 0, 0, .046, .034, .05);
+      if (L.shoe === 'boot') g.add(hg("Cylinder(.05, .052, .1, 10)", () => new THREE.CylinderGeometry(.05, .052, .1, 10)), sc, 0, .02, 0);
+      if (L.shoe === 'sneaker') g.add(GEO.box, 0xffffff, s * .047, -.03, .04, 0, 0, 0, .004, .02, .1);
+      mesh(g, ft); }
+  }
+  // armas
+  H.weapons = {};
+  H.setWeapon = (id) => setHumanWeapon(H, id);
+  R.userData.human = H;
+  return H;
+}
+function setHumanWeapon(H, id) {
+  if (H.wid === id) return; H.wid = id;
+  if (H.held) { H.held.parent && H.held.parent.remove(H.held); H.held = null; }
+  if (!id || id === 'fists') return;
+  const m = weaponMesh(id); if (!m) return;
+  H.grip.add(m); H.held = m;
+}
+function disposeHuman(H) { if (H.root.parent) H.root.parent.remove(H.root); for (const m of H.meshes) m.geometry.dispose(); }
+
+// ---------------------------------------------------------------------
+//  ANIMACIÓN
+// ---------------------------------------------------------------------
+const _iv = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+const _iq = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()];
+const _im = new THREE.Matrix4(), DOWNV = new THREE.Vector3(0, -1, 0);
+function lr(o, x, y, z, k) { const r = o.rotation; r.x += (x - r.x) * k; r.y += (y - r.y) * k; r.z += (z - r.z) * k; }
+// IK de dos huesos: hombro → codo → muñeca apuntando a target (mundo), plano de flexión hacia pole (mundo)
+function ik2(sh, el, tW, pW, la = .28, lb = .255) {
+  const par = sh.parent; par.updateWorldMatrix(true, false);
+  const T = par.worldToLocal(_iv[0].copy(tW)), P = par.worldToLocal(_iv[1].copy(pW)), S = sh.position;
+  const D = _iv[2].subVectors(T, S); let d = D.length(); d = cl(d, .05, (la + lb) * .999); D.normalize();
+  const ca = cl((la * la + d * d - lb * lb) / (2 * la * d), -1, 1), sa = Math.sqrt(1 - ca * ca);
+  const pd = _iv[3].subVectors(P, S); pd.addScaledVector(D, -pd.dot(D)); if (pd.lengthSq() < 1e-8) pd.set(0, 0, -1); pd.normalize();
+  const dirE = _iv[4].copy(D).multiplyScalar(ca).addScaledVector(pd, sa).normalize();
+  sh.quaternion.setFromUnitVectors(DOWNV, dirE);
+  const E = _iv[5].copy(S).addScaledVector(dirE, la), TE = _iv[6].copy(S).addScaledVector(D, d).sub(E);
+  TE.applyQuaternion(_iq[0].copy(sh.quaternion).invert()).normalize();
+  el.quaternion.setFromUnitVectors(DOWNV, TE);
+}
+// orienta la mano: -y de la mano → dir, +z → up
+function orientHand(hand, dirW, upW) {
+  const y = _iv[0].copy(dirW).negate().normalize(), z = _iv[1].copy(upW); z.addScaledVector(y, -z.dot(y)).normalize(); const x = _iv[2].crossVectors(y, z);
+  _im.makeBasis(x, y, z); _iq[1].setFromRotationMatrix(_im);
+  hand.parent.getWorldQuaternion(_iq[2]); hand.quaternion.copy(_iq[2].invert().multiply(_iq[1]));
+}
+const _aim = new THREE.Vector3(), _up = new THREE.Vector3(), _tg = new THREE.Vector3(), _pl = new THREE.Vector3(), _rt = new THREE.Vector3(), _fg = new THREE.Vector3();
+// s: { mode, spd, ph, run, air, wclass, aim, pitch, yawOff, punch, swing, fire, reload, hands, cower, talk, phone, carry, seat:{wheel:[..]}, lean }
+function animHuman(H, s, dt) {
+  const B = H.b, k = damp(14, dt), kf = damp(22, dt); H.t += dt;
+  const sp = s.spd || 0, amp = cl(sp / 1.5, 0, 1), run = cl((sp - 2.6) / 3.2, 0, 1), ph = s.ph || 0, t = H.t;
+  const wA = amp * (1 - run * .6), rA = run;
+  let hy = .94, hx = 0, hry = 0, hrz = 0, spx = 0, spy = 0, chx = 0, chy = 0, chz = 0, hdx = 0, hdy = s.lookY || 0, nkx = 0;
+  let tL = 0, tR = 0, tLz = .02, tRz = -.02, kL = .05, kR = .05, fL = 0, fR = 0;
+  let aL = [.06, 0, .1], aR = [.06, 0, -.1], eL = -.12, eR = -.12, hLr = [0, 0, 0], hRr = [0, 0, 0];
+  let ikMode = null;
+  const mode = s.mode || 'loco';
+  if (mode === 'loco') {
+    const sw = Math.sin(ph), cw = Math.cos(ph);
+    const A = .42 * wA + .78 * rA;
+    tL = -sw * A - .12 * rA; tR = sw * A - .12 * rA;
+    kL = .06 + Math.max(0, cw) * (.75 * wA + 1.55 * rA) + .1 * rA; kR = .06 + Math.max(0, -cw) * (.75 * wA + 1.55 * rA) + .1 * rA;
+    fL = -(tL + kL) * .7 + .15 * Math.max(0, -cw) * amp; fR = -(tR + kR) * .7 + .15 * Math.max(0, cw) * amp;
+    hy = .94 - (1 - Math.abs(cw)) * (.035 * wA + .05 * rA) - .05 * rA + Math.abs(cw) * .01 * amp;
+    hry = -sw * (.11 * wA + .14 * rA); chy = sw * (.2 * wA + .26 * rA); hrz = cw * .045 * wA;
+    spx = .04 * wA + .24 * rA; hdx = -spx * .7;
+    const aA = .38 * wA + .85 * rA;
+    aL = [sw * aA, 0, .07 + .1 * rA]; aR = [-sw * aA, 0, -.07 - .1 * rA];
+    eL = -.18 - .25 * wA - 1.25 * rA - Math.max(0, -sw) * .3 * rA; eR = -.18 - .25 * wA - 1.25 * rA - Math.max(0, sw) * .3 * rA;
+    if (amp < .1) { // reposo: respiración, peso, mirar alrededor
+      const br = Math.sin(t * 1.7) * .012; chx = br; hrz = Math.sin(t * .35) * .02; hx = 0; tL = .02 + Math.sin(t * .35) * .02; tR = -.01;
+      hdy += Math.sin(t * .23 + H.hs * 9) * .35 * (s.lookAround === false ? 0 : 1); hdx += Math.sin(t * .17) * .05;
+      aL = [.04 + br, 0, .1]; aR = [.04 - br, 0, -.1]; eL = -.15; eR = -.15;
+    }
+    if (s.air) { tL = -.75; tR = .1; kL = 1.1; kR = .55; fL = -.2; fR = .2; aL = [-.5, 0, .6]; aR = [-.3, 0, -.6]; eL = -.6; eR = -.6; hy = .94; spx = .05; }
+    if (s.crouch) { hy = .62; tL = -1.25; tR = -1.1; kL = 2.0; kR = 2.0; fL = -.65; fR = -.85; spx = .35; hdx = -.25; }
+  } else if (mode === 'seat' || mode === 'moto') {
+    const m = mode === 'moto';
+    hy = s.seatY != null ? s.seatY : .52;
+    tL = m ? -1.15 : -1.45; tR = tL; tLz = m ? .32 : .08; tRz = -tLz; kL = m ? 1.85 : 1.35; kR = kL; fL = m ? -.5 : .1; fR = fL;
+    spx = m ? .45 : -.12; hdx = -spx * .8;
+    if (s.wheel) ikMode = 'wheel';
+    else { aL = [-1.1, 0, .1]; aR = [-1.1, 0, -.1]; eL = -.5; eR = -.5; }
+  } else if (mode === 'bike') {
+    hy = .96; const c = Math.sin(ph), e = Math.sin(ph + PI);
+    tL = -.95 + c * .5; tR = -.95 + e * .5; kL = 1.15 - c * .55; kR = 1.15 - e * .55; fL = -.15; fR = -.15; spx = .55; hdx = -.5;
+    if (s.wheel) ikMode = 'wheel';
+  } else if (mode === 'dead') {
+    hy = .94; spx = 0; tL = -.1; tR = .15; tLz = .25; tRz = -.2; kL = .2; kR = .1; aL = [-.3, 0, 1.3]; aR = [.2, 0, -1.1]; eL = -.3; eR = -.5; hdy = .5;
+  } else if (mode === 'sleep') {
+    hy = .94; tL = -.05; tR = 0; kL = .3; kR = .2; aL = [0, 0, .25]; aR = [-.4, 0, -.2]; eL = -.6; eR = -1.2; hdy = .3;
+  } else if (mode === 'cower') {
+    hy = .5; tL = -1.6; tR = -1.5; kL = 2.3; kR = 2.3; fL = -.7; fR = -.8; spx = .65; hdx = .3; aL = [-2.2, 0, .5]; aR = [-2.2, 0, -.5]; eL = -1.9; eR = -1.9;
+  } else if (mode === 'sit') {
+    hy = .5; tL = -1.5; tR = -1.5; kL = 1.5; kR = 1.5; fL = 0; fR = 0; spx = -.05; aL = [-.4, 0, .1]; aR = [-.4, 0, -.1]; eL = -.9; eR = -.9;
+  }
+  // ---- capa superior (brazos) ----
+  const wc = s.wclass || 0; // 0 nada,1 pistola,2 larga,3 cuerpo a cuerpo,4 lanzable
+  if (mode === 'loco' && !s.crouch) {
+    if (s.hands) { aL = [-2.85, 0, .35]; aR = [-2.85, 0, -.35]; eL = -.5; eR = -.5; }
+    else if (s.carry) { aL = [-.9, 0, .25]; aR = [-.9, 0, -.25]; eL = -.9; eR = -.9; chx += .05; }
+    else if (s.bags) { aL = [.1, 0, .25]; aR = [.1, 0, -.25]; eL = -.3; eR = -.3; }
+    else if (s.phone) { aR = [-.55, .2, -.55]; eR = -2.4; hdy += .2; }
+    else if (s.talk) { const g = Math.sin(t * 3.1), g2 = Math.sin(t * 2.3 + 1); aR = [-.45 + g * .2, 0, -.25]; eR = -1.3 + g2 * .3; aL = [-.2 + g2 * .15, 0, .2]; eL = -.9 + g * .2; hdx += Math.sin(t * 2) * .05; }
+    else if (s.punch > 0) { // puñetazo alterno
+      const p = 1 - s.punch / .32, ext = Math.sin(cl(p * 1.4, 0, 1) * PI), left = s.punchSide;
+      const guardA = [-1.1, 0, .2], guardE = -2.1;
+      if (left) { aL = [-1.5 * ext - (1 - ext) * 1.1, 0, .05]; eL = -2.1 * (1 - ext) - .1; aR = [-1.1, 0, -.2]; eR = -2.1; chy = .35 * ext; }
+      else { aR = [-1.5 * ext - (1 - ext) * 1.1, 0, -.05]; eR = -2.1 * (1 - ext) - .1; aL = guardA; eL = guardE; chy = -.4 * ext; }
+      spx += .1;
+    }
+    else if (wc === 0 && s.aim) { aL = [-1.1, 0, .2]; aR = [-1.1, 0, -.2]; eL = -2.1; eR = -2.1; spx += .08; }
+    else if (wc === 3) {
+      if (s.swing > 0) { const p = 1 - s.swing / .5, a = p < .35 ? p / .35 : 1 - (p - .35) / .65; aR = [-2.6 * a + (1 - a) * -1.2 + (p > .35 ? (p - .35) * 3.5 : 0), 0, -.4]; eR = -1.0 * a - .2; chy = -.6 * a + (p > .35 ? (p - .35) * 1.6 : 0); aL = [-.6, 0, .3]; eL = -1.2; }
+      else { aR = [s.aim ? -1.3 : -.2, 0, -.15]; eR = s.aim ? -1.4 : -.9; }
+    }
+    else if (wc === 4 && s.swing > 0) { const p = 1 - s.swing / .6; aR = [p < .5 ? -2.6 * p * 2 : -2.6 + (p - .5) * 4, 0, -.3]; eR = p < .5 ? -1.6 : -.3; }
+    else if (wc === 1 || wc === 2) ikMode = 'gun';
+  }
+  // aplicar
+  B.hips.position.y += (hy - B.hips.position.y) * kf;
+  lr(B.hips, hx, hry, hrz, k); lr(B.spine, spx * .5, spy, 0, k); lr(B.chest, spx * .5 + chx + (s.pitch && ikMode === 'gun' ? -s.pitch * .25 : 0), chy + (ikMode === 'gun' && wc === 2 ? .45 : 0), chz, k);
+  lr(B.neck, nkx, hdy * .4, 0, k); lr(B.head, hdx + (ikMode === 'gun' ? -s.pitch * .5 : 0), hdy * .6 - (ikMode === 'gun' && wc === 2 ? .45 : 0), 0, k);
+  lr(B.thL, tL, 0, tLz, k); lr(B.thR, tR, 0, tRz, k); lr(B.knL, kL, 0, 0, k); lr(B.knR, kR, 0, 0, k); lr(B.ftL, fL, 0, 0, k); lr(B.ftR, fR, 0, 0, k);
+  if (!ikMode) {
+    lr(B.shL, aL[0], aL[1], aL[2], k); lr(B.shR, aR[0], aR[1], aR[2], k); lr(B.elL, eL, 0, 0, k); lr(B.elR, eR, 0, 0, k);
+    lr(B.hL, hLr[0], hLr[1], hLr[2], k); lr(B.hR, wc === 1 && mode === 'loco' ? -.5 : hRr[0], hRr[1], hRr[2], k);
+    if (H.grip) H.grip.rotation.x = PI / 2 + (wc === 3 ? 0 : 0);
+  } else {
+    H.root.updateWorldMatrix(true, true);
+    if (ikMode === 'gun') {
+      // dirección de apuntado en mundo
+      const yaw = H.root.rotation.y + (s.yawOff || 0), pit = s.aim ? (s.pitch || 0) : -.55;
+      _aim.set(Math.sin(yaw) * Math.cos(pit), Math.sin(pit), Math.cos(yaw) * Math.cos(pit));
+      if (wc === 2 && !s.aim) { _aim.set(Math.sin(yaw - .6) * .8, -.55, Math.cos(yaw - .6) * .8).normalize(); }
+      _up.set(0, 1, 0); _rt.crossVectors(_aim, _up).normalize(); // derecha
+      const sc = H.hs;
+      B.chest.getWorldPosition(_tg); const shY = _tg.y + .26 * sc;
+      const base = _iv[7].set(H.root.position.x, shY, H.root.position.z);
+      if (wc === 1) {
+        _tg.copy(base).addScaledVector(_aim, s.aim ? .5 * sc : .25 * sc).addScaledVector(_rt, s.aim ? .02 : .12).add(_up.set(0, s.aim ? -.06 : -.22, 0));
+      } else {
+        _tg.copy(base).addScaledVector(_aim, .18 * sc).addScaledVector(_rt, .14).add(_up.set(0, -.12, 0));
+      }
+      if (s.fire > 0) _tg.addScaledVector(_aim, -s.fire * .5);
+      _pl.copy(_tg).addScaledVector(_rt, .5).add(_up.set(0, -.6, 0)).addScaledVector(_aim, -.3);
+      ik2(B.shR, B.elR, _tg, _pl);
+      B.elR.updateWorldMatrix(true, false);
+      _up.set(0, 1, 0); if (s.fire > 0) _aim.y += s.fire * .25;
+      orientHand(B.hR, _aim, _up);
+      // mano izquierda al guardamanos / empuñadura
+      B.hR.updateWorldMatrix(true, true);
+      if (H.held && H.held.userData.fore && !s.reload) {
+        _fg.copy(H.held.userData.fore); H.held.localToWorld(_fg);
+        const pole = _iv[6].copy(_fg).addScaledVector(_rt, -.6).add(_up.set(0, -.7, 0));
+        ik2(B.shL, B.elL, _fg, pole); B.elL.updateWorldMatrix(true, false);
+        _up.set(0, 1, 0); orientHand(B.hL, _iv[5].copy(_aim).addScaledVector(_rt, .9).normalize(), _up);
+      } else if (s.reload) {
+        _fg.copy(_tg).add(_up.set(0, -.12, 0)).addScaledVector(_rt, -.08); ik2(B.shL, B.elL, _fg, _iv[6].copy(_fg).addScaledVector(_rt, -.5).add(_up.set(0, -.6, 0)));
+      } else { lr(B.shL, aL[0], aL[1], aL[2], k); lr(B.elL, eL, 0, 0, k); }
+    } else if (ikMode === 'wheel' && s.wheel) {
+      for (const [side, sh, el, hd] of [[1, B.shL, B.elL, B.hL], [-1, B.shR, B.elR, B.hR]]) {
+        const wp = side > 0 ? s.wheel[0] : s.wheel[1];
+        _tg.copy(wp); _pl.copy(wp).add(_up.set(side * .4, -.5, -.3).applyQuaternion(H.root.getWorldQuaternion(_iq[0])));
+        ik2(sh, el, _tg, _pl); el.updateWorldMatrix(true, false);
+        _aim.copy(s.wheelDir || _up.set(0, 0, 1)); _up.set(0, 1, 0); orientHand(hd, _aim, _up);
+      }
+    }
+  }
+}
+// pose sentado en vehículo (puntos del volante en mundo)
+function humanFaceTalk(H, on) { if (H.b.head && on) H.b.head.rotation.x += Math.sin(H.t * 18) * .015; }

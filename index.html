@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grand Theft Auto: Madrid Stories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- ========================= HUD ========================= -->
+<div id="hud" class="hidden">
+  <div id="topR" class="t">
+    <div id="clock">09:30</div>
+    <div id="cash">0 €</div>
+    <div id="moneyDelta"></div>
+    <div id="bank"></div>
+    <div id="stars"></div>
+    <div id="wpn"><span id="wIcon">👊</span><div><b id="wName">Puños</b><span id="wAmmo"></span></div></div>
+  </div>
+  <div id="mmWrap">
+    <canvas id="mm" width="584" height="388"></canvas>
+    <div id="bars"><div><i id="hpB"></i></div><div><i id="arB"></i></div><div style="flex:.5"><i id="stB"></i></div></div>
+    <div id="expBar"><i id="expB"></i><span id="lvl" class="t">NV 1</span></div>
+  </div>
+  <div id="zoneBox" class="t"><div id="zone"></div><div id="street"></div></div>
+  <div id="speedo" class="hidden"><canvas id="spd" width="400" height="400"></canvas><div id="vIcons"></div><div id="vName" class="t"></div></div>
+  <div id="notif"></div>
+  <div id="prompt"></div>
+  <div id="objective"></div>
+  <div id="subs"><b></b><span></span></div>
+  <div id="cross"><i></i><i></i><i></i><i></i></div>
+  <div id="hitm"></div>
+  <div id="scope"></div>
+  <div id="banner"><h1></h1><h2></h2></div>
+  <div id="vign"></div>
+  <div id="toast"></div>
+  <div id="wheel"></div>
+  <div id="fps"></div>
+</div>
+<div id="lb"><i></i><i></i></div>
+<div id="panel" class="hidden"></div>
+<div id="bigmap"><canvas id="bmc"></canvas><h2>MADRID</h2><div class="leg"></div><div class="hint">Arrastra para mover · Rueda para zoom · Clic para marcar destino (GPS) · Clic derecho borra · M / Esc cerrar</div></div>
+<!-- ========================= MENÚ ========================= -->
+<div id="menu" class="hidden">
+  <div id="mLeft">
+    <div id="logo"><div class="gta">GRAND THEFT AUTO</div><div class="ms">MADRID<br>STORIES</div><div class="sub">FRANCISCO GONZÁLEZ · 2026</div></div>
+    <div id="mItems"></div>
+    <div id="mFoot">v1.0 · Madrid a escala real (origen: Puerta del Sol) · Juego hecho con three.js</div>
+  </div>
+  <div id="mRight"></div>
+</div>
+<!-- ========================= CARGA ========================= -->
+<div id="loading">
+  <div class="ms">MADRID STORIES</div>
+  <div class="tip" id="ldTip"></div>
+  <div id="ldBar"><i></i></div>
+  <div id="ldTxt">Cargando…</div>
+</div>
+<div id="fade"></div>
+
+<script src="lib/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/mapdata.js"></script>
+<script src="js/map.js"></script>
+<script src="js/world.js"></script>
+<script src="js/humans.js"></script>
+<script src="js/weapons.js"></script>
+<script src="js/vehicles.js"></script>
+<script src="js/npc.js"></script>
+<script src="js/police.js"></script>
+<script src="js/player.js"></script>
+<script src="js/story.js"></script>
+<script src="js/save.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
