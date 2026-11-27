@@ -40,9 +40,9 @@ const CFG_DEF = { quality: 2, shadows: 1, draw: 1700, sens: 1, fov: 72, invY: 0,
 const CFG = Object.assign({}, CFG_DEF, store.get('ms_cfg', {}));
 function saveCfg() { store.set('ms_cfg', CFG); }
 const QUAL = [
-  { pr: .7, sh: 1024, lamps: 0, name: 'Baja' },
+  { pr: 1, sh: 1024, lamps: 0, name: 'Baja' },
   { pr: 1, sh: 2048, lamps: 2, name: 'Media' },
-  { pr: 1.5, sh: 2048, lamps: 4, name: 'Alta' },
+  { pr: 1.25, sh: 2048, lamps: 4, name: 'Alta' },
   { pr: 2, sh: 4096, lamps: 6, name: 'Ultra' }];
 
 // ---------------- renderer ----------------

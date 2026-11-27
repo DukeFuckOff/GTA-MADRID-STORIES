@@ -7,7 +7,7 @@ scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff1dc, 2.2);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.bias = -.00025; sun.shadow.normalBias = .03;
+sun.shadow.bias = -.00025; sun.shadow.normalBias = .03; sun.shadow.radius = 3;
 { const s = sun.shadow.camera; s.left = s.bottom = -95; s.right = s.top = 95; s.near = 1; s.far = 900; }
 scene.add(sun, sun.target);
 
@@ -85,7 +85,7 @@ function skyUpdate(dt) {
   _hc.setRGB(.018, .03, .065).lerp(_tc.setRGB(.58, .71, .86), SKY.day);
   _hc.lerp(_tc.setRGB(.95, .5, .3), SKY.dusk * .45);
   if (SKY.interior) { scene.fog.color.setRGB(0, 0, 0); scene.fog.density = 0; }
-  else { scene.fog.color.copy(_hc); scene.fog.density = (1.25 + SKY.night * .5) / CFG.draw; }
+  else { scene.fog.color.copy(_hc); scene.fog.density = (1.6 + SKY.night * .5 + SKY.dusk * .4) / CFG.draw; }
   // luces
   const P = typeof player !== 'undefined' ? player : { x: 0, z: 0 };
   const up = sh > -.05;

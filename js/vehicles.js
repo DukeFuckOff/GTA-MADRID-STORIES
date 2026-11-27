@@ -87,7 +87,7 @@ function extrudeProfile(pts, W, mat, mb, key, taper = .06, plan = .12, H = 1.5) 
 function buildCar(type, opt) {
   const d = VDEF[type], L = d.L, W = d.W, g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   const paintC = opt.col != null ? opt.col : d.liv === 'police' || d.liv === 'taxi' || d.liv === 'mercadona' ? 0xf4f4f2 : d.liv === 'emt' ? 0x0b4ea2 : pick(CAR_COLS);
-  const paint = new THREE.MeshPhysicalMaterial({ color: paintC, metalness: .55, roughness: .32, clearcoat: 1, clearcoatRoughness: .08 });
+  const paint = new THREE.MeshPhysicalMaterial({ color: paintC, metalness: .6, roughness: .28, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.3 });
   const M = { paint, glass: VM.glass, chrome: VM.chrome, rubber: VM.rubber, dark: VM.dark, inter: VM.inter, rim: VM.rim, well: VM.well, white: VM.white,
     head: new THREE.MeshStandardMaterial({ color: 0xe8eef2, emissive: 0xfff6dc, emissiveIntensity: 0, roughness: .1, metalness: .3 }),
     tail: new THREE.MeshStandardMaterial({ color: 0x6a0808, emissive: 0xff1a10, emissiveIntensity: .05, roughness: .2 }),

@@ -704,6 +704,7 @@ function facadeMaterial() {
         if(vTopD<.55)c=wall*.62;
         float rnd=hh(cell+vInfo.zz*7.31);
         c*=mix(.92,1.06,hh(vec2(cell.y,vInfo.z)));
+        c*=.8+.2*smoothstep(0.,1.6,vFu.y); c*=1.-.06*smoothstep(.3,1.,fract(vFu.y))*(1.-glass);
         if(vRoof>.5){c=mix(vec3(.32,.30,.29),vec3(.55,.33,.24),step(.5,hh(vInfo.zz)))*(.8+.2*hh(floor(vFu*3.)));glass=0.;}
         diffuseColor.rgb=c; vec3 gW=vec3(glass*(1.-vRoof));`)
       .replace('#include <color_fragment>', '')
@@ -764,7 +765,7 @@ function treeGeo(kind) {
   const b = new GB();
   if (kind === 0) { // plátano de sombra
     b.add(new THREE.CylinderGeometry(.16, .26, 4.4, 6, 1, true), 0x8b7d6a, 0, 2.2, 0);
-    for (const [x, y, z, r, c] of [[0, 6.2, 0, 2.7, 0x4f7a32], [1.3, 5.6, .6, 2, 0x5d8a38], [-1.2, 5.9, -.5, 2.1, 0x467030]]) b.add(new THREE.IcosahedronGeometry(1, 0), c, x, y, z, 0, 0, 0, r, r * .85, r);
+    for (const [x, y, z, r, c] of [[0, 6.2, 0, 2.6, 0x4a7430], [1.4, 5.6, .6, 1.9, 0x5a8636], [-1.3, 5.9, -.5, 2, 0x426a2c], [.3, 7.3, -.7, 1.7, 0x557f34], [-.4, 5.2, 1.2, 1.6, 0x4b7531]]) b.add(new THREE.IcosahedronGeometry(1, 1), c, x, y, z, 0, 0, 0, r, r * .85, r);
   } else if (kind === 1) { // pino piñonero
     b.add(new THREE.CylinderGeometry(.18, .3, 7, 7), 0x6a4a34, 0, 3.5, 0, .05);
     for (const [x, y, z, r, c] of [[0, 7.6, 0, 3.4, 0x2f5a2a], [1.6, 7.2, .6, 2.2, 0x37632f], [-1.5, 7.3, -.6, 2.3, 0x2c5427]]) b.add(new THREE.IcosahedronGeometry(1, 0), c, x, y, z, 0, 0, 0, r, r * .45, r);

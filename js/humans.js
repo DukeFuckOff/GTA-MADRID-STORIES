@@ -4,7 +4,7 @@
 //  manos con dedos y animación procedural (andar, correr, saltar,
 //  apuntar con IK de dos huesos, golpear, conducir, pedalear, morir…)
 // =====================================================================
-const HMAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .72, metalness: 0 });
+const HMAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78, metalness: 0, envMapIntensity: .6 });
 HMAT.map = canvasTex(128, 128, (g, w, h) => { noiseFill(g, w, h, '#f4f4f4', .06, 4000, 1); g.strokeStyle = 'rgba(0,0,0,.03)'; for (let i = 0; i < w; i += 3) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); } }, [3, 3]);
 const SKINS = [0xf3cfb3, 0xe8b996, 0xd9a27c, 0xc68a64, 0xa86e4a, 0x8a5636, 0x5e3a26];
 const HAIRC = [0x16110e, 0x2b1b12, 0x4a2f1c, 0x6e4426, 0x9a6a3a, 0xc9a25e, 0xd8c8a0, 0x8a8a8a, 0x7a2a1a];
