@@ -13,18 +13,19 @@ function crime(n, quiet) {
     if (!wit) return;
   }
   const before = G.wanted;
-  G.wl = Math.min(5.99, G.wl + n); G.wanted = Math.min(5, Math.floor(G.wl)); G.lastCrime = G.T; G.lastSeen = G.T;
+  G.wl = Math.min(G.forceWanted ? G.forceWanted + .5 : 5.99, G.wl + n); G.wanted = Math.min(5, Math.floor(G.wl)); G.lastCrime = G.T; G.lastSeen = G.T;
   if (G.wanted > before) { AU.star(); POL.flash = 2; }
 }
 function setWanted(n) { G.wl = n + .5; G.wanted = n; G.lastSeen = G.T; G.lastCrime = G.T; if (n) POL.flash = 2; }
 function clearWanted() { G.wl = 0; G.wanted = 0; for (const u of POL.units) if (u.v) u.st = 'return'; }
 // ---------------------------------------------------------------------
-function spawnPoliceUnit(van) {
+function spawnPoliceUnit(van, behind) {
   const px = player.x, pz = player.z, near = [...edgesNear(px, pz, 3)];
   for (let tries = 0; tries < 14; tries++) {
     const e = RG.edges[pick(near)]; if (!e || e.type === 'ped') continue;
     const dir = e.ow ? 1 : ri(2) ? 1 : -1, s = rnd(2, Math.max(2.1, e.len - 2)), p = lanePt(e, dir, 0, s), d = hyp(p[0] - px, p[1] - pz);
     if (d < 140 || d > 330) continue;
+    if (behind || G.chaseOnly) { const ref = player.veh || player, f = fw(ref.h); if ((p[0] - px) * f[0] + (p[1] - pz) * f[1] > -40 && tries < 12) continue; }
     if (VEHS.some(o => Math.abs(o.x - p[0]) < 10 && Math.abs(o.z - p[1]) < 10)) continue;
     const v = spawnVehicle(van ? 'policevan' : 'police', p[0], p[1], Math.atan2(p[2], p[3]), { eng: 1 });
     v.siren = 1; v.lights = 1; v.copUnit = { st: 'chase', crew: [], path: null, pathT: 0, stuck: 0, rev: 0, nIdx: 0 };
@@ -71,7 +72,8 @@ function updatePoliceCar(v, dt) {
   if (U.st === 'leave') { PIN.t = .6; if (hyp(v.x - player.x, v.z - player.z) > 250) { removeVehicle(v); return; } }
   // desplegarse
   const onFoot = !player.veh;
-  if (U.st === 'chase' && G.wanted && dpl < (onFoot ? 32 : 18) && (onFoot || hyp(player.veh.vx, player.veh.vz) < 3)) {
+  if (G.chaseOnly) { if (dpl < 16) PIN.t = Math.min(PIN.t, sp > 6 ? -.4 : 0); }
+  else if (U.st === 'chase' && G.wanted && dpl < (onFoot ? 32 : 18) && (onFoot || hyp(player.veh.vx, player.veh.vz) < 3)) {
     PIN.t = -1; if (sp < 2) deployCrew(v);
   }
   if (U.st === 'chase' && dpl < 9 && onFoot) PIN.t = Math.min(PIN.t, sp > 1 ? -1 : 0);
@@ -123,7 +125,7 @@ function combatAI(n, dt, s) {
   } else if (s.aim && n.cool <= 0 && vis) {
     const w = WBYID[n.wid] || WBYID.pistol; n.cool = (w.auto ? .12 : w.rate * 2.2) + rnd(.25, .7) * (w.auto ? .3 : 1);
     if (w.auto) n.burst = (n.burst || 0) + 1; if (n.burst > 5) { n.burst = 0; n.cool = rnd(.8, 1.4); }
-    const acc = cl(.6 - d / 90 - (hyp(player.vx || 0, player.vz || 0) > 4 ? .15 : 0) - (player.veh ? .1 : 0), .08, .55) * (n.role === 'gang' ? .8 : 1);
+    const acc = cl(.6 - d / 90 - (hyp(player.vx || 0, player.vz || 0) > 4 ? .15 : 0) - (player.veh ? .1 : 0), .08, .55) * (n.role === 'gang' ? .8 : 1) * [.6, 1, 1.3][G.diff == null ? 1 : G.diff];
     const dx = tg.x - n.x, dz = tg.z - n.z, L = hyp(dx, dz) || 1, oy = 1.38 * n.H.hs;
     const miss = Math.random() > acc ? rnd(.06, .16) * (ri(2) ? 1 : -1) : 0;
     const dir = [dx / L + miss * dz / L, ((tg.veh ? tg.veh.y + .9 : tg.y + 1.2) - oy) / L, dz / L - miss * dx / L];
@@ -147,11 +149,11 @@ function updatePoliceHeli(v, dt) {
   v.x += v.vx * dt; v.z += v.vz * dt; v.y += v.vy * dt;
   v.h += ad(v.h, Math.atan2(tg.x - v.x, tg.z - v.z)) * dt * 1.5;
   v.pitchA = cl(hyp(v.vx, v.vz) * .01, 0, .3); v.bank = 0; v.rot = 1; v.eng = true; v.siren = SKY.night > .3 ? 1 : 0;
-  if (v.P.spot) { v.P.spot.target.position.set(0, 0, 0); v.P.spot.target.updateMatrixWorld(); v.P.spot.intensity = SKY.night > .3 ? 6 : 0; v.P.spot.target.parent && v.P.spot.target.parent.remove(v.P.spot.target); scene.add(v.P.spot.target); v.P.spot.target.position.set(tg.x, 0, tg.z); v.P.spot.target.updateMatrixWorld(); }
+  if (v.P.spot) { v.P.spot.target.position.set(0, 0, 0); v.P.spot.target.updateMatrixWorld(); v.P.spot.intensity = SKY.night > .3 ? 6 : 0; v.P.spot.target.parent && v.P.spot.target.parent.remove(v.P.spot.target); scene.add(v.P.spot.target); v.P.spot.target.position.set(tg.x, GY(tg.x, tg.z), tg.z); v.P.spot.target.updateMatrixWorld(); }
   v.cd = (v.cd || 0) - dt;
   const dp = hyp(tg.x - v.x, tg.z - v.z);
   if (dp < 130) G.lastSeen = G.T;
-  if (v.cd <= 0 && dp < 110 && !G.inside) { v.cd = rnd(1, 1.6); AU.shot('sniper', v.x, v.z); FX.tracer(new THREE.Vector3(v.x, v.y, v.z), new THREE.Vector3(tg.x + rnd(-2, 2), (tg.y || 0) + 1, tg.z + rnd(-2, 2))); if (Math.random() < .3) hurtPlayer(8, v); }
+  if (v.cd <= 0 && dp < 110 && !G.inside) { v.cd = rnd(1, 1.6); AU.shot('sniper', v.x, v.z); FX.tracer(new THREE.Vector3(v.x, v.y + GY(v.x, v.z), v.z), new THREE.Vector3(tg.x + rnd(-2, 2), (tg.y || 0) + 1 + GY(tg.x, tg.z), tg.z + rnd(-2, 2))); if (Math.random() < .3) hurtPlayer(8, v); }
 }
 // ---------------------------------------------------------------------
 //  controles de carretera (vallas + pinchos)
@@ -172,7 +174,7 @@ function makeRoadblock() {
   for (let i = 0; i < nb; i++) {
     const o = (i - (nb - 1) / 2) * 2.2, x = cx - uz * o * 1, z = cz + ux * o * 1;
     if (Math.random() < .5 && i % 2) continue;
-    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = Math.atan2(ux, uz) + PI / 2;
+    const g = new THREE.Group(); g.position.set(x, hAt(x, z), z); g.rotation.y = Math.atan2(ux, uz) + PI / 2;
     const bar = new THREE.Mesh(GEO.box, new THREE.MeshStandardMaterial({ map: canvasTex(64, 16, (gg) => { for (let k = 0; k < 8; k++) { gg.fillStyle = k % 2 ? '#d01818' : '#f4f4f4'; gg.fillRect(k * 8, 0, 8, 16); } }), roughness: .6 }));
     bar.position.y = .9; bar.scale.set(2, .3, .08); g.add(bar);
     for (const sx of [-.85, .85]) { const l = new THREE.Mesh(GEO.box, VM.dark); l.position.set(sx, .45, 0); l.scale.set(.06, .9, .4); g.add(l); }
@@ -184,7 +186,7 @@ function makeRoadblock() {
   for (let i = 0; i < 3; i++) { const c = spawnNPC(randomLook(0, 'cop'), cx - ux * 7 + rnd(-3, 3), cz - uz * 7 + rnd(-3, 3), Math.atan2(-ux, -uz), 'cop'); giveNPCWeapon(c, i ? 'pistol' : 'shotgun'); c.st = 'engage'; c.keep = 1; B.cops.push(c); }
   // pinchos (hacia el jugador)
   const sx = cx - ux * 22, sz = cz - uz * 22;
-  const sg = new THREE.Group(); sg.position.set(sx, .04, sz); sg.rotation.y = Math.atan2(ux, uz);
+  const sg = new THREE.Group(); sg.position.set(sx, .06 + hAt(sx, sz), sz); sg.rotation.y = Math.atan2(ux, uz);
   const base = new THREE.Mesh(GEO.box, SPIKE_MAT); base.scale.set(e.w - 1, .05, .35); sg.add(base);
   for (let k = 0; k < (e.w - 1) / .25; k++) { const sp = new THREE.Mesh(new THREE.ConeGeometry(.035, .12, 4), SPIKE_MAT); sp.position.set(-e.w / 2 + .5 + k * .25, .08, 0); sg.add(sp); }
   scene.add(sg); B.meshes.push(sg);

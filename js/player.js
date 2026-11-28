@@ -148,6 +148,7 @@ function onKey(c) {
 // ---------------------------------------------------------------------
 function nearInteract() {
   const px = player.x, pz = player.z;
+  if (!G.inside && !player.veh && !player.sitB) { const b = nearBench(px, pz, 1.4); if (b) return { label: 'Sentarse en el banco', fn: () => { player.sitB = b; } }; }
   if (MISSION.interacts) for (const it of MISSION.interacts) { if (it.inside !== undefined && it.inside !== (G.inside ? G.inside.kind : null)) continue; if (hyp(it.x - px, it.z - pz) < (it.r || 2.2)) return it; }
   if (G.inside) {
     const I = G.inside.I;
@@ -179,6 +180,9 @@ function enterInterior(shop) {
     player.x = I.spawn.x; player.z = I.spawn.z; player.y = 0; player.h = I.spawn.h; player.yaw = player.h; player.vx = player.vz = 0;
     INT_LIGHTS.forEach((l, i) => { l.position.set(I.ox + (i ? I.W / 4 : -I.W / 4), I.H - .4, I.oz); l.intensity = 1.6; });
     // dependiente
+    const K = shopInterior(shop);
+    if (K === 'club') { INT_LIGHTS.forEach(l => l.intensity = .35); for (let i = 0; i < 8; i++) { const d = spawnNPC(randomLook(), I.ox + rnd(-4, 4), I.oz + 1 + rnd(-2.5, 2.5), rnd(0, TAU), 'civ', { inside: shop }); d.st = 'dance'; d.keep = 1; d.H.t = rnd(0, 10); } }
+    if (K === 'casino') for (let i = 0; i < 6; i++) { const d = spawnNPC(randomLook(ri(2)), I.ox + pick([-5, 3, -5, 3]) + rnd(-1.5, 1.5), I.oz + pick([2.4, 7.4, -.4, 4.6]), 0, 'civ', { inside: shop }); d.st = 'idle'; d.t = 1e9; d.stay = 1; d.act = pick(['talk', 'stand', 'phone']); d.keep = 1; }
     if (I.clerk && !shop.house) { const c = spawnNPC(randomLook(ri(2), 'clerk'), I.clerk.x, I.clerk.z, 0, 'clerk', { inside: shop }); c.st = 'clerk'; c.keep = 1; c.regRobbed = shop.regBroken; G.inside.clerk = c; }
     if (I.regMesh) { I.regMesh.rotation.set(shop.regBroken ? .5 : 0, 0, shop.regBroken ? .3 : 0); I.regMesh.material.color.setHex(shop.regBroken ? 0x1a1a1a : 0x3a3a3a); }
     UI.zone(shop.name);
@@ -205,7 +209,7 @@ function robRegister(shop, dmg) {
   shop.regBroken = true; shop.robbedT = G.T;
   const I = G.inside.I, r = I.register;
   I.regMesh.rotation.set(.5, 0, .3); I.regMesh.material.color.setHex(0x1a1a1a); AU.glass();
-  const n = 3 + ri(4); for (let i = 0; i < n; i++) spawnPickup(r.x + rnd(-1.2, 1.2), r.z + 1 + rnd(0, 1), 'cash', 40 + ri(120));
+  const big = shop.type === 'casino', n = big ? 10 : 3 + ri(4); for (let i = 0; i < n; i++) spawnPickup(r.x + rnd(-1.2, 1.2), r.z + 1 + rnd(0, 1.4), 'cash', big ? 200 + ri(400) : 40 + ri(120));
   if (G.inside.clerk) { G.inside.clerk.regRobbed = true; G.inside.clerk.st = 'cower'; G.inside.clerk.t = 1e9; }
   notify('¡Has reventado la caja! Coge el dinero y huye.'); player.stats.robberies++;
   crime(2.2); addExp(25);
@@ -275,13 +279,14 @@ function updateEnter(dt) {
   if (E.t < .4) { const k = E.t / .4; player.x = lerp(E.from[0], E.door[0], k); player.z = lerp(E.from[1], E.door[1], k); player.h += ad(player.h, k > .6 ? v.h : Math.atan2(E.door[0] - E.from[0], E.door[1] - E.from[1])) * Math.min(1, dt * 10); animHuman(player.H, { mode: 'loco', spd: 2, ph: (player.ph = (player.ph || 0) + dt * 6) }, dt); if (dr) dr.open = 1; }
   else if (E.t < E.dur) { if (!E.inSeat) { E.inSeat = 1; AU.door(); finishEnter(v); player.veh = null; v.driver = player; player.entering = 1; } }
   else { if (dr) dr.open = 0; player.veh = v; player.entering = 0; player.enter = null; if (dr) AU.door(); }
-  if (!E.inSeat) { player.H.root.position.set(player.x, 0, player.z); player.H.root.rotation.y = player.h; }
+  if (!E.inSeat) { player.H.root.position.set(player.x, hAt(player.x, player.z), player.z); player.H.root.rotation.y = player.h; }
   if (E.inSeat) { const ok = wheelGripsW(v, _wg); animHuman(player.H, { mode: v.d.cls === 'car' || v.d.air ? 'seat' : v.d.cls === 'bike' ? 'bike' : 'moto', wheel: ok ? _wg : null, ph: 0 }, dt); }
 }
 // ---------------------------------------------------------------------
 //  daños, muerte, detención
 // ---------------------------------------------------------------------
 function hurtPlayer(dmg, by, expl, fling) {
+  dmg *= [.55, 1, 1.45][G.diff == null ? 1 : G.diff];
   if (player.dead || G.cut || G.god) return;
   if (player.armor > 0 && !expl) { const a = Math.min(player.armor, dmg * .7); player.armor -= a; dmg -= a; }
   player.hp -= dmg; UI.hurt(); FX.shake = Math.max(FX.shake, Math.min(.5, dmg / 40));
@@ -361,13 +366,17 @@ function updatePlayer(dt) {
   if (player.dead) {
     player.deadT += dt;
     if (player.rag) { const r = player.rag; r.vy -= 14 * dt; player.x += r.vx * dt; player.z += r.vz * dt; player.y = Math.max(0, player.y + r.vy * dt); r.vx *= Math.exp(-dt * 2); r.vz *= Math.exp(-dt * 2); }
-    R.position.set(player.x, Math.min(.13, player.deadT * .2) + (player.rag ? player.y : 0), player.z); R.rotation.x = lerp(R.rotation.x, player.busted ? 0 : -PI / 2, .1); R.rotation.y = player.h;
+    R.position.set(player.x, Math.min(.13, player.deadT * .2) + (player.rag ? player.y : 0) + hAt(player.x, player.z), player.z); R.rotation.x = lerp(R.rotation.x, player.busted ? 0 : -PI / 2, .1); R.rotation.y = player.h;
     animHuman(H, { mode: player.busted ? 'loco' : 'dead', hands: player.busted, spd: 0 }, dt);
     if (player.deadT > 4.2) { UI.fade(.6, () => { R.rotation.x = 0; respawnPlayer(); }); player.deadT = -99; }
     return;
   }
   if (player.enter) { updateEnter(dt); return; }
-  if (G.cut && !player.veh) { player.vx = player.vz = 0; R.position.set(player.x, player.y, player.z); R.rotation.y = player.h; animHuman(H, { mode: 'loco', spd: 0, ph: 0 }, dt); return; }
+  if (G.cut && !player.veh) { player.vx = player.vz = 0; R.position.set(player.x, player.y + hAt(player.x, player.z), player.z); R.rotation.y = player.h; animHuman(H, { mode: 'loco', spd: 0, ph: 0 }, dt); return; }
+  if (player.sitB) {
+    const b = player.sitB; if (keys.KeyW || keys.KeyS || keys.KeyA || keys.KeyD || keys.Space || player.firing) { player.sitB = null; player.x = b.x + Math.sin(b.rot) * .8; player.z = b.z + Math.cos(b.rot) * .8; }
+    else { player.x = b.x + Math.sin(b.rot) * .12; player.z = b.z + Math.cos(b.rot) * .12; player.h = b.rot; player.y = 0; player.vx = player.vz = 0; R.position.set(player.x, hAt(player.x, player.z) + .12, player.z); R.rotation.y = b.rot; animHuman(H, { mode: 'sit', spd: 0 }, dt); if (!player.sitHeal || G.T > player.sitHeal) { player.sitHeal = G.T + 1; player.stamina = Math.min(1, player.stamina + .1); } return; }
+  }
   const v = player.veh;
   if (G.cut && v) { for (const k in keys) keys[k] = false; }
   if (v) { driveVehicle(v, dt); return; }
@@ -405,9 +414,10 @@ function updatePlayer(dt) {
   // animación
   player.ph = (player.ph || 0) + spd * dt * (spd > 3 ? 1.55 : 2.6);
   if (spd > .5 && !air && Math.floor(player.ph / PI) !== player.lastStep) { player.lastStep = Math.floor(player.ph / PI); AU.step(spd > 4); }
-  R.position.set(player.x, player.y, player.z); R.rotation.y = player.h; R.rotation.x = 0;
+  R.position.set(player.x, player.y + hAt(player.x, player.z), player.z); R.rotation.y = player.h; R.rotation.x = 0;
   const S = PS; S.mode = 'loco'; S.spd = spd; S.ph = player.ph; S.air = air; S.wclass = player.wcls; S.aim = player.aiming || (player.firing && player.wcls > 0 && player.wcls < 3) || G.T - (player.shotT || -9) < .5;
   S.pitch = player.pitch; S.yawOff = ad(player.h, player.yaw); S.punch = player.punchT; S.punchSide = player.punchSide; S.swing = player.swingT; S.fire = player.fireT;
+  if (player.danceT > 0) { player.danceT -= dt; if (spd > .5) player.danceT = 0; } S.dance = player.danceT > 0 && spd < .5;
   S.reload = player.reloadT > 0; S.crouch = player.crouch; S.carry = !!(player.carry && player.carry.box); S.bags = player.bags; S.hands = false; S.talk = false; S.phone = false; S.lookY = 0;
   if (player.wcls === 0 && player.aimHeld) S.aim = true;
   animHuman(H, S, dt);
@@ -428,12 +438,12 @@ function playerFire(w) {
   if (!w.auto) player.firing = false;
   // rayo desde la cámara (mira)
   cam.getWorldDirection(_cd); cam.getWorldPosition(_co);
-  const t0 = player.camMode === 1 || G.inside ? .3 : Math.max(.3, _pp.set(player.x - _co.x, player.y + 1.4 - _co.y, player.z - _co.z).dot(_cd) + .4);
+  const t0 = player.camMode === 1 || G.inside ? .3 : Math.max(.3, _pp.set(player.x - _co.x, player.y + 1.4 + hAt(player.x, player.z) - _co.y, player.z - _co.z).dot(_cd) + .4);
   const spr = w.spr * (player.aiming ? 1 : 2.2) * (hyp(player.vx, player.vz) > 2 ? 1.6 : 1) * (player.crouch ? .7 : 1);
   let mz;
   if (player.camMode === 1 && VM_W) { VM_W.updateWorldMatrix(true, false); mz = VM_W.localToWorld(_mz.copy(VM_W.userData.muzzle)); }
   else if (player.H.held) { player.H.held.updateWorldMatrix(true, false); mz = player.H.held.localToWorld(_mz.copy(player.H.held.userData.muzzle)); }
-  else mz = _mz.set(player.x, player.y + 1.4, player.z);
+  else mz = _mz.set(player.x, player.y + 1.4 + hAt(player.x, player.z), player.z);
   fireBullets(player, w, _co.x + _cd.x * t0, _co.y + _cd.y * t0, _co.z + _cd.z * t0, _cd.x, _cd.y, _cd.z, spr, mz.clone());
   player.pitch += w.dmg * .0009 + (w.cls === 2 ? .006 : .003); player.yaw += rnd(-.003, .003) * (w.auto ? 2 : 1);
   if (player.mag[w.id] <= 0 && player.ammo[w.id] > 0) setTimeout(startReload, 250);
@@ -452,6 +462,7 @@ function driveVehicle(v, dt) {
   const block = UI.blocking();
   DIN.t = block ? 0 : (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0); DIN.s = block ? 0 : (keys.KeyA ? 1 : 0) - (keys.KeyD ? 1 : 0); DIN.hb = !block && keys.Space ? 1 : 0;
   DIN.up = !block && keys.Space ? 1 : 0; DIN.dn = !block && (keys.ShiftLeft || keys.ControlLeft) ? 1 : 0; DIN.strafe = (keys.KeyE ? -1 : 0) + (keys.KeyQ ? 1 : 0);
+  const bk = !!(keys.ShiftLeft || keys.KeyB); if (bk && !player.boostKey && v.d.cls === 'car' && v.boosts > 0 && !(v.boostT > 0)) { v.boosts--; v.boostT = 3; AU.noise(1.2, .5, 900, 'bandpass', 1); AU.tone(180, 1, .15, 'sawtooth', 0, 2.5); FX.shake = .4; notify('🔥 ¡TURBO! Te quedan ' + v.boosts + '.'); } player.boostKey = bk;
   const d = v.d;
   if (d.cls === 'heli') heliPhysics(v, dt, DIN);
   else if (d.cls === 'plane') planePhysics(v, dt, DIN);
@@ -493,7 +504,7 @@ function updateCamera(dt) {
     if (v) { dist = { car: 6.2, moto: 4.2, bike: 3.6, heli: 13, plane: 0 }[v.d.cls]; if (v.d.cls === 'car') dist = Math.max(5.8, v.d.L * 1.25); if (v.d.cls === 'plane') dist = v.d.L * 1.25 + 4; height = v.d.cls === 'car' ? Math.max(1.6, v.d.H * .9) : v.d.cls === 'plane' ? v.d.H * .8 + 1 : v.d.cls === 'heli' ? 3 : 1.6; }
     else { dist = aim ? 2.1 : 3.5; height = (player.crouch ? 1.05 : 1.55) + (aim ? .12 : 0); side = aim ? .72 : .25; }
     dist *= player.zoom;
-    const px = v ? v.x : player.x, py = (v ? v.y : player.y) + height, pz = v ? v.z : player.z;
+    const px = v ? v.x : player.x, pz = v ? v.z : player.z, py = (v ? v.y : player.y) + height + hAt(px, pz);
     const co = Math.cos(player.pitch), si = Math.sin(player.pitch), fx = Math.sin(player.yaw) * co, fz = Math.cos(player.yaw) * co, rx = -Math.cos(player.yaw), rz = Math.sin(player.yaw);
     _ct.set(px + rx * side, py, pz + rz * side);
     // colisión de cámara
@@ -501,7 +512,7 @@ function updateCamera(dt) {
     const bx = -fx, by = -si, bz = -fz;
     if (G.inside) { const I = G.inside.I; for (let t = .3; t < dist; t += .2) { const x = _ct.x + bx * t, z = _ct.z + bz * t, y = _ct.y + by * t; if (Math.abs(x - I.ox) > I.W / 2 - .2 || Math.abs(z - I.oz) > I.D / 2 - .2 || y > I.H - .15 || y < .2) { dd = t - .15; break; } } }
     else { const r = bRay(_ct.x, _ct.y, _ct.z, bx, by, bz, dist + .3); if (r.t < dd + .3) dd = Math.max(.4, r.t - .3); }
-    cam.position.set(_ct.x + bx * dd, Math.max(_ct.y + by * dd, .25), _ct.z + bz * dd);
+    { const cx = _ct.x + bx * dd, cz = _ct.z + bz * dd; cam.position.set(cx, Math.max(_ct.y + by * dd, hAt(cx, cz) + .3), cz); }
     cam.lookAt(_ct.x + fx * 10, _ct.y + si * 10 - (v ? .3 : 0), _ct.z + fz * 10);
     if (aim) fov /= w.scope ? 5.5 * player.aimZoom : 1.3;
     if (v) fov += cl(Math.abs(v.spd || 0) * .2, 0, 16);

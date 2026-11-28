@@ -12,16 +12,16 @@ function lmMats() {
     stone: stdMat(0xe6dfd0, .82), granite: stdMat(0xb9b2a5, .85), white: stdMat(0xf3f0e8, .7), brick: stdMat(0xa6573b, .9), slate: stdMat(0x3d424a, .55, .25),
     gold: stdMat(0xd8a93e, .3, .95), bronze: stdMat(0x4f6650, .45, .7), dark: stdMat(0x24262a, .7), green: stdMat(0x3f7a40, .95), metal: stdMat(0xb4b8be, .3, .9),
     wood: stdMat(0x8a6240, .8), ochre: stdMat(0xd1a26e, .85), red: stdMat(0xa8452f, .85), copper: stdMat(0x5f9b86, .5, .5), sand: stdMat(0xd9bf86, .95),
-    concrete: stdMat(0xc9c6bf, .9), asph: stdMat(0x2c2e31, .95), glass, glassT, water: MAT.water, black: stdMat(0x111214, .6),
+    concrete: stdMat(0xc9c6bf, .9), dirt: stdMat(0x8a6a48, 1), lampE: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff4dd, emissiveIntensity: 1.2 }), steel: stdMat(0x50555c, .4, .8), paint: stdMat(0xb8c0b0, .85), asph: stdMat(0x2c2e31, .95), glass, glassT, water: MAT.water, black: stdMat(0x111214, .6),
     pitch: new THREE.MeshStandardMaterial({ map: canvasTex(256, 256, (g, w, h) => { for (let i = 0; i < 10; i++) { g.fillStyle = i % 2 ? '#3f8a3a' : '#468f40'; g.fillRect(0, i * h / 10, w, h / 10); } g.strokeStyle = '#eee'; g.lineWidth = 3; g.strokeRect(8, 8, w - 16, h - 16); g.beginPath(); g.moveTo(8, h / 2); g.lineTo(w - 8, h / 2); g.stroke(); g.beginPath(); g.arc(w / 2, h / 2, 30, 0, TAU); g.stroke(); }), roughness: .9 }),
   };
   return LM;
 }
 // marco local: (lx,lz) → mundo
-function FR(cx, cz, rot) { const c = Math.cos(rot), s = Math.sin(rot); return { cx, cz, rot, c, s, w: (lx, lz) => [cx + lx * c + lz * s, cz - lx * s + lz * c] }; }
-function fb(mb, key, f, lx, ly, lz, w, h, d, geo = GEO.box, ry = 0) { const p = f.w(lx, lz); mb.k(key).add(geo, null, p[0], ly, p[1], 0, f.rot + ry, 0, w, h, d); }
+function FR(cx, cz, rot, base) { const c = Math.cos(rot), s = Math.sin(rot); return { cx, cz, rot, c, s, base: base != null ? base : hAt(cx, cz), w: (lx, lz) => [cx + lx * c + lz * s, cz - lx * s + lz * c] }; }
+function fb(mb, key, f, lx, ly, lz, w, h, d, geo = GEO.box, ry = 0) { const p = f.w(lx, lz); mb.k(key).add(geo, null, p[0], ly + f.base, p[1], 0, f.rot + ry, 0, w, h, d); }
 function fcol(f, lx, lz, w, d, h, y0 = 0) { const p = f.w(lx, lz); return bAdd(p[0], p[1], w, d, f.rot, h, y0); }
-function fbld(f, lx, lz, w, d, floors, opt) { const p = f.w(lx, lz); return addBuilding(p[0], p[1], w, d, f.rot, floors, opt); }
+function fbld(f, lx, lz, w, d, floors, opt = {}) { const p = f.w(lx, lz); return addBuilding(p[0], p[1], w, d, f.rot, floors, Object.assign({ base: f.base }, opt, { base: f.base })); }
 const LMB = new MB(); // todos los monumentos en un único conjunto de mallas por material
 
 // ---------------------------------------------------------------------
@@ -38,7 +38,7 @@ const LANDMARKS = {
   ventas: [40.4323, -3.6632, 118, 118, 0], retiroMon: [40.4182, -3.6824, 70, 40, 0], cristalP: [40.4137, -3.6822, 60, 32, 0],
 };
 function reserveLandmarks() { for (const k in LANDMARKS) { const [la, lo, w, d, r] = LANDMARKS[k], [x, z] = LL(la, lo); fillRect(x, z, w + 6, d + 6, r, M_RES); } }
-function LF(k) { const [la, lo, w, d, r] = LANDMARKS[k], [x, z] = LL(la, lo); return Object.assign(FR(x, z, r), { W: w, D: d }); }
+function LF(k) { const [la, lo, w, d, r] = LANDMARKS[k], [x, z] = LL(la, lo); return Object.assign(FR(x, z, r, footBase(x, z, w, d, r) - .4), { W: w, D: d }); }
 
 // colocar un edificio junto a la calle más cercana
 function placeAlongRoad(lat, lon, w, d, opt = {}) {
@@ -84,6 +84,10 @@ const BRANDS = {
   gas: { t: 'GASOLINERA 24H', bg: '#d4161c', fg: '#ffffff', acc: '#ffb000', glow: '#ff5a2a' },
   bar: { t: 'BAR MANOLO', bg: '#6a2b12', fg: '#f6d27a', acc: '#f6d27a', glow: '#ffb24a' },
   banco: { t: 'BANCO CASTIZO', bg: '#0c3d8c', fg: '#ffffff', acc: '#ffcc00', glow: '#4d8dff' },
+  club: { t: 'CLUB NEÓN', bg: null, fg: '#ff3df0', acc: '#35e0ff', glow: '#ff3df0' },
+  casino: { t: '★ CASINO ★', bg: '#0a0a0a', fg: '#f2c94c', acc: '#c81e2e', glow: '#ffd36a' },
+  flor: { t: 'FLORISTERÍA', bg: '#f4fbf2', fg: '#2f7d3a', acc: '#e8457a', glow: '#ff8ab0' },
+  regalos: { t: 'REGALOS · SOUVENIRS', bg: '#c81e2e', fg: '#ffd400', acc: '#ffd400', glow: '#ffb000' },
   casa: { t: '', bg: '#333333', fg: '#ffffff', acc: '#333333', glow: '#ffd9a0' },
   hospital: { t: 'HOSPITAL', bg: '#ffffff', fg: '#d4161c', acc: '#d4161c', glow: '#ff5050' },
   policia: { t: 'POLICÍA', bg: '#0c2c6c', fg: '#ffffff', acc: '#ffffff', glow: '#4d8dff' },
@@ -116,7 +120,7 @@ function storefront(p, brand, width) {
   const dm = new THREE.Mesh(GEO.box, new THREE.MeshStandardMaterial({ color: 0x0e1418, roughness: .05, metalness: .7, emissive: 0xfff0c8, emissiveIntensity: .08 }));
   const [x, z] = f.w(0, fz + sgn * .05); dm.position.set(x, 1.2, z); dm.rotation.y = p.rot; dm.scale.set(1.8, 2.3, .06); scene.add(dm); WFX.neons.push(dm.material);
   // toldo
-  if (brand === 'bar' || brand === 'pelu' || brand === 'ropa') { const aw = new THREE.Mesh(GEO.box, stdMat(brand === 'bar' ? 0x7a2a10 : brand === 'pelu' ? 0x7a1f2e : 0x222222, .8)); const [ax, az] = f.w(0, fz + sgn * .7); aw.position.set(ax, 3.3, az); aw.rotation.set(sgn * -.35, p.rot, 0, 'YXZ'); aw.scale.set(width * .9, .08, 1.6); aw.castShadow = true; scene.add(aw); }
+  if (brand === 'bar' || brand === 'pelu' || brand === 'ropa' || brand === 'flor') { const aw = new THREE.Mesh(GEO.box, stdMat(brand === 'bar' ? 0x7a2a10 : brand === 'pelu' ? 0x7a1f2e : 0x222222, .8)); const [ax, az] = f.w(0, fz + sgn * .7); aw.position.set(ax, 3.3, az); aw.rotation.set(sgn * -.35, p.rot, 0, 'YXZ'); aw.scale.set(width * .9, .08, 1.6); aw.castShadow = true; scene.add(aw); }
 }
 
 // ---------------------------------------------------------------------
@@ -188,7 +192,7 @@ function monumentAt(c) {
   else { for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; WORLD.trees.push({ x: c.x + Math.cos(a) * r * .5, z: c.z + Math.sin(a) * r * .5, s: 1, k: 0 }); } }
 }
 function buildLandmarks() {
-  const L = lmMats();
+  const L = lmMats(), n0 = scene.children.length;
   // ===== PLAZA DE ESPAÑA =====
   { const f = LF('edEspana'); fbld(f, 0, 0, 70, 56, 9, { style: 2, col: 0xb8735a, fh: 3.6, shop: 1 }); fbld(f, 0, -4, 36, 26, 26, { style: 1, col: 0xd9c4ad, fh: 3.5, y0: 32, roof: 0 }); fbld(f, 0, -4, 22, 16, 3, { style: 1, col: 0xd9c4ad, y0: 123, roof: 0 }); fb(LMB, 'slate', f, 0, 134.5, -4, 14, 2.4, 10); fb(LMB, 'stone', f, 0, 136, -4, 3, 6, 3); }
   { const f = LF('torreMadrid'); fbld(f, 0, 0, 40, 22, 10, { style: 7, col: 0xe3ddd0, shop: 1 }); fbld(f, 0, 0, 26, 16, 31, { style: 7, col: 0xe8e2d5, y0: 34, roof: 0 }); fb(LMB, 'metal', f, 0, 145, 0, .4, 8, .4); }
@@ -290,6 +294,8 @@ function buildLandmarks() {
   // ===== TIENDAS, CASA, GARAJE, ETC. =====
   buildShopsAndPlaces();
   buildAirport();
+  // asentar en el relieve todo lo colocado suelto (lo combinado ya lleva la cota)
+  for (let i = n0; i < scene.children.length; i++) { const o = scene.children[i]; if (o.position.x === 0 && o.position.y === 0 && o.position.z === 0) continue; if (o.userData.abs) continue; o.position.y += hAt(o.position.x, o.position.z); }
   LMB.meshes(L, scene, true);
 }
 
@@ -306,9 +312,13 @@ const SHOP_LIST = [
   ['armeria', 'Armería El Castizo', 'armeria', 40.4128, -3.7070, 18, 16, 5], ['armeria', 'Armería Salamanca', 'armeria', 40.4325, -3.6845, 18, 16, 7], ['armeria', 'Armería Tetuán', 'armeria', 40.4590, -3.6975, 18, 16, 6],
   ['ropa', 'Moda Castiza Preciados', 'ropa', 40.4182, -3.7062, 22, 18, 6], ['ropa', 'Moda Castiza Serrano', 'ropa', 40.4265, -3.6870, 24, 18, 7],
   ['pelu', 'Peluquería Malasaña', 'pelu', 40.4232, -3.7035, 14, 16, 5], ['pelu', 'Barbería Salamanca', 'pelu', 40.4310, -3.6815, 14, 16, 6], ['pelu', 'Peluquería Embajadores', 'pelu', 40.4095, -3.7045, 14, 16, 5],
+  ['club', 'Club Neón', 'club', 40.4216, -3.6990, 24, 20, 5], ['club', 'Sala Malasaña', 'club', 40.4256, -3.7046, 22, 18, 5], ['club', 'Discoteca Castellana', 'club', 40.4472, -3.6912, 26, 20, 7],
+  ['casino', 'Casino Gran Vía', 'casino', 40.4194, -3.6998, 30, 24, 8], ['casino', 'Casino Castellana', 'casino', 40.4412, -3.6912, 30, 24, 10],
+  ['flor', 'Floristería Las Rosas', 'flor', 40.4161, -3.7082, 12, 14, 5], ['flor', 'Floristería del Retiro', 'flor', 40.4222, -3.6822, 12, 14, 6], ['flor', 'Flores de Chamberí', 'flor', 40.4342, -3.7052, 12, 14, 6], ['flor', 'Claveles de Lavapiés', 'flor', 40.4080, -3.7000, 12, 14, 5],
+  ['regalos', 'Souvenirs Plaza Mayor', 'regalos', 40.4146, -3.7060, 14, 14, 4], ['regalos', 'Regalos El Oso', 'regalos', 40.4178, -3.7026, 14, 14, 5], ['regalos', 'Adornos Castizos', 'regalos', 40.4115, -3.6995, 14, 14, 5], ['regalos', 'Bazar Gran Vía', 'regalos', 40.4201, -3.7008, 14, 14, 8],
   ['bar', 'Bar Manolo', 'bar', 40.4160, -3.7058, 16, 16, 4], ['bar', 'Bar Casa Paco', 'bar', 40.4140, -3.6985, 16, 16, 5], ['bar', 'Bar La Castellana', 'bar', 40.4350, -3.6915, 16, 16, 8],
 ];
-const BANKS = [[40.4172, -3.7012], [40.4195, -3.7000], [40.4215, -3.7070], [40.4140, -3.7050], [40.4262, -3.6890], [40.4330, -3.6880], [40.4300, -3.7140], [40.4105, -3.6950], [40.4390, -3.7000], [40.4520, -3.6912], [40.4055, -3.7060], [40.4240, -3.6780]];
+const BANKS = [[40.4172, -3.7012], [40.4195, -3.7000], [40.4215, -3.7070], [40.4140, -3.7050], [40.4262, -3.6890], [40.4330, -3.6880], [40.4300, -3.7140], [40.4105, -3.6950], [40.4390, -3.7000], [40.4520, -3.6912], [40.4055, -3.7060], [40.4240, -3.6780], [40.4122, -3.7060], [40.4183, -3.7080], [40.4235, -3.7010], [40.4270, -3.6990], [40.4200, -3.6870], [40.4290, -3.6810], [40.4350, -3.6850], [40.4420, -3.7040], [40.4470, -3.6930], [40.4560, -3.6905], [40.4080, -3.6950], [40.4250, -3.7120], [40.4330, -3.7090], [40.4400, -3.6780]];
 const GAS_LIST = [[40.4150, -3.7190], [40.4395, -3.6735], [40.4050, -3.6815], [40.4470, -3.6990]];
 function addShop(brand, name, type, p, floors) {
   const id = SHOPS.length;
@@ -400,9 +410,57 @@ function buildShopsAndPlaces() {
         PLACES.alley = { x: f.w(0, side * 10)[0], z: f.w(0, side * 10)[1], h: Math.atan2(-rx * side, -rz * side), mouth: f.w(0, -side * 12) };
         break; } } }
   // Lavapiés (Guillermo) y Castellana (Jeff)
+  buildPrison();
   PLACES.lavapies = sidewalkPt(40.4088, -3.7009);
   PLACES.jeff = sidewalkPt(40.4325, -3.6912, e => e.name === 'Paseo de la Castellana');
   PLACES.joaquin = PLACES.primark ? { x: PLACES.primark.x, z: PLACES.primark.z } : sidewalkPt(40.4203, -3.7043);
+}
+// ---------------------------------------------------------------------
+//  CÁRCEL (Misión 5)
+// ---------------------------------------------------------------------
+function buildPrison() {
+  const L = lmMats(), [cx, cz] = LL(PRISON.lat, PRISON.lon), W = PRISON.W, D = PRISON.D, H = 4;
+  fillRect(cx, cz, W + 30, D + 30, 0, M_RES);
+  const f = FR(cx, cz, 0, hAt(cx, cz) - .05);
+  const wall = (lx, lz, w, d, h, key = 'concrete', y0 = 0) => { fb(LMB, key, f, lx, y0 + h / 2, lz, w, h, d); const [x, z] = f.w(lx, lz); bAdd(x, z, w, d, 0, h, y0, null, f.base); };
+  const bars = (a, b, z, h = H, solid = true) => { for (let x = a; x <= b; x += .22) fb(LMB, 'steel', f, x, h / 2, z, .05, h, .05); fb(LMB, 'steel', f, (a + b) / 2, h - .1, z, b - a, .08, .08); fb(LMB, 'steel', f, (a + b) / 2, 1.1, z, b - a, .06, .06); if (solid) { const [x, zz] = f.w((a + b) / 2, z); bAdd(x, zz, b - a, .2, 0, h, 0, null, f.base); } };
+  // muro exterior y torres
+  wall(0, -D / 2, W, 1, 7, 'paint'); wall(0, D / 2, W, 1, 7, 'paint'); wall(-W / 2, 0, 1, D, 7, 'paint'); wall(W / 2, 0, 1, D, 7, 'paint');
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { wall(sx * W / 2, sz * D / 2, 5, 5, 12, 'granite'); fb(LMB, 'glass', f, sx * W / 2, 13, sz * D / 2, 4.6, 2, 4.6); fb(LMB, 'slate', f, sx * W / 2, 14.4, sz * D / 2, 5.6, .8, 5.6); }
+  for (let x = -W / 2; x <= W / 2; x += 3) for (const z of [-D / 2, D / 2]) fb(LMB, 'steel', f, x, 7.4, z, .06, .8, .06);
+  fb(LMB, 'dark', f, W / 2 + .1, 3, 0, .3, 6, 10);
+  const sg = signMesh({ t: 'CENTRO PENITENCIARIO', bg: '#e8e8e2', fg: '#1b2a4a', acc: '#c81e2e', glow: '#8ab4ff' }, 16, 2.4); const [sx, sz] = f.w(0, -D / 2 - .6); sg.position.set(sx, 5, sz); sg.rotation.y = PI; scene.add(sg);
+  // galería de celdas (x -40..40, z -50..-30)
+  wall(0, -50, 80, .4, H); wall(-40, -40, .4, 20, H); wall(40, -40, .4, 20, H);
+  wall(-5, -30, 70, .4, H); wall(37, -30, 6, .4, H);              // puerta al patio en x 30..34
+  wall(-33, -40, 14, .3, H); wall(9, -40, 62, .3, H);             // puerta al comedor en x -26..-22
+  wall(-10, -45, .3, 10, H);
+  fb(LMB, 'concrete', f, 0, H + .15, -40, 80.6, .3, 20.6); { const [x, z] = f.w(0, -40); bAdd(x, z, 80.6, 20.6, 0, .4, H, null, f.base); }
+  for (let x = -36; x <= 36; x += 6) fb(LMB, 'lampE', f, x, H - .04, -38, 1.6, .05, .4);
+  for (let x = -36; x <= -12; x += 8) fb(LMB, 'lampE', f, x, H - .04, -45, 1.6, .05, .4);
+  fb(LMB, 'granite', f, 0, .03, -40, 79.6, .06, 19.6);
+  for (let k = 0; k <= 6; k++) wall(-36 + k * 5, -33, .25, 6, H);
+  for (let k = 0; k < 6; k++) { const a = -36 + k * 5; bars(a + .15, a + 3.4, -36); fb(LMB, 'wood', f, a + 1.6, .3, -31.2, 2, .4, .9); fb(LMB, 'white', f, a + 1.6, .55, -31.2, 1.9, .12, .85); const [bx, bz] = f.w(a + 1.6, -31.2); bAdd(bx, bz, 2, .9, 0, .55, 0, null, f.base); if (k !== 2) bars(a + 1.8, a + 3.2, -29.75, 1.2, false); }
+  // barrotes de la ventana de TU celda (se rompen)
+  const bg = new THREE.Group(), [wx, wz] = f.w(-23.5, -29.7); bg.position.set(wx, 1.6, wz);
+  for (let x = -.7; x <= .7; x += .17) { const r = new THREE.Mesh(GEO.box, L.steel); r.position.set(x, 0, 0); r.scale.set(.05, 1.2, .05); bg.add(r); }
+  const fr = new THREE.Mesh(GEO.box, L.steel); fr.scale.set(1.5, .06, .06); fr.position.y = .6; bg.add(fr); const fr2 = fr.clone(); fr2.position.y = -.6; bg.add(fr2); scene.add(bg);
+  // comedor
+  for (const [x, z] of [[-32, -47], [-20, -47], [-32, -43], [-20, -43]]) { fb(LMB, 'steel', f, x, .75, z, 5, .08, 1.2); fb(LMB, 'steel', f, x, .4, z - .9, 5, .06, .35); fb(LMB, 'steel', f, x, .4, z + .9, 5, .06, .35); const [tx, tz] = f.w(x, z); bAdd(tx, tz, 5, 1.2, 0, .8, 0, null, f.base); }
+  wall(-38.8, -45, 1.6, 7, 1.1, 'steel'); for (let k = 0; k < 6; k++) fb(LMB, 'metal', f, -38.4, 1.18, -47.5 + k, .5, .05, .7);
+  // patio
+  fb(LMB, 'dirt', f, 0, .04, 12, W - 2, .06, D / 2 + 23);
+  fb(LMB, 'steel', f, 50, 1.6, 34, .2, 3.2, .2); fb(LMB, 'white', f, 50, 3.4, 33.6, 1.8, 1.1, .08); fb(LMB, 'red', f, 50, 3.05, 33.1, .5, .04, .5, new THREE.TorusGeometry(1, .08, 6, 16)); { const [x, z] = f.w(50, 34); bAdd(x, z, .3, .3, 0, 3.4, 0, null, f.base); }
+  // mesa de merienda (aquí se cava el túnel)
+  fb(LMB, 'wood', f, -60, .78, 20, 2.4, .08, 1); for (const s of [-1, 1]) { fb(LMB, 'wood', f, -60, .45, 20 + s * .75, 2.4, .06, .35); fb(LMB, 'wood', f, -60 + s * .9, .38, 20, .08, .76, 1.6); }
+  { const [x, z] = f.w(-60, 20); bAdd(x, z, 2.4, 1, 0, .8, 0, null, f.base); }
+  for (let k = 0; k < 4; k++) { fb(LMB, 'wood', f, -20 + k * 12, .45, 52, 2, .08, .45); }
+  const P = PLACES.prison = { f, bars: bg,
+    bed: f.w(-24.4, -32.2), cell: f.w(-23.5, -33.2), window: f.w(-23.5, -30.7), outWin: f.w(-23.5, -27.5), comedor: f.w(-26, -45), spoons: f.w(-37.4, -45),
+    patio: f.w(10, -10), table: f.w(-60, 21.4), tunnel: f.w(-84, 20), car: [...f.w(-90, 6), PI],
+    guards: [f.w(0, 20), f.w(40, 0), f.w(-40, 40), f.w(30, -38)], inmates: [f.w(10, 10), f.w(20, 30), f.w(-20, 15), f.w(30, 40), f.w(-10, 40)],
+    lightA: [...f.w(0, -38)], lightB: [...f.w(-25, -45)] };
+  P.lightA = [P.lightA[0], f.base + H - .6, P.lightA[1]]; P.lightB = [P.lightB[0], f.base + H - .6, P.lightB[1]];
 }
 function sidewalkPt(la, lo, filter) {
   const [x, z] = LL(la, lo), ne = nearestEdge(x, z, filter || (e => e.type !== 'hw' && e.type !== 'ring')); if (!ne) return { x, z, h: 0 };
@@ -419,7 +477,7 @@ function addATM(x, z, rot) {
   const ms = b.meshes(mats, g); WFX.neons.push(mats.scr);
   const a = { x: x + Math.sin(rot) * .5, z: z + Math.cos(rot) * .5, ax: x, az: z, rot, hp: 80, broken: 0, g, ms, resetT: 0 };
   ATMS.push(a); bAdd(x, z, .9, .6, rot, 1.7);
-  TARGETS.push({ kind: 'atm', atm: a, x, y: .85, z, hw: .5, hh: .85, hd: .4 });
+  TARGETS.push({ kind: 'atm', atm: a, x, y: .85 + hAt(x, z), z, hw: .5, hh: .85, hd: .4 });
   DOORS.push({ kind: 'atm', atm: a, x: a.x, z: a.z, label: 'Usar cajero' });
 }
 
@@ -477,26 +535,26 @@ const IN_BASE = { x: -40000, z: 40000 };
 const INT_LIGHTS = [];
 function initInteriorLights() { for (let i = 0; i < 2; i++) { const l = new THREE.PointLight(0xfff2dd, 0, 40, 1.6); scene.add(l); INT_LIGHTS.push(l); } }
 function buildInteriors() {
-  const types = ['super', 'armeria', 'ropa', 'pelu', 'gas', 'bar', 'house'];
+  const types = ['super', 'armeria', 'ropa', 'pelu', 'gas', 'bar', 'house', 'club', 'casino', 'flor', 'regalos'];
   types.forEach((t, i) => INTERIORS[t] = makeInterior(t, IN_BASE.x + i * 120, IN_BASE.z));
 }
 function makeInterior(type, ox, oz) {
-  const DIM = { super: [26, 18], armeria: [14, 11], ropa: [22, 15], pelu: [12, 10], gas: [13, 10], bar: [16, 11], house: [14, 11] }[type];
-  const [W, D] = DIM, H = type === 'super' ? 4.2 : 3.3, grp = new THREE.Group(); grp.position.set(ox, 0, oz); scene.add(grp);
+  const DIM = { super: [26, 18], armeria: [14, 11], ropa: [22, 15], pelu: [12, 10], gas: [13, 10], bar: [16, 11], house: [14, 11], club: [22, 18], casino: [26, 20], flor: [11, 9], regalos: [13, 10] }[type];
+  const [W, D] = DIM, H = type === 'super' ? 4.2 : type === 'club' || type === 'casino' ? 5 : 3.3, grp = new THREE.Group(); grp.position.set(ox, 0, oz); scene.add(grp);
   const I = { type, ox, oz, W, D, H, grp, boxes: [], props: {}, shelves: [] };
   const mb = new MB();
-  const wallC = { super: 0xf2f2ee, armeria: 0x4a3a2e, ropa: 0xf4f0ea, pelu: 0xe9e2d8, gas: 0xf0f0f0, bar: 0xb08a5e, house: 0xd8cbb0 }[type];
-  const floorT = canvasTex(256, 256, (g, w, h) => { const c1 = type === 'bar' ? '#6a4a30' : type === 'house' ? '#8a6a48' : type === 'armeria' ? '#3a3a3a' : '#d8d4cc', c2 = type === 'bar' || type === 'house' ? '#5a3c26' : type === 'armeria' ? '#2a2a2a' : '#c2bdb2'; const wood = type === 'house' || type === 'bar'; for (let i = 0; i < 8; i++) for (let j = 0; j < 16; j++) { g.fillStyle = wood ? (hash2(i * 7, j) > .5 ? c1 : c2) : ((i + (j >> 1)) % 2 ? c1 : c2); g.fillRect(i * 32 + (wood && j % 2 ? 16 : 0), j * 16, 32, 16); } g.strokeStyle = 'rgba(0,0,0,.25)'; for (let j = 0; j <= 16; j++) { g.beginPath(); g.moveTo(0, j * 16); g.lineTo(w, j * 16); g.stroke(); } }, [W / 4, D / 4]);
+  const wallC = { super: 0xf2f2ee, armeria: 0x4a3a2e, ropa: 0xf4f0ea, pelu: 0xe9e2d8, gas: 0xf0f0f0, bar: 0xb08a5e, house: 0xd8cbb0, club: 0x141018, casino: 0x3a1418, flor: 0xf2f6ee, regalos: 0xf4e4c8 }[type];
+  const floorT = canvasTex(256, 256, (g, w, h) => { const c1 = type === 'club' ? '#18161e' : type === 'casino' ? '#5a1820' : type === 'bar' ? '#6a4a30' : type === 'house' ? '#8a6a48' : type === 'armeria' ? '#3a3a3a' : '#d8d4cc', c2 = type === 'club' ? '#0e0c12' : type === 'casino' ? '#4a121a' : type === 'bar' || type === 'house' ? '#5a3c26' : type === 'armeria' ? '#2a2a2a' : '#c2bdb2'; const wood = type === 'house' || type === 'bar'; for (let i = 0; i < 8; i++) for (let j = 0; j < 16; j++) { g.fillStyle = wood ? (hash2(i * 7, j) > .5 ? c1 : c2) : ((i + (j >> 1)) % 2 ? c1 : c2); g.fillRect(i * 32 + (wood && j % 2 ? 16 : 0), j * 16, 32, 16); } g.strokeStyle = 'rgba(0,0,0,.25)'; for (let j = 0; j <= 16; j++) { g.beginPath(); g.moveTo(0, j * 16); g.lineTo(w, j * 16); g.stroke(); } }, [W / 4, D / 4]);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: floorT, roughness: .5, metalness: .05 })); floor.receiveShadow = true; grp.add(floor);
-  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D).rotateX(PI / 2), stdMat(0xf4f4f0, .9)); ceil.position.y = H; grp.add(ceil);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D).rotateX(PI / 2), stdMat(type === 'club' ? 0x101014 : type === 'casino' ? 0x2a1a10 : 0xf4f4f0, .9)); ceil.position.y = H; grp.add(ceil);
   const wall = stdMat(wallC, .85);
   const box = (x, y, z, w, h, d, key = 'wall', col = null) => { mb.k(key).add(GEO.box, null, x, y, z, 0, 0, 0, w, h, d); if (col !== false) I.boxes.push({ x: ox + x, z: oz + z, hw: w / 2, hd: d / 2, y0: y - h / 2, y1: y + h / 2 }); };
   box(0, H / 2, -D / 2 - .1, W, H, .2); box(-W / 2 - .1, H / 2, 0, .2, H, D); box(W / 2 + .1, H / 2, 0, .2, H, D);
   box(-W / 4 - .7, H / 2, D / 2 + .1, W / 2 - 1.4, H, .2); box(W / 4 + .7, H / 2, D / 2 + .1, W / 2 - 1.4, H, .2); box(0, H - .4, D / 2 + .1, 2.8, .8, .2, 'wall', false);
   mb.k('glass').add(GEO.box, null, 0, 1.3, D / 2 + .1, 0, 0, 0, 2.6, 2.6, .05);
   // luces de techo
-  for (let x = -W / 2 + 3; x < W / 2 - 1; x += 4) for (let z = -D / 2 + 3; z < D / 2 - 1; z += 4) mb.k('lamp').add(GEO.box, null, x, H - .03, z, 0, 0, 0, 1.6, .05, .5);
-  const mats = { wall, glass: lmMats().glassT, lamp: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff6e0, emissiveIntensity: 1.2 }), wood: stdMat(0x7a5434, .7), metal: stdMat(0xb4b8be, .35, .8), dark: stdMat(0x24262a, .6), red: stdMat(0xc81e2e, .6), green: stdMat(0x1d8a3c, .6), white: stdMat(0xf6f6f2, .5), orange: stdMat(0xf08a1c, .6), fridge: new THREE.MeshStandardMaterial({ color: 0xcfe8ff, emissive: 0xb8dcff, emissiveIntensity: .6, roughness: .1, transparent: true, opacity: .7 }), mirror: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0, metalness: 1 }), vc: VCMAT, fabric: stdMat(0x40506a, .95), skin: stdMat(0xc69276, .7) };
+  if (type !== 'club') for (let x = -W / 2 + 3; x < W / 2 - 1; x += 4) for (let z = -D / 2 + 3; z < D / 2 - 1; z += 4) mb.k('lamp').add(GEO.box, null, x, H - .03, z, 0, 0, 0, 1.6, .05, .5);
+  const mats = { wall, glass: lmMats().glassT, lamp: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff6e0, emissiveIntensity: 1.2 }), wood: stdMat(0x7a5434, .7), metal: stdMat(0xb4b8be, .35, .8), dark: stdMat(0x24262a, .6), red: stdMat(0xc81e2e, .6), green: stdMat(0x1d8a3c, .6), white: stdMat(0xf6f6f2, .5), orange: stdMat(0xf08a1c, .6), gold: stdMat(0xd8a93e, .3, .9), fridge: new THREE.MeshStandardMaterial({ color: 0xcfe8ff, emissive: 0xb8dcff, emissiveIntensity: .6, roughness: .1, transparent: true, opacity: .7 }), mirror: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0, metalness: 1 }), vc: VCMAT, fabric: stdMat(0x40506a, .95), skin: stdMat(0xc69276, .7) };
   I.exit = { x: ox, z: oz + D / 2 - 1.2 }; I.spawn = { x: ox, z: oz + D / 2 - 2, h: PI };
   const pv = new GB(); // productos (color por vértice)
   const counter = (x, z, w = 3, d = .8, rot = 0) => { box(x, .55, z, w, 1.1, d, 'wood'); I.boxes[I.boxes.length - 1].reg = 1; mb.k('dark').add(GEO.box, null, x, 1.12, z, 0, 0, 0, w + .05, .04, d + .05); I.counter = { x: ox + x, z: oz + z }; I.clerk = { x: ox + x, z: oz + z - 1, h: 0 };
@@ -544,6 +602,33 @@ function makeInterior(type, ox, oz) {
     mb.k('dark').add(GEO.box, null, W / 2 - .1, 2.2, 0, 0, 0, 0, .06, 1, 1.7);
     I.menuPt = { x: ox - 1, z: oz - D / 2 + 3.4 };
   }
+  if (type === 'club') {
+    // pista de baile con baldosas de colores, barra, cabina del DJ y altavoces
+    I.dance = []; const dm = [];
+    for (let i = -3; i <= 3; i++) for (let j = -2; j <= 2; j++) { const m = new THREE.Mesh(GEO.box, new THREE.MeshStandardMaterial({ color: 0x111111, emissive: new THREE.Color().setHSL((i * 3 + j * 5) * .07 % 1, 1, .5), emissiveIntensity: 1 })); m.position.set(i * 1.3, .03, j * 1.3 + 1); m.scale.set(1.25, .06, 1.25); grp.add(m); dm.push(m); }
+    I.danceTiles = dm;
+    box(-W / 2 + 1.2, .55, 0, 1, 1.1, 10, 'wood'); I.boxes[I.boxes.length - 1].reg = 1; I.counter = { x: ox - W / 2 + 1.2, z: oz }; I.clerk = { x: ox - W / 2 + .4, z: oz, h: PI / 2 }; I.menuPt = { x: ox - W / 2 + 2.6, z: oz };
+    I.register = { x: ox - W / 2 + 1.2, y: 1.25, z: oz + 3, hw: .3, hh: .2, hd: .25 };
+    box(0, .7, -D / 2 + 1.5, 4, 1.4, 1.4, 'dark'); for (const s of [-1, 1]) box(s * 4.5, 1.2, -D / 2 + 1, 1.4, 2.4, 1.2, 'dark');
+    for (let x = -W / 2 + 2; x < W / 2 - 1; x += 1.4) pv.add(GEO.cylL, pick([0x2a6a2a, 0x6a2a10, 0xd8d0a0, 0x1a1a1a, 0x3a6aa0]), -W / 2 + .25, 1.7 + (ri(2) ? .45 : 0), x - W / 2 + D / 2 - 2, 0, 0, 0, .05, .3, .05);
+    I.lights = new THREE.PointLight(0xff3df0, 0, 18, 1.5); I.lights.position.set(0, H - .5, 1); grp.add(I.lights);
+  }
+  if (type === 'casino') {
+    // tragaperras, mesas de ruleta y caja (atracable)
+    I.slots = [];
+    for (let k = 0; k < 8; k++) { const x = -W / 2 + 1.5 + k * 1.6, z = -D / 2 + .8; box(x, .9, z, 1.1, 1.8, .9, 'dark'); const sc = new THREE.Mesh(GEO.box, new THREE.MeshStandardMaterial({ color: 0x111111, emissive: new THREE.Color().setHSL(k * .13 % 1, .9, .5), emissiveIntensity: 1.4 })); sc.position.set(x, 1.3, z + .46); sc.scale.set(.8, .5, .02); grp.add(sc); I.slots.push(sc); }
+    for (const [x, z] of [[-5, 1], [3, 1], [-5, 6], [3, 6]]) { box(x, .45, z, 3.6, .9, 2, 'green'); mb.k('wood').add(GEO.box, null, x, .92, z, 0, 0, 0, 3.8, .05, 2.2); mb.k('gold').add(GEO.cyl, null, x - 1.1, .99, z, 0, 0, 0, .6, .08, .6); mb.k('red').add(GEO.cyl, null, x - 1.1, 1.02, z, 0, 0, 0, .45, .04, .45); }
+    counter(W / 2 - 2.5, D / 2 - 4, 3.6); I.menuPt = { x: ox, z: oz + 3.5 };
+    for (let x = -W / 2 + 2; x < W / 2; x += 4) mb.k('gold').add(GEO.box, null, x, H - .2, 0, 0, 0, 0, .1, .1, D);
+  }
+  if (type === 'flor') {
+    counter(W / 2 - 2, -D / 2 + 2.2, 2.6);
+    for (let k = 0; k < 14; k++) { const x = -W / 2 + 1 + (k % 7) * 1.25, z = k < 7 ? -D / 2 + .7 : 1.5; mb.k('dark').add(GEO.cyl, null, x, .3, z, 0, 0, 0, .3, .6, .3); const c = pick([0xe8457a, 0xffd400, 0xff6a2a, 0xf4f4f4, 0xb03aa0, 0xc81e2e]); for (let n = 0; n < 9; n++) { pv.add(GEO.cylL, 0x2f7d3a, x + rnd(-.15, .15), .9, z + rnd(-.15, .15), 0, 0, 0, .012, .6, .012); pv.add(GEO.sphL, c, x + rnd(-.2, .2), 1.25 + rnd(0, .15), z + rnd(-.2, .2), 0, 0, 0, .07, .06, .07); } }
+  }
+  if (type === 'regalos') {
+    counter(W / 2 - 2.2, D / 2 - 3, 2.6);
+    for (const z of [-D / 2 + .5, -1]) { box(-1, 1, z, W - 4, 2, .5, 'wood'); for (let lv = 0; lv < 3; lv++) for (let k = 0; k < 14; k++) { const x = -1 - (W - 4) / 2 + .3 + k * (W - 4.6) / 13, kind = (k + lv) % 4; if (kind === 0) pv.add(GEO.box, 0x111111, x, .55 + lv * .55, z + .3, 0, 0, 0, .22, .16, .08); else if (kind === 1) pv.add(GEO.cone, 0xc81e2e, x, .6 + lv * .55, z + .3, 0, 0, 0, .1, .26, .1); else if (kind === 2) pv.add(GEO.box, 0xffd400, x, .52 + lv * .55, z + .3, 0, 0, 0, .18, .12, .02); else pv.add(GEO.sphL, 0x8a5a2a, x, .55 + lv * .55, z + .3, 0, 0, 0, .09, .1, .07); } }
+  }
   if (type === 'house') {
     box(-W / 2 + 1.6, .3, -D / 2 + 1.3, 2, .6, 2.4, 'fabric'); mb.k('white').add(GEO.box, null, -W / 2 + 1.6, .62, -D / 2 + 1.3, 0, 0, 0, 1.9, .08, 2.3); mb.k('white').add(GEO.box, null, -W / 2 + 1.6, .72, -D / 2 + .4, 0, 0, 0, 1.2, .14, .4); mb.k('wood').add(GEO.box, null, -W / 2 + 1.6, .7, -D / 2 + .06, 0, 0, 0, 2, 1.4, .1);
     I.bed = { x: ox - W / 2 + 1.6, z: oz - D / 2 + 1.3, y: .7 };
@@ -562,6 +647,10 @@ function makeInterior(type, ox, oz) {
   return I;
 }
 function updateWorldFX(dt) {
+  if (G.inside) { const I = G.inside.I;
+    if (I.danceTiles) { const t = G.T; I.danceTiles.forEach((m, i) => { m.material.emissive.setHSL((t * .25 + i * .137) % 1, 1, .5); m.material.emissiveIntensity = (Math.sin(t * 8 + i) > 0 ? 1.6 : .4); }); I.lights.intensity = 2.5; I.lights.color.setHSL((t * .3) % 1, 1, .55); }
+    if (I.slots) I.slots.forEach((m, i) => m.material.emissiveIntensity = 1 + Math.sin(G.T * 6 + i * 2) * .6);
+  }
   for (const p of WFX.poles) p.rotation.y += dt * 2;
   const n = SKY.night;
   for (const m of WFX.neons) m.emissiveIntensity = m.userData.base == null ? (m.userData.base = m.emissiveIntensity) * (1 + n * 6) : m.userData.base * (1 + n * 6);

@@ -187,3 +187,4 @@ const G = {
   wanted: 0, wl: 0, lastCrime: -99, lastSeen: -99, unlocked: false, slot: 1, playTime: 0,
 };
 const keys = {};
+const GY = (x, z) => G.inside || typeof hAt !== 'function' ? 0 : hAt(x, z); // cota del terreno

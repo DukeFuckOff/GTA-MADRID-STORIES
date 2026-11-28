@@ -10,7 +10,7 @@ function spawnNPC(look, x, z, h, role = 'civ', opt = {}) {
   scene.add(H.root);
   const n = { H, x, y: 0, z, h, spd: 0, ph: rnd(0, 6), role, hp: role === 'cop' ? 120 : 100, dead: false, st: opt.st || 'idle', seated: false, veh: null, inside: opt.inside || null,
     t: rnd(2, 6), path: null, hitCD: 0, wcls: 0, wid: null, rag: null, deadT: 0, name: opt.name || null, story: opt.story || null, act: opt.act || pick(['stand', 'stand', 'talk', 'phone']), cool: rnd(.5, 1.5), hostile: false, vy: 0 };
-  H.root.position.set(x, 0, z); H.root.rotation.y = h;
+  H.root.position.set(x, hAt(x, z), z); H.root.rotation.y = h;
   if (opt.weapon) giveNPCWeapon(n, opt.weapon);
   PEDS.push(n); return n;
 }
@@ -104,19 +104,19 @@ function updateNPC(n, dt) {
     r.vx *= Math.exp(-dt * (n.y > 0 ? .5 : 4)); r.vz *= Math.exp(-dt * (n.y > 0 ? .5 : 4));
     if (bAt(n.x, n.z, .3, n.y) >= 0) { r.vx *= -.3; r.vz *= -.3; n.x += r.vx * dt * 2; n.z += r.vz * dt * 2; }
     R.rotation.x += r.sp * dt * (n.y > .1 ? 1 : .2); R.rotation.x = cl(R.rotation.x, -1.6, 1.6);
-    R.position.set(n.x, n.y + (n.dead ? .12 : 0), n.z);
+    R.position.set(n.x, n.y + (n.dead ? .12 : 0) + hAt(n.x, n.z), n.z);
     animHuman(H, { mode: 'dead' }, dt);
     if (r.t <= 0 && n.y <= 0) { n.rag = null; if (!n.dead) { R.rotation.x = 0; n.st = n.role === 'civ' ? 'flee' : n.st; n.t = 6; n.fx = player.x; n.fz = player.z; } }
     return;
   }
   if (n.dead) {
     n.deadT += dt; n.fall = Math.min(1, (n.fall || 0) + dt * 2.2);
-    const e = n.fall * n.fall; R.rotation.x = lerp(R.rotation.x, -PI / 2 * n.fallDir, .25); R.position.set(n.x, .13 * e, n.z); R.rotation.y = n.h;
+    const e = n.fall * n.fall; R.rotation.x = lerp(R.rotation.x, -PI / 2 * n.fallDir, .25); R.position.set(n.x, .13 * e + hAt(n.x, n.z), n.z); R.rotation.y = n.h;
     if (n.deadT < 1.5) animHuman(H, { mode: 'dead' }, dt);
     if (n.deadT > 40 && dpl > 40) removeNPC(n);
     return;
   }
-  let sp = 0; const s = _sp; s.mode = 'loco'; s.air = false; s.hands = false; s.talk = false; s.phone = false; s.carry = false; s.aim = false; s.wclass = n.wcls; s.punch = 0; s.swing = 0; s.fire = 0; s.pitch = 0; s.yawOff = 0; s.crouch = false; s.lookY = 0; s.reload = false; s.bags = false;
+  let sp = 0; const s = _sp; s.mode = 'loco'; s.air = false; s.hands = false; s.talk = false; s.phone = false; s.carry = false; s.aim = false; s.wclass = n.wcls; s.punch = 0; s.swing = 0; s.fire = 0; s.pitch = 0; s.yawOff = 0; s.crouch = false; s.lookY = 0; s.reload = false; s.bags = false; s.dance = false;
   if (n.role === 'cop' || n.role === 'gang' || (n.hostile && n.wid)) sp = combatAI(n, dt, s);
   else switch (n.st) {
     case 'walk': {
@@ -163,6 +163,8 @@ function updateNPC(n, dt) {
     case 'follow': { const tg = n.followT || player, d = hyp(tg.x - n.x, tg.z - n.z); turnTo(n, tg.x, tg.z, dt, 7); sp = d > 3 ? (d > 8 ? 4.5 : 1.6) : 0; if (sp) moveFree(n, sp, dt, true); break; }
     case 'clerk': { turnTo(n, player.x, player.z, dt, 3); s.hands = !!(G.inside && player.aiming && player.wcls && hyp(player.x - n.x, player.z - n.z) < 9); if (n.regRobbed) { s.mode = 'cower'; } break; }
     case 'sleep': s.mode = 'sleep'; break;
+    case 'dance': s.dance = true; n.face != null && (n.h += ad(n.h, n.face) * Math.min(1, dt * 3)); break;
+    case 'sit': s.mode = 'sit'; break;
   }
   // esquivar coches que vienen (se apartan)
   if (!n.story && n.role === 'civ' && n.st !== 'cower') for (const v of VEHS) { if (Math.abs(v.x - n.x) > 12 || Math.abs(v.z - n.z) > 12) continue; const vs = hyp(v.vx, v.vz); if (vs < 6) continue; const dx = n.x - v.x, dz = n.z - v.z, f = fw(v.h), fwd = dx * f[0] + dz * f[1], lat = dx * -f[1] + dz * f[0]; if (fwd > 0 && fwd < vs * 1.2 && Math.abs(lat) < 2) { n.x += -f[1] * Math.sign(lat || 1) * dt * 6; n.z += f[0] * Math.sign(lat || 1) * dt * 6; sp = Math.max(sp, 4); if (n.st === 'walk') n.st = 'wander'; } }
@@ -170,7 +172,7 @@ function updateNPC(n, dt) {
   if (dpl < 3 && !player.veh) { const dx = n.x - player.x, dz = n.z - player.z, d = hyp(dx, dz); if (d < .65 && d > .01) { n.x = player.x + dx / d * .65; n.z = player.z + dz / d * .65; } }
   n.spd = lerp(n.spd, sp, damp(8, dt)); n.ph += n.spd * dt * (n.spd > 3 ? 1.55 : 2.6);
   s.spd = n.spd; s.ph = n.ph;
-  R.position.set(n.x, n.y || 0, n.z); R.rotation.y = n.h; R.rotation.x = 0;
+  R.position.set(n.x, (n.y || 0) + hAt(n.x, n.z), n.z); R.rotation.y = n.h; R.rotation.x = 0;
   // LOD de animación
   if (dpl > 120) { n.lodT = (n.lodT || 0) + dt; if (n.lodT < .12) return; animHuman(H, s, n.lodT); n.lodT = 0; return; }
   animHuman(H, s, dt);
@@ -378,14 +380,14 @@ function spawnPickup(x, z, kind, val, opt = {}) {
     const b = new GB(); b.add(GEO.sph, 0x3a3a3a, 0, .25, 0, 0, 0, 0, .25, .28, .2); b.add(GEO.box, 0x222222, 0, .52, 0, 0, 0, 0, .1, .08, .05); b.add(GEO.box, 0xf2f2f2, 0, .26, .19, 0, 0, 0, .12, .12, .01);
     PK_GEO = { cash: c.build(), ammo: a.build(), health: h.build(), armor: r.build(), bag: b.build() };
   }
-  const m = new THREE.Mesh(kind === 'weapon' ? weaponGeo(val) : PK_GEO[kind] || PK_GEO.cash, kind === 'weapon' ? VCMAT_M : VCMAT); m.position.set(x, .1, z); m.castShadow = true; scene.add(m);
-  const g = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: GLOWTEX, color: kind === 'cash' ? 0x40ff70 : kind === 'health' ? 0xff4040 : 0x60a0ff, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false })); g.position.set(x, .08, z); scene.add(g);
-  const p = { x, z, kind, val, m, g, t: opt.t || 120, inside: G.inside ? G.inside.shop : null, cb: opt.cb };
+  const m = new THREE.Mesh(kind === 'weapon' ? weaponGeo(val) : PK_GEO[kind] || PK_GEO.cash, kind === 'weapon' ? VCMAT_M : VCMAT); const gy = G.inside ? 0 : hAt(x, z); m.position.set(x, .1 + gy, z); m.castShadow = true; scene.add(m);
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: GLOWTEX, color: kind === 'cash' ? 0x40ff70 : kind === 'health' ? 0xff4040 : 0x60a0ff, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false })); g.position.set(x, .12 + gy, z); scene.add(g);
+  const p = { x, z, gy, kind, val, m, g, t: opt.t || 120, inside: G.inside ? G.inside.shop : null, cb: opt.cb };
   PICKUPS.push(p); return p;
 }
 function updatePickups(dt) {
   for (let i = PICKUPS.length - 1; i >= 0; i--) {
-    const p = PICKUPS[i]; p.t -= dt; p.m.rotation.y += dt * 2.5; p.m.position.y = .15 + Math.sin(G.T * 3 + i) * .06;
+    const p = PICKUPS[i]; p.t -= dt; p.m.rotation.y += dt * 2.5; p.m.position.y = .15 + p.gy + Math.sin(G.T * 3 + i) * .06;
     const here = (p.inside || null) === (G.inside ? G.inside.shop : null);
     if (here && !player.dead && !player.veh && hyp(p.x - player.x, p.z - player.z) < 1.4) { collectPickup(p); p.t = 0; }
     if (p.t <= 0) { scene.remove(p.m); scene.remove(p.g); PICKUPS.splice(i, 1); }

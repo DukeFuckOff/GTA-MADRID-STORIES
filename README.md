@@ -17,7 +17,7 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
 
 ## Qué incluye
 
-**Mapa:** Madrid centro y alrededores a **escala real**. Las coordenadas son reales (lat/lon WGS84 pasadas a metros, con el origen en el Km 0 de la Puerta del Sol).
+**Mapa:** Madrid centro y alrededores a **escala real y con relieve**: cotas reales interpoladas, de unos 590 m en el río Manzanares a unos 730 m en las Cuatro Torres. Hay cuestas reales como la de Segovia, Bailén o la Castellana, y los coches se inclinan en las pendientes. Las coordenadas son reales (lat/lon WGS84 pasadas a metros, con el origen en el Km 0 de la Puerta del Sol).
 - Calles: Gran Vía, Alcalá, Castellana, Recoletos, Paseo del Prado, Princesa, Bailén, Serrano, Velázquez, Goya, Génova, Atocha, Toledo, Rondas, M-30…
 - Glorietas: Cibeles, Neptuno, Puerta de Alcalá, Colón, Atocha, Plaza de Castilla…
 - Barrios con su red de calles: Malasaña, Chueca, Lavapiés, Salamanca, Chamberí, Argüelles, Tetuán, Chamartín…
@@ -39,18 +39,23 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
 - Con 4 estrellas cortan las calles con vallas y pinchos.
 - Con 5 estrellas sale el helicóptero, con foco y francotirador.
 
-**Tiendas:** Mercadona, Dia, Carrefour Express, armerías, gasolineras, ropa (Primark y Moda Castiza), peluquerías y bares.
+**Tiendas:** Mercadona, Dia, Carrefour Express, armerías, gasolineras, ropa (Primark y Moda Castiza), peluquerías, bares, discotecas (pista de baile), casinos (ruleta y tragaperras), floristerías y tiendas de regalos.
+- Por la calle hay bancos para sentarse (tecla E) y bolardos en los cruces.
 - En la ropa y en las peluquerías puedes cambiar el aspecto de Francisco.
 - Para **atracar** una tienda, dispara al mostrador o a la caja registradora.
 - Los **cajeros** permiten sacar e ingresar dinero, y también se pueden reventar.
 
-**Modo Historia:** 6 misiones con diálogos y una cinemática.
-1. El paquete de Joaquín
-2. Mercancía caliente
-3. El golpe del Mercadona (cinemática y persecución). Al completarla se desbloquean todo el mapa y las tiendas.
-4. Noche de bolsas
-5. Ajuste de cuentas
-6. Vuelo a la Torre Picasso
+**Modo Historia:** 10 misiones con diálogos y cinemáticas, cada una con su nivel de dificultad (★ a ★★★). La partida tiene tres niveles de dificultad: Fácil, Normal y Difícil.
+1. El paquete de Joaquín ★
+2. Mercancía caliente ★
+3. El golpe del Mercadona ★★: camión pesado y rápido con 5 turbos (Shift). Al completarla se desbloquean todo el mapa y las tiendas.
+4. Noche de bolsas ★
+5. Fuga de Carabanchel ★★: despiertas en una celda, robas cucharas, rompes los barrotes y cavas un túnel.
+6. Ajuste de cuentas ★★
+7. Vuelo a la Torre Picasso ★★★
+8. Noche en el Club Neón ★★
+9. El golpe al casino ★★★
+10. Adiós, Madrid ★★★ (final en jet sobre las Cuatro Torres)
 
 **Sandbox:** todo desbloqueado desde el principio, dinero, armas y un generador de vehículos.
 

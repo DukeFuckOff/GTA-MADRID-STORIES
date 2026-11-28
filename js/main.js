@@ -50,8 +50,9 @@ function startGame(data, slot, mode) {
   Object.assign(player, { hp: 100, armor: 0, cash: 0, bank: 0, exp: 0, level: 1, owned: { fists: 1 }, ammo: {}, mag: {}, wid: 'fists', wcls: 0, dead: false, veh: null, enter: null, carry: null, bags: false, stats: { kills: 0, robberies: 0, driven: 0 }, pitch: -.1, camMode: 3, zoom: 1 });
   let look = DEFAULT_LOOK;
   if (data) {
-    G.mode = data.mode; G.unlocked = data.mode === 'sandbox' || !!data.unlocked; G.hour = data.hour || 10; G.playTime = data.playTime || 0;
+    G.mode = data.mode; G.diff = data.diff == null ? 1 : data.diff; G.unlocked = data.mode === 'sandbox' || !!data.unlocked; G.hour = data.hour || 10; G.playTime = data.playTime || 0;
     STORY.next = data.story.next; STORY.done = data.story.done.slice();
+    if (!data.v || data.v < 3) { const m = { 5: 6, 6: 7, 99: 8 }; STORY.next = m[STORY.next] || STORY.next; STORY.done = STORY.done.map(i => i >= 5 ? i + 1 : i); }
     const p = data.p; Object.assign(player, { x: p.x, z: p.z, h: p.h || 0, cash: p.cash | 0, bank: p.bank | 0, exp: p.exp | 0, level: p.level || 1, hp: p.hp || 100, armor: p.armor || 0, owned: Object.assign({ fists: 1 }, p.owned), ammo: Object.assign({}, p.ammo), mag: Object.assign({}, p.mag), stats: Object.assign({ kills: 0, robberies: 0, driven: 0 }, p.stats) });
     look = Object.assign({}, DEFAULT_LOOK, p.look);
     initPlayer(look); selectWeapon(p.owned && p.owned[p.wid] ? p.wid : 'fists');
@@ -89,7 +90,7 @@ function menuCamera(dt) {
   const x = lerp(pts[i][0], pts[j][0], f), z = lerp(pts[i][1], pts[j][1], f);
   player.x = x; player.z = z;
   const a = menuCamT * 1.3;
-  cam.position.set(x + Math.cos(a) * 110, 70 + Math.sin(menuCamT * 2) * 15, z + Math.sin(a) * 110); cam.lookAt(x, 12, z); cam.fov = 55; cam.updateProjectionMatrix();
+  const hg0 = hAt(x, z); cam.position.set(x + Math.cos(a) * 110, 70 + hg0 + Math.sin(menuCamT * 2) * 15, z + Math.sin(a) * 110); cam.lookAt(x, 12 + hg0, z); cam.fov = 55; cam.updateProjectionMatrix();
 }
 function simulateWorld(dt, playing) {
   if (playing) updatePlayer(dt);

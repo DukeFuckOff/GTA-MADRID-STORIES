@@ -373,13 +373,15 @@ const GEARS = [0, 9, 17, 27, 39, 54, 75, 999];
 function carPhysics(v, dt, inp) {
   const d = v.d, f = fw(v.h), rx = -f[1], rz = f[0];
   let vf = v.vx * f[0] + v.vz * f[1], vl = v.vx * rx + v.vz * rz;
-  const flat = v.flat ? .55 : 1, vmax = d.vmax * flat * (v.hp < v.maxHp * .2 ? .7 : 1);
+  const bst = v.boostT > 0; if (bst) { v.boostT -= dt; if (Math.random() < dt * 30) { const f0 = fw(v.h); FX.fire(v.x - f0[0] * d.L * .5, v.y + .8 + GY(v.x, v.z), v.z - f0[1] * d.L * .5, .7); } }
+  const flat = v.flat ? .55 : 1, vmax = d.vmax * flat * (v.hp < v.maxHp * .2 ? .7 : 1) * (bst ? 1.55 : 1);
   let acc = 0, brake = 0;
   const on = v.eng && v.hp > 0;
   if (inp.t > 0) { if (vf < -.5) brake = d.brk; else if (on) acc = d.pow * inp.t * (1 - Math.pow(cl(vf / vmax, 0, 1), 2)) * (v.gearT > 0 ? .3 : 1); }
   else if (inp.t < 0) { if (vf > .5) brake = d.brk; else if (on) acc = -d.pow * .55 * (-inp.t) * (vf < -9 ? 0 : 1); }
   if (d.cls === 'bike') { acc = inp.t > 0 ? d.pow * inp.t * (1 - cl(vf / vmax, 0, 1)) : inp.t < 0 && vf < .3 ? -1 : 0; }
-  vf += acc * dt;
+  vf += acc * dt; if (bst && inp.t >= 0 && v.eng) vf += 14 * dt;
+  if (v.onGround !== false) vf -= 9.8 * slopeAt(v.x, v.z, f[0], f[1], 2) * dt * (inp.hb && Math.abs(vf) < 1 ? 0 : 1); // pendiente
   if (brake) vf = Math.sign(vf) * Math.max(0, Math.abs(vf) - brake * dt);
   // resistencias
   vf -= vf * (.018 + Math.abs(vf) * .0012) * dt * 10 * (on || d.cls === 'bike' ? 1 : 1.5) * .1;
@@ -426,7 +428,7 @@ function integrateVehicle(v, dt) {
   if (hit) {
     const L = hyp(nnx, nnz) || 1; nnx /= L; nnz /= L;
     const vn = v.vx * nnx + v.vz * nnz;
-    if (vn < 0) { v.vx -= 1.3 * vn * nnx; v.vz -= 1.3 * vn * nnz; v.vx *= .8; v.vz *= .8; if (-vn > 4) { vehDamage(v, -vn * 5); AU.crash(-vn * (v.driver === player ? 1 : .3)); if (v.driver === player) FX.shake = Math.min(1, -vn / 20); FX.sparks(nx - nnx * d.W / 2, .6, nz - nnz * d.W / 2, nnx, .3, nnz, 8); if (d.cls !== 'car' && -vn > 9 && v.driver) bailOut(v, -vn); } }
+    if (vn < 0) { v.vx -= 1.3 * vn * nnx; v.vz -= 1.3 * vn * nnz; v.vx *= .8; v.vz *= .8; if (-vn > 4) { vehDamage(v, -vn * 5); AU.crash(-vn * (v.driver === player ? 1 : .3)); if (v.driver === player) FX.shake = Math.min(1, -vn / 20); FX.sparks(nx - nnx * d.W / 2, .6 + GY(nx, nz), nz - nnz * d.W / 2, nnx, .3, nnz, 8); if (d.cls !== 'car' && -vn > 9 && v.driver) bailOut(v, -vn); } }
     v.w *= .6;
   }
   if (G.inside == null && v.driver === player && G.mode === 'story' && !G.unlocked) { const Z = CENTER_ZONE; if (nx < Z.x0 || nx > Z.x1 || nz < Z.z0 || nz > Z.z1) { nx = cl(nx, Z.x0, Z.x1); nz = cl(nz, Z.z0, Z.z1); v.vx *= -.3; v.vz *= -.3; lockedMsg(); } }
@@ -444,13 +446,13 @@ function vehicleContacts(dt) {
       for (let p = 0; p < na; p++) { const oa = (p / (na - 1) - .5) * (a.d.L - a.d.W), ax = a.x + fa[0] * oa, az = a.z + fa[1] * oa;
         for (let q = 0; q < nb; q++) { const ob = (q / (nb - 1) - .5) * (b.d.L - b.d.W), bx = b.x + fb[0] * ob, bz = b.z + fb[1] * ob, dx = bx - ax, dz = bz - az, dd = hyp(dx, dz), pen = ra + rb - dd; if (pen > 0 && (!best || pen > best.pen)) best = { pen, nx: dx / (dd || 1), nz: dz / (dd || 1) }; } }
       if (!best) continue;
-      const ma = a.parked || (a.ai && !a.knock && !a.driver) ? a.d.mass * 1.5 || 1000 : a.d.mass || 1000, mbm = b.parked || (b.ai && !b.knock && !b.driver) ? b.d.mass * 1.5 || 1000 : b.d.mass || 1000, tot = ma + mbm;
+      const ma = a.heavy ? 1e6 : a.parked || (a.ai && !a.knock && !a.driver) ? a.d.mass * 1.5 || 1000 : a.d.mass || 1000, mbm = b.heavy ? 1e6 : b.parked || (b.ai && !b.knock && !b.driver) ? b.d.mass * 1.5 || 1000 : b.d.mass || 1000, tot = ma + mbm;
       a.x -= best.nx * best.pen * mbm / tot; a.z -= best.nz * best.pen * mbm / tot; b.x += best.nx * best.pen * ma / tot; b.z += best.nz * best.pen * ma / tot;
       const rv = (b.vx - a.vx) * best.nx + (b.vz - a.vz) * best.nz;
       if (rv < 0) {
         const J = -(1 + .25) * rv / (1 / ma + 1 / mbm);
         a.vx -= J / ma * best.nx; a.vz -= J / ma * best.nz; b.vx += J / mbm * best.nx; b.vz += J / mbm * best.nz;
-        if (-rv > 3) { const dm = -rv * 4; vehDamage(a, dm * mbm / tot); vehDamage(b, dm * ma / tot); AU.crash(-rv * ((a.driver === player || b.driver === player) ? 1 : .25)); if (a.driver === player || b.driver === player) { FX.shake = Math.min(1, -rv / 15); const o = a.driver === player ? b : a; if (o.police) crime(.6); else if (o.ai && -rv > 6) crime(.15); } FX.sparks((a.x + b.x) / 2, .6, (a.z + b.z) / 2, 0, .5, 0, 6);
+        if (-rv > 3) { const dm = -rv * 4; vehDamage(a, dm * mbm / tot * (a.heavy ? .05 : 1)); vehDamage(b, dm * ma / tot * (b.heavy ? .05 : 1)); AU.crash(-rv * ((a.driver === player || b.driver === player) ? 1 : .25)); if (a.driver === player || b.driver === player) { FX.shake = Math.min(1, -rv / 15); const o = a.driver === player ? b : a; if (o.police) crime(.6); else if (o.ai && -rv > 6) crime(.15); } FX.sparks((a.x + b.x) / 2, .6 + GY(a.x, a.z), (a.z + b.z) / 2, 0, .5, 0, 6);
           for (const v of [a, b]) if (v.ai && !v.driver) { v.knock = 2.5; } }
         for (const v of [a, b]) if (v.d.cls !== 'car' && -rv > 8 && v.driver) bailOut(v, -rv);
       }
@@ -466,7 +468,7 @@ function vehicleContacts(dt) {
     for (const n of PEDS) if (!n.dead && !n.seated && !n.inside && n.hitCD <= 0 && runOver(n)) {
       n.hitCD = .8; const dm = sp * sp * .35;
       hurtNPC(n, dm, a.driver || null, a.vx / sp, a.vz / sp, false, false, 0, { vx: a.vx * 1.1, vz: a.vz * 1.1, vy: sp * .3 });
-      a.vx *= .92; a.vz *= .92; AU.punch(); FX.blood(n.x, 1, n.z, 10, a.vx / sp, a.vz / sp);
+      a.vx *= .92; a.vz *= .92; AU.punch(); FX.blood(n.x, 1 + GY(n.x, n.z), n.z, 10, a.vx / sp, a.vz / sp);
       if (a.driver === player) crime(n.role === 'cop' ? 1.2 : .5);
     }
     if (!player.veh && !player.dead && player.hitCD <= 0 && !G.inside && runOver(player)) { player.hitCD = 1; hurtPlayer(sp * sp * .15 + 5, a.driver, false, { vx: a.vx, vz: a.vz, vy: sp * .25 }); a.vx *= .9; a.vz *= .9; }
@@ -495,7 +497,7 @@ function heliPhysics(v, dt, inp) {
   const top = bTop(nx, nz), rh = roundHit(nx, nz, 3);
   if (ny < top && top > 0) {
     if (v.y >= top - 1.2 && v.vy > -7 && hyp(v.vx, v.vz) < 12) { ny = top; v.vy = Math.max(0, v.vy); v.vx *= .9; v.vz *= .9; }
-    else { vehDamage(v, 50 + hyp(v.vx, v.vz) * 8); v.vx *= -.4; v.vz *= -.4; AU.crash(20); FX.sparks(v.x, v.y + 2, v.z); ny = v.y; return; }
+    else { vehDamage(v, 50 + hyp(v.vx, v.vz) * 8); v.vx *= -.4; v.vz *= -.4; AU.crash(20); FX.sparks(v.x, v.y + 2 + GY(v.x, v.z), v.z); ny = v.y; return; }
   }
   v.groundY = top;
   if (ny <= 0) { if (v.vy < -8) vehDamage(v, -v.vy * 25); ny = 0; v.vy = Math.max(0, v.vy); }
@@ -539,14 +541,18 @@ function planePhysics(v, dt, inp) {
 const _sw = new THREE.Vector3();
 function vehVisual(v, dt) {
   const m = v.mesh, P = v.P, d = v.d;
-  m.position.set(v.x, v.y, v.z); m.rotation.y = v.h;
+  const gyv = GY(v.x, v.z); m.position.set(v.x, v.y + gyv, v.z); m.rotation.y = v.h;
+  if (!d.air || v.y < .3) { const f = fw(v.h), L = Math.max(1.2, d.L * .45), W2 = Math.max(.5, (d.W || 1) * .45);
+    const tp = -Math.atan((hAt(v.x + f[0] * L, v.z + f[1] * L) - hAt(v.x - f[0] * L, v.z - f[1] * L)) / (2 * L)), tr = Math.atan((hAt(v.x + f[1] * W2, v.z - f[0] * W2) - hAt(v.x - f[1] * W2, v.z + f[0] * W2)) / (2 * W2));
+    v.tp = lerp(v.tp || 0, tp, damp(10, dt)); v.tr = lerp(v.tr || 0, d.cls === 'car' ? tr : 0, damp(10, dt));
+    if (d.cls !== 'heli' && d.cls !== 'plane') { m.rotation.x = v.tp; m.rotation.z = v.tr; } }
   if (d.cls === 'heli') {
-    m.rotation.x = v.pitchA; m.rotation.z = v.bank;
+    m.rotation.x = v.pitchA + (v.y < .3 ? v.tp : 0); m.rotation.z = v.bank;
     P.rotor.rotation.y += v.rot * 32 * dt; P.rotor2.rotation.x += v.rot * 45 * dt; P.blur.material.opacity = v.rot * .25;
     if (P.spot) P.spot.intensity = v.siren ? 4 : 0;
     return;
   }
-  if (d.cls === 'plane') { m.rotation.x = -v.pitchA; m.rotation.z = v.bank; if (P.prop) P.prop.rotation.z += v.rot * 60 * dt; return; }
+  if (d.cls === 'plane') { m.rotation.x = -v.pitchA + (v.y < .3 ? v.tp : 0); m.rotation.z = v.bank; if (P.prop) P.prop.rotation.z += v.rot * 60 * dt; return; }
   const spd = v.spd || 0;
   for (const w of P.wheels) { w.spin.rotation.x += spd * dt / d.wr; if (w.front) w.g.rotation.y = v.steer; }
   if (P.fork) P.fork.rotation.y = v.steer * 1.2;
@@ -571,14 +577,14 @@ function vehVisual(v, dt) {
   v.win += (v.winT - v.win) * damp(3, dt);
   for (const dr of P.doors) { dr.win.position.y = dr.wy - v.win * dr.wh * .95; dr.win.visible = v.win < .97; dr.pv.rotation.y += (-dr.s * dr.open * 1.1 - dr.pv.rotation.y) * damp(9, dt); }
   // humo / fuego por daños
-  if (v.hp < v.maxHp * .3 && v.hp > 0 && Math.random() < dt * 8) { const f = fw(v.h); FX.smoke(v.x + f[0] * d.L * .4, v.y + 1, v.z + f[1] * d.L * .4, v.hp < v.maxHp * .15 ? .12 : .5, .8); }
+  if (v.hp < v.maxHp * .3 && v.hp > 0 && Math.random() < dt * 8) { const f = fw(v.h); FX.smoke(v.x + f[0] * d.L * .4, v.y + 1 + GY(v.x, v.z), v.z + f[1] * d.L * .4, v.hp < v.maxHp * .15 ? .12 : .5, .8); }
   if (v.slip > 6 && Math.random() < dt * 20 && d.cls === 'car') { const f = fw(v.h); FX.tire(v.x - f[0] * d.L * .4, v.z - f[1] * d.L * .4); }
 }
 function updateVehicles(dt) {
   for (let i = VEHS.length - 1; i >= 0; i--) {
     const v = VEHS[i];
-    if (v.fire > 0) { v.fire -= dt; FX.fire(v.x, v.y + 1, v.z, 1.2); if (Math.random() < .3) FX.smoke(v.x, v.y + 2, v.z, .1, 1.4); if (v.fire <= 0) vehExplode(v); }
-    if (v.dead) { v.burnT -= dt; if (v.burnT > 0 && Math.random() < dt * 6) FX.smoke(v.x, v.y + 1.2, v.z, .1, 1.2); v.vx *= Math.exp(-dt * 3); v.vz *= Math.exp(-dt * 3); integrateVehicle(v, dt); vehVisual(v, dt); continue; }
+    if (v.fire > 0) { v.fire -= dt; FX.fire(v.x, v.y + 1 + GY(v.x, v.z), v.z, 1.2); if (Math.random() < .3) FX.smoke(v.x, v.y + 2 + GY(v.x, v.z), v.z, .1, 1.4); if (v.fire <= 0) vehExplode(v); }
+    if (v.dead) { v.burnT -= dt; if (v.burnT > 0 && Math.random() < dt * 6) FX.smoke(v.x, v.y + 1.2 + GY(v.x, v.z), v.z, .1, 1.2); v.vx *= Math.exp(-dt * 3); v.vz *= Math.exp(-dt * 3); integrateVehicle(v, dt); vehVisual(v, dt); continue; }
     if (v.driver === player) { /* player.js */ }
     else if (v.ai || v.copUnit) { /* traffic.js / police.js */ }
     else if (v.d.cls === 'heli') { if (!v.policeAI) { heliPhysics(v, dt, { t: 0, s: 0, up: 0, dn: 0, strafe: 0 }); } }

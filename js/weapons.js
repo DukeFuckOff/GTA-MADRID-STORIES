@@ -63,7 +63,7 @@ class Particles {
   }
   emit(x, y, z, vx, vy, vz, life, s0, s1, r, g, b, a = 1, grav = 0, drag = 0) {
     const p = this.P[this.i]; this.i = (this.i + 1) % this.n;
-    Object.assign(p, { x, y, z, vx, vy, vz, l: life, L: life, s0, s1, r, g, b, a, grav, drag });
+    Object.assign(p, { x, y, z, vx, vy, vz, l: life, L: life, s0, s1, r, g, b, a, grav, drag, gy: grav > 0 ? GY(x, z) : 0 });
   }
   update(dt) {
     this.mat.uniforms.sc.value = innerHeight * .5 * (cam.projectionMatrix.elements[5]);
@@ -72,7 +72,7 @@ class Particles {
       if (p.l <= 0) { this.siz[i] = 0; this.col[k4 + 3] = 0; continue; }
       p.l -= dt; const f = 1 - p.l / p.L;
       p.vy -= p.grav * dt; const dr = Math.exp(-p.drag * dt); p.vx *= dr; p.vy *= dr; p.vz *= dr;
-      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.y < .02 && p.grav > 0) { p.y = .02; p.vy *= -.3; p.vx *= .6; p.vz *= .6; }
+      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.grav > 0 && p.y < p.gy + .02) { p.y = p.gy + .02; p.vy *= -.3; p.vx *= .6; p.vz *= .6; }
       this.pos[k3] = p.x; this.pos[k3 + 1] = p.y; this.pos[k3 + 2] = p.z;
       this.siz[i] = lerp(p.s0, p.s1, f); this.col[k4] = p.r; this.col[k4 + 1] = p.g; this.col[k4 + 2] = p.b; this.col[k4 + 3] = p.a * (1 - f * f);
     }
@@ -101,12 +101,12 @@ const FX = {
   decal(x, y, z, nx, ny, nz) { const m = this.decals[this.di = (this.di + 1) % this.decals.length]; m.position.set(x + nx * .02, y + ny * .02, z + nz * .02); m.lookAt(x + nx, y + ny, z + nz); const s = rnd(.08, .14); m.scale.set(s, s, 1); m.visible = true; },
   flash(p, big) { const F = this.flashes[this.fi = (this.fi + 1) % this.flashes.length]; F.s.position.copy(p); F.s.scale.setScalar(big ? 1.1 : .6); F.s.material.rotation = rnd(0, TAU); F.s.visible = true; F.t = .05; const l = this.lights[this.fi % 2]; l.position.copy(p); l.intensity = big ? 4 : 2.5; },
   blood(x, y, z, n = 10, dx = 0, dz = 0) { for (let i = 0; i < n; i++) PFX.emit(x, y, z, dx * 2 + rnd(-1.5, 1.5), rnd(0, 2.5), dz * 2 + rnd(-1.5, 1.5), rnd(.4, .8), .06, .12, .45, 0, 0, .95, 9.8, 1); },
-  pool(x, z) { const P = this.pools[this.pi = (this.pi + 1) % this.pools.length]; P.m.position.set(x, .06, z); P.m.scale.setScalar(.1); P.m.visible = true; P.t = 0; P.s = rnd(1.4, 2.2); },
+  pool(x, z) { const P = this.pools[this.pi = (this.pi + 1) % this.pools.length]; P.m.position.set(x, .08 + (G.inside ? 0 : hAt(x, z)), z); P.m.scale.setScalar(.1); P.m.visible = true; P.t = 0; P.s = rnd(1.4, 2.2); },
   sparks(x, y, z, nx = 0, ny = 1, nz = 0, n = 6) { for (let i = 0; i < n; i++) PFXA.emit(x, y, z, nx * 3 + rnd(-2, 2), ny * 3 + rnd(-1, 3), nz * 3 + rnd(-2, 2), rnd(.15, .35), .08, .02, 1, .8, .4, 1, 9.8, 1); PFX.emit(x, y, z, nx, ny + .5, nz, .6, .15, .5, .5, .48, .45, .5, -.2, 2); },
   dust(x, y, z, n = 4) { for (let i = 0; i < n; i++) PFX.emit(x, y, z, rnd(-1, 1), rnd(.3, 1.2), rnd(-1, 1), rnd(.5, 1), .25, .9, .6, .56, .5, .4, 0, 1.5); },
   smoke(x, y, z, dark = .3, s = 1) { PFX.emit(x + rnd(-.3, .3), y, z + rnd(-.3, .3), rnd(-.3, .3), rnd(1, 2), rnd(-.3, .3), rnd(1.5, 2.6), .6 * s, 2.6 * s, dark, dark, dark, .55, -.3, .6); },
   fire(x, y, z, s = 1) { PFXA.emit(x + rnd(-.4, .4) * s, y, z + rnd(-.4, .4) * s, rnd(-.3, .3), rnd(1.5, 3), rnd(-.3, .3), rnd(.3, .6), .8 * s, .2 * s, 1, rnd(.35, .6), .1, .9, -1, 1); },
-  tire(x, z) { PFX.emit(x, .2, z, rnd(-.5, .5), rnd(.5, 1), rnd(-.5, .5), rnd(.8, 1.4), .4, 1.8, .82, .82, .82, .35, -.1, 1); },
+  tire(x, z) { PFX.emit(x, .2 + GY(x, z), z, rnd(-.5, .5), rnd(.5, 1), rnd(-.5, .5), rnd(.8, 1.4), .4, 1.8, .82, .82, .82, .35, -.1, 1); },
   splash(x, z) { for (let i = 0; i < 12; i++) PFX.emit(x, .2, z, rnd(-2, 2), rnd(2, 5), rnd(-2, 2), .8, .2, .1, .8, .9, 1, .8, 9.8, .5); },
   update(dt) {
     PFX.update(dt); PFXA.update(dt);
@@ -125,7 +125,7 @@ const HIT = { t: 0, x: 0, y: 0, z: 0, nx: 0, ny: 1, nz: 0, kind: null, obj: null
 function rayHuman(ent, ox, oy, oz, dx, dy, dz, maxT) {
   if (ent.dead || !ent.H) return Infinity;
   const hs = ent.H.hs || 1;
-  let cx = ent.x, cz = ent.z, by = ent.y || 0;
+  let cx = ent.x, cz = ent.z, by = (ent.y || 0) + (ent.inside ? 0 : GY(cx, cz));
   if (ent.seated) { const hp = ent.H.b.head.getWorldPosition(_iv[7]); return raySphere(ox, oy, oz, dx, dy, dz, hp.x, hp.y + .1, hp.z, .22, maxT, 1); }
   const hd = raySphere(ox, oy, oz, dx, dy, dz, cx, by + 1.62 * hs, cz, .13, maxT, 1);
   // cilindro vertical
@@ -153,7 +153,11 @@ function rayOBB(ox, oy, oz, dx, dy, dz, cx, cy, cz, hw, hh, hd, h, maxT) {
 function castRay(ox, oy, oz, dx, dy, dz, maxT, ignore) {
   HIT.t = maxT; HIT.kind = null; HIT.obj = null; let head = false;
   // suelo
-  if (dy < 0) { const t = -oy / dy; if (t < HIT.t) { HIT.t = t; HIT.kind = 'ground'; HIT.nx = 0; HIT.ny = 1; HIT.nz = 0; } }
+  if (G.inside) { if (dy < 0) { const t = -oy / dy; if (t < HIT.t) { HIT.t = t; HIT.kind = 'ground'; HIT.nx = 0; HIT.ny = 1; HIT.nz = 0; } } }
+  else { // suelo con relieve: avance por pasos y refinado
+    const lim = Math.min(HIT.t, 400); let prev = 0;
+    for (let t = 2; t <= lim + 2; t += 3) { const tt = Math.min(t, lim), y = oy + dy * tt; if (y < hAt(ox + dx * tt, oz + dz * tt)) { let a = prev, b = tt; for (let k = 0; k < 6; k++) { const m = (a + b) / 2; if (oy + dy * m < hAt(ox + dx * m, oz + dz * m)) b = m; else a = m; } if (b < HIT.t) { HIT.t = b; HIT.kind = 'ground'; HIT.nx = 0; HIT.ny = 1; HIT.nz = 0; } break; } prev = tt; if (tt >= lim) break; }
+  }
   if (G.inside) {
     const I = G.inside.I;
     for (const b of I.boxes) { const t = rayOBB(ox, oy, oz, dx, dy, dz, b.x, (b.y0 + b.y1) / 2, b.z, b.hw, (b.y1 - b.y0) / 2, b.hd, 0, HIT.t); if (t < HIT.t) { HIT.t = t; HIT.kind = b.reg && G.inside.shop && !G.inside.shop.regBroken && !G.inside.shop.house ? 'register' : 'wall'; HIT.obj = G.inside.shop; HIT.nx = -dx; HIT.ny = 0; HIT.nz = -dz; } }
@@ -167,12 +171,12 @@ function castRay(ox, oy, oz, dx, dy, dz, maxT, ignore) {
       if (v === ignore || (ignore && ignore.veh === v)) continue;
       if (Math.abs(v.x - ox) > HIT.t + 20 || Math.abs(v.z - oz) > HIT.t + 20) continue;
       const D = v.d; let t;
-      if (D.cls === 'heli' || D.cls === 'plane') t = raySphere(ox, oy, oz, dx, dy, dz, v.x, v.y + 1.5, v.z, D.cls === 'heli' ? 3 : D.L * .3, HIT.t);
-      else t = rayOBB(ox, oy, oz, dx, dy, dz, v.x, v.y + D.H / 2, v.z, D.W / 2, D.H / 2, D.L / 2, v.h, HIT.t);
+      if (D.cls === 'heli' || D.cls === 'plane') t = raySphere(ox, oy, oz, dx, dy, dz, v.x, v.y + 1.5 + GY(v.x, v.z), v.z, D.cls === 'heli' ? 3 : D.L * .3, HIT.t);
+      else t = rayOBB(ox, oy, oz, dx, dy, dz, v.x, v.y + D.H / 2 + GY(v.x, v.z), v.z, D.W / 2, D.H / 2, D.L / 2, v.h, HIT.t);
       if (t < HIT.t) {
         // ¿conductor visible por la ventanilla?
         let hitDrv = false;
-        if (v.driver && v.driver !== ignore && v.driver.H && D.cls !== 'heli' && D.cls !== 'plane') { const t2 = rayHuman(v.driver, ox, oy, oz, dx, dy, dz, t + D.W); if (t2 < Infinity) { HIT.t = t2; HIT.kind = 'human'; HIT.obj = v.driver; hitDrv = true; head = true; } }
+        if (v.driver && v.driver !== ignore && v.driver !== player && v.driver.H && D.cls !== 'heli' && D.cls !== 'plane') { const t2 = rayHuman(v.driver, ox, oy, oz, dx, dy, dz, t + D.W); if (t2 < Infinity) { HIT.t = t2; HIT.kind = 'human'; HIT.obj = v.driver; hitDrv = true; head = true; } }
         if (!hitDrv) { HIT.t = t; HIT.kind = 'veh'; HIT.obj = v; HIT.nx = -dx; HIT.ny = 0; HIT.nz = -dz; }
       }
     }
@@ -184,7 +188,7 @@ function castRay(ox, oy, oz, dx, dy, dz, maxT, ignore) {
   return HIT;
 }
 // línea de visión libre (edificios)
-function los(ax, ay, az, bx, by, bz) { const dx = bx - ax, dy = by - ay, dz = bz - az, L = Math.hypot(dx, dy, dz); if (L < 1) return true; const r = bRay(ax, ay, az, dx / L, dy / L, dz / L, L); return r.t >= L; }
+function los(ax, ay, az, bx, by, bz) { ay += GY(ax, az); by += GY(bx, bz); const dx = bx - ax, dy = by - ay, dz = bz - az, L = Math.hypot(dx, dy, dz); if (L < 1) return true; const r = bRay(ax, ay, az, dx / L, dy / L, dz / L, L); return r.t >= L; }
 
 // ---------------------------------------------------------------------
 //  DISPARO
@@ -203,7 +207,7 @@ function fireBullets(shooter, w, ox, oy, oz, dx, dy, dz, spread, muzzleW) {
     const dmg = w.dmg * (h.head ? 2.6 : 1) * (shooter === player ? 1 : .6);
     if (h.kind === 'human') { hurtNPC(h.obj, dmg, shooter, ddx, ddz, h.head); FX.blood(h.x, h.y, h.z, 8, ddx, ddz); anyHit = 'h'; }
     else if (h.kind === 'player') { hurtPlayer(dmg * .5, shooter); FX.blood(h.x, h.y, h.z, 6, ddx, ddz); }
-    else if (h.kind === 'veh') { vehDamage(h.obj, dmg * .55, shooter); if (h.obj.driver === player && shooter !== player && Math.random() < .3) hurtPlayer(dmg * .45, shooter); FX.sparks(h.x, h.y, h.z, h.nx, .2, h.nz, 5); AU.hit(); anyHit = 'v'; if (shooter === player) { if (h.obj.police) crime(.4); else if (Math.random() < .2) crime(.05); } }
+    else if (h.kind === 'veh') { vehDamage(h.obj, dmg * .55 * (h.obj.armored ? .1 : 1), shooter); if (h.obj.driver === player && shooter !== player && !h.obj.armored && Math.random() < .3) hurtPlayer(dmg * .45, shooter); FX.sparks(h.x, h.y, h.z, h.nx, .2, h.nz, 5); AU.hit(); anyHit = 'v'; if (shooter === player) { if (h.obj.police) crime(.4); else if (Math.random() < .2) crime(.05); } }
     else if (h.kind === 'register') { robRegister(h.obj, dmg); FX.sparks(h.x, h.y, h.z, -ddx, .3, -ddz, 8); }
     else if (h.kind === 'target') { hitTarget(h.obj, dmg, shooter); FX.sparks(h.x, h.y, h.z, -ddx, .3, -ddz, 8); }
     else { FX.sparks(h.x, h.y, h.z, h.nx, h.ny, h.nz, 4); if (h.kind !== 'ground' || Math.random() < .5) FX.decal(h.x, h.y, h.z, h.nx, h.ny, h.nz); FX.dust(h.x, h.y, h.z, 2); if (Math.random() < .25) AU.ric(); }
@@ -222,14 +226,14 @@ function meleeAttack(att, w) {
   if (att !== player && !player.veh) tryHit(player);
   if (best) {
     if (best === player) hurtPlayer(w.dmg * .6, att); else hurtNPC(best, w.dmg, att, f[0], f[1], false, true);
-    AU.punch(); if (w.id !== 'fists') FX.blood(best.x, 1.3, best.z, 6, f[0], f[1]);
+    AU.punch(); if (w.id !== 'fists') FX.blood(best.x, 1.3 + GY(best.x, best.z), best.z, 6, f[0], f[1]);
     if (att === player) FX.shake = .15;
     return true;
   }
   // cajero o caja registradora
   if (att === player) {
     if (G.inside && G.inside.I.register) { const r = G.inside.I.register; if (hyp(r.x - att.x, r.z - att.z) < 2.2) { robRegister(G.inside.shop, w.dmg); AU.punch(); return true; } }
-    for (const T of TARGETS) if (hyp(T.x - att.x, T.z - att.z) < 1.8) { hitTarget(T, w.dmg, att); AU.punch(); FX.sparks(T.x, 1, T.z); return true; }
+    for (const T of TARGETS) if (hyp(T.x - att.x, T.z - att.z) < 1.8) { hitTarget(T, w.dmg, att); AU.punch(); FX.sparks(T.x, T.y, T.z); return true; }
   }
   AU.swing(); return false;
 }
@@ -237,7 +241,7 @@ function hitTarget(T, dmg, shooter) {
   if (T.kind === 'atm') {
     const a = T.atm; if (a.broken) return;
     a.hp -= dmg;
-    if (a.hp <= 0) { a.broken = 1; a.resetT = G.T + 300; AU.glass(); const n = 4 + ri(5); for (let i = 0; i < n; i++) spawnPickup(a.x + rnd(-1, 1), a.z + rnd(-1, 1), 'cash', 60 + ri(180)); notify('¡Cajero reventado! Recoge el dinero.'); if (shooter === player) crime(2.2); FX.smoke(a.ax, 1.2, a.az, .4); a.ms.scr.material.emissive.setHex(0x330000); }
+    if (a.hp <= 0) { a.broken = 1; a.resetT = G.T + 300; AU.glass(); const n = 4 + ri(5); for (let i = 0; i < n; i++) spawnPickup(a.x + rnd(-1, 1), a.z + rnd(-1, 1), 'cash', 60 + ri(180)); notify('¡Cajero reventado! Recoge el dinero.'); if (shooter === player) crime(2.2); FX.smoke(a.ax, 1.2 + GY(a.ax, a.az), a.az, .4); a.ms.scr.material.emissive.setHex(0x330000); }
   }
 }
 // ---------------------------------------------------------------------
@@ -246,7 +250,7 @@ function hitTarget(T, dmg, shooter) {
 const PROJ = [];
 const GREN_MESH_G = () => weaponGeo('grenade');
 function throwGrenade(from, x, y, z, dx, dy, dz, pw = 16) {
-  const m = new THREE.Mesh(GREN_MESH_G(), VCMAT_M); m.position.set(x, y, z); scene.add(m);
+  const m = new THREE.Mesh(GREN_MESH_G(), VCMAT_M); m.position.set(x, y, z); scene.add(m); y -= G.inside ? 0 : hAt(x, z);
   PROJ.push({ m, x, y, z, vx: dx * pw, vy: dy * pw + 4, vz: dz * pw, t: 2.6, from });
 }
 function updateProjectiles(dt) {
@@ -255,17 +259,18 @@ function updateProjectiles(dt) {
     const nx = p.x + p.vx * dt, ny = p.y + p.vy * dt, nz = p.z + p.vz * dt;
     if (ny < .08) { p.y = .08; p.vy *= -.35; p.vx *= .6; p.vz *= .6; } else p.y = ny;
     if (bAt(nx, nz, .05, p.y) >= 0) { p.vx *= -.4; p.vz *= -.4; } else { p.x = nx; p.z = nz; }
-    p.m.position.set(p.x, p.y, p.z); p.m.rotation.x += dt * 8;
+    p.m.position.set(p.x, p.y + (G.inside ? 0 : hAt(p.x, p.z)), p.z); p.m.rotation.x += dt * 8;
     if (p.t <= 0) { scene.remove(p.m); PROJ.splice(i, 1); explode(p.x, p.y, p.z, 1, p.from); }
   }
 }
 function explode(x, y, z, pw = 1, by = null) {
+  y += G.inside ? 0 : hAt(x, z); // y relativo → absoluto
   AU.boom(x, z); FX.shake = Math.max(FX.shake, cl(1.6 - hyp(x - player.x, z - player.z) / 60, 0, 1.4));
   const l = FX.lights[0]; l.position.set(x, y + 2, z); l.intensity = 12; l.distance = 50;
   for (let i = 0; i < 40 * pw; i++) PFXA.emit(x, y + .5, z, rnd(-7, 7), rnd(1, 9), rnd(-7, 7), rnd(.4, .9), 2.2 * pw, .5, 1, rnd(.4, .75), .12, 1, 2, 1.5);
   for (let i = 0; i < 26 * pw; i++) PFX.emit(x, y + 1, z, rnd(-3, 3), rnd(1, 5), rnd(-3, 3), rnd(2, 4), 1.4, 6 * pw, .16, .15, .14, .75, -.2, .7);
   for (let i = 0; i < 18; i++) PFX.emit(x, y + .5, z, rnd(-10, 10), rnd(4, 12), rnd(-10, 10), rnd(1, 2), .14, .14, .1, .1, .1, 1, 9.8, .1);
-  FX.decal(x, .05, z, 0, 1, 0);
+  FX.decal(x, y + .05 - (y - (G.inside ? 0 : hAt(x, z))), z, 0, 1, 0);
   const R = 9 * pw;
   for (const n of PEDS) { if (n.dead) continue; const d = hyp(n.x - x, n.z - z); if (d < R) { hurtNPC(n, 220 * (1 - d / R) + 20, by, (n.x - x) / (d + .1), (n.z - z) / (d + .1), false, false, 1); } else if (d < 50 && n.role === 'civ') panicNPC(n, x, z); }
   for (const v of VEHS) { const d = hyp(v.x - x, v.z - z); if (d < R + 2) { vehDamage(v, 300 * (1 - d / (R + 2)) + 30, by); if (!v.d.air) { v.vx += (v.x - x) / (d + .1) * 8; v.vz += (v.z - z) / (d + .1) * 8; v.vy = (v.vy || 0) + 4 * (1 - d / (R + 2)); } } }

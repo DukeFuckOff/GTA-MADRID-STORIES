@@ -244,7 +244,8 @@ function animHuman(H, s, dt) {
   // ---- capa superior (brazos) ----
   const wc = s.wclass || 0; // 0 nada,1 pistola,2 larga,3 cuerpo a cuerpo,4 lanzable
   if (mode === 'loco' && !s.crouch) {
-    if (s.hands) { aL = [-2.85, 0, .35]; aR = [-2.85, 0, -.35]; eL = -.5; eR = -.5; }
+    if (s.dance) { const b = Math.sin(t * 7.5), b2 = Math.sin(t * 3.75 + H.hs * 20); B.hips.position.y += 0; hy = .9 + Math.abs(b) * .05; hry = b2 * .3; chy = -b2 * .25; hrz = b * .06; aL = [-1.2 - b * .9, 0, .5 + b2 * .3]; aR = [-1.2 + b * .9, 0, -.5 + b2 * .3]; eL = -1.2 + b * .4; eR = -1.2 - b * .4; kL = .3 + Math.max(0, b) * .5; kR = .3 + Math.max(0, -b) * .5; tL = -kL * .5; tR = -kR * .5; hdx = b * .12; }
+    else if (s.hands) { aL = [-2.85, 0, .35]; aR = [-2.85, 0, -.35]; eL = -.5; eR = -.5; }
     else if (s.carry) { aL = [-.9, 0, .25]; aR = [-.9, 0, -.25]; eL = -.9; eR = -.9; chx += .05; }
     else if (s.bags) { aL = [.1, 0, .25]; aR = [.1, 0, -.25]; eL = -.3; eR = -.3; }
     else if (s.phone) { aR = [-.55, .2, -.55]; eR = -2.4; hdy += .2; }

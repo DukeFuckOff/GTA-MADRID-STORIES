@@ -61,6 +61,15 @@ const UI = {
       if (T === 'gas') P('Lata de gasolina', '⛽', 'Para el coche… o para otras cosas', 12, () => notify('La guardas en la mochila.'));
     } else if (T === 'bar') {
       P('Caña', '🍺', '+5 salud', 2, () => player.hp = Math.min(100, player.hp + 5)); P('Bocadillo de calamares', '🦑', '+30 salud', 5, () => player.hp = Math.min(100, player.hp + 30)); P('Café con leche', '☕', 'Resistencia al máximo', 1.5, () => player.stamina = 1); P('Ración de jamón', '🍖', '+45 salud', 12, () => player.hp = Math.min(100, player.hp + 45)); P('Churros con chocolate', '🍫', '+35 salud', 4, () => player.hp = Math.min(100, player.hp + 35));
+    } else if (T === 'club') {
+      P('Cubata', '🍹', '+10 salud · ambiente', 9, () => { player.hp = Math.min(100, player.hp + 10); player.drunk = Math.min(1, (player.drunk || 0) + .3); }); P('Chupito de orujo', '🥃', 'Quema por dentro', 4, () => { player.drunk = Math.min(1, (player.drunk || 0) + .25); }); P('Refresco', '🥤', 'Resistencia al máximo', 3, () => player.stamina = 1);
+      P('Reservado VIP', '🍾', '+100 salud y chaleco', 150, () => { player.hp = 100; player.armor = Math.max(player.armor, 50); }); P('Salir a bailar', '🕺', 'Lo das todo en la pista', 0, () => { this.close(); player.danceT = 10; notify('🕺 ¡A bailar! (muévete para parar)'); });
+    } else if (T === 'casino') { this.casino(shop); return; }
+    else if (T === 'flor') {
+      P('Ramo de rosas', '🌹', 'Para mamá', 25, () => notify('Un ramo de rosas para mamá 🌹')); P('Claveles', '💐', 'Muy castizo, para el ojal', 8, () => notify('Te pones un clavel en el ojal.')); P('Girasoles', '🌻', 'Alegran cualquier piso', 15, () => notify('Girasoles comprados.')); P('Orquídea', '🪴', 'Elegante', 32, () => notify('Una orquídea preciosa.'));
+    } else if (T === 'regalos') {
+      P('Abanico', '🪭', 'Para el calor de agosto', 6, () => notify('Abanico comprado.')); P('Toro de Osborne', '🐂', 'Figura de recuerdo', 12, () => notify('Un torito para la estantería.')); P('Imán del Oso y el Madroño', '🧲', 'Para la nevera', 3, () => notify('Imán comprado.'));
+      P('Camiseta "I ♥ Madrid"', '👕', 'Te la pones al momento', 15, () => { Object.assign(player.look, { top: 'tee', topC: 0xf2f2f2 }); rebuildPlayerLook(); }); P('Gorra de Madrid', '🧢', 'Te la pones al momento', 10, () => { Object.assign(player.look, { hat: 'cap', top2: 0xc81e2e }); rebuildPlayerLook(); });
     } else if (T === 'ropa' || T === 'pelu') { this.style(T); return; }
     let sel = 0;
     const render = () => {
@@ -105,6 +114,31 @@ const UI = {
     render();
     // cámara frontal mientras se elige
     player.camMode = 3; player.yaw = player.h + PI; player.pitch = -.05; player.zoom = .7;
+  },
+  // ---------------- casino: ruleta y tragaperras ----------------
+  casino(shop) {
+    let msg = '¡Hagan juego, señores!', bet = 20;
+    const RED = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
+    const play = (kind, pick) => {
+      if (player.cash < bet) { this.toast('No tienes suficiente dinero'); return; }
+      addMoney(-bet); AU.click();
+      if (kind === 'slot') { const S = ['🍒', '🍋', '🔔', '⭐', '7️⃣', '🐻']; const r = [pick = S[ri(6)], S[ri(6)], S[ri(6)]]; if (Math.random() < .08) r[1] = r[2] = r[0]; const win = r[0] === r[1] && r[1] === r[2] ? (r[0] === '7️⃣' ? 30 : r[0] === '🐻' ? 15 : 8) : (r[0] === r[1] || r[1] === r[2]) ? 1.5 : 0; msg = r.join(' ') + (win ? '  ·  ¡Ganas ' + Math.round(bet * win) + ' €!' : '  ·  Nada…'); if (win) { addMoney(Math.round(bet * win)); AU.cash(); } }
+      else { const n = ri(37), col = n === 0 ? 'verde' : RED.includes(n) ? 'rojo' : 'negro'; let win = 0; if (pick === 'rojo' || pick === 'negro') win = pick === col ? 2 : 0; else if (pick === 'par') win = n && n % 2 === 0 ? 2 : 0; else if (pick === 'num') win = n === 7 ? 36 : 0; msg = 'Sale el ' + n + ' ' + col + (win ? '  ·  ¡Ganas ' + bet * win + ' €!' : '  ·  La banca gana'); if (win) { addMoney(bet * win); AU.cash(); } }
+      render();
+    };
+    const render = () => {
+      const p = this.openPanel('casino', `<header><h3>🎰 ${shop.name}</h3><span>${player.cash.toLocaleString('es-ES')} €</span></header><div class="list">
+        <div class="opt"><span>Apuesta</span><span class="ctl">${[5, 20, 50, 100, 500].map(v => `<button class="btn ${v === bet ? 'pri' : ''}" data-b="${v}">${v} €</button>`).join('')}</span></div>
+        <div class="opt"><span>🎡 Ruleta</span><span class="ctl"><button class="btn" data-r="rojo" style="color:#ff6a6a">Rojo ×2</button><button class="btn" data-r="negro">Negro ×2</button><button class="btn" data-r="par">Par ×2</button><button class="btn" data-r="num">Al 7 ×36</button></span></div>
+        <div class="opt"><span>🍒 Tragaperras</span><span class="ctl"><button class="btn" data-s="1">Tirar de la palanca</button></span></div>
+        <div class="opt" style="justify-content:center"><b style="font-size:22px;color:#ffd23a">${msg}</b></div></div>
+        <footer><span>Juega con cabeza 😉 · ¿O prefieres reventar la caja del fondo?</span><button class="btn" id="pClose">Salir</button></footer>`);
+      p.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { bet = +b.dataset.b; render(); });
+      p.querySelectorAll('[data-r]').forEach(b => b.onclick = () => play('roulette', b.dataset.r));
+      p.querySelectorAll('[data-s]').forEach(b => b.onclick = () => play('slot'));
+      $('pClose').onclick = () => this.close();
+    };
+    render();
   },
   // ---------------- cajero ----------------
   atm(a) {
@@ -170,7 +204,7 @@ const UI = {
     // notificaciones
     this.notes = this.notes.filter(n => { n.t -= dt; if (n.t <= 0) { n.el.remove(); return false; } return true; });
     // burbujas
-    for (let i = this.bubbles.length - 1; i >= 0; i--) { const b = this.bubbles[i]; b.t -= dt; const n = b.n; _iv[7].set(n.x, (n.y || 0) + 2.05, n.z).project(cam); if (b.t <= 0 || _iv[7].z > 1 || n.dead) { b.el.remove(); this.bubbles.splice(i, 1); continue; } b.el.style.left = (_iv[7].x * .5 + .5) * innerWidth + 'px'; b.el.style.top = (-_iv[7].y * .5 + .5) * innerHeight + 'px'; }
+    for (let i = this.bubbles.length - 1; i >= 0; i--) { const b = this.bubbles[i]; b.t -= dt; const n = b.n; _iv[7].set(n.x, (n.y || 0) + 2.05 + (n.inside ? 0 : GY(n.x, n.z)), n.z).project(cam); if (b.t <= 0 || _iv[7].z > 1 || n.dead) { b.el.remove(); this.bubbles.splice(i, 1); continue; } b.el.style.left = (_iv[7].x * .5 + .5) * innerWidth + 'px'; b.el.style.top = (-_iv[7].y * .5 + .5) * innerHeight + 'px'; }
     // fps
     this.fpsT += dt; this.fpsN++; if (this.fpsT > .5) { $('fps').textContent = CFG.fps ? Math.round(this.fpsN / this.fpsT) + ' FPS' : ''; this.fpsT = 0; this.fpsN = 0; }
     drawMinimap(dt);
@@ -190,7 +224,7 @@ function zoneName(x, z) {
 //  minimapa
 // ---------------------------------------------------------------------
 const MMC = $('mm'), MMX = MMC.getContext('2d');
-const BLIPS = { shop: { super: ['🛒', '#3ad16a'], armeria: ['🔫', '#e3b74a'], ropa: ['👕', '#ff6ad5'], pelu: ['✂️', '#ff9ad5'], gas: ['⛽', '#ff5a2a'], bar: ['🍺', '#f6d27a'] } };
+const BLIPS = { shop: { super: ['🛒', '#3ad16a'], armeria: ['🔫', '#e3b74a'], ropa: ['👕', '#ff6ad5'], pelu: ['✂️', '#ff9ad5'], gas: ['⛽', '#ff5a2a'], bar: ['🍺', '#f6d27a'], club: ['🪩', '#ff3df0'], casino: ['🎰', '#f2c94c'], flor: ['💐', '#7fe08a'], regalos: ['🎁', '#ff6a5a'] } };
 function gpsTarget() { if (MISSION.target) return MISSION.target; if (currentGiver()) { const p = currentGiver().giver(); return p ? { x: p.x, z: p.z } : null; } return UI.waypoint; }
 function updateGPS(dt) {
   UI.gpsT -= dt; if (UI.gpsT > 0) return; UI.gpsT = 1.5;
@@ -258,7 +292,7 @@ function drawSpeedo(v) {
   if (air) { c.fillText('ALT ' + Math.round(v.y) + ' m', cx, cy + 96); if (v.d.cls === 'plane') { c.font = '700 18px Rajdhani'; c.fillText('GAS ' + Math.round(v.th * 100) + '%', cx, cy - 48); } }
   else c.fillText(v.rev ? 'R' : Math.abs(v.spd || 0) < .3 ? 'N' : v.gear, cx, cy + 96);
   const blink = Math.floor(G.T * 2.6) % 2 === 0;
-  $('vIcons').innerHTML = `<span class="${v.eng ? 'on' : ''}">MOTOR</span><span class="${v.lights ? 'on' : ''}">LUCES</span><span class="${(v.ind === 1 || v.hazard) && blink ? 'blink' : ''}">◀</span><span class="${(v.ind === 2 || v.hazard) && blink ? 'blink' : ''}">▶</span><span class="${v.winT ? 'on' : ''}">VENT</span>` + (v.hp < v.maxHp * .35 ? '<span class="blink">⚠ DAÑOS</span>' : '') + (v.flat ? '<span class="blink">PINCHAZO</span>' : '');
+  $('vIcons').innerHTML = `<span class="${v.eng ? 'on' : ''}">MOTOR</span><span class="${v.lights ? 'on' : ''}">LUCES</span><span class="${(v.ind === 1 || v.hazard) && blink ? 'blink' : ''}">◀</span><span class="${(v.ind === 2 || v.hazard) && blink ? 'blink' : ''}">▶</span><span class="${v.winT ? 'on' : ''}">VENT</span>` + (v.hp < v.maxHp * .35 ? '<span class="blink">⚠ DAÑOS</span>' : '') + (v.flat ? '<span class="blink">PINCHAZO</span>' : '') + (v.boosts != null ? `<span class="${v.boostT > 0 ? 'blink' : 'on'}">🔥 TURBO ×${v.boosts} (Shift)</span>` : '');
 }
 // ---------------------------------------------------------------------
 //  mapa grande
@@ -302,19 +336,21 @@ let menuItem = 0;
 function showMenu(pause) {
   const m = $('menu'); m.classList.remove('hidden'); m.classList.toggle('pause', !!pause);
   const items = pause
-    ? [['REANUDAR', () => UI.pause(false)], ['MAPA', () => { $('menu').classList.add('hidden'); UI.modal = null; UI.map(true); }], ['GUARDAR PARTIDA', () => slotsView(true)], ['CARGAR PARTIDA', () => slotsView(false)], ['AJUSTES', settingsView], ['CONTROLES', controlsView]].concat(G.mode === 'sandbox' ? [['GENERAR VEHÍCULO', () => { UI.spawner(); }]] : []).concat([['MENÚ PRINCIPAL', () => confirmView('¿Volver al menú principal? Se perderá el progreso no guardado.', () => location.reload())]])
-    : [['CONTINUAR', () => { const n = store.get('ms_last', 0), d = n && readSlot(n); if (d) startGame(d, n); }, !(store.get('ms_last', 0) && readSlot(store.get('ms_last', 0)))], ['NUEVA PARTIDA', newGameView], ['CARGAR PARTIDA', () => slotsView(false)], ['AJUSTES', settingsView], ['CONTROLES', controlsView], ['CRÉDITOS', creditsView]];
-  $('mItems').innerHTML = items.map((it, i) => `<button data-i="${i}" ${it[2] ? 'disabled' : ''}>${it[0]}</button>`).join('');
+    ? [['REANUDAR', () => UI.pause(false)], ['MAPA', () => { $('menu').classList.add('hidden'); UI.modal = null; UI.map(true); }], ['MISIONES', () => missionsView(true)], ['GUARDAR PARTIDA', () => slotsView(true)], ['CARGAR PARTIDA', () => slotsView(false)], ['AJUSTES', settingsView], ['CONTROLES', controlsView]].concat(G.mode === 'sandbox' ? [['GENERAR VEHÍCULO', () => { UI.spawner(); }]] : []).concat([['MENÚ PRINCIPAL', () => confirmView('¿Volver al menú principal? Se perderá el progreso no guardado.', () => location.reload())]])
+    : [['CONTINUAR', () => { const n = store.get('ms_last', 0), d = n && readSlot(n); if (d) startGame(d, n); }, !(store.get('ms_last', 0) && readSlot(store.get('ms_last', 0)))], ['NUEVA PARTIDA', newGameView], ['CARGAR PARTIDA', () => slotsView(false)], ['MISIONES', () => missionsView(false)], ['AJUSTES', settingsView], ['CONTROLES', controlsView], ['CRÉDITOS', creditsView]];
+  $('mItems').innerHTML = items.map((it, i) => `<button data-i="${i}" ${it[2] ? 'disabled' : ''}><span class="num">${String(i + 1).padStart(2, '0')}</span>${it[0]}</button>`).join('');
   $('mItems').querySelectorAll('button').forEach(b => { b.onclick = () => { AU.init(); AU.click(); items[+b.dataset.i][1](); }; b.onmouseenter = () => AU.hover(); });
-  $('mRight').innerHTML = pause ? pauseInfo() : `<div class="card" style="max-width:520px;background:rgba(8,10,16,.55)"><h2>MADRID, 2026</h2><p style="font:600 17px Rajdhani;line-height:1.5;color:#ccc;margin:0">Francisco González es un chaval de Plaza de España sin un duro. Un paquete para Joaquín el Vándalo lo cambia todo… Gran Vía, la Castellana, el Retiro, el Bernabéu y Barajas te esperan.</p></div>`;
+  $('mRight').innerHTML = pause ? pauseInfo() : `<div class="card hero"><div class="tag">TEMPORADA 2026 · 10 MISIONES</div><h2>MADRID, 2026</h2><p>Francisco González es un chaval de Plaza de España sin un duro. Un paquete para Joaquín el Vándalo lo cambia todo… Gran Vía, la Castellana, el Retiro, el Bernabéu, la cárcel de Carabanchel y Barajas te esperan.</p>
+    <div class="feat"><span>🗺️ Madrid a escala real con relieve</span><span>🚔 Policía de 1 a 5 ★</span><span>🎰 Casinos y discotecas</span><span>✈️ Aviones en Barajas</span></div></div>`;
   if (pause) { const rb = $('mRight').querySelector('[data-res]'); rb && (rb.onclick = () => UI.pause(false)); }
 }
 function pauseInfo() { const M = MISSION.active; return `<div class="card" style="max-width:480px"><h2>PAUSA</h2><div style="font:600 17px Rajdhani;line-height:1.8;color:#ccc">Modo: <b>${G.mode === 'story' ? 'Historia' : 'Sandbox'}</b><br>${M ? 'Misión: <b>' + M.title + '</b><br>Objetivo: ' + MISSION.objective : (currentGiver() ? 'Siguiente misión: <b>' + currentGiver().title + '</b>' : 'Juego libre')}<br>Dinero: <b style="color:#6fd35f">${player.cash} €</b> · Banco: <b style="color:#9fd8ff">${player.bank} €</b><br>Nivel ${player.level} · ${player.exp} EXP<br>Muertes: ${player.stats.kills} · Atracos: ${player.stats.robberies} · Km recorridos: ${(player.stats.driven / 1000).toFixed(1)}</div></div>`; }
 function card(html) { $('mRight').innerHTML = `<div class="card">${html}</div>`; return $('mRight').firstChild; }
 function newGameView() {
-  const c = card(`<h2>NUEVA PARTIDA</h2><div class="modeSel"><div data-m="story"><h3>MODO HISTORIA</h3><p>Eres Francisco González, un ciudadano cualquiera de familia pobre. Mafias, atracos y dinero fácil. Empiezas en tu casa de Plaza de España.</p></div><div data-m="sandbox"><h3>SANDBOX</h3><p>Madrid entero desbloqueado desde el principio: 10.000 €, armas, todas las tiendas abiertas y generador de vehículos. Apareces en Plaza de España.</p></div></div><p style="font:600 14px Rajdhani;color:#888;margin:14px 0 6px">Se guardará en la ranura:</p><div class="tabs">${[1, 2, 3, 4].map(n => `<button class="btn ${n === 1 ? 'sel' : ''}" data-s="${n}">Ranura ${n}${readSlot(n) ? ' (ocupada)' : ''}</button>`).join('')}</div>`);
-  let slot = 1; c.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { slot = +b.dataset.s; c.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('sel', x === b)); });
-  c.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { AU.click(); startGame(null, slot, b.dataset.m); });
+  const c = card(`<h2>NUEVA PARTIDA</h2><p class="lbl">Dificultad</p><div class="diffSel">${['FÁCIL', 'NORMAL', 'DIFÍCIL'].map((t, i) => `<div data-d="${i}" class="${i === 1 ? 'sel' : ''}"><b>${t}</b><small>${['Te hacen la mitad de daño · la poli falla más · 80% recompensa', 'La experiencia de Madrid Stories', 'Más daño, más policía y más puntería · 140% recompensa'][i]}</small></div>`).join('')}</div><p class="lbl">Modo</p><div class="modeSel"><div data-m="story"><h3>MODO HISTORIA</h3><p>Eres Francisco González, un ciudadano cualquiera de familia pobre. Mafias, atracos y dinero fácil. Empiezas en tu casa de Plaza de España.</p></div><div data-m="sandbox"><h3>SANDBOX</h3><p>Madrid entero desbloqueado desde el principio: 10.000 €, armas, todas las tiendas abiertas y generador de vehículos. Apareces en Plaza de España.</p></div></div><p style="font:600 14px Rajdhani;color:#888;margin:14px 0 6px">Se guardará en la ranura:</p><div class="tabs">${[1, 2, 3, 4].map(n => `<button class="btn ${n === 1 ? 'sel' : ''}" data-s="${n}">Ranura ${n}${readSlot(n) ? ' (ocupada)' : ''}</button>`).join('')}</div>`);
+  let slot = 1, diff = 1; c.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { slot = +b.dataset.s; c.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('sel', x === b)); });
+  c.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { diff = +b.dataset.d; AU.click(); c.querySelectorAll('[data-d]').forEach(x => x.classList.toggle('sel', x === b)); });
+  c.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { AU.click(); G.diff = diff; startGame(null, slot, b.dataset.m); });
 }
 function slotsView(saving) {
   const render = () => {
@@ -327,6 +363,13 @@ function slotsView(saving) {
       if (a === 'del') confirmView('¿Borrar la ranura ' + n + '?', () => { deleteSlot(n); render(); }, render); });
   };
   render();
+}
+function missionsView(inGame) {
+  const D = ['', 'FÁCIL', 'MEDIA', 'DIFÍCIL'], DC = ['', '#6fd35f', '#ffd23a', '#e3233a'];
+  const done = inGame ? STORY.done : [], next = inGame ? STORY.next : 1;
+  const c = card(`<h2>MISIONES</h2><p class="lbl">Dificultad de la partida: <b>${['Fácil', 'Normal', 'Difícil'][G.diff == null ? 1 : G.diff]}</b>${inGame && G.mode === 'story' ? ' · completadas ' + done.length + '/' + MISSIONS.length : ''}</p><div class="mlist">${MISSIONS.map(M => { const st = done.includes(M.id) ? 'done' : M.id === next ? 'next' : M.id < next ? 'done' : 'lock';
+    return `<div class="mrow ${st}"><span class="mn">${String(M.id).padStart(2, '0')}</span><span class="mt">${M.title}<small>${st === 'done' ? '✔ Completada' : st === 'next' ? '▶ Disponible — busca el marcador amarillo' : '🔒 Bloqueada'}</small></span><span class="md" style="color:${DC[M.diff]}">${'★'.repeat(M.diff)}${'☆'.repeat(3 - M.diff)}<small>${D[M.diff]}</small></span>${inGame && st === 'done' && !MISSION.active && G.mode === 'story' && !M.auto ? `<button class="btn" data-r="${M.id}">Rejugar</button>` : ''}</div>`; }).join('')}</div><p class="lbl">Rejugar una misión da el 25% de la recompensa.</p>`);
+  c.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { UI.pause(false); startMission(+b.dataset.r); });
 }
 function confirmView(msg, yes, no) { const c = card(`<h2>¿SEGURO?</h2><p style="font:600 18px Rajdhani">${msg}</p><div class="tabs"><button class="btn pri" id="cy">Sí</button><button class="btn" id="cn">No</button></div>`); $('cy').onclick = yes; $('cn').onclick = no || (() => { $('mRight').innerHTML = G.state === 'pause' ? pauseInfo() : ''; }); }
 function settingsView() {

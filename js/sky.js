@@ -90,8 +90,9 @@ function skyUpdate(dt) {
   const P = typeof player !== 'undefined' ? player : { x: 0, z: 0 };
   const up = sh > -.05;
   const ld = up ? SKY.sunD : SKY.moonD;
-  sun.position.set(P.x + ld.x * 400, Math.max(40, ld.y * 400), P.z + ld.z * 400);
-  sun.target.position.set(P.x, 0, P.z); sun.target.updateMatrixWorld();
+  const PY = typeof hAt === 'function' && !G.inside ? hAt(P.x, P.z) : 0;
+  sun.position.set(P.x + ld.x * 400, Math.max(40, ld.y * 400) + PY, P.z + ld.z * 400);
+  sun.target.position.set(P.x, PY, P.z); sun.target.updateMatrixWorld();
   if (up) { sun.color.setRGB(1, .93 - SKY.dusk * .35, .84 - SKY.dusk * .5); sun.intensity = SKY.interior ? 0 : 2.4 * smooth(-.05, .2, sh); }
   else { sun.color.setRGB(.55, .65, 1); sun.intensity = SKY.interior ? 0 : .22 * smooth(-.05, .3, SKY.moonD.y); }
   hemi.intensity = SKY.interior ? .5 : .07 + .5 * SKY.day + .05 * SKY.dusk;
