@@ -1,0 +1,101 @@
+// =====================================================================
+//  post.js — postprocesado HDR: MSAA, bloom en dos niveles, tonemapping
+//  ACES, corrección de color según la hora, viñeta, aberración cromática
+//  suave, grano de película y salida sRGB
+// =====================================================================
+const POST = {
+  on: false, rt: null, bA: null, bB: null, cA: null, cB: null, w: 0, h: 0,
+  init() {
+    const FS = 'varying vec2 vU;void main(){vU=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}';
+    const tri = new THREE.BufferGeometry();
+    tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
+    this.cam = new THREE.Camera(); this.scn = new THREE.Scene();
+    this.quad = new THREE.Mesh(tri, null); this.quad.frustumCulled = false; this.scn.add(this.quad);
+    const mk = (u, f) => new THREE.ShaderMaterial({ uniforms: u, vertexShader: FS, fragmentShader: f, depthTest: false, depthWrite: false, toneMapped: false });
+    // umbral de brillo (con reducción 4 muestras)
+    this.mBright = mk({ t: { value: null }, px: { value: new THREE.Vector2() }, th: { value: 1 } },
+      'uniform sampler2D t;uniform vec2 px;uniform float th;varying vec2 vU;void main(){vec3 c=texture2D(t,vU+px*vec2(-.5,-.5)).rgb+texture2D(t,vU+px*vec2(.5,-.5)).rgb+texture2D(t,vU+px*vec2(-.5,.5)).rgb+texture2D(t,vU+px*vec2(.5,.5)).rgb;c*=.25;c=min(c,vec3(40.));float l=dot(c,vec3(.2126,.7152,.0722));gl_FragColor=vec4(c*smoothstep(th,th*2.2,l),1.);}');
+    // desenfoque gaussiano separable (9 muestras con filtrado lineal)
+    this.mBlur = mk({ t: { value: null }, dir: { value: new THREE.Vector2() } },
+      'uniform sampler2D t;uniform vec2 dir;varying vec2 vU;void main(){vec3 c=texture2D(t,vU).rgb*.2270270270;c+=(texture2D(t,vU+dir*1.3846153846).rgb+texture2D(t,vU-dir*1.3846153846).rgb)*.3162162162;c+=(texture2D(t,vU+dir*3.2307692308).rgb+texture2D(t,vU-dir*3.2307692308).rgb)*.0702702703;gl_FragColor=vec4(c,1.);}');
+    this.mCopy = mk({ t: { value: null } }, 'uniform sampler2D t;varying vec2 vU;void main(){gl_FragColor=texture2D(t,vU);}');
+    // composición final
+    this.U = { t: { value: null }, b1: { value: null }, b2: { value: null }, expo: { value: 1 }, bloom: { value: .5 }, time: { value: 0 }, sat: { value: 1.08 }, con: { value: 1.06 },
+      tint: { value: new THREE.Vector3(1, 1, 1) }, shad: { value: new THREE.Vector3(1, 1, 1) }, vig: { value: .2 }, ca: { value: .0015 }, grain: { value: .025 }, hurt: { value: 0 }, px: { value: new THREE.Vector2() } };
+    this.mComp = mk(this.U, `
+uniform sampler2D t,b1,b2;uniform float expo,bloom,time,sat,con,vig,ca,grain,hurt;uniform vec3 tint,shad;uniform vec2 px;varying vec2 vU;
+vec3 RRTODT(vec3 v){vec3 a=v*(v+.0245786)-.000090537;vec3 b=v*(.983729*v+.4329510)+.238081;return a/b;}
+vec3 aces(vec3 c){const mat3 I=mat3(vec3(.59719,.07600,.02840),vec3(.35458,.90834,.13383),vec3(.04823,.01566,.83777));const mat3 O=mat3(vec3(1.60475,-.10208,-.00327),vec3(-.53108,1.10813,-.07276),vec3(-.07367,-.00605,1.07602));c*=expo/.6;c=I*c;c=RRTODT(c);c=O*c;return clamp(c,0.,1.);}
+vec3 srgb(vec3 c){return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+time)*43758.5453);}
+void main(){
+ vec2 d=vU-.5;float r2=dot(d,d);
+ vec2 o=d*ca*(1.+hurt*4.);
+ vec3 c=vec3(texture2D(t,vU-o).r,texture2D(t,vU).g,texture2D(t,vU+o).b);
+ c+=(texture2D(b1,vU).rgb*.6+texture2D(b2,vU).rgb*.9)*bloom;
+ c*=tint;
+ float l0=dot(c,vec3(.2126,.7152,.0722));c*=mix(shad,vec3(1.),smoothstep(0.,.25,l0));
+ c=aces(c);
+ float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,sat);
+ c=clamp((c-.5)*con+.5,0.,1.);
+ c*=1.-vig*smoothstep(.12,.55,r2);
+ c=mix(c,c*vec3(1.,.35,.3),hurt*smoothstep(.05,.4,r2));
+ c=srgb(c);
+ c+=(h(vU*1000.)-.5)*grain;
+ gl_FragColor=vec4(c,1.);
+}`);
+    this.resize();
+    addEventListener('resize', () => this.resize());
+  },
+  mkRT(w, h, ms) {
+    const o = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: !!ms };
+    const r = new THREE.WebGLRenderTarget(Math.max(1, w), Math.max(1, h), o);
+    if (ms && ren.capabilities.isWebGL2) r.samples = CFG.quality >= 3 ? 8 : 4;
+    return r;
+  },
+  resize() {
+    if (!this.mComp) return;
+    const pr = ren.getPixelRatio(), w = Math.floor(innerWidth * pr), h = Math.floor(innerHeight * pr);
+    if (w === this.w && h === this.h && this.rt) return;
+    this.w = w; this.h = h;
+    for (const k of ['rt', 'bA', 'bB', 'cA', 'cB']) if (this[k]) this[k].dispose();
+    this.rt = this.mkRT(w, h, true);
+    this.bA = this.mkRT(w >> 2, h >> 2); this.bB = this.mkRT(w >> 2, h >> 2);
+    this.cA = this.mkRT(w >> 4, h >> 4); this.cB = this.mkRT(w >> 4, h >> 4);
+  },
+  pass(mat, target) { this.quad.material = mat; ren.setRenderTarget(target); ren.render(this.scn, this.cam); },
+  blur(a, b) {
+    const W = a.width, H = a.height;
+    this.mBlur.uniforms.t.value = a.texture; this.mBlur.uniforms.dir.value.set(1 / W, 0); this.pass(this.mBlur, b);
+    this.mBlur.uniforms.t.value = b.texture; this.mBlur.uniforms.dir.value.set(0, 1 / H); this.pass(this.mBlur, a);
+  },
+  // gradación de color según hora del día
+  grade() {
+    const U = this.U, dy = SKY.day, du = SKY.dusk, ni = SKY.night;
+    if (SKY.interior) { U.tint.value.set(1.02, 1, .96); U.shad.value.set(1, 1, 1); U.sat.value = 1.05; U.expo.value = 1.0; U.bloom.value = .55; this.mBright.uniforms.th.value = 1.1; return; }
+    U.tint.value.set(1.02 + du * .1 - ni * .05, 1 - du * .02 - ni * .02, .97 - du * .12 + ni * .08);
+    U.shad.value.set(.97, .985, 1.03); // sombras ligeramente frías
+    U.sat.value = 1 + du * .08 - ni * .1;
+    U.con.value = 1.03 + dy * .03;
+    U.expo.value = ren.toneMappingExposure * (1 + ni * .25) * (1 + WX.flash * .45);
+    U.sat.value -= WX.ovc * .2;
+    U.bloom.value = .22 + ni * .5 + du * .2;
+    this.mBright.uniforms.th.value = 1.4 - ni * .8;
+  },
+  render(dt) {
+    this.on = CFG.post && CFG.quality >= 1;
+    if (!this.on) { ren.toneMapping = THREE.ACESFilmicToneMapping; ren.setRenderTarget(null); ren.render(scene, cam); return; }
+    this.resize(); this.grade();
+    const U = this.U; U.time.value = (U.time.value + (dt || .016)) % 100;
+    U.hurt.value = typeof player !== 'undefined' && !player.dead ? cl((45 - player.hp) / 45, 0, 1) * .8 : 0;
+    U.ca.value = .0012 + (typeof FX !== 'undefined' ? FX.shake * .004 : 0);
+    U.grain.value = CFG.quality >= 2 ? .022 : 0;
+    ren.setRenderTarget(this.rt); ren.render(scene, cam);
+    this.mBright.uniforms.t.value = this.rt.texture; this.mBright.uniforms.px.value.set(2 / this.w, 2 / this.h);
+    this.pass(this.mBright, this.bA); this.blur(this.bA, this.bB); this.blur(this.bA, this.bB);
+    this.mCopy.uniforms.t.value = this.bA.texture; this.pass(this.mCopy, this.cA); this.blur(this.cA, this.cB); this.blur(this.cA, this.cB);
+    U.t.value = this.rt.texture; U.b1.value = this.bA.texture; U.b2.value = this.cA.texture;
+    this.pass(this.mComp, null);
+  }
+};
+POST.init();

@@ -24,6 +24,37 @@ function randomLook(sex = ri(2), kind = 'civ') {
   return o;
 }
 const HGEO = {}; // caché de geometrías de extremidades
+// tronco anatómico: anillos de sección superelíptica [y, semiancho, fondo delante, fondo detrás]
+function torsoGeo(rings, seg = 24, n = 2.5) {
+  const pos = [], idx = [], R = rings.length;
+  for (let r = 0; r < R; r++) { const [y, hw, df, db] = rings[r];
+    for (let i = 0; i < seg; i++) { const a = i / seg * TAU, c = Math.cos(a), s = Math.sin(a);
+      const x = Math.sign(c) * Math.pow(Math.abs(c), 2 / n) * hw, z = Math.sign(s) * Math.pow(Math.abs(s), 2 / n) * (s > 0 ? df : db);
+      pos.push(x, y, z); } }
+  for (let r = 0; r < R - 1; r++) for (let i = 0; i < seg; i++) { const a = r * seg + i, b = r * seg + (i + 1) % seg, c2 = a + seg, d = b + seg; idx.push(a, c2, b, b, c2, d); }
+  // tapas
+  const b0 = pos.length / 3; pos.push(0, rings[0][0] - .005, 0); const t0 = pos.length / 3; pos.push(0, rings[R - 1][0] + .005, 0);
+  for (let i = 0; i < seg; i++) { idx.push(b0, i, (i + 1) % seg); idx.push(t0, (R - 1) * seg + (i + 1) % seg, (R - 1) * seg + i); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); return g;
+}
+// cabeza esculpida: esfera deformada (mandíbula, pómulos, cuencas, arco superciliar, nuca)
+function headGeo(fem) {
+  const g = new THREE.SphereGeometry(1, 36, 28), P = g.attributes.position, gs = (v, m, s) => Math.exp(-((v - m) * (v - m)) / (2 * s * s));
+  for (let i = 0; i < P.count; i++) {
+    let x = P.getX(i), y = P.getY(i), z = P.getZ(i); const fr = Math.max(0, z);
+    if (y < 0) { const t = Math.pow(-y, 1.3); x *= 1 - (fem ? .34 : .26) * t; z *= 1 - .1 * t * (z < 0 ? 2.2 : 0); }
+    x *= 1 - .07 * gs(y, .25, .3) * (z > -.2 ? 1 : 0);                                  // sienes
+    z += .1 * fr * gs(y, -.72, .14) * gs(x, 0, .3);                                      // barbilla
+    z += .05 * fr * gs(y, .3, .08) * (1 - gs(x, 0, .12) * .5);                           // arco superciliar
+    for (const s of [-1, 1]) { const e = gs(x, s * .37, .14) * gs(y, .07, .12) * fr; z -= .1 * e; x += s * .06 * gs(x, s * .62, .18) * gs(y, -.12, .16) * fr; } // cuencas y pómulos
+    z += .04 * gs(x, 0, .16) * gs(y, -.47, .08) * fr;                                    // labios
+    if (z < 0 && y > -.35) z -= .07 * gs(y, .15, .35);                                   // nuca
+    if (y < -.82) { const k = (y + .82) / .18; x *= 1 + k * .25; z *= 1 + k * .25; }    // base del cráneo hacia el cuello
+    P.setXYZ(i, x * .09, y * .114 + .1, z * .102 + .004);
+  }
+  g.computeVertexNormals(); return g;
+}
 function hg(k, fn) { return HGEO[k] || (HGEO[k] = fn()); }
 const darken = (c, f) => { const x = new THREE.Color(c); x.multiplyScalar(f); return x.getHex(); };
 
@@ -42,20 +73,21 @@ function makeHuman(look, opts = {}) {
   // ---- caderas ----
   const hips = grp('hips', body, 0, .94, 0);
   { const g = new GB(); const hw = (L.sex ? .175 : .16) * fat;
-    g.add(hg("Llathe([[1e-4, -.12], [.09, -.115], [.14, -.08], [.16, -.02], [.155, .05], [.14, .1], [1e-4, .11]], 14)", () => lathe([[1e-4, -.12], [.09, -.115], [.14, -.08], [.16, -.02], [.155, .05], [.14, .1], [1e-4, .11]], 14)), lc, 0, 0, 0, 0, 0, 0, hw / .16, 1, .68 * fat);
+    g.add(hg('hipsT' + L.sex, () => torsoGeo(L.sex ? [[-.13, .07, .05, .06], [-.1, .135, .085, .11], [-.04, .168, .095, .125], [.03, .165, .09, .11], [.1, .14, .085, .088], [.12, .13, .082, .082]] : [[-.13, .07, .05, .06], [-.1, .13, .085, .1], [-.04, .158, .095, .112], [.03, .156, .092, .102], [.1, .145, .088, .09], [.12, .14, .086, .086]])), lc, 0, 0, 0, 0, 0, 0, hw / (L.sex ? .175 : .16), 1, fat);
     g.add(hg("Cylinder(1, 1, 1, 14)", () => new THREE.CylinderGeometry(1, 1, 1, 14)), L.legs === 'tracksuit' ? darken(lc, .7) : 0x2a1d14, 0, .075, 0, 0, 0, 0, hw * .98, .035, .11 * fat);
     if (L.legs !== 'tracksuit' && L.legs !== 'leggings') g.add(GEO.box, 0xb8b0a0, 0, .075, .108 * fat, 0, 0, 0, .04, .03, .01);
     if (legSkin === 'skirt') g.add(hg("Llathe([[.33, -.42], [.3, -.3], [.2, -.05], [.17, .06], [1e-4, .07]], 16)", () => lathe([[.33, -.42], [.3, -.3], [.2, -.05], [.17, .06], [1e-4, .07]], 16)), lc, 0, 0, 0, 0, 0, 0, fat, 1, .75 * fat);
     mesh(g, hips); }
   // ---- columna / pecho ----
   const spine = grp('spine', hips, 0, .1, 0);
-  { const g = new GB(); g.add(hg("Llathe([[1e-4, 0], [.145, .005], [.148, .1], [.152, .2], [1e-4, .21]], 14)", () => lathe([[1e-4, 0], [.145, .005], [.148, .1], [.152, .2], [1e-4, .21]], 14)), tc, 0, 0, 0, 0, 0, 0, fat * sx, 1, .66 * fat); mesh(g, spine); }
+  { const g = new GB(); g.add(hg('abdT' + L.sex, () => torsoGeo(L.sex ? [[-.01, .14, .086, .084], [.06, .128, .082, .08], [.13, .125, .085, .082], [.2, .14, .092, .088], [.22, .145, .094, .09]] : [[-.01, .142, .088, .086], [.07, .14, .09, .085], [.14, .145, .094, .088], [.2, .152, .1, .094], [.22, .154, .102, .096]])), tc, 0, 0, 0, 0, 0, 0, fat, 1, fat); mesh(g, spine); }
   const chest = grp('chest', spine, 0, .2, 0);
   { const g = new GB(), cw = sx * fat;
     const prof = L.sex ? [[1e-4, 0], [.15, 0], [.155, .08], [.16, .16], [.165, .22], [.14, .28], [.09, .31], [1e-4, .32]] : [[1e-4, 0], [.152, 0], [.165, .08], [.178, .16], [.18, .23], [.155, .285], [.1, .31], [1e-4, .32]];
-    g.add(hg('chest' + L.sex, () => lathe(prof, 16)), tc, 0, 0, 0, 0, 0, 0, cw, 1, .64 * fat);
+    void prof; g.add(hg('chestT' + L.sex, () => torsoGeo(L.sex ? [[-.01, .142, .09, .088], [.07, .15, .1, .092], [.15, .158, .108, .096], [.22, .165, .098, .098], [.27, .16, .088, .094], [.3, .125, .07, .08], [.325, .065, .045, .05]] : [[-.01, .152, .1, .094], [.07, .165, .114, .1], [.15, .18, .122, .106], [.21, .19, .118, .108], [.26, .182, .1, .1], [.295, .14, .075, .085], [.325, .07, .048, .055]])), tc, 0, 0, 0, 0, 0, 0, cw, 1, fat);
+    for (const s of [-1, 1]) g.add(GEO.sph, tc, s * .075 * sx, .29, -.01, 0, 0, s * -.5, .09, .035, .07); // trapecios
     if (L.sex) for (const s of [-1, 1]) g.add(GEO.sph, tc, s * .065, .15, .075 * fat, 0, 0, 0, .065, .06, .055);
-    for (const s of [-1, 1]) g.add(GEO.sph, tc, s * .175 * sx, .25, 0, 0, 0, 0, .075, .065, .07); // hombros
+    for (const s of [-1, 1]) g.add(GEO.sph, tc, s * .172 * sx, .245, 0, 0, 0, s * .3, .062, .058, .064); // deltoides
     // detalles de ropa
     if (L.top === 'shirt' || L.top === 'polo' || L.top === 'suit') { for (const s of [-1, 1]) g.add(GEO.box, L.top === 'suit' ? 0xf4f4f4 : darken(tc, .85), s * .04, .3, .085, .5, 0, s * .6, .07, .015, .05); }
     if (L.top === 'shirt') for (let k = 0; k < 4; k++) g.add(GEO.sph, 0xeeeeee, 0, .05 + k * .07, .104 * fat, 0, 0, 0, .007, .007, .004);
@@ -70,16 +102,15 @@ function makeHuman(look, opts = {}) {
   { const g = new GB(); g.add(hg("Cylinder(.046, .052, .1, 10)", () => new THREE.CylinderGeometry(.046, .052, .1, 10)), sk, 0, .03, 0); mesh(g, neck); }
   const head = grp('head', neck, 0, .08, .005);
   { const g = new GB(), lip = darken(sk, .78), brow = L.hairC, hc = L.hairC;
-    g.add(hg("Sphere(1, 20, 16)", () => new THREE.SphereGeometry(1, 20, 16)), sk, 0, .1, 0, 0, 0, 0, .092, .112, .102);           // cráneo
-    g.add(hg("Sphere(1, 14, 10)", () => new THREE.SphereGeometry(1, 14, 10)), sk, 0, .045, .022, 0, 0, 0, .074, .07, .078);         // mandíbula
-    g.add(hg("Sphere(1, 10, 8)", () => new THREE.SphereGeometry(1, 10, 8)), sk, 0, .025, .055, 0, 0, 0, .035, .03, .035);           // barbilla
-    for (const s of [-1, 1]) g.add(GEO.sph, sk, s * .045, .072, .07, 0, 0, 0, .03, .025, .028);    // mejillas
+    g.add(hg('head' + (L.sex ? 'f' : 'm'), () => headGeo(L.sex)), sk);                                // cráneo y cara esculpidos
+    for (const s of [-1, 1]) g.add(GEO.sph, darken(sk, .9), s * .034, .1, .088, 0, 0, 0, .019, .006, .008); // párpados inferiores
+    for (const s of [-1, 1]) g.add(GEO.sph, sk, s * .034, .117, .087, -.3, 0, 0, .02, .007, .012);          // párpados superiores
     g.add(hg("Cone(1, 1, 8)", () => new THREE.ConeGeometry(1, 1, 8)), sk, 0, .085, .1, -1.35, 0, 0, .019, .04, .024);           // nariz
     g.add(GEO.sph, sk, 0, .07, .108, 0, 0, 0, .019, .014, .014);
     for (const s of [-1, 1]) { g.add(GEO.sph, sk, s * .092, .095, 0, 0, s * .3, 0, .014, .028, .022); }   // orejas
     for (const s of [-1, 1]) { g.add(GEO.sph, 0xf8f8f4, s * .034, .107, .083, 0, 0, 0, .016, .012, .01); g.add(GEO.sph, L.eye || pick([0x3a2414, 0x24486a, 0x2e5a2a, 0x1a1a1a]), s * .034, .107, .092, 0, 0, 0, .0085, .0085, .004); g.add(GEO.sph, 0x050505, s * .034, .107, .095, 0, 0, 0, .004, .004, .002); }
     for (const s of [-1, 1]) g.add(GEO.box, brow, s * .035, .128, .092, 0, 0, s * -.12, .034, .007, .01); // cejas
-    g.add(GEO.box, lip, 0, .048, .099, 0, 0, 0, .036, .008, .012); g.add(GEO.box, darken(sk, .7), 0, .04, .097, 0, 0, 0, .03, .006, .01);
+    g.add(GEO.sph, lip, 0, .05, .1, 0, 0, 0, .02, .0055, .008); g.add(GEO.sph, darken(sk, .72), 0, .042, .098, 0, 0, 0, .017, .0065, .008); for (const s of [-1, 1]) g.add(GEO.sph, darken(sk, .85), s * .013, .083, .103, 0, 0, 0, .007, .005, .006); // labios y aletas nasales
     // pelo
     const cap = (sc, th = .55, y = .105, col = hc) => g.add(hg('Sphere-cap' + th, () => new THREE.SphereGeometry(1, 20, 12, 0, TAU, 0, PI * th)), col, 0, y, -.006, -.15, 0, 0, .097 * sc, .118 * sc, .108 * sc);
     switch (L.hair) {

@@ -11,9 +11,9 @@ sun.shadow.bias = -.00025; sun.shadow.normalBias = .03; sun.shadow.radius = 3;
 { const s = sun.shadow.camera; s.left = s.bottom = -95; s.right = s.top = 95; s.near = 1; s.far = 900; }
 scene.add(sun, sun.target);
 
-const SKYU = { sunDir: { value: new THREE.Vector3(0, 1, 0) }, moonDir: { value: new THREE.Vector3(0, -1, 0) }, night: { value: 0 }, time: { value: 0 }, cloud: { value: .5 } };
+const SKYU = { sunDir: { value: new THREE.Vector3(0, 1, 0) }, moonDir: { value: new THREE.Vector3(0, -1, 0) }, night: { value: 0 }, time: { value: 0 }, cloud: { value: .5 }, ovc: { value: 0 }, flash: { value: 0 } };
 const SKY_FRAG = `
-uniform vec3 sunDir;uniform vec3 moonDir;uniform float night;uniform float time;uniform float cloud;varying vec3 vD;
+uniform vec3 sunDir;uniform vec3 moonDir;uniform float night;uniform float time;uniform float cloud;uniform float ovc;uniform float flash;varying vec3 vD;
 float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n2(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
@@ -28,7 +28,7 @@ void main(){
  float y=max(d.y,0.);vec3 c=mix(hor,top,pow(y,.5));
  if(d.y<0.)c=mix(hor,hor*.45,min(1.,-d.y*3.));
  float s=max(dot(d,sunDir),0.);
- c+=vec3(1.,.86,.62)*(pow(s,1400.)*40.+pow(s,10.)*.28*(day+dusk*1.5))*step(-.06,sh);
+ c+=vec3(1.,.86,.62)*(pow(s,1400.)*40.+pow(s,10.)*.28*(day+dusk*1.5))*step(-.06,sh)*(1.-ovc*.95);
  if(night>.01&&d.y>0.){vec3 q=d*260.;vec3 iq=floor(q);vec3 fq=fract(q)-.5;float st=fract(sin(dot(iq,vec3(12.9898,78.233,37.719)))*43758.5453);
   float tw=.55+.45*sin(time*2.7+st*80.);c+=vec3(.85,.92,1.)*step(.9966,st)*smoothstep(.45,.0,length(fq))*night*tw*smoothstep(0.,.25,d.y)*1.6;}
  float m=max(dot(d,moonDir),0.);
@@ -37,7 +37,8 @@ void main(){
   float cv=fbm(uv*1.1);float cl=smoothstep(.62-cloud*.25,.95,cv);
   vec3 cc=mix(vec3(.05,.06,.09),vec3(1.,.98,.96),day);cc=mix(cc,vec3(1.,.55,.35),dusk*.7);
   cc*=.75+.35*fbm(uv*2.3+3.);
-  c=mix(c,cc,cl*.85*smoothstep(0.,.12,d.y));}
+  cc*=1.-ovc*.45;c=mix(c,cc,cl*(.85+ovc*.15)*smoothstep(0.,.12,d.y));}
+ float lg=dot(c,vec3(.3,.5,.2));c=mix(c,vec3(lg)*vec3(.92,.95,1.),ovc*.75);c*=1.-ovc*.35;c+=vec3(.6,.65,.8)*flash*(.3+.5*max(d.y,0.));
  gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <encodings_fragment>
@@ -59,8 +60,9 @@ envGround.position.y = -8; envScene.add(envGround);
 const pmrem = new THREE.PMREMGenerator(ren);
 let envRT = null, envHour = -99;
 function updateEnv(force) {
-  if (!force && Math.abs(G.hour - envHour) < .35) return;
-  envHour = G.hour;
+  const ov = typeof WX !== 'undefined' ? WX.ovc : 0;
+  if (!force && Math.abs(G.hour - envHour) < .35 && Math.abs(ov - (updateEnv.ov || 0)) < .12) return;
+  envHour = G.hour; updateEnv.ov = ov;
   const nt = pmrem.fromScene(envScene, 0, .1, 200);
   if (envRT) envRT.dispose();
   envRT = nt; scene.environment = envRT.texture;
@@ -84,8 +86,10 @@ function skyUpdate(dt) {
   // niebla = color horizonte
   _hc.setRGB(.018, .03, .065).lerp(_tc.setRGB(.58, .71, .86), SKY.day);
   _hc.lerp(_tc.setRGB(.95, .5, .3), SKY.dusk * .45);
+  const wv = typeof WX !== 'undefined' ? WX : { ovc: 0, fog: 0, rain: 0, flash: 0 };
+  { const l = _hc.r * .3 + _hc.g * .5 + _hc.b * .2; _hc.lerp(_tc.setRGB(l * .95, l * .98, l * 1.03), wv.ovc * .8).multiplyScalar(1 - wv.ovc * .3 + wv.flash * .35); }
   if (SKY.interior) { scene.fog.color.setRGB(0, 0, 0); scene.fog.density = 0; }
-  else { scene.fog.color.copy(_hc); scene.fog.density = (1.6 + SKY.night * .5 + SKY.dusk * .4) / CFG.draw; }
+  else { scene.fog.color.copy(_hc); scene.fog.density = (1.6 + SKY.night * .5 + SKY.dusk * .4 + wv.fog * 7 + wv.rain * 2) / CFG.draw; }
   // luces
   const P = typeof player !== 'undefined' ? player : { x: 0, z: 0 };
   const up = sh > -.05;
@@ -93,9 +97,9 @@ function skyUpdate(dt) {
   const PY = typeof hAt === 'function' && !G.inside ? hAt(P.x, P.z) : 0;
   sun.position.set(P.x + ld.x * 400, Math.max(40, ld.y * 400) + PY, P.z + ld.z * 400);
   sun.target.position.set(P.x, PY, P.z); sun.target.updateMatrixWorld();
-  if (up) { sun.color.setRGB(1, .93 - SKY.dusk * .35, .84 - SKY.dusk * .5); sun.intensity = SKY.interior ? 0 : 2.4 * smooth(-.05, .2, sh); }
+  if (up) { sun.color.setRGB(1, .93 - SKY.dusk * .35, .84 - SKY.dusk * .5); sun.intensity = SKY.interior ? 0 : 2.4 * smooth(-.05, .2, sh) * (1 - wv.ovc * .8); }
   else { sun.color.setRGB(.55, .65, 1); sun.intensity = SKY.interior ? 0 : .22 * smooth(-.05, .3, SKY.moonD.y); }
-  hemi.intensity = SKY.interior ? .5 : .07 + .5 * SKY.day + .05 * SKY.dusk;
+  hemi.intensity = SKY.interior ? .5 : (.07 + .5 * SKY.day + .05 * SKY.dusk) * (1 - wv.ovc * .25) + wv.flash * 1.1;
   hemi.color.setRGB(.55 + .25 * SKY.day, .65 + .25 * SKY.day, .9 + .1 * SKY.day);
   hemi.groundColor.setRGB(.25 + .1 * SKY.day, .23 + .1 * SKY.day, .22 + .08 * SKY.day);
   ren.toneMappingExposure = SKY.interior ? 1 : 1.0 + SKY.night * .2;

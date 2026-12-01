@@ -9,7 +9,7 @@ async function boot() {
   try {
     await generateMap(prog);
     prog(.94, 'Preparando interiores, tiendas y personajes…'); await new Promise(r => setTimeout(r, 0));
-    buildInteriors(); initInteriorLights(); initLampLights(); FX.init();
+    buildInteriors(); initInteriorLights(); initLampLights(); FX.init(); weatherInit();
     applyQuality();
     initPlayer(DEFAULT_LOOK);
     const P = PLACES.house || { x: -700, z: -650 };
@@ -46,11 +46,11 @@ function startGame(data, slot, mode) {
   // limpiar población del menú
   for (let i = PEDS.length - 1; i >= 0; i--) if (!PEDS[i].seated) removeNPC(PEDS[i]);
   for (let i = VEHS.length - 1; i >= 0; i--) if (!VEHS[i].keep) removeVehicle(VEHS[i]);
-  STORY.done = []; STORY.next = 1;
+  STORY.done = []; STORY.next = 1; setWeather("clear", true);
   Object.assign(player, { hp: 100, armor: 0, cash: 0, bank: 0, exp: 0, level: 1, owned: { fists: 1 }, ammo: {}, mag: {}, wid: 'fists', wcls: 0, dead: false, veh: null, enter: null, carry: null, bags: false, stats: { kills: 0, robberies: 0, driven: 0 }, pitch: -.1, camMode: 3, zoom: 1 });
   let look = DEFAULT_LOOK;
   if (data) {
-    G.mode = data.mode; G.diff = data.diff == null ? 1 : data.diff; G.unlocked = data.mode === 'sandbox' || !!data.unlocked; G.hour = data.hour || 10; G.playTime = data.playTime || 0;
+    G.mode = data.mode; G.diff = data.diff == null ? 1 : data.diff; G.unlocked = data.mode === 'sandbox' || !!data.unlocked; G.hour = data.hour || 10; G.playTime = data.playTime || 0; setWeather(data.wx || 'clear', true);
     STORY.next = data.story.next; STORY.done = data.story.done.slice();
     if (!data.v || data.v < 3) { const m = { 5: 6, 6: 7, 99: 8 }; STORY.next = m[STORY.next] || STORY.next; STORY.done = STORY.done.map(i => i >= 5 ? i + 1 : i); }
     const p = data.p; Object.assign(player, { x: p.x, z: p.z, h: p.h || 0, cash: p.cash | 0, bank: p.bank | 0, exp: p.exp | 0, level: p.level || 1, hp: p.hp || 100, armor: p.armor || 0, owned: Object.assign({ fists: 1 }, p.owned), ammo: Object.assign({}, p.ammo), mag: Object.assign({}, p.mag), stats: Object.assign({ kills: 0, robberies: 0, driven: 0 }, p.stats) });
@@ -65,7 +65,7 @@ function startGame(data, slot, mode) {
     if (G.mode === 'sandbox') {
       G.hour = 11; player.cash = 10000; player.bank = 5000;
       const [px, pz] = LL(40.4233, -3.7119); player.x = px; player.z = pz + 14; player.h = 0;
-      for (const [id, a] of [['pistol', 90], ['bat', 0], ['shotgun', 32], ['smg', 128], ['m4', 120], ['grenade', 5]]) giveWeapon(id, a);
+      for (const [id, a] of [['pistol', 90], ['bat', 0], ['shotgun', 32], ['smg', 128], ['m4', 120], ['grenade', 5], ['revolver', 36], ['mp5', 120], ['spas', 40], ['rpg', 6], ['molotov', 5], ['machete', 0]]) giveWeapon(id, a);
       selectWeapon('pistol'); spawnSandboxGarage();
     } else {
       G.hour = 9.4; player.cash = 120; player.x = H.x; player.z = H.z;
@@ -113,7 +113,7 @@ function update(dt) {
     updateCamera(dt); updateViewModel(dt);
     if (G.forceWanted && G.wanted < G.forceWanted) setWanted(G.forceWanted);
   }
-  skyUpdate(dt); updateEnv(false); updateLampLights(dt); updateTrafficLights(dt); updateChunks(dt); updateWorldFX(dt);
+  weatherUpdate(dt); skyUpdate(dt); updateEnv(false); updateLampLights(dt); updateTrafficLights(dt); updateChunks(dt); updateWorldFX(dt);
   FX.update(dt);
   AU.ambient(SKY.day, !!G.inside, player.veh ? Math.abs(player.veh.spd || 0) : 0);
   if (G.state === 'play' || G.state === 'pause') UI.update(dt);
@@ -122,7 +122,7 @@ function loop(t) {
   const dt = Math.min(.05, (t - lastT) / 1000 || .016); lastT = t;
   try { if (G.state !== 'pause') update(dt); else { UI.update(0); } }
   catch (e) { console.error(e); if (!errShown) { errShown = true; notify('⚠ Error: ' + e.message, 8); } }
-  ren.render(scene, cam);
+  POST.render(dt);
   requestAnimationFrame(loop);
 }
 // audio en el primer gesto

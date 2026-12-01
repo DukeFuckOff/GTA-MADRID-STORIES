@@ -8,14 +8,25 @@ const WEAPONS = [
   { id: 'knife', n: 'Navaja', slot: 1, melee: 1, dmg: 38, rate: .42, range: 1.6, price: 120, icon: '🔪' },
   { id: 'bat', n: 'Bate de béisbol', slot: 1, melee: 1, dmg: 32, rate: .65, range: 2, price: 90, icon: '🏏' },
   { id: 'katana', n: 'Katana', slot: 1, melee: 1, dmg: 70, rate: .6, range: 2.3, price: 750, icon: '🗡️' },
+  { id: 'machete', n: 'Machete', slot: 1, melee: 1, dmg: 52, rate: .5, range: 1.9, price: 320, icon: '🔪' },
+  { id: 'crowbar', n: 'Palanca', slot: 1, melee: 1, dmg: 40, rate: .6, range: 1.9, price: 150, icon: '🔧' },
+  { id: 'golf', n: 'Palo de golf', slot: 1, melee: 1, dmg: 36, rate: .62, range: 2.2, price: 220, icon: '🏌️' },
   { id: 'pistol', n: 'Pistola 9mm', slot: 2, cls: 1, dmg: 24, rate: .2, mag: 15, rl: 1.3, rng: 130, spr: .012, pel: 1, price: 450, ammoP: 40, ammoN: 45, snd: 'pistol', icon: '🔫' },
   { id: 'deagle', n: 'Desert Eagle', slot: 2, cls: 1, dmg: 55, rate: .42, mag: 7, rl: 1.6, rng: 150, spr: .016, pel: 1, price: 1300, ammoP: 80, ammoN: 21, snd: 'deagle', icon: '🔫' },
+  { id: 'revolver', n: 'Revólver .357', slot: 2, cls: 1, dmg: 62, rate: .55, mag: 6, rl: 2.4, rng: 160, spr: .01, pel: 1, price: 1700, ammoP: 90, ammoN: 18, snd: 'revolver', icon: '🔫' },
   { id: 'shotgun', n: 'Escopeta', slot: 3, cls: 2, dmg: 13, rate: .85, mag: 8, rl: 2.8, rng: 50, spr: .06, pel: 9, price: 1600, ammoP: 90, ammoN: 24, snd: 'shotgun', pump: 1, icon: '💥' },
+  { id: 'sawnoff', n: 'Escopeta recortada', slot: 3, cls: 1, dmg: 15, rate: .38, mag: 2, rl: 2, rng: 26, spr: .1, pel: 11, price: 1100, ammoP: 70, ammoN: 16, snd: 'sawnoff', icon: '💥' },
+  { id: 'spas', n: 'Escopeta de combate SPAS', slot: 3, cls: 2, dmg: 14, rate: .32, mag: 8, rl: 3, rng: 55, spr: .055, pel: 8, price: 3800, ammoP: 120, ammoN: 32, snd: 'spas', icon: '💥' },
   { id: 'smg', n: 'Uzi', slot: 4, cls: 1, dmg: 15, rate: .065, mag: 32, rl: 1.8, rng: 90, spr: .032, pel: 1, auto: 1, price: 1900, ammoP: 100, ammoN: 96, snd: 'smg', icon: '🔫' },
+  { id: 'mp5', n: 'Subfusil MP5', slot: 4, cls: 2, dmg: 18, rate: .075, mag: 30, rl: 2, rng: 110, spr: .02, pel: 1, auto: 1, price: 2600, ammoP: 110, ammoN: 90, snd: 'mp5', icon: '🔫' },
   { id: 'ak', n: 'AK-47', slot: 5, cls: 2, dmg: 28, rate: .1, mag: 30, rl: 2.3, rng: 230, spr: .016, pel: 1, auto: 1, price: 3500, ammoP: 150, ammoN: 90, snd: 'ak', icon: '🔫' },
   { id: 'm4', n: 'Fusil M4', slot: 5, cls: 2, dmg: 25, rate: .085, mag: 30, rl: 2.1, rng: 250, spr: .012, pel: 1, auto: 1, price: 4200, ammoP: 160, ammoN: 90, snd: 'm4', icon: '🔫' },
+  { id: 'lmg', n: 'Ametralladora M249', slot: 5, cls: 2, dmg: 27, rate: .085, mag: 100, rl: 4.4, rng: 220, spr: .03, pel: 1, auto: 1, price: 7500, ammoP: 300, ammoN: 200, snd: 'lmg', icon: '🔫' },
   { id: 'sniper', n: 'Rifle de francotirador', slot: 8, cls: 2, dmg: 140, rate: 1.25, mag: 5, rl: 3.2, rng: 700, spr: .0008, pel: 1, scope: 1, price: 6500, ammoP: 220, ammoN: 15, snd: 'sniper', icon: '🎯' },
+  { id: 'heavysniper', n: 'Barrett .50', slot: 8, cls: 2, dmg: 320, rate: 1.7, mag: 5, rl: 3.8, rng: 900, spr: .0006, pel: 1, scope: 1, price: 12000, ammoP: 400, ammoN: 10, snd: 'heavysniper', icon: '🎯' },
+  { id: 'rpg', n: 'Lanzacohetes RPG', slot: 8, cls: 2, rocket: 1, dmg: 0, rate: 1.4, mag: 1, rl: 2.6, rng: 400, spr: .004, pel: 1, price: 15000, ammoP: 900, ammoN: 4, snd: 'rpg', icon: '🚀' },
   { id: 'grenade', n: 'Granadas', slot: 9, thr: 1, dmg: 160, rate: 1, mag: 1, price: 350, ammoP: 350, ammoN: 3, icon: '💣' },
+  { id: 'molotov', n: 'Cócteles molotov', slot: 9, thr: 1, fire: 1, dmg: 60, rate: 1, mag: 1, price: 200, ammoP: 220, ammoN: 3, icon: '🍾' },
 ];
 const WBYID = {}; WEAPONS.forEach(w => WBYID[w.id] = w);
 const WGEO = {};
@@ -31,6 +42,18 @@ function weaponGeo(id) {
     case 'ak': b.add(GEO.box, bk, 0, .03, .1, 0, 0, 0, .045, .07, .34); b.add(GEO.cylL, bk, 0, .045, .45, PI / 2, 0, 0, .011, .4, .011); b.add(GEO.box, wd, 0, .02, .33, 0, 0, 0, .05, .05, .18); b.add(GEO.box, bk, 0, -.06, .16, .35, 0, 0, .035, .16, .05); b.add(GEO.box, wd, 0, -.035, -.01, -.3, 0, 0, .035, .09, .04); b.add(GEO.box, wd, 0, 0, -.25, .12, 0, 0, .04, .08, .3); b.add(GEO.box, bk, 0, .085, .43, 0, 0, 0, .006, .03, .01); ud.muzzle.set(0, .045, .66); ud.fore = new THREE.Vector3(0, -.01, .33); break;
     case 'm4': b.add(GEO.box, 0x2a2b2d, 0, .035, .1, 0, 0, 0, .045, .075, .34); b.add(GEO.box, 0x2a2b2d, 0, .03, .36, 0, 0, 0, .05, .055, .2); b.add(GEO.cylL, bk, 0, .035, .52, PI / 2, 0, 0, .01, .14, .01); b.add(GEO.box, bk, 0, -.06, .14, .15, 0, 0, .03, .14, .05); b.add(GEO.box, bk, 0, -.035, -.01, -.3, 0, 0, .033, .09, .04); b.add(GEO.box, bk, 0, .02, -.24, 0, 0, 0, .04, .07, .26); b.add(GEO.box, bk, 0, .095, .1, 0, 0, 0, .02, .02, .2); ud.muzzle.set(0, .035, .6); ud.fore = new THREE.Vector3(0, -.01, .34); break;
     case 'sniper': b.add(GEO.box, 0x3a4a2a, 0, .025, .05, 0, 0, 0, .05, .07, .5); b.add(GEO.cylL, bk, 0, .04, .6, PI / 2, 0, 0, .013, .6, .013); b.add(GEO.cylL, bk, 0, .11, .1, PI / 2, 0, 0, .025, .3, .025); b.add(GEO.cylL, 0x1a3a6a, 0, .11, .26, PI / 2, 0, 0, .028, .02, .028); b.add(GEO.box, 0x3a4a2a, 0, -.01, -.3, .1, 0, 0, .045, .1, .34); b.add(GEO.box, bk, 0, -.045, 0, -.3, 0, 0, .03, .08, .04); ud.muzzle.set(0, .04, .9); ud.fore = new THREE.Vector3(0, -.01, .3); break;
+    case 'revolver': b.add(GEO.cylL, mt, 0, .05, .12, PI / 2, 0, 0, .012, .16, .012); b.add(GEO.cylL, 0x6a6e74, 0, .04, .03, PI / 2, 0, 0, .022, .05, .022); b.add(GEO.box, mt, 0, .055, .0, 0, 0, 0, .025, .04, .07); b.add(GEO.box, wd, 0, -.035, -.025, -.35, 0, 0, .028, .1, .045); ud.muzzle.set(0, .05, .2); break;
+    case 'sawnoff': b.add(GEO.cylL, bk, -.009, .045, .2, PI / 2, 0, 0, .014, .3, .014); b.add(GEO.cylL, bk, .009, .045, .2, PI / 2, 0, 0, .014, .3, .014); b.add(GEO.box, wd, 0, .03, .1, 0, 0, 0, .045, .04, .14); b.add(GEO.box, wd, 0, -.03, -.03, -.4, 0, 0, .035, .11, .05); ud.muzzle.set(0, .045, .35); ud.fore = new THREE.Vector3(0, .0, .14); break;
+    case 'spas': b.add(GEO.cylL, bk, 0, .05, .34, PI / 2, 0, 0, .016, .52, .016); b.add(GEO.cylL, gr, 0, .022, .3, PI / 2, 0, 0, .018, .44, .018); b.add(GEO.box, bk, 0, .02, .32, 0, 0, 0, .05, .05, .18); b.add(GEO.box, bk, 0, .03, .03, 0, 0, 0, .05, .08, .2); b.add(GEO.box, bk, 0, -.035, -.01, -.3, 0, 0, .035, .09, .04); b.add(GEO.box, gr, 0, .03, -.2, 0, 0, 0, .02, .02, .28); b.add(GEO.box, bk, 0, .0, -.34, 0, 0, 0, .04, .1, .03); ud.muzzle.set(0, .05, .6); ud.fore = new THREE.Vector3(0, -.01, .32); break;
+    case 'mp5': b.add(GEO.box, bk, 0, .04, .08, 0, 0, 0, .045, .065, .3); b.add(GEO.cylL, bk, 0, .045, .26, PI / 2, 0, 0, .02, .12, .02); b.add(GEO.box, bk, 0, -.05, .1, .25, 0, 0, .025, .13, .035); b.add(GEO.box, bk, 0, -.035, -.02, -.3, 0, 0, .032, .09, .04); b.add(GEO.box, gr, 0, .03, -.16, 0, 0, 0, .03, .05, .18); ud.muzzle.set(0, .045, .32); ud.fore = new THREE.Vector3(0, -.01, .22); break;
+    case 'lmg': b.add(GEO.box, 0x2a2b2d, 0, .035, .1, 0, 0, 0, .06, .09, .38); b.add(GEO.cylL, bk, 0, .04, .48, PI / 2, 0, 0, .014, .42, .014); b.add(GEO.box, 0x3a4a2a, 0, -.06, .1, 0, 0, 0, .09, .1, .12); b.add(GEO.box, bk, 0, -.035, -.03, -.3, 0, 0, .033, .09, .04); b.add(GEO.box, bk, 0, .02, -.26, 0, 0, 0, .045, .08, .26); b.add(GEO.box, bk, 0, .0, .3, 0, 0, 0, .05, .045, .14); b.add(GEO.cylL, bk, .03, -.05, .6, .5, 0, 0, .005, .18, .005); b.add(GEO.cylL, bk, -.03, -.05, .6, .5, 0, 0, .005, .18, .005); ud.muzzle.set(0, .04, .7); ud.fore = new THREE.Vector3(0, -.02, .3); break;
+    case 'heavysniper': b.add(GEO.box, 0x4a4a42, 0, .03, .05, 0, 0, 0, .06, .09, .6); b.add(GEO.cylL, bk, 0, .045, .72, PI / 2, 0, 0, .018, .62, .018); b.add(GEO.box, bk, 0, .045, 1.04, 0, 0, 0, .05, .035, .06); b.add(GEO.cylL, bk, 0, .13, .1, PI / 2, 0, 0, .03, .34, .03); b.add(GEO.box, bk, 0, -.06, .12, 0, 0, 0, .035, .1, .07); b.add(GEO.box, 0x4a4a42, 0, .0, -.34, 0, 0, 0, .05, .11, .3); b.add(GEO.box, bk, 0, -.045, -.02, -.3, 0, 0, .03, .08, .04); ud.muzzle.set(0, .045, 1.07); ud.fore = new THREE.Vector3(0, -.01, .3); break;
+    case 'rpg': b.add(GEO.cylL, 0x4a5a32, 0, .07, .1, PI / 2, 0, 0, .045, 1.0, .045); b.add(new THREE.ConeGeometry(.07, .26, 10).rotateX(PI / 2), 0x3a4a2a, 0, .07, .72); b.add(GEO.box, bk, 0, -.03, -.02, -.25, 0, 0, .03, .1, .04); b.add(GEO.box, bk, 0, -.03, .22, 0, 0, 0, .03, .1, .04); b.add(GEO.box, bk, -.06, .12, .12, 0, 0, 0, .02, .06, .08); ud.muzzle.set(0, .07, .86); ud.fore = new THREE.Vector3(0, -.06, .22); break;
+    case 'rocket': b.add(GEO.cylL, 0x4a5a32, 0, 0, 0, PI / 2, 0, 0, .035, .5, .035); b.add(new THREE.ConeGeometry(.07, .25, 10).rotateX(PI / 2), 0x3a4a2a, 0, 0, .35); b.add(GEO.box, bk, 0, 0, -.22, 0, 0, 0, .14, .01, .08); b.add(GEO.box, bk, 0, 0, -.22, 0, 0, 0, .01, .14, .08); break;
+    case 'molotov': b.add(GEO.cylL, 0x2a6a2a, 0, .06, 0, 0, 0, 0, .03, .12, .03); b.add(GEO.cylL, 0x2a6a2a, 0, .15, 0, 0, 0, 0, .012, .06, .012); b.add(GEO.box, 0xd8d0b0, 0, .2, 0, .3, 0, 0, .015, .07, .015); break;
+    case 'machete': b.add(GEO.box, 0x1a1a1a, 0, .05, 0, 0, 0, 0, .028, .14, .03); b.add(GEO.box, 0xc8ccd0, 0, .34, .01, 0, 0, 0, .004, .46, .055); break;
+    case 'crowbar': b.add(GEO.cylL, 0x8a1a1a, 0, .28, 0, 0, 0, 0, .012, .62, .012); b.add(GEO.cylL, 0x8a1a1a, 0, .6, .03, .9, 0, 0, .012, .1, .012); b.add(GEO.cylL, 0x8a1a1a, 0, -.04, .02, -.6, 0, 0, .012, .08, .012); break;
+    case 'golf': b.add(GEO.cylL, 0x1a1a1a, 0, .03, 0, 0, 0, 0, .015, .2, .015); b.add(GEO.cylL, mt, 0, .5, 0, 0, 0, 0, .007, .8, .007); b.add(GEO.box, mt, 0, .92, .04, 0, 0, 0, .03, .04, .1); break;
     case 'knife': b.add(GEO.box, 0x2a1a10, 0, .04, 0, 0, 0, 0, .025, .1, .02); b.add(GEO.box, 0xd8dce0, 0, .15, .003, 0, 0, 0, .006, .13, .025); b.add(GEO.box, 0x888888, 0, .095, 0, 0, 0, 0, .03, .01, .03); break;
     case 'bat': b.add(GEO.cylL, 0xb08850, 0, .38, 0, 0, 0, 0, .033, .62, .033); b.add(new THREE.CylinderGeometry(.018, .022, .2, 8), 0x2a2a2a, 0, -.02, 0); b.add(GEO.sphL, 0xb08850, 0, .69, 0, 0, 0, 0, .034, .03, .034); break;
     case 'katana': b.add(GEO.box, 0x1a1a1a, 0, .07, 0, 0, 0, 0, .025, .24, .028); b.add(GEO.cyl, 0xb89a40, 0, .2, 0, 0, 0, 0, .045, .01, .045); b.add(GEO.box, 0xe8ecf0, 0, .58, 0, 0, 0, 0, .005, .76, .03); break;
@@ -195,6 +218,7 @@ function los(ax, ay, az, bx, by, bz) { ay += GY(ax, az); by += GY(bx, bz); const
 // ---------------------------------------------------------------------
 const _mz = new THREE.Vector3(), _hp = new THREE.Vector3();
 function fireBullets(shooter, w, ox, oy, oz, dx, dy, dz, spread, muzzleW) {
+  if (w.rocket) { fireRocket(shooter, muzzleW || new THREE.Vector3(ox, oy, oz), ox, oy, oz, dx, dy, dz); return null; }
   AU.shot(shooter === player ? w.snd : 'cop', shooter === player ? null : ox, shooter === player ? null : oz);
   if (muzzleW) { FX.flash(muzzleW, w.pel > 1 || w.id === 'sniper'); PFX.emit(muzzleW.x, muzzleW.y, muzzleW.z, 0, .5, 0, .5, .1, .5, .7, .7, .7, .3, -.3, 1); }
   let anyHit = null;
@@ -249,16 +273,58 @@ function hitTarget(T, dmg, shooter) {
 // ---------------------------------------------------------------------
 const PROJ = [];
 const GREN_MESH_G = () => weaponGeo('grenade');
-function throwGrenade(from, x, y, z, dx, dy, dz, pw = 16) {
-  const m = new THREE.Mesh(GREN_MESH_G(), VCMAT_M); m.position.set(x, y, z); scene.add(m); y -= G.inside ? 0 : hAt(x, z);
-  PROJ.push({ m, x, y, z, vx: dx * pw, vy: dy * pw + 4, vz: dz * pw, t: 2.6, from });
+function throwGrenade(from, x, y, z, dx, dy, dz, pw = 16, molo) {
+  const m = new THREE.Mesh(weaponGeo(molo ? 'molotov' : 'grenade'), VCMAT_M); m.position.set(x, y, z); scene.add(m); y -= G.inside ? 0 : hAt(x, z);
+  PROJ.push({ m, x, y, z, vx: dx * pw, vy: dy * pw + 4, vz: dz * pw, t: molo ? 8 : 2.6, from, molo: !!molo });
+}
+// cohete: vuela recto, raycast por tramos, explota al impactar
+function fireRocket(shooter, mz, ox, oy, oz, dx, dy, dz) {
+  AU.rocket(shooter === player ? null : ox, shooter === player ? null : oz); FX.flash(mz, true);
+  for (let i = 0; i < 14; i++) PFX.emit(mz.x - dx * 1.2, mz.y - dy * 1.2, mz.z - dz * 1.2, -dx * rnd(4, 10) + rnd(-1, 1), -dy * 6 + rnd(0, 1), -dz * rnd(4, 10) + rnd(-1, 1), rnd(.6, 1.2), .3, 1.6, .75, .73, .7, .5, -.2, 2);
+  const m = new THREE.Mesh(weaponGeo('rocket'), VCMAT_M); m.position.copy(mz); m.lookAt(mz.x + dx, mz.y + dy, mz.z + dz); scene.add(m);
+  // aim correction: from muzzle toward the camera's aim point
+  const ax = ox + dx * 120, ay = oy + dy * 120, az = oz + dz * 120, h0 = castRay(ox, oy, oz, dx, dy, dz, 400, shooter), tx = h0.kind ? h0.x : ax, ty = h0.kind ? h0.y : ay, tz = h0.kind ? h0.z : az;
+  let ex = tx - mz.x, ey = ty - mz.y, ez = tz - mz.z; const L = Math.hypot(ex, ey, ez) || 1; ex /= L; ey /= L; ez /= L;
+  m.lookAt(mz.x + ex, mz.y + ey, mz.z + ez);
+  PROJ.push({ m, rocket: 1, x: mz.x, ay: mz.y, z: mz.z, dx: ex, dy: ey, dz: ez, sp: 55, t: 6, from: shooter });
+  if (shooter === player) crime(1);
+}
+// zonas de fuego (molotov)
+const FIREZ = [];
+function fireZone(x, z, y, by) {
+  FIREZ.push({ x, z, y, t: 9, by }); AU.glass(); AU.noise(1.2, .4, 900, 'lowpass', 1);
+  if (by === player) crime(1);
+}
+function updateFireZones(dt) {
+  for (let i = FIREZ.length - 1; i >= 0; i--) {
+    const F = FIREZ[i]; F.t -= dt; const gy = G.inside ? 0 : hAt(F.x, F.z), s = cl(F.t / 3, .3, 1);
+    for (let k = 0; k < 3; k++) { const a = rnd(0, TAU), r = rnd(0, 2.6) * s; FX.fire(F.x + Math.cos(a) * r, F.y + gy + .1, F.z + Math.sin(a) * r, .9 * s); }
+    if (Math.random() < dt * 5) FX.smoke(F.x + rnd(-1.5, 1.5), F.y + gy + 1, F.z + rnd(-1.5, 1.5), .15, 1.2);
+    const l = FX.lights[1]; if (hyp(F.x - player.x, F.z - player.z) < 60) { l.position.set(F.x, F.y + gy + 1.5, F.z); l.intensity = Math.max(l.intensity, 3 + Math.random() * 2); l.distance = 22; }
+    for (const n of PEDS) { if (n.dead) continue; const d = hyp(n.x - F.x, n.z - F.z); if (d < 3 * s) { hurtNPC(n, 40 * dt, F.by, (n.x - F.x) / (d + .1), (n.z - F.z) / (d + .1), false, false); if (n.role === 'civ') panicNPC(n, F.x, F.z); } }
+    if (!player.dead && !player.veh && hyp(player.x - F.x, player.z - F.z) < 2.6 * s) hurtPlayer(22 * dt, F.by === player ? null : F.by);
+    for (const v of VEHS) if (hyp(v.x - F.x, v.z - F.z) < 3.2 * s) vehDamage(v, 30 * dt, F.by);
+    if (F.t <= 0) FIREZ.splice(i, 1);
+  }
 }
 function updateProjectiles(dt) {
+  updateFireZones(dt);
   for (let i = PROJ.length - 1; i >= 0; i--) {
-    const p = PROJ[i]; p.t -= dt; p.vy -= 9.8 * dt;
+    const p = PROJ[i]; p.t -= dt;
+    if (p.rocket) {
+      const step = p.sp * dt; p.sp = Math.min(110, p.sp + dt * 60);
+      const h = castRay(p.x, p.ay, p.z, p.dx, p.dy, p.dz, step + .3, p.from);
+      const gy = G.inside ? 0 : hAt(p.x, p.z);
+      if (h.kind || p.ay < gy + .05 || p.t <= 0) { const ex = h.kind ? h.x : p.x, ez = h.kind ? h.z : p.z, ey = (h.kind ? h.y : p.ay) - (G.inside ? 0 : hAt(ex, ez)); scene.remove(p.m); PROJ.splice(i, 1); explode(ex, Math.max(0, ey - .3), ez, 1.4, p.from); continue; }
+      p.x += p.dx * step; p.ay += p.dy * step; p.z += p.dz * step; p.m.position.set(p.x, p.ay, p.z);
+      PFX.emit(p.x - p.dx * .4, p.ay - p.dy * .4, p.z - p.dz * .4, rnd(-.3, .3), rnd(0, .5), rnd(-.3, .3), rnd(1, 2), .25, 1.4, .8, .78, .75, .45, -.2, 1);
+      PFXA.emit(p.x - p.dx * .35, p.ay - p.dy * .35, p.z - p.dz * .35, 0, 0, 0, .08, .5, .2, 1, .7, .3, 1, 0, 0);
+      continue;
+    }
+    p.vy -= 9.8 * dt;
     const nx = p.x + p.vx * dt, ny = p.y + p.vy * dt, nz = p.z + p.vz * dt;
-    if (ny < .08) { p.y = .08; p.vy *= -.35; p.vx *= .6; p.vz *= .6; } else p.y = ny;
-    if (bAt(nx, nz, .05, p.y) >= 0) { p.vx *= -.4; p.vz *= -.4; } else { p.x = nx; p.z = nz; }
+    if (ny < .08) { if (p.molo) { scene.remove(p.m); PROJ.splice(i, 1); fireZone(p.x, p.z, 0, p.from); continue; } p.y = .08; p.vy *= -.35; p.vx *= .6; p.vz *= .6; } else p.y = ny;
+    if (bAt(nx, nz, .05, p.y) >= 0) { if (p.molo) { scene.remove(p.m); PROJ.splice(i, 1); fireZone(p.x, p.z, 0, p.from); continue; } p.vx *= -.4; p.vz *= -.4; } else { p.x = nx; p.z = nz; }
     p.m.position.set(p.x, p.y + (G.inside ? 0 : hAt(p.x, p.z)), p.z); p.m.rotation.x += dt * 8;
     if (p.t <= 0) { scene.remove(p.m); PROJ.splice(i, 1); explode(p.x, p.y, p.z, 1, p.from); }
   }
@@ -273,7 +339,7 @@ function explode(x, y, z, pw = 1, by = null) {
   FX.decal(x, y + .05 - (y - (G.inside ? 0 : hAt(x, z))), z, 0, 1, 0);
   const R = 9 * pw;
   for (const n of PEDS) { if (n.dead) continue; const d = hyp(n.x - x, n.z - z); if (d < R) { hurtNPC(n, 220 * (1 - d / R) + 20, by, (n.x - x) / (d + .1), (n.z - z) / (d + .1), false, false, 1); } else if (d < 50 && n.role === 'civ') panicNPC(n, x, z); }
-  for (const v of VEHS) { const d = hyp(v.x - x, v.z - z); if (d < R + 2) { vehDamage(v, 300 * (1 - d / (R + 2)) + 30, by); if (!v.d.air) { v.vx += (v.x - x) / (d + .1) * 8; v.vz += (v.z - z) / (d + .1) * 8; v.vy = (v.vy || 0) + 4 * (1 - d / (R + 2)); } } }
+  for (const v of VEHS) { const d = hyp(v.x - x, v.z - z); if (d < R + 2) { vehDamage(v, 300 * (1 - d / (R + 2)) + 30, by); if (typeof vehDeform === 'function' && d > .3) vehDeform(v, v.x + (x - v.x) / d * v.d.W * .5, v.z + (z - v.z) / d * v.d.W * .5, 22 * (1 - d / (R + 2)) + 4); if (!v.d.air) { v.vx += (v.x - x) / (d + .1) * 8; v.vz += (v.z - z) / (d + .1) * 8; v.vy = (v.vy || 0) + 4 * (1 - d / (R + 2)); } } }
   const dp = hyp(player.x - x, player.z - z); if (dp < R && !player.dead) hurtPlayer(160 * (1 - dp / R), by, true);
   for (const T of TARGETS) if (hyp(T.x - x, T.z - z) < R) hitTarget(T, 200, by);
   if (by === player) crime(1.5);

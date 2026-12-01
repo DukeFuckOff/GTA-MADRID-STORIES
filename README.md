@@ -19,9 +19,9 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
 
 **Mapa:** Madrid centro y alrededores a **escala real y con relieve**: cotas reales interpoladas, de unos 590 m en el río Manzanares a unos 730 m en las Cuatro Torres. Hay cuestas reales como la de Segovia, Bailén o la Castellana, y los coches se inclinan en las pendientes. Las coordenadas son reales (lat/lon WGS84 pasadas a metros, con el origen en el Km 0 de la Puerta del Sol).
 - Calles: Gran Vía, Alcalá, Castellana, Recoletos, Paseo del Prado, Princesa, Bailén, Serrano, Velázquez, Goya, Génova, Atocha, Toledo, Rondas, M-30…
-- Glorietas: Cibeles, Neptuno, Puerta de Alcalá, Colón, Atocha, Plaza de Castilla…
+- Glorietas: Cibeles, Neptuno, Puerta de Alcalá, Colón, Atocha, Plaza de Castilla, Quevedo, Cuatro Caminos…
 - Barrios con su red de calles: Malasaña, Chueca, Lavapiés, Salamanca, Chamberí, Argüelles, Tetuán, Chamartín…
-- Monumentos y edificios: Edificio España, Torre de Madrid, Palacio Real, Almudena, Templo de Debod, Puerta del Sol (Casa de Correos, Oso y el Madroño), Plaza Mayor, Teatro Real, Banco de España, Palacio de Cibeles, Museo del Prado, Estación de Atocha, Torres de Colón y su bandera, Nuevos Ministerios, Torre Picasso, Santiago Bernabéu, Puerta de Europa (KIO), las Cuatro Torres, Las Ventas, el Retiro (estanque, Palacio de Cristal), Casa de Campo y el río Manzanares.
+- Monumentos y edificios: Edificio España, Torre de Madrid, Palacio Real, Almudena, Templo de Debod, Puerta del Sol (Casa de Correos, Oso y el Madroño), Plaza Mayor, Teatro Real, Banco de España, Palacio de Cibeles, Museo del Prado, Estación de Atocha, Torres de Colón y su bandera, Nuevos Ministerios, Torre Picasso, Santiago Bernabéu, Puerta de Europa (KIO), las Cuatro Torres, Edificio Metrópolis, Arco de la Victoria, Faro de Moncloa, San Francisco el Grande, Mercado de San Miguel, Museo Reina Sofía, Las Ventas, el Retiro (estanque, Palacio de Cristal), Casa de Campo y el río Manzanares.
 - El aeropuerto **Adolfo Suárez Madrid-Barajas** (T4, torre de control, pistas, hangares y helipuertos) está al final de la A-2. Está algo más cerca que en la realidad para que el viaje sea jugable. Es el único sitio donde hay helicópteros y aviones.
 
 **Personajes:**
@@ -65,6 +65,12 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
 - Ajustes: gráficos, juego, controles y audio.
 - Controles y Créditos.
 
+**Tiempo atmosférico:** cambia solo cada pocos minutos. Puede estar despejado, nublado, con niebla, con lluvia o con tormenta. En las tormentas caen rayos con su trueno, que llega con retraso según la distancia, y pueden hacer daño. Con lluvia el asfalto se moja, refleja más y los coches agarran menos. En Sandbox puedes elegir el tiempo desde el generador de vehículos.
+
+**Gráficos:** postprocesado HDR con bloom, tonemapping ACES, gradación de color según la hora y el tiempo, viñeta y grano. Se puede desactivar en Ajustes. Los coches se abollan donde reciben el golpe: los cristales se agrietan, los faros se rompen y la dirección se tuerce. Los personajes tienen la cabeza esculpida (mandíbula, pómulos, cuencas de los ojos, párpados) y el tronco anatómico.
+
+**Armas nuevas:** machete, palanca, palo de golf, revólver .357, escopeta recortada, escopeta SPAS, MP5, ametralladora M249, Barrett .50, lanzacohetes RPG y cócteles molotov.
+
 **Además:** ciclo de día y noche (cielo procedural con nubes, estrellas y luna, farolas y ventanas encendidas), semáforos, GPS en el minimapa, mapa grande con destino marcado, rueda de armas, mira de francotirador, nivel y experiencia, y sonido sintetizado.
 
 ## Controles
@@ -72,7 +78,7 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
 | A pie | |
 |---|---|
 | WASD | moverse |
-| Shift | correr |
+| Shift | esprintar (más rápido que antes) |
 | Alt | andar |
 | Espacio | saltar |
 | C | agacharse |
@@ -110,12 +116,18 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
 | A / D | girar |
 | Q / E | desplazamiento lateral |
 
-| Avión (modo fácil, se nivela solo) | |
+| Avión | |
 |---|---|
-| W / S | más / menos gas |
-| Espacio | morro arriba |
-| Shift | morro abajo |
-| A / D | girar |
+| W / S | más / menos gas (S en tierra: frenos) |
+| Espacio / Shift | morro arriba / abajo |
+| A / D | alabear (girar) |
+| Q / E | timón |
+| G | tren de aterrizaje |
+| K | flaps |
+| T | asistente de vuelo (se nivela solo) |
+| F en vuelo (>35 m) | saltar; Espacio abre el paracaídas |
+
+Los aviones tienen inercia, sustentación y pérdida. Si chocas con un edificio, tocas el suelo con un ala o aterrizas mal, te estrellas y los restos caen ardiendo. También hay colisiones en el aire. Si aterrizas sin tren, el avión se arrastra sobre la panza.
 
 | General | |
 |---|---|
@@ -133,6 +145,8 @@ lib/three.min.js  three.js r149 (incluido para jugar sin conexión)
 js/core.js        utilidades, renderer, ajustes, geometría combinada
 js/audio.js       sonido sintetizado (motor, disparos, sirenas, música)
 js/sky.js         cielo, sol, luna, ciclo de día y noche, mapa de entorno
+js/post.js        postprocesado HDR (bloom, ACES, gradación de color)
+js/weather.js     tiempo atmosférico, lluvia, niebla, tormentas y rayos
 js/mapdata.js     datos reales de Madrid (calles, glorietas, parques, río, distritos)
 js/map.js         generación del mapa: grafo de calles, edificios, aceras, árboles, minimapa
 js/world.js       monumentos, tiendas, cajeros, interiores, garaje y aeropuerto

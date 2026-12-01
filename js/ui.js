@@ -54,7 +54,7 @@ const UI = {
     const P = (n, ic, desc, price, fn) => items.push({ n, ic, desc, price, fn });
     if (T === 'armeria') {
       for (const w of WEAPONS) if (w.price) { const own = player.owned[w.id]; P(w.n + (own ? ' ✔' : ''), w.icon, own ? 'Ya la tienes' : (w.melee ? 'Cuerpo a cuerpo · Daño ' + w.dmg : 'Daño ' + w.dmg + (w.auto ? ' · Automática' : '') + (w.mag ? ' · Cargador ' + w.mag : '')), own ? 0 : w.price, own ? null : () => { giveWeapon(w.id, w.ammoN || 0); }); }
-      for (const w of WEAPONS) if (w.mag && player.owned[w.id]) P('Munición ' + w.n, '🧰', '+' + (w.thr ? 3 : w.mag * 2) + ' ' + (w.thr ? 'granadas' : 'balas'), w.ammoP, () => { player.ammo[w.id] = (player.ammo[w.id] || 0) + (w.thr ? 3 : w.mag * 2); });
+      for (const w of WEAPONS) if (w.mag && player.owned[w.id]) P('Munición ' + w.n, '🧰', '+' + (w.thr ? 3 : w.rocket ? 2 : w.mag * 2) + ' ' + (w.thr ? 'unidades' : w.rocket ? 'cohetes' : 'balas'), w.ammoP, () => { player.ammo[w.id] = (player.ammo[w.id] || 0) + (w.thr ? 3 : w.rocket ? 2 : w.mag * 2); });
       P('Chaleco antibalas', '🦺', 'Blindaje al 100%', 250, () => player.armor = 100);
     } else if (T === 'super' || T === 'gas') {
       P('Agua mineral', '💧', '+10 salud', 1, () => player.hp = Math.min(100, player.hp + 10)); P('Bocadillo de jamón', '🥖', '+25 salud', 4, () => player.hp = Math.min(100, player.hp + 25)); P('Comida preparada', '🍱', '+50 salud', 8, () => player.hp = Math.min(100, player.hp + 50)); P('Bebida energética', '🥫', 'Resistencia al máximo', 2, () => player.stamina = 1); P('Botiquín', '🩹', 'Salud al 100%', 30, () => player.hp = 100);
@@ -157,7 +157,8 @@ const UI = {
   // ---------------- generar vehículo (sandbox) ----------------
   spawner() {
     const list = ['compact', 'sedan', 'taxi', 'suv', 'sport', 'muscle', 'van', 'truck', 'bus', 'scooter', 'moto', 'bike', 'police'];
-    const p = this.openPanel('spawn', `<header><h3>GENERAR VEHÍCULO</h3><span>Sandbox</span></header><div class="list">${list.map(t => `<div class="row" data-t="${t}"><span class="ic">${VDEF[t].cls === 'moto' ? '🏍️' : VDEF[t].cls === 'bike' ? '🚲' : t === 'bus' ? '🚌' : t === 'truck' ? '🚚' : t === 'police' ? '🚓' : '🚗'}</span><span class="nm">${VDEF[t].n}</span></div>`).join('')}<div class="row dis"><span class="ic">✈️</span><span class="nm">Helicópteros y aviones<small>Solo en el aeropuerto Adolfo Suárez Madrid-Barajas</small></span></div></div><footer><span>Esc cerrar</span></footer>`);
+    const p = this.openPanel('spawn', `<header><h3>GENERAR VEHÍCULO</h3><span>Sandbox</span></header><div class="list">${list.map(t => `<div class="row" data-t="${t}"><span class="ic">${VDEF[t].cls === 'moto' ? '🏍️' : VDEF[t].cls === 'bike' ? '🚲' : t === 'bus' ? '🚌' : t === 'truck' ? '🚚' : t === 'police' ? '🚓' : '🚗'}</span><span class="nm">${VDEF[t].n}</span></div>`).join('')}<div class="row dis"><span class="ic">✈️</span><span class="nm">Helicópteros y aviones<small>Solo en el aeropuerto Adolfo Suárez Madrid-Barajas</small></span></div><div class="row dis"><span class="ic">🌦️</span><span class="nm">Tiempo atmosférico</span></div>${Object.keys(WX_TYPES).map(k => `<div class="row" data-w="${k}"><span class="ic">${WX_TYPES[k].ic}</span><span class="nm">${WX_TYPES[k].n}${WX.cur === k ? ' ✔' : ''}</span></div>`).join('')}</div><footer><span>Esc cerrar</span></footer>`);
+    p.querySelectorAll('[data-w]').forEach(r => r.onclick = () => { setWeather(r.dataset.w); this.close(); G.state = 'play'; $('menu').classList.add('hidden'); });
     p.querySelectorAll('[data-t]').forEach(r => r.onclick = () => { const f = fw(player.h); const v = spawnVehicle(r.dataset.t, player.x + f[0] * 5, player.z + f[1] * 5, player.h + PI / 2, { parked: 1 }); v.keep = 1; this.close(); G.state = 'play'; $('menu').classList.add('hidden'); });
   },
   // ---------------- pausa y menú ----------------
@@ -173,12 +174,12 @@ const UI = {
   // ---------------- actualización por fotograma ----------------
   update(dt) {
     const p = player;
-    $('clock').textContent = String(G.hour | 0).padStart(2, '0') + ':' + String((G.hour % 1) * 60 | 0).padStart(2, '0');
+    $('clock').textContent = (WX_TYPES[WX.cur] ? WX_TYPES[WX.cur].ic + ' ' : '') + String(G.hour | 0).padStart(2, '0') + ':' + String((G.hour % 1) * 60 | 0).padStart(2, '0');
     $('cash').innerHTML = p.cash.toLocaleString('es-ES') + ' <small>€</small>';
     $('bank').textContent = p.bank ? '🏦 ' + p.bank.toLocaleString('es-ES') + ' €' : '';
     const st = $('stars'); st.innerHTML = G.wanted ? [0, 1, 2, 3, 4].map(i => `<span class="${i < G.wanted ? 'on' : ''}">★</span>`).join('') : ''; st.classList.toggle('flash', G.wanted > 0 && (POL.flash > 0 || G.T - G.lastSeen > 6));
     const w = WBYID[p.wid];
-    $('wAmmo').innerHTML = w.mag ? (w.thr ? (p.ammo.grenade || 0) : `${p.mag[w.id] || 0}<em> / ${p.ammo[w.id] || 0}</em>`) + (p.reloadT > 0 ? ' ⟳' : '') : '';
+    $('wAmmo').innerHTML = w.mag ? (w.thr ? (p.ammo[w.id] || 0) : `${p.mag[w.id] || 0}<em> / ${p.ammo[w.id] || 0}</em>`) + (p.reloadT > 0 ? ' ⟳' : '') : '';
     $('wpn').style.opacity = p.veh ? .4 : 1;
     $('hpB').style.width = cl(p.hp, 0, 100) + '%'; $('arB').style.width = cl(p.armor, 0, 100) + '%'; $('stB').style.width = p.stamina * 100 + '%';
     const lv = p.level, a0 = 120 * (lv - 1) ** 2, a1 = 120 * lv ** 2; $('expB').style.width = cl((p.exp - a0) / (a1 - a0) * 100, 0, 100) + '%'; $('lvl').textContent = 'NV ' + lv + ' · ' + p.exp + ' EXP';
@@ -289,9 +290,10 @@ function drawSpeedo(v) {
   c.fillStyle = '#fff'; c.font = '400 76px "Bebas Neue", Impact'; c.fillText(Math.round(kmh), cx, cy + 6);
   c.font = '700 20px Rajdhani'; c.fillStyle = '#aaa'; c.fillText(CFG.mph ? 'mph' : 'km/h', cx, cy + 48);
   c.font = '400 40px "Bebas Neue", Impact'; c.fillStyle = '#ffd23a';
-  if (air) { c.fillText('ALT ' + Math.round(v.y) + ' m', cx, cy + 96); if (v.d.cls === 'plane') { c.font = '700 18px Rajdhani'; c.fillText('GAS ' + Math.round(v.th * 100) + '%', cx, cy - 48); } }
+  if (air) { c.fillText('ALT ' + Math.round(v.y) + ' m', cx, cy + 96); if (v.d.cls === 'plane') { c.font = '700 18px Rajdhani'; c.fillText('GAS ' + Math.round(v.th * 100) + '%', cx, cy - 48); c.fillText('V/S ' + (v.vy >= 0 ? '+' : '') + (v.vy || 0).toFixed(1) + ' m/s', cx, cy - 70); } }
   else c.fillText(v.rev ? 'R' : Math.abs(v.spd || 0) < .3 ? 'N' : v.gear, cx, cy + 96);
   const blink = Math.floor(G.T * 2.6) % 2 === 0;
+  if (v.d.cls === 'plane') { const st = (v.spdA || 0) < v.d.vtake * (v.flaps ? .8 : 1) && v.y > .6; $('vIcons').innerHTML = `<span class="${v.eng ? 'on' : ''}">MOTOR</span><span class="${v.ldg ? 'on' : ''}">TREN (G)</span><span class="${v.flaps ? 'on' : ''}">FLAPS (K)</span><span class="${v.assist ? 'on' : ''}">ASIST (T)</span>` + (st && blink ? '<span class="blink">⚠ PÉRDIDA</span>' : '') + (v.hp < v.maxHp * .35 ? '<span class="blink">⚠ DAÑOS</span>' : ''); return; }
   $('vIcons').innerHTML = `<span class="${v.eng ? 'on' : ''}">MOTOR</span><span class="${v.lights ? 'on' : ''}">LUCES</span><span class="${(v.ind === 1 || v.hazard) && blink ? 'blink' : ''}">◀</span><span class="${(v.ind === 2 || v.hazard) && blink ? 'blink' : ''}">▶</span><span class="${v.winT ? 'on' : ''}">VENT</span>` + (v.hp < v.maxHp * .35 ? '<span class="blink">⚠ DAÑOS</span>' : '') + (v.flat ? '<span class="blink">PINCHAZO</span>' : '') + (v.boosts != null ? `<span class="${v.boostT > 0 ? 'blink' : 'on'}">🔥 TURBO ×${v.boosts} (Shift)</span>` : '');
 }
 // ---------------------------------------------------------------------
@@ -374,7 +376,7 @@ function missionsView(inGame) {
 function confirmView(msg, yes, no) { const c = card(`<h2>¿SEGURO?</h2><p style="font:600 18px Rajdhani">${msg}</p><div class="tabs"><button class="btn pri" id="cy">Sí</button><button class="btn" id="cn">No</button></div>`); $('cy').onclick = yes; $('cn').onclick = no || (() => { $('mRight').innerHTML = G.state === 'pause' ? pauseInfo() : ''; }); }
 function settingsView() {
   const S = [
-    ['Gráficos', [['Calidad', 'quality', 'sel', QUAL.map((q, i) => [i, q.name])], ['Sombras', 'shadows', 'sel', [[0, 'No'], [1, 'Sí']]], ['Distancia de dibujado', 'draw', 'range', 700, 3000, 100], ['Campo de visión (FOV)', 'fov', 'range', 55, 100, 1], ['Mostrar FPS', 'fps', 'sel', [[0, 'No'], [1, 'Sí']]]]],
+    ['Gráficos', [['Calidad', 'quality', 'sel', QUAL.map((q, i) => [i, q.name])], ['Sombras', 'shadows', 'sel', [[0, 'No'], [1, 'Sí']]], ['Postprocesado (bloom, color)', 'post', 'sel', [[0, 'No'], [1, 'Sí']]], ['Distancia de dibujado', 'draw', 'range', 700, 3000, 100], ['Campo de visión (FOV)', 'fov', 'range', 55, 100, 1], ['Mostrar FPS', 'fps', 'sel', [[0, 'No'], [1, 'Sí']]]]],
     ['Juego', [['Densidad de peatones', 'peds', 'range', .2, 1.6, .1], ['Densidad de tráfico', 'traffic', 'range', .2, 1.6, .1], ['Duración del día (min reales)', 'dayLen', 'range', 6, 96, 2], ['Subtítulos', 'subs', 'sel', [[1, 'Sí'], [0, 'No']]], ['Velocímetro', 'mph', 'sel', [[0, 'km/h'], [1, 'mph']]]]],
     ['Controles', [['Sensibilidad del ratón', 'sens', 'range', .2, 3, .05], ['Invertir eje Y', 'invY', 'sel', [[0, 'No'], [1, 'Sí']]], ['Balanceo de cámara', 'bob', 'sel', [[1, 'Sí'], [0, 'No']]]]],
     ['Audio', [['Volumen general', 'vol', 'range', 0, 1, .05], ['Efectos', 'sfx', 'range', 0, 1, .05], ['Música', 'music', 'range', 0, 1, .05]]],
@@ -393,7 +395,7 @@ function controlsView() {
   <h4>A pie</h4><kbd>W A S D</kbd>Moverse<br><kbd>Shift</kbd>Correr · <kbd>Alt</kbd>Andar<br><kbd>Espacio</kbd>Saltar<br><kbd>C</kbd>Agacharse<br><kbd>Ratón</kbd>Mirar<br><kbd>Clic izq.</kbd>Disparar / golpear<br><kbd>Clic dcho.</kbd>Apuntar<br><kbd>Rueda</kbd>Zoom (y aumento de la mira)<br><kbd>R</kbd>Recargar<br><kbd>1-5 8 9</kbd>Armas · <kbd>0</kbd>Puños<br><kbd>Tab</kbd>Rueda de armas · <kbd>G</kbd>Granada<br><kbd>E</kbd>Interactuar · <kbd>F</kbd>Subir/bajar del vehículo<br><kbd>6</kbd>Primera persona · <kbd>7</kbd>Tercera persona
   <h4>Vehículos</h4><kbd>W / S</kbd>Acelerar / frenar y marcha atrás<br><kbd>A / D</kbd>Girar<br><kbd>Espacio</kbd>Freno de mano<br><kbd>I</kbd>Encender/apagar motor<br><kbd>L</kbd>Luces<br><kbd>Z / C</kbd>Intermitente izq. / dcho.<br><kbd>X</kbd>Luces de emergencia<br><kbd>U</kbd>Bajar/subir ventanillas<br><kbd>H</kbd>Claxon · <kbd>N</kbd>Sirena (policía)<br><kbd>V</kbd>Cambiar cámara
   <h4>Helicóptero</h4><kbd>Espacio</kbd>Subir · <kbd>Shift</kbd>Bajar<br><kbd>W / S</kbd>Avanzar / retroceder<br><kbd>A / D</kbd>Girar · <kbd>Q / E</kbd>Lateral
-  <h4>Avión (fácil)</h4><kbd>W / S</kbd>Más / menos gas<br><kbd>Espacio</kbd>Morro arriba (despegar a la velocidad indicada)<br><kbd>Shift</kbd>Morro abajo<br><kbd>A / D</kbd>Alabear y girar (se nivela solo)
+  <h4>Avión</h4><kbd>W / S</kbd>Más / menos gas (S en tierra: frenos)<br><kbd>Espacio / Shift</kbd>Morro arriba / abajo<br><kbd>A / D</kbd>Alabear (girar)<br><kbd>Q / E</kbd>Timón<br><kbd>G</kbd>Tren de aterrizaje<br><kbd>K</kbd>Flaps<br><kbd>T</kbd>Asistente de vuelo<br><kbd>F</kbd>Saltar en paracaídas (en vuelo) · <kbd>Espacio</kbd> abrirlo
   <h4>General</h4><kbd>M</kbd>Mapa / GPS · <kbd>J</kbd>Objetivo y estadísticas<br><kbd>Esc</kbd>Pausa · <kbd>Enter</kbd>Pasar diálogo · <kbd>Espacio</kbd>Saltar cinemática</div>`);
 }
 function creditsView() { card(`<h2>CRÉDITOS</h2><p style="font:600 17px Rajdhani;line-height:1.6;color:#ccc">Grand Theft Auto: Madrid Stories — un juego de fans hecho con three.js.<br>Madrid reconstruido con coordenadas reales (WGS84 → metros, origen en el Km 0 de la Puerta del Sol): Gran Vía, Castellana, Paseo del Prado, Retiro, Palacio Real, Plaza Mayor, Bernabéu, Cuatro Torres, Las Ventas, Barajas…<br>Personajes, vehículos, sonido y música 100% procedurales.<br><br>Todo parecido con personas reales es pura coincidencia. No robes cajeros en la vida real 🙏</p>`); }

@@ -129,6 +129,7 @@ function onKey(c) {
     if (slots[c]) { if (player.carry) { notify('Tienes las manos ocupadas.'); return; } cycleSlot(slots[c]); }
     if (c === 'Digit0') { selectWeapon('fists'); }
     if (c === 'KeyR') startReload();
+    if (c === 'Space' && player.chuteReady && !player.chute && player.y > groundAt(player.x, player.z, player.y) + 4) { openChute(); return; }
     if (c === 'Space') { const g = groundAt(player.x, player.z, player.y); if (player.y <= g + .05 && !player.crouch) { player.vy = 4.8; } }
     if (c === 'KeyC' || c === 'ControlLeft') player.crouch = !player.crouch;
     if (c === 'KeyG' && player.owned.grenade && player.ammo.grenade > 0 && player.swingT <= 0) quickGrenade();
@@ -141,6 +142,11 @@ function onKey(c) {
     if (c === 'KeyU') { v.winT = v.winT ? 0 : 1; AU.click(); }
     if (c === 'KeyN' && v.police) { v.siren = v.siren ? 0 : 1; }
     if (c === 'KeyV') { player.camMode = player.camMode === 1 ? 3 : 1; }
+    if (v.d.cls === 'plane') {
+      if (c === 'KeyG') { v.ldg = v.ldg ? 0 : 1; notify(v.ldg ? 'Tren de aterrizaje: FUERA' : 'Tren de aterrizaje: DENTRO'); AU.tone(220, .6, .05, 'sawtooth', 0, 1.5); }
+      if (c === 'KeyK') { v.flaps = v.flaps ? 0 : 1; notify(v.flaps ? 'Flaps extendidos (despegue y aterrizaje)' : 'Flaps recogidos'); AU.click(); }
+      if (c === 'KeyT') { v.assist = v.assist ? 0 : 1; notify(v.assist ? 'Asistente de vuelo: ACTIVADO' : 'Asistente de vuelo: DESACTIVADO (control total)'); AU.click(); }
+    }
   }
 }
 // ---------------------------------------------------------------------
@@ -257,7 +263,10 @@ function finishEnter(v) {
 }
 function exitVehicle(force) {
   const v = player.veh; if (!v) return;
-  if (!force && v.d.air && v.y > 2.5) { notify('Aterriza primero.'); return; }
+  if (!force && v.d.air && v.y > 2.5) {
+    if (v.y < 35) { notify('Demasiado bajo para saltar en paracaídas. Aterriza primero.'); return; }
+    force = true; player.chuteReady = 1; notify('🪂 ¡Has saltado! Pulsa ESPACIO para abrir el paracaídas.', 5);
+  }
   const sp = hyp(v.vx, v.vz);
   const f = fw(v.h), rx = f[1], rz = -f[0];
   let ox = v.x + rx * (v.d.W / 2 + .8), oz = v.z + rz * (v.d.W / 2 + .8);
@@ -388,17 +397,21 @@ function updatePlayer(dt) {
   if (UI.blocking()) ix = iz = 0;
   const sprint = keys.ShiftLeft && !player.aiming && !player.crouch && player.stamina > .05 && iz >= 0 && (ix || iz);
   const sy = Math.sin(player.yaw), cy = Math.cos(player.yaw), mx = sy * iz - cy * ix, mz = cy * iz + sy * ix, ml = hyp(mx, mz);
-  let tsp = ml ? (sprint ? 6.4 : player.crouch ? 1.4 : player.aiming ? 1.9 : (keys.AltLeft ? 1.6 : 3.6)) : 0;
+  let tsp = ml ? (sprint ? 8.8 : player.crouch ? 1.6 : player.aiming ? 2.4 : (keys.AltLeft ? 1.7 : 4.9)) : 0;
   if (player.carry && player.carry.heavy) tsp = Math.min(tsp, 3);
-  player.stamina = cl(player.stamina + (sprint ? -dt * .09 : dt * .12), 0, 1);
+  if (player.chute && ml) tsp = 7;
+  player.stamina = cl(player.stamina + (sprint ? -dt * .05 : dt * .16), 0, 1);
   const air = player.y > groundAt(player.x, player.z, player.y) + .08;
-  const acc = air ? 2 : 11;
+  const acc = player.chute ? 1.5 : air ? 2 : sprint ? 9 : 13;
   player.vx += ((ml ? mx / ml * tsp : 0) - player.vx) * Math.min(1, dt * acc); player.vz += ((ml ? mz / ml * tsp : 0) - player.vz) * Math.min(1, dt * acc);
   if (player.rag) { const r = player.rag; r.t -= dt; player.vx = r.vx; player.vz = r.vz; if (r.t <= 0) player.rag = null; r.vx *= Math.exp(-dt * 3); r.vz *= Math.exp(-dt * 3); }
   let [nx, nz] = resolvePlayer(player.x + player.vx * dt, player.z + player.vz * dt);
   player.x = nx; player.z = nz;
   if (player.rag && player.rag.vy) { player.vy = player.rag.vy; player.rag.vy = 0; }
-  const g = groundAt(player.x, player.z, player.y); player.vy -= 14 * dt; player.y += player.vy * dt;
+  const g = groundAt(player.x, player.z, player.y); player.vy -= 14 * dt;
+  if (player.chute) { player.vy = Math.max(player.vy, -4.3); const cm = player.chuteMesh; if (cm) { cm.rotation.z = -player.vx * .03; cm.rotation.x = player.vz * .0; } }
+  player.y += player.vy * dt;
+  if (player.y <= g && (player.chute || player.chuteReady)) { closeChute(); }
   if (player.y <= g) { if (player.vy < -11) hurtPlayer((-player.vy - 11) * 9); player.y = g; player.vy = 0; }
   // orientación
   const spd = hyp(player.vx, player.vz); let th = player.h;
@@ -412,7 +425,7 @@ function updatePlayer(dt) {
   if (player.firing && !UI.blocking() && !player.carry) playerFire(w);
   player.fireT = Math.max(0, player.fireT - dt);
   // animación
-  player.ph = (player.ph || 0) + spd * dt * (spd > 3 ? 1.55 : 2.6);
+  player.ph = (player.ph || 0) + spd * dt * (spd > 6.5 ? 1.28 : spd > 3 ? 1.5 : 2.6);
   if (spd > .5 && !air && Math.floor(player.ph / PI) !== player.lastStep) { player.lastStep = Math.floor(player.ph / PI); AU.step(spd > 4); }
   R.position.set(player.x, player.y + hAt(player.x, player.z), player.z); R.rotation.y = player.h; R.rotation.x = 0;
   const S = PS; S.mode = 'loco'; S.spd = spd; S.ph = player.ph; S.air = air; S.wclass = player.wcls; S.aim = player.aiming || (player.firing && player.wcls > 0 && player.wcls < 3) || G.T - (player.shotT || -9) < .5;
@@ -431,7 +444,7 @@ function playerFire(w) {
     if (!w.auto) player.firing = player.firing && mouseDown[0];
     return;
   }
-  if (w.thr) { if (player.swingT <= 0 && player.ammo.grenade > 0) { player.swingT = .6; player.hitDone = false; player.cd = 1; } return; }
+  if (w.thr) { if (player.swingT <= 0 && player.ammo[w.id] > 0) { player.swingT = .6; player.hitDone = false; player.cd = 1; } return; }
   if (player.reloadT > 0) return;
   if ((player.mag[w.id] || 0) <= 0) { if ((player.ammo[w.id] || 0) > 0) startReload(); else { AU.empty(); player.cd = .4; notify('Sin munición'); } return; }
   player.mag[w.id]--; player.cd = w.rate; player.shotT = G.T; player.fireT = .08; player.recoil = 1;
@@ -448,10 +461,21 @@ function playerFire(w) {
   player.pitch += w.dmg * .0009 + (w.cls === 2 ? .006 : .003); player.yaw += rnd(-.003, .003) * (w.auto ? 2 : 1);
   if (player.mag[w.id] <= 0 && player.ammo[w.id] > 0) setTimeout(startReload, 250);
 }
+// paracaídas (saltar de un avión o helicóptero en vuelo)
+function openChute() {
+  player.chute = 1; player.vy = Math.max(player.vy, -9); AU.noise(.6, .3, 600, 'lowpass', 1);
+  if (!player.chuteMesh) { const g = new THREE.Group(), cm = new THREE.MeshStandardMaterial({ color: 0xe3233a, roughness: .8, side: THREE.DoubleSide }), cm2 = new THREE.MeshStandardMaterial({ color: 0xffd23a, roughness: .8, side: THREE.DoubleSide });
+    for (let i = 0; i < 8; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(4, 4, 6, i * TAU / 8, TAU / 8, 0, PI * .32), i % 2 ? cm : cm2); s.scale.y = .55; g.add(s); }
+    const lm = new THREE.LineBasicMaterial({ color: 0x222222 }), pts = []; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; pts.push(new THREE.Vector3(0, -4.6, 0), new THREE.Vector3(Math.cos(a) * 3.3, -.5, Math.sin(a) * 3.3)); }
+    g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), lm)); g.position.y = 6.4; player.chuteMesh = g; }
+  player.H.root.add(player.chuteMesh); player.chuteMesh.visible = true;
+}
+function closeChute() { player.chute = 0; player.chuteReady = 0; if (player.chuteMesh) player.H.root.remove(player.chuteMesh); }
 function doThrow() {
-  if (!(player.ammo.grenade > 0)) return; player.ammo.grenade--;
+  const id = WBYID[player.wid] && WBYID[player.wid].thr ? player.wid : 'grenade';
+  if (!(player.ammo[id] > 0)) return; player.ammo[id]--;
   cam.getWorldDirection(_cd); const h = player.H.b.hR.getWorldPosition(_pp);
-  throwGrenade(player, h.x, h.y + .2, h.z, _cd.x, Math.max(.15, _cd.y + .25), _cd.z, 15);
+  throwGrenade(player, h.x, h.y + .2, h.z, _cd.x, Math.max(.15, _cd.y + .25), _cd.z, 15, id === 'molotov');
 }
 function quickGrenade() { const prev = player.wid; selectWeapon('grenade'); player.swingT = .6; player.hitDone = false; setTimeout(() => { if (player.owned[prev]) selectWeapon(prev); }, 700); }
 // ---------------------------------------------------------------------
@@ -461,7 +485,7 @@ const DIN = { t: 0, s: 0, hb: 0, up: 0, dn: 0, strafe: 0 };
 function driveVehicle(v, dt) {
   const block = UI.blocking();
   DIN.t = block ? 0 : (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0); DIN.s = block ? 0 : (keys.KeyA ? 1 : 0) - (keys.KeyD ? 1 : 0); DIN.hb = !block && keys.Space ? 1 : 0;
-  DIN.up = !block && keys.Space ? 1 : 0; DIN.dn = !block && (keys.ShiftLeft || keys.ControlLeft) ? 1 : 0; DIN.strafe = (keys.KeyE ? -1 : 0) + (keys.KeyQ ? 1 : 0);
+  DIN.up = !block && keys.Space ? 1 : 0; DIN.dn = !block && (keys.ShiftLeft || keys.ControlLeft) ? 1 : 0; DIN.strafe = (keys.KeyE ? -1 : 0) + (keys.KeyQ ? 1 : 0); DIN.yaw = block ? 0 : (keys.KeyQ ? 1 : 0) - (keys.KeyE ? 1 : 0);
   const bk = !!(keys.ShiftLeft || keys.KeyB); if (bk && !player.boostKey && v.d.cls === 'car' && v.boosts > 0 && !(v.boostT > 0)) { v.boosts--; v.boostT = 3; AU.noise(1.2, .5, 900, 'bandpass', 1); AU.tone(180, 1, .15, 'sawtooth', 0, 2.5); FX.shake = .4; notify('🔥 ¡TURBO! Te quedan ' + v.boosts + '.'); } player.boostKey = bk;
   const d = v.d;
   if (d.cls === 'heli') heliPhysics(v, dt, DIN);
@@ -516,6 +540,7 @@ function updateCamera(dt) {
     cam.lookAt(_ct.x + fx * 10, _ct.y + si * 10 - (v ? .3 : 0), _ct.z + fz * 10);
     if (aim) fov /= w.scope ? 5.5 * player.aimZoom : 1.3;
     if (v) fov += cl(Math.abs(v.spd || 0) * .2, 0, 16);
+    else { const ps = hyp(player.vx, player.vz); if (ps > 5.5) fov += (ps - 5.5) * 1.6; }
   }
   // sacudida
   const sh = FX.shake * .12 + (v ? Math.min(.02, Math.abs(v.spd || 0) * .0004) : 0);

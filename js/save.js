@@ -5,7 +5,7 @@
 const SAVE_KEY = n => 'ms_slot_' + n;
 function snapshot() {
   const p = player;
-  return { v: 3, game: 'GTA Madrid Stories', date: Date.now(), mode: G.mode, diff: G.diff == null ? 1 : G.diff, story: { next: STORY.next, done: STORY.done.slice() }, unlocked: G.unlocked, hour: G.hour, playTime: G.playTime,
+  return { v: 3, game: 'GTA Madrid Stories', date: Date.now(), mode: G.mode, diff: G.diff == null ? 1 : G.diff, story: { next: STORY.next, done: STORY.done.slice() }, unlocked: G.unlocked, hour: G.hour, wx: WX.cur, playTime: G.playTime,
     p: { x: p.x, z: p.z, h: p.h, cash: p.cash, bank: p.bank, exp: p.exp, level: p.level, hp: p.hp, armor: p.armor, owned: Object.assign({}, p.owned), ammo: Object.assign({}, p.ammo), mag: Object.assign({}, p.mag), wid: p.wid, look: Object.assign({}, p.look), stats: Object.assign({}, p.stats) } };
 }
 function validSave(d) { return d && typeof d === 'object' && d.p && typeof d.p.x === 'number' && (d.mode === 'story' || d.mode === 'sandbox'); }

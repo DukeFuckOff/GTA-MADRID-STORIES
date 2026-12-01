@@ -35,7 +35,9 @@ const LANDMARKS = {
   colonT: [40.4243, -3.6922, 44, 24, 0], nuevosMin: [40.4448, -3.6933, 110, 190, 0], picasso: [40.4500, -3.6899, 50, 34, 0], bbva: [40.4480, -3.6901, 30, 30, 0], europa: [40.4515, -3.6901, 34, 34, 0],
   bernabeu: [40.4531, -3.6880, 240, 194, 0], kioE: [40.4667, -3.6874, 38, 38, 0], kioW: [40.4667, -3.6902, 38, 38, 0],
   cepsa: [40.4760, -3.6864, 52, 40, 0], pwc: [40.4770, -3.6863, 46, 46, 0], cristal: [40.4780, -3.6864, 44, 44, 0], emperador: [40.4790, -3.6865, 42, 42, 0], caleido: [40.4751, -3.6866, 36, 36, 0],
-  ventas: [40.4323, -3.6632, 118, 118, 0], retiroMon: [40.4182, -3.6824, 70, 40, 0], cristalP: [40.4137, -3.6822, 60, 32, 0],
+  ventas: [40.4323, -3.6632, 118, 118, 0],
+  metropolis: [40.41875, -3.6978, 30, 26, -.5], arcoV: [40.4381, -3.7214, 44, 14, .6], faro: [40.4367, -3.7230, 16, 16, 0],
+  sfGrande: [40.4100, -3.7157, 66, 72, 0], sanMiguel: [40.4155, -3.7091, 40, 28, .2], reinaSofia: [40.4080, -3.6948, 90, 56, -.15], retiroMon: [40.4182, -3.6824, 70, 40, 0], cristalP: [40.4137, -3.6822, 60, 32, 0],
 };
 function reserveLandmarks() { for (const k in LANDMARKS) { const [la, lo, w, d, r] = LANDMARKS[k], [x, z] = LL(la, lo); fillRect(x, z, w + 6, d + 6, r, M_RES); } }
 function LF(k) { const [la, lo, w, d, r] = LANDMARKS[k], [x, z] = LL(la, lo); return Object.assign(FR(x, z, r, footBase(x, z, w, d, r) - .4), { W: w, D: d }); }
@@ -289,6 +291,31 @@ function buildLandmarks() {
     const dm = new THREE.Mesh(new THREE.SphereGeometry(10, 20, 10, 0, TAU, 0, PI / 2), L.glassT); dm.position.set(x, 12, z); scene.add(dm);
     const fr = new THREE.Mesh(new THREE.BoxGeometry(54, 12, 26, 12, 4, 6).translate(0, 6, 0), new THREE.MeshStandardMaterial({ color: 0x6a7a80, wireframe: true })); fr.position.set(x, 0, z); scene.add(fr);
     fb(LMB, 'water', f, 0, .1, 26, 40, .1, 18); bAdd(x, z, 54, 26, 0, 16); }
+  // ===== EDIFICIO METRÓPOLIS (Gran Vía con Alcalá) =====
+  { const f = LF('metropolis'); fbld(f, 0, 0, 30, 26, 8, { style: 1, col: 0xf2ede2, fh: 4.4, roof: 0 });
+    fb(LMB, 'stone', f, 0, 37, 0, 16, 4, 16, GEO.cyl); fb(LMB, 'slate', f, 0, 40, 0, 8.5, 8, 8.5, new THREE.SphereGeometry(1, 20, 10, 0, TAU, 0, PI / 2));
+    fb(LMB, 'gold', f, 0, 47.5, 0, .9, 2.4, .9, GEO.cyl); fb(LMB, 'gold', f, 0, 50, 0, .9, 2.6, .9); fb(LMB, 'gold', f, 0, 51, 0, 3.2, .35, .9); bAdd(...f.w(0, 0), 16, 16, 0, 12, 35); }
+  // ===== ARCO DE LA VICTORIA (Moncloa) =====
+  { const f = LF('arcoV'); for (const s of [-1, 1]) { fb(LMB, 'granite', f, s * 15, 15, 0, 12, 30, 12); bAdd(...f.w(s * 15, 0), 12, 12, f.rot, 30); for (const t of [-1, 1]) fb(LMB, 'granite', f, s * 15 + t * 4.4, 14, 6.3, 1.6, 26, 1.6, GEO.cyl); }
+    fb(LMB, 'granite', f, 0, 34, 0, 42, 8, 12); fb(LMB, 'stone', f, 0, 39, 0, 30, 2, 9); bAdd(...f.w(0, 0), 42, 12, f.rot, 10, 30);
+    fb(LMB, 'bronze', f, 0, 41.6, 0, 7, 1.2, 2.6); for (const s of [-1.5, -.5, .5, 1.5]) fb(LMB, 'bronze', f, s * 1.5, 43.4, .4, .7, 2.6, 2.2); fb(LMB, 'bronze', f, 0, 45, -.6, 1, 3.4, 1, GEO.cyl); }
+  // ===== FARO DE MONCLOA (110 m) =====
+  { const f = LF('faro'); fb(LMB, 'steel', f, 0, 4, 0, 10, 8, 10); for (const a of [0, 1, 2, 3]) { const lx = Math.cos(a * PI / 2 + PI / 4) * 3, lz = Math.sin(a * PI / 2 + PI / 4) * 3; fb(LMB, 'steel', f, lx, 52, lz, .8, 92, .8, GEO.cylL); }
+    fb(LMB, 'metal', f, 0, 52, 0, 2.6, 96, 2.6, GEO.cylL); fb(LMB, 'glass', f, 0, 96, 0, 9, 8, 9, GEO.cyl); fb(LMB, 'steel', f, 0, 100.5, 0, 10, 1, 10, GEO.cyl); fb(LMB, 'steel', f, 0, 106, 0, .4, 10, .4, GEO.cylL); bAdd(...f.w(0, 0), 10, 10, 0, 100); }
+  // ===== SAN FRANCISCO EL GRANDE =====
+  { const f = LF('sfGrande'); fbld(f, 0, 10, 60, 52, 4, { style: 1, col: 0xe6dcc6, fh: 5.5, roof: 0 }); fbld(f, 0, -24, 40, 14, 5, { style: 1, col: 0xe6dcc6, fh: 5, roof: 0 });
+    fb(LMB, 'stone', f, 0, 26, 10, 36, 8, 36, GEO.cyl); fb(LMB, 'slate', f, 0, 30, 10, 17, 22, 17, new THREE.SphereGeometry(1, 24, 12, 0, TAU, 0, PI / 2)); fb(LMB, 'stone', f, 0, 53, 10, 3, 5, 3, GEO.cyl); fb(LMB, 'gold', f, 0, 57, 10, .4, 3, .4);
+    for (const s of [-1, 1]) { fb(LMB, 'stone', f, s * 17, 33, -26, 7, 10, 7); fb(LMB, 'slate', f, s * 17, 41, -26, 6, 6, 6, new THREE.ConeGeometry(.7, 1, 4)); } bAdd(...f.w(0, 10), 36, 36, 0, 52); }
+  // ===== MERCADO DE SAN MIGUEL (hierro y cristal) =====
+  { const f = LF('sanMiguel'), [x, z] = f.w(0, 0); fb(LMB, 'granite', f, 0, .25, 0, 40, .5, 28);
+    for (let i = -4; i <= 4; i++) for (const s of [-1, 1]) fb(LMB, 'steel', f, i * 4.8, 4, s * 13.6, .35, 8, .35);
+    for (const s of [-1, 1]) for (let i = -2; i <= 2; i++) fb(LMB, 'steel', f, s * 19.6, 4, i * 5.4, .35, 8, .35);
+    const pc = new THREE.Mesh(GEO.boxB, L.glassT); pc.position.set(x, 0, z); pc.rotation.y = f.rot; pc.scale.set(39.6, 8, 27.4); scene.add(pc);
+    fb(LMB, 'slate', f, 0, 8.4, 0, 41, .8, 29); fb(LMB, 'glass', f, 0, 9.6, 0, 22, 1.6, 10); bAdd(x, z, 40, 28, f.rot, 9.2); }
+  // ===== MUSEO REINA SOFÍA (con las torres de ascensores de cristal) =====
+  { const f = LF('reinaSofia'); fbld(f, 0, 6, 90, 44, 4, { style: 1, col: 0xd9cbb2, fh: 5.5, roof: 0 });
+    for (const s of [-1, 1]) { const pc = new THREE.Mesh(GEO.boxB, L.glassT), [x, z] = f.w(s * 14, -18); pc.position.set(x, 0, z); pc.rotation.y = f.rot; pc.scale.set(4, 26, 4); scene.add(pc); fb(LMB, 'steel', f, s * 14, 13, -18, 4.2, 26, 4.2, new THREE.BoxGeometry(1, 1, 1, 1, 6, 1)); bAdd(x, z, 4, 4, f.rot, 26); }
+    fb(LMB, 'red', f, 30, 24, 20, 40, 2, 30); }
   // glorietas
   for (const c of WORLD.rings) monumentAt(c);
   // ===== TIENDAS, CASA, GARAJE, ETC. =====

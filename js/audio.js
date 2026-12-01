@@ -85,11 +85,12 @@ const AU = {
   att(x, z) { const d = hyp(x - cam.position.x, z - cam.position.z); return cl(1 - d / 260, 0, 1) ** 1.6; },
   shot(kind, x, z) {
     const a = x == null ? 1 : this.att(x, z); if (a < .02) return;
-    const S = { pistol: [.18, 1800, .5], deagle: [.3, 900, .7], shotgun: [.45, 700, .9], smg: [.14, 2200, .35], ak: [.25, 1200, .6], m4: [.22, 1500, .55], sniper: [.5, 800, 1.2], cop: [.15, 1700, .5] }[kind] || [.2, 1500, .5];
+    const S = { pistol: [.18, 1800, .5], deagle: [.3, 900, .7], shotgun: [.45, 700, .9], smg: [.14, 2200, .35], ak: [.25, 1200, .6], m4: [.22, 1500, .55], sniper: [.5, 800, 1.2], revolver: [.32, 1000, .8], sawnoff: [.5, 600, 1.05], spas: [.42, 760, .9], mp5: [.13, 2300, .34], lmg: [.23, 1250, .6], heavysniper: [.75, 560, 1.6], cop: [.15, 1700, .5] }[kind] || [.2, 1500, .5];
     this.noise(S[0], .5 * a, S[1], 'lowpass', 1);
     this.tone(120, S[0] * .9, .35 * a * S[2], 'sine', 0, .3);
     this.noise(S[2] * .8, .06 * a, 500, 'lowpass', 1, .04);
   },
+  rocket(x, z) { const a = x == null ? 1 : this.att(x, z); if (a < .02) return; this.noise(.9, .45 * a, 900, 'bandpass', .8); this.tone(180, .6, .2 * a, 'sawtooth', 0, .4); this.noise(.25, .4 * a, 600, 'lowpass', 1); },
   boom(x, z) { const a = x == null ? 1 : Math.max(.15, this.att(x, z)); this.noise(1.8, .9 * a, 300); this.tone(60, 1.2, .6 * a, 'sine', 0, .4); this.noise(.3, .4 * a, 2500, 'highpass'); },
   punch() { this.noise(.08, .35, 600); this.tone(90, .1, .3, 'sine', 0, .5); },
   swing() { this.noise(.18, .15, 1200, 'bandpass', 2); },
