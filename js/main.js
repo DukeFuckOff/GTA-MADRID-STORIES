@@ -7,8 +7,10 @@ async function boot() {
   const tip = $('ldTip'); let ti = 0; tip.textContent = TIPS[0]; const tipInt = setInterval(() => { ti = (ti + 1) % TIPS.length; tip.textContent = TIPS[ti]; }, 3500);
   const prog = (p, t) => { $('ldBar').firstChild.style.width = Math.round(p * 100) + '%'; $('ldTxt').textContent = t; };
   try {
+    const skinP = loadSkins().catch(() => false);
     await generateMap(prog);
     prog(.94, 'Preparando interiores, tiendas y personajes…'); await new Promise(r => setTimeout(r, 0));
+    prog(.96, 'Cargando personajes 3D…'); await Promise.race([skinP, new Promise(r => setTimeout(r, 25000))]);
     buildInteriors(); initInteriorLights(); initLampLights(); FX.init(); weatherInit();
     applyQuality();
     initPlayer(DEFAULT_LOOK);

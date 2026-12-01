@@ -139,7 +139,8 @@ function makeHuman(look, opts = {}) {
   const B = H.b, R = H.root; R.rotation.order = 'YXZ';
   const body = new THREE.Group(); body.scale.setScalar(H.hs); R.add(body); H.body = body;
   const grp = (name, par, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); g.name = name; par.add(g); B[name] = g; return g; };
-  const mesh = (gb, par) => { if (gb.empty) return null; const m = new THREE.Mesh(gb.build(), HMAT); m.castShadow = true; m.receiveShadow = false; par.add(m); H.meshes.push(m); return m; };
+  const useSkin = typeof SKIN !== 'undefined' && SKIN.ok && !opts.noSkin;
+  const mesh = (gb, par) => { if (gb.empty || useSkin) return null; const m = new THREE.Mesh(gb.build(), HMAT); m.castShadow = true; m.receiveShadow = false; par.add(m); H.meshes.push(m); return m; };
   const sleeveL = { tee: .55, polo: .55, tank: 0, shirt: 1, hoodie: 1, jacket: 1, suit: 1, coat: 1, police: 1 }[L.top];
   const legSkin = L.legs === 'shorts' ? 'shorts' : L.legs === 'skirt' ? 'skirt' : null;
   // ---- caderas ----
@@ -174,9 +175,10 @@ function makeHuman(look, opts = {}) {
   { const g = new GB(); g.add(hg("Cylinder(.046, .052, .1, 10)", () => new THREE.CylinderGeometry(.046, .052, .1, 10)), sk, 0, .03, 0); mesh(g, neck); }
   const head = grp('head', neck, 0, .08, .005);
   { const g = new GB(), lip = darken(sk, .78), brow = L.hairC, hc = L.hairC;
-    { const fm = new THREE.Mesh(hg('head' + (L.sex ? 'f' : 'm'), () => headGeo(L.sex)), new THREE.MeshStandardMaterial({ map: faceTex(L), roughness: .62, metalness: 0, envMapIntensity: .5 })); fm.castShadow = true; head.add(fm); H.faceMesh = fm; }
+    if (!useSkin) { const fm = new THREE.Mesh(hg('head' + (L.sex ? 'f' : 'm'), () => headGeo(L.sex)), new THREE.MeshStandardMaterial({ map: faceTex(L), roughness: .62, metalness: 0, envMapIntensity: .5 })); fm.castShadow = true; head.add(fm); H.faceMesh = fm; }
     for (const s of [-1, 1]) { g.add(GEO.sph, sk, s * .084, .094, -.008, 0, s * .45, s * -.12, .009, .026, .018); g.add(GEO.sph, darken(sk, .8), s * .087, .094, -.006, 0, s * .45, 0, .004, .016, .01); }   // orejas
     // pelo
+    const hair0 = g.L.length;
     const cap = (sc, th = .55, y = .105, col = hc) => g.add(hg('Sphere-cap' + th, () => new THREE.SphereGeometry(1, 20, 12, 0, TAU, 0, PI * th)), col, 0, y + .012, -.01, -.28, 0, 0, .095 * sc, .13 * sc, .105 * sc);
     switch (L.hair) {
       case 'short': cap(1.04, .5); g.add(GEO.sph, hc, 0, .085, -.035, 0, 0, 0, .092, .085, .08); break;
@@ -195,6 +197,7 @@ function makeHuman(look, opts = {}) {
     if (L.hat === 'beanie') g.add(hg("Sphere(1, 16, 10, 0, TAU, 0, PI * .55)", () => new THREE.SphereGeometry(1, 16, 10, 0, TAU, 0, PI * .55)), L.top2, 0, .13, -.005, -.1, 0, 0, .1, .11, .11);
     if (L.hat === 'police') { g.add(hg("Cylinder(.105, .1, .07, 16)", () => new THREE.CylinderGeometry(.105, .1, .07, 16)), 0x0c1430, 0, .2, -.005); g.add(GEO.box, 0x0c1430, 0, .17, .095, -.2, 0, 0, .17, .012, .08); g.add(GEO.box, 0xd8c060, 0, .21, .1, 0, 0, 0, .03, .03, .01); g.add(GEO.box, 0xf2f2f2, 0, .175, 0, 0, 0, 0, .212, .015, .2); }
     if (L.glasses) { for (const s of [-1, 1]) g.add(hg("Torus(.017, .003, 4, 10)", () => new THREE.TorusGeometry(.017, .003, 4, 10)), 0x111111, s * .034, .107, .1); g.add(GEO.box, 0x111111, 0, .108, .1, 0, 0, 0, .02, .003, .003); for (const s of [-1, 1]) g.add(GEO.box, 0x111111, s * .07, .108, .06, 0, s * .2, 0, .003, .003, .08); }
+    void hair0; // con modelo 3D real no se añade nada procedural encima
     H.headMesh = mesh(g, head); }
   // ---- brazos ----
   const armL = (s) => {
@@ -245,6 +248,7 @@ function makeHuman(look, opts = {}) {
   H.weapons = {};
   H.setWeapon = (id) => setHumanWeapon(H, id);
   R.userData.human = H;
+  if (useSkin) attachSkin(H, L);
   return H;
 }
 function setHumanWeapon(H, id) {
@@ -284,7 +288,8 @@ function orientHand(hand, dirW, upW) {
 }
 const _aim = new THREE.Vector3(), _up = new THREE.Vector3(), _tg = new THREE.Vector3(), _pl = new THREE.Vector3(), _rt = new THREE.Vector3(), _fg = new THREE.Vector3();
 // s: { mode, spd, ph, run, air, wclass, aim, pitch, yawOff, punch, swing, fire, reload, hands, cower, talk, phone, carry, seat:{wheel:[..]}, lean }
-function animHuman(H, s, dt) {
+function animHuman(H, s, dt) { animHumanProc(H, s, dt); if (H.skin) skinSync(H); }
+function animHumanProc(H, s, dt) {
   const B = H.b, k = damp(14, dt), kf = damp(22, dt); H.t += dt;
   const sp = s.spd || 0, amp = cl(sp / 1.5, 0, 1), run = cl((sp - 2.6) / 3.2, 0, 1), ph = s.ph || 0, t = H.t;
   const wA = amp * (1 - run * .6), rA = run;

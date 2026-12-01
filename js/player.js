@@ -509,7 +509,7 @@ let camFov = 70;
 function updateCamera(dt) {
   if (G.cut) return;
   const v = player.veh, fp = player.camMode === 1;
-  player.H.headMesh.visible = !(fp && !player.dead); if (player.H.faceMesh) player.H.faceMesh.visible = player.H.headMesh.visible;
+  { const hv = !(fp && !player.dead); if (player.H.headMesh) player.H.headMesh.visible = hv; if (player.H.faceMesh) player.H.faceMesh.visible = hv; if (player.H.skinHead) for (const o of player.H.skinHead) o.visible = hv && o.userData.hv !== false; }
   let fov = CFG.fov;
   if (v && G.T - player.lastMouse > 1.5 && !fp) { const tgt = v.d.cls === 'plane' ? v.h : (Math.abs(v.spd || 0) > 1 || v.d.air ? v.h + ((v.spd || 0) < -1 ? PI : 0) : player.yaw); player.yaw += ad(player.yaw, tgt) * Math.min(1, dt * 2.5); player.pitch += (-.12 - player.pitch) * Math.min(1, dt * 1.2); }
   if (fp && !player.dead) {
