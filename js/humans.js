@@ -38,71 +38,93 @@ function torsoGeo(rings, seg = 28, n = 2.15) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); return g;
 }
-// cabeza: esfera con escultura suave (proporciones humanas, sin hocico)
+// cabeza esculpida estilo clásico (San Andreas): rasgos en la propia malla
+// (nariz, labios, cuencas, pómulos, mandíbula cuadrada) y la luz hace el resto
 function headGeo(fem) {
-  const g = new THREE.SphereGeometry(1, 40, 30), P = g.attributes.position, gs = (v, m, s) => Math.exp(-((v - m) * (v - m)) / (2 * s * s));
+  const g = new THREE.SphereGeometry(1, 48, 36), P = g.attributes.position, gs = (v, m, s) => Math.exp(-((v - m) * (v - m)) / (2 * s * s));
   for (let i = 0; i < P.count; i++) {
-    let x = P.getX(i), y = P.getY(i), z = P.getZ(i); const fr = Math.max(0, z);
-    if (y < -.05) { const t = Math.pow((-y - .05) / .95, 1.5); x *= 1 - (fem ? .3 : .22) * t; if (z < 0) z *= 1 - .35 * t; }   // mandíbula estrecha, nuca recogida
-    if (z > 0) z *= 1 - .1 * gs(y, -.3, .4);                                                // cara plana (sin hocico)
-    x *= 1 - .05 * gs(y, .3, .25);                                                          // sienes
-    z += .025 * fr * gs(y, .27, .07) * gs(x, 0, .35);                                       // frente/ceja muy suave
-    for (const s of [-1, 1]) { z -= .035 * gs(x, s * .36, .13) * gs(y, .08, .1) * fr; x += s * .025 * gs(x, s * .6, .15) * gs(y, -.1, .15) * fr; } // cuencas y pómulos leves
-    z += .03 * fr * gs(y, -.74, .1) * gs(x, 0, .22);                                        // barbilla
-    if (z < 0 && y > -.3) z -= .05 * gs(y, .2, .35);                                        // occipital
-    if (y > .3) { x *= 1 + .03 * (y - .3); }                                                // cráneo más alto
-    if (y < -.85) { const k = (y + .85) / .15; x *= 1 + k * .2; z *= 1 + k * .2; }
-    P.setXYZ(i, x * .089, y * .118 + .102, z * .1 + .003);
+    let x = P.getX(i), y = P.getY(i), z = P.getZ(i);
+    const fr = Math.max(0, z), front = cl(z * 3, 0, 1);
+    // mandíbula (cuadrada en hombre, fina en mujer) y nuca
+    if (y < -.1) { const t = Math.pow((-y - .1) / .9, 1.6); x *= 1 - (fem ? .3 : .17) * t; if (z < 0) z *= 1 - .4 * t; }
+    if (z > 0) z *= 1 - .14 * gs(y, -.2, .45) * (1 - gs(x, 0, .25) * .3);                // cara plana
+    x *= 1 - .06 * gs(y, .35, .25);                                                       // sienes
+    // frente y arco superciliar
+    for (const s of [-1, 1]) z += (fem ? .015 : .03) * gs(x, s * .33, .18) * gs(y, .24, .06) * front;
+    // cuencas de los ojos
+    for (const s of [-1, 1]) z -= .055 * gs(x, s * .34, .12) * gs(y, .09, .085) * front;
+    // pómulos
+    for (const s of [-1, 1]) { x += s * .03 * gs(x, s * .6, .14) * gs(y, -.08, .14) * front; z += .02 * gs(x, s * .5, .12) * gs(y, -.1, .1) * front; }
+    // nariz: puente, dorso y punta + aletas
+    if (y > -.34 && y < .22) { const k = cl((.16 - y) / .38, 0, 1), sx = lerp(.06, .1, k), amt = lerp(.03, fem ? .15 : .19, k) * (y < -.21 ? Math.exp(-Math.pow((y + .21) / .045, 2)) : 1); z += amt * gs(x, 0, sx) * front; }
+    for (const s of [-1, 1]) z += .045 * gs(x, s * .1, .045) * gs(y, -.24, .045) * front;
+    z -= .025 * gs(x, 0, .12) * gs(y, -.33, .03) * front;                                 // bajo la nariz
+    // labios y boca
+    z += (fem ? .045 : .035) * gs(x, 0, .17) * gs(y, -.41, .045) * front;
+    z += (fem ? .045 : .035) * gs(x, 0, .15) * gs(y, -.5, .045) * front;
+    z -= .02 * gs(x, 0, .2) * gs(y, -.455, .015) * front;
+    for (const s of [-1, 1]) z -= .02 * gs(x, s * .22, .04) * gs(y, -.45, .05) * front;   // comisuras
+    // barbilla
+    z += (fem ? .035 : .055) * gs(x, 0, fem ? .16 : .26) * gs(y, -.76, .1) * front;
+    // cráneo / occipital
+    if (z < 0 && y > -.3) z -= .05 * gs(y, .2, .35);
+    if (y < -.86) { const k = (y + .86) / .14; x *= 1 + k * .18; z *= 1 + k * .18; }
+    P.setXYZ(i, x * .088, y * .12 + .102, z * .1 + .002);
   }
   g.computeVertexNormals(); return g;
 }
-// textura de cara pintada a mano (ojos, cejas, labios, nariz, barba) — al estilo de los juegos clásicos
+// textura de cara: discreta y natural (la forma la da la malla)
 const FACE_TEX = {};
 function faceTex(L) {
-  const eye = L.eye || (L.eye = pick([0x3a2414, 0x5a3a1c, 0x24486a, 0x2e5a2a, 0x1a1a1a, 0x6a7a8a]));
-  const key = [L.skin, L.sex, eye, L.beard, L.hairC, L.mk || 0].join('|'); if (FACE_TEX[key]) return FACE_TEX[key];
-  const W = 512, H = 256, hex = c => '#' + new THREE.Color(c).getHexString(), mix = (c, d, f) => { const a = new THREE.Color(c), b = new THREE.Color(d); return '#' + a.lerp(b, f).getHexString(); };
-  const skin = L.skin, sk = hex(skin), dk = mix(skin, 0x3a1a10, .35), dk2 = mix(skin, 0x2a1008, .55), blush = mix(skin, 0xd04040, .18);
-  // proyección: punto de la esfera unidad (cara frontal) → píxel
+  const eye = L.eye || (L.eye = pick([0x2a1a0e, 0x3a2414, 0x4a3018, 0x2a3a4a, 0x2e3a22]));
+  const key = [L.skin, L.sex, eye, L.beard, L.hairC].join('|'); if (FACE_TEX[key]) return FACE_TEX[key];
+  const W = 512, H = 256, col = c => new THREE.Color(c), css = (c, a = 1) => { const q = c.clone().convertLinearToSRGB(); return `rgba(${cl(q.r, 0, 1) * 255 | 0},${cl(q.g, 0, 1) * 255 | 0},${cl(q.b, 0, 1) * 255 | 0},${a})`; };
+  const sk = col(L.skin), shade = sk.clone().multiplyScalar(.62), deep = sk.clone().multiplyScalar(.4), hair = col(L.hairC), lipC = sk.clone().lerp(col(L.sex ? 0xa83040 : 0x9a4a40), L.sex ? .45 : .28).multiplyScalar(.92);
   const PX = (ux, uy) => { const th = Math.acos(cl(uy, -1, 1)), st = Math.max(.05, Math.sin(th)), ph = Math.acos(cl(-ux / st, -1, 1)); return [ph / TAU * W, th / PI * H]; };
   const t = canvasTex(W, H, (g) => {
-    g.fillStyle = sk; g.fillRect(0, 0, W, H);
-    // poros / variación de piel
-    for (let i = 0; i < 2600; i++) { const v = Math.random(); g.fillStyle = v > .5 ? 'rgba(255,240,230,.035)' : 'rgba(80,30,20,.04)'; g.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
-    const ell = (x, y, rx, ry, col, rot = 0) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, TAU); g.fill(); };
-    const rad = (x, y, r, col, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col.replace('A', a)); gr.addColorStop(1, col.replace('A', 0)); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
-    const c3 = new THREE.Color(skin), rgbA = (f) => `rgba(${c3.r * 255 * f | 0},${c3.g * 255 * f | 0},${c3.b * 255 * f | 0},A)`;
-    // sombreado: cuencas, bajo la nariz, mandíbula, mejillas
-    for (const s of [-1, 1]) { const [x, y] = PX(s * .36, .1); rad(x, y, 22, rgbA(.72), .45); const [cx, cy] = PX(s * .5, -.25); rad(cx, cy, 26, 'rgba(210,90,80,A)', L.sex ? .22 : .12); }
-    { const [x, y] = PX(0, -.95); rad(x, y, 60, rgbA(.75), .5); }
-    // cejas
-    for (const s of [-1, 1]) { g.strokeStyle = hex(L.hairC); g.lineCap = 'round'; const th = L.sex ? 2.4 : 4.2;
-      for (let k = 0; k < 7; k++) { const [x0, y0] = PX(s * (.2 + k * .045), .27 + Math.sin(k / 6 * PI) * .05 - k * .006); g.lineWidth = th * (1 - k / 10); g.globalAlpha = .75; g.beginPath(); g.moveTo(x0, y0); const [x1, y1] = PX(s * (.25 + k * .045), .29 + Math.sin((k + 1) / 6 * PI) * .05 - k * .006); g.lineTo(x1, y1); g.stroke(); } g.globalAlpha = 1; }
-    // ojos
-    for (const s of [-1, 1]) { const [x, y] = PX(s * .36, .08), [xi] = PX(s * .43, .08), ew = Math.abs(xi - x) * 2.2;
-      g.save(); g.beginPath(); g.ellipse(x, y, ew, ew * .45, 0, 0, TAU); g.clip();
-      g.fillStyle = '#f2eee6'; g.fillRect(x - ew, y - ew, ew * 2, ew * 2);
-      ell(x, y + .5, ew * .48, ew * .48, hex(eye)); ell(x, y + .5, ew * .3, ew * .3, mix(eye, 0x000000, .4)); ell(x, y + .5, ew * .2, ew * .2, '#0a0a0a'); ell(x - ew * .15, y - ew * .12, ew * .09, ew * .09, 'rgba(255,255,255,.9)');
-      const gr = g.createLinearGradient(0, y - ew * .5, 0, y + ew * .1); gr.addColorStop(0, 'rgba(0,0,0,.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - ew, y - ew, ew * 2, ew * 1.2);
+    g.fillStyle = css(sk); g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 3000; i++) { g.fillStyle = Math.random() > .5 ? 'rgba(255,235,220,.03)' : 'rgba(60,20,10,.035)'; g.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
+    const blob = (x, y, rx, ry, c, a) => { g.save(); g.translate(x, y); g.scale(1, ry / rx); const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, css(c, a)); gr.addColorStop(1, css(c, 0)); g.fillStyle = gr; g.fillRect(-rx, -rx, rx * 2, rx * 2); g.restore(); };
+    // modelado suave: sombra en sienes, bajo la mandíbula, rubor en mejillas
+    for (const s of [-1, 1]) { const [x, y] = PX(s * .8, .2); blob(x, y, 40, 40, shade, .25); const [cx, cy] = PX(s * .45, -.2); blob(cx, cy, 22, 16, col(0xc05050), L.sex ? .14 : .06); }
+    { const [x, y] = PX(0, -.95); blob(x, y + 10, 90, 30, shade, .45); }
+    g.filter = 'blur(1.2px)';
+    // ojos: pequeños, almendrados, con sombra de párpado
+    for (const s of [-1, 1]) {
+      const [x, y] = PX(s * .34, .085), ew = 9.6, eh = 4.1;
+      blob(x, y - 1, 15, 10, deep, .28);                                                   // cuenca
+      g.save(); g.beginPath(); g.moveTo(x - ew, y + .5); g.quadraticCurveTo(x, y - eh * 1.25, x + ew, y - .3); g.quadraticCurveTo(x, y + eh * 1.05, x - ew, y + .5); g.closePath(); g.clip();
+      g.fillStyle = '#d9d0c4'; g.fillRect(x - ew, y - eh * 2, ew * 2, eh * 4);
+      g.fillStyle = css(col(eye)); g.beginPath(); g.arc(x, y + .3, eh * 1.05, 0, TAU); g.fill();
+      g.fillStyle = '#080605'; g.beginPath(); g.arc(x, y + .3, eh * .48, 0, TAU); g.fill();
+      g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x - ew, y - eh * 2, ew * 2, eh * 1.6);      // sombra del párpado superior
       g.restore();
-      g.strokeStyle = L.sex ? '#120a08' : mix(skin, 0x000000, .7); g.lineWidth = L.sex ? 2.4 : 1.6; g.beginPath(); g.ellipse(x, y, ew, ew * .45, 0, PI * 1.05, PI * 1.95); g.stroke();
-      g.strokeStyle = dk; g.lineWidth = 1; g.beginPath(); g.ellipse(x, y - 2.5, ew * 1.02, ew * .55, 0, PI * 1.1, PI * 1.9); g.stroke();   // pliegue del párpado
-      if (L.sex) { g.strokeStyle = '#120a08'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x + s * ew, y - 1); g.lineTo(x + s * ew * 1.25, y - 3); g.stroke(); }
-      g.strokeStyle = dk; g.globalAlpha = .5; g.lineWidth = 1; g.beginPath(); g.ellipse(x, y + 2, ew * .9, ew * .5, 0, PI * .15, PI * .85); g.stroke(); g.globalAlpha = 1; }
-    // nariz: sombras laterales y orificios
-    { const [x, y] = PX(0, -.27); for (const s of [-1, 1]) { ell(x + s * 5, y, 3.2, 1.8, dk2); } const [x2, y2] = PX(-.09, .0); g.strokeStyle = rgbA(.8).replace('A', .5); g.lineWidth = 2; g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - 1, y - 4); g.stroke(); }
+      g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(x - 1.4, y - 1.2, 1.2, 1.2);
+      g.strokeStyle = L.sex ? '#1a0d08' : css(deep, .9); g.lineWidth = L.sex ? 1.8 : 1.3; g.beginPath(); g.moveTo(x - ew, y + .5); g.quadraticCurveTo(x, y - eh * 1.25, x + ew, y - .3); g.stroke();
+      g.strokeStyle = css(shade, .6); g.lineWidth = 1; g.beginPath(); g.moveTo(x - ew * .9, y - eh * 1.2); g.quadraticCurveTo(x, y - eh * 2.1, x + ew * .9, y - eh * 1.1); g.stroke(); // pliegue
+      // cejas
+      const [bx, by] = PX(s * .34, .25), bw = 10;
+      g.fillStyle = css(hair.clone().lerp(sk, .15), L.sex ? .75 : .85); g.beginPath();
+      g.moveTo(bx - s * bw, by + 2.2); g.quadraticCurveTo(bx, by - (L.sex ? 3.5 : 2.6), bx + s * bw * 1.05, by + .6); g.quadraticCurveTo(bx, by + (L.sex ? -.8 : .6), bx - s * bw, by + 3.6); g.fill();
+    }
+    // nariz: aletas y sombra inferior
+    { const [x, y] = PX(0, -.255); for (const s of [-1, 1]) blob(x + s * 4.5, y + 1, 3.2, 2, deep, .75); blob(x, y + 5, 12, 4, shade, .35); }
     // boca
-    { const [x, y] = PX(0, -.47), [xr] = PX(.19, -.47), mw = Math.abs(xr - x), lc = L.sex ? mix(skin, 0xb02838, .55) : mix(skin, 0x8a3a30, .38);
-      g.fillStyle = lc; g.beginPath(); g.moveTo(x - mw, y); g.quadraticCurveTo(x - mw * .5, y - 4.2, x, y - 2.6); g.quadraticCurveTo(x + mw * .5, y - 4.2, x + mw, y); g.quadraticCurveTo(x, y + 1, x - mw, y); g.fill();
-      g.fillStyle = mix(lc, 0xffffff, .05); g.beginPath(); g.moveTo(x - mw * .95, y + .3); g.quadraticCurveTo(x, y + 6.5, x + mw * .95, y + .3); g.fill();
-      g.strokeStyle = mix(lc, 0x000000, .55); g.lineWidth = 1.2; g.beginPath(); g.moveTo(x - mw, y); g.quadraticCurveTo(x, y + 1.4, x + mw, y); g.stroke();
-      rad(x, y + 9, 10, rgbA(.8), .35); }
-    // barba / sombra de afeitado
-    if (L.sex === 0 && L.beard !== 'none') { const hc = new THREE.Color(L.hairC), dens = L.beard === 'stubble' ? 1100 : 4200, al = L.beard === 'stubble' ? .3 : .75;
-      for (let i = 0; i < dens; i++) { const ux = rnd(-.7, .7), uy = rnd(-1, -.32); if (L.beard === 'goatee' && Math.abs(ux) > .2) continue; if (L.beard === 'stache' && (uy < -.45 || uy > -.33)) continue; if (Math.abs(ux) < .2 && uy > -.52 && uy < -.42) continue; if (Math.abs(ux) > .45 + (uy + 1) * .4) continue;
-        const [x, y] = PX(ux, uy); g.fillStyle = `rgba(${hc.r * 255 | 0},${hc.g * 255 | 0},${hc.b * 255 | 0},${al})`; g.fillRect(x, y, 1.5, 1.5); } }
+    { const [x, y] = PX(0, -.455), mw = 13;
+      g.fillStyle = css(lipC); g.beginPath(); g.moveTo(x - mw, y); g.quadraticCurveTo(x - mw * .45, y - 4.2, x, y - 2.6); g.quadraticCurveTo(x + mw * .45, y - 4.2, x + mw, y); g.quadraticCurveTo(x, y + 6, x - mw, y); g.fill();
+      g.strokeStyle = css(deep, .8); g.lineWidth = 1.1; g.beginPath(); g.moveTo(x - mw, y); g.quadraticCurveTo(x, y + 1, x + mw, y); g.stroke();
+      blob(x, y + 10, 10, 4, shade, .3); }
+    // barba / sombra de afeitado (sombra suave, no puntos)
+    if (!L.sex && L.beard !== 'none') {
+      const a = L.beard === 'stubble' ? .22 : .7, bc = L.beard === 'stubble' ? deep : hair;
+      const area = (ux0, ux1, uy0, uy1) => { for (let i = 0; i < 1600; i++) { const ux = rnd(ux0, ux1), uy = rnd(uy0, uy1); if (Math.abs(ux) > .55 + (uy + 1) * .35) continue; if (Math.abs(ux) < .17 && uy > -.52 && uy < -.38) continue; const [px, py] = PX(ux, uy); g.fillStyle = css(bc, a * .35); g.fillRect(px, py, 2.4, 2.4); } };
+      if (L.beard === 'full' || L.beard === 'stubble') area(-.7, .7, -1, -.3);
+      if (L.beard === 'goatee') area(-.18, .18, -.9, -.33);
+      if (L.beard === 'stache' || L.beard === 'goatee') area(-.2, .2, -.4, -.33);
+    }
+    g.filter = 'none';
   });
-  t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.repeat.set(1, 1); t.anisotropy = 4;
+  t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4;
   FACE_TEX[key] = t; return t;
 }
 function hg(k, fn) { return HGEO[k] || (HGEO[k] = fn()); }
@@ -153,14 +175,12 @@ function makeHuman(look, opts = {}) {
   const head = grp('head', neck, 0, .08, .005);
   { const g = new GB(), lip = darken(sk, .78), brow = L.hairC, hc = L.hairC;
     { const fm = new THREE.Mesh(hg('head' + (L.sex ? 'f' : 'm'), () => headGeo(L.sex)), new THREE.MeshStandardMaterial({ map: faceTex(L), roughness: .62, metalness: 0, envMapIntensity: .5 })); fm.castShadow = true; head.add(fm); H.faceMesh = fm; }
-    g.add(hg("Cone(1, 1, 14)", () => new THREE.ConeGeometry(1, 1, 14)), sk, 0, .086, .097, -1.42, 0, 0, .014, .042, .017);       // nariz
-    g.add(GEO.sph, sk, 0, .069, .104, 0, 0, 0, .014, .012, .012); for (const s of [-1, 1]) g.add(GEO.sph, sk, s * .011, .068, .098, 0, 0, 0, .009, .008, .009);
-    for (const s of [-1, 1]) { g.add(GEO.sph, sk, s * .092, .095, 0, 0, s * .3, 0, .014, .028, .022); }   // orejas
+    for (const s of [-1, 1]) { g.add(GEO.sph, sk, s * .084, .094, -.008, 0, s * .45, s * -.12, .009, .026, .018); g.add(GEO.sph, darken(sk, .8), s * .087, .094, -.006, 0, s * .45, 0, .004, .016, .01); }   // orejas
     // pelo
-    const cap = (sc, th = .55, y = .105, col = hc) => g.add(hg('Sphere-cap' + th, () => new THREE.SphereGeometry(1, 20, 12, 0, TAU, 0, PI * th)), col, 0, y + .008, -.012, -.42, 0, 0, .096 * sc, .122 * sc, .106 * sc);
+    const cap = (sc, th = .55, y = .105, col = hc) => g.add(hg('Sphere-cap' + th, () => new THREE.SphereGeometry(1, 20, 12, 0, TAU, 0, PI * th)), col, 0, y + .012, -.01, -.28, 0, 0, .095 * sc, .13 * sc, .105 * sc);
     switch (L.hair) {
       case 'short': cap(1.04, .5); g.add(GEO.sph, hc, 0, .085, -.035, 0, 0, 0, .092, .085, .08); break;
-      case 'buzz': cap(1.012, .52, .102, darken(hc, 1)); break;
+      case 'buzz': cap(1.035, .5, .1, darken(hc, 1)); break;
       case 'side': cap(1.05, .5); g.add(GEO.sph, hc, .03, .19, .03, 0, 0, .3, .07, .03, .07); g.add(GEO.sph, hc, 0, .085, -.035, 0, 0, 0, .093, .085, .08); break;
       case 'long': cap(1.06, .55); g.add(GEO.sph, hc, 0, .03, -.05, 0, 0, 0, .1, .17, .07); for (const s of [-1, 1]) g.add(GEO.sph, hc, s * .075, .04, -.01, 0, 0, 0, .035, .14, .06); break;
       case 'bob': cap(1.07, .58); g.add(GEO.sph, hc, 0, .06, -.035, 0, 0, 0, .108, .09, .085); break;
