@@ -138,6 +138,7 @@ function skinHair(L) {
   const h = { short: 'short02', buzz: 'short04', side: 'short02', mohawk: 'short04', long: 'long01', pony: 'ponytail01', bun: 'ponytail01', bob: 'bob02', curly: 'afro01', afro: 'afro01', bald: null }[L.hair];
   return h === undefined ? (L.sex ? 'long01' : 'short02') : h;
 }
+let SKIN_PALM = 1; // signo de la normal de la palma (calibrado visualmente)
 const _bone = (root, n) => { let f = null; root.traverse(o => { if (!f && o.isBone && o.name === n) f = o; }); return f; };
 function attachSkin(H, L) {
   if (!SKIN.ok) return false;
@@ -191,13 +192,30 @@ function attachSkin(H, L) {
   let ground = Infinity; for (const n of ['ball_l', 'ball_r', 'foot_l', 'foot_r']) if (B[n]) ground = Math.min(ground, wp(B[n]).y);
   const s = .94 / Math.max(.2, wp(B.pelvis).y - ground + .045); fix.scale.setScalar(s); fix.updateMatrixWorld(true);
   const hp = wp(B.pelvis); fix.position.set(-hp.x, .94 - hp.y, -hp.z); fix.updateMatrixWorld(true);
+  // el esqueleto de animación adopta las medidas exactas del modelo (las armas quedan en su mano real)
+  { const P = n => wp(B[n] || _bone(root, n)), set = (pk, c, p) => { const g = H.b[pk]; if (g && (B[c] || _bone(root, c)) && (B[p] || _bone(root, p))) g.position.copy(P(c).sub(P(p))); };
+    H.b.hips.position.copy(P('pelvis'));
+    set('spine', 'spine_01', 'pelvis'); set('chest', 'spine_03', 'spine_01'); set('neck', 'neck_01', 'spine_03'); set('head', 'head', 'neck_01');
+    for (const [s2, k] of [['L', 'l'], ['R', 'r']]) { set('sh' + s2, 'upperarm_' + k, 'spine_03'); set('el' + s2, 'lowerarm_' + k, 'upperarm_' + k); set('h' + s2, 'hand_' + k, 'lowerarm_' + k);
+      set('th' + s2, 'thigh_' + k, 'pelvis'); set('kn' + s2, 'calf_' + k, 'thigh_' + k); set('ft' + s2, 'foot_' + k, 'calf_' + k); }
+    // empuñadura en el centro de la palma real
+    const hl = P('middle_01_r').sub(P('hand_r')).length(); if (H.grip) H.grip.position.set(0, -hl * .8, .012); if (H.lgrip) H.lgrip.position.set(0, -hl * .8, .012); }
+  // dedos: eje de flexión de cada falange (hacia la palma) en su marco local
+  const fingers = { l: [], r: [] };
+  const palm = {}; for (const k of ['l', 'r']) { const h = wp(_bone(root, 'hand_' + k)), ix = wp(_bone(root, 'index_01_' + k)).sub(h), pk = wp(_bone(root, 'pinky_01_' + k)).sub(h), md = wp(_bone(root, 'middle_02_' + k)).sub(wp(_bone(root, 'middle_01_' + k))).normalize();
+    const n = (k === 'r' ? ix.clone().cross(pk) : pk.clone().cross(ix)).normalize().multiplyScalar(SKIN_PALM); palm[k] = { axis: md.clone().cross(n).normalize(), md }; }
+  root.traverse(o => { if (!o.isBone) return; const m = /^(thumb|index|middle|ring|pinky)_0([123])_([lr])$/.exec(o.name); if (!m) return;
+    const side = m[3], thumb = m[1] === 'thumb', wa = palm[side].axis.clone();
+    if (thumb) wa.copy(palm[side].md).multiplyScalar(-1);
+    const la = wa.applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion()).invert());
+    fingers[side].push({ b: o, rest: o.quaternion.clone(), axis: la, k: thumb ? .55 : m[2] === '1' ? 1 : 1.15 }); });
   // offsets de rotación respecto a la pose de reposo procedural (identidad)
   const off = {}; for (const [, m] of SKIN_MAP) if (B[m]) off[m] = B[m].getWorldQuaternion(new THREE.Quaternion());
   H.body.add(fix);
   const order = []; for (const [p, m] of SKIN_MAP) if (B[m] && H.b[p] && !order.find(e => e.M === B[m])) order.push({ P: H.b[p], M: B[m], off: off[m], hips: m === 'pelvis' });
   for (const mm of H.meshes) mm.visible = false; if (H.faceMesh) H.faceMesh.visible = false;
   H.skinHead = []; root.traverse(o => { if (o.isSkinnedMesh && /Eye|Teeth|Tongue|Eyebrow|Eyelash|^h_/.test(o.name)) { H.skinHead.push(o); o.userData.hv = true; } });
-  H.skin = { root: fix, order, kind: fem ? 'woman' : 'man' };
+  H.skin = { root: fix, order, kind: fem ? 'woman' : 'man', fingers, curl: { l: -1, r: -1 } };
   return true;
 }
 // ajuste del esqueleto a los morphs (misma idea que applySkeleton del proyecto original)
@@ -227,5 +245,13 @@ function skinSync(H) {
     e.M.quaternion.copy(_sq2.invert().multiply(_sq1));
     if (e.hips) { e.P.getWorldPosition(_sv); e.M.parent.worldToLocal(_sv); e.M.position.copy(_sv); }
     e.M.updateMatrixWorld(true);
+  }
+  // cierre de los dedos: puño al empuñar o golpear, mano izquierda en el guardamanos, relajada si no
+  const st = H.st || {}, gun = st.wclass === 1 || st.wclass === 2, hold = !!H.held;
+  const cr = hold || st.punch > 0 || (st.wclass === 0 && st.aim) ? (gun ? 1.05 : 1.3) : .28;
+  const cl2 = (st.wclass === 2 || (H.held && H.held.userData.fore)) && st.mode !== 'seat' ? .95 : st.punch > 0 || (st.wclass === 0 && st.aim) ? 1.3 : st.wheel ? 1 : .28;
+  for (const [side, c] of [['r', st.wheel && !hold ? 1 : cr], ['l', cl2]]) {
+    if (Math.abs(S.curl[side] - c) < .01) continue; S.curl[side] = c;
+    for (const f of S.fingers[side]) { _sq1.setFromAxisAngle(f.axis, c * f.k * .55); f.b.quaternion.copy(f.rest).multiply(_sq1); }
   }
 }

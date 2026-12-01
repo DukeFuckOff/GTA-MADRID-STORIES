@@ -97,7 +97,7 @@ function weatherUpdate(dt) {
     for (let i = 0; i < sp; i++) { const x = cx + rnd(-14, 14), z = cz + rnd(-14, 14); PFX.emit(x, hAt(x, z) + .05, z, 0, rnd(.6, 1.2), 0, .18, .06, .14, .75, .8, .85, .5, 9.8, 0); }
   }
   // asfalto mojado: más oscuro y reflectante
-  for (const W of WX.wetMats) { W.m.roughness = lerp(W.r, .22, WX.wet * .85); W.m.color.copy(W.c).multiplyScalar(1 - WX.wet * .35); W.m.envMapIntensity = 1 + WX.wet * 1.5; }
+  for (const W of WX.wetMats) { W.m.roughness = lerp(W.r, .22, WX.wet * .85); W.m.color.copy(W.c).multiplyScalar(1 - WX.wet * .35); W.m.envMapIntensity = .3 + WX.wet * 1.3; }
   // rayos
   if (WX.storm && !inside) { WX.boltT -= dt; if (WX.boltT <= 0) { WX.boltT = rnd(4, 16); lightningStrike(); if (Math.random() < .3) setTimeout(() => { WX.flash = Math.max(WX.flash, .7); }, 120); } }
   if (WX.boltT2 > 0) { WX.boltT2 -= dt; WX.boltMesh.material.opacity = WX.boltT2 > 0 ? (Math.random() < .7 ? 1 : .3) * WX.boltT2 / .35 : 0; }

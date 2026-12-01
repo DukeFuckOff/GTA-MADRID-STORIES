@@ -268,7 +268,8 @@ const _iq = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternio
 const _im = new THREE.Matrix4(), DOWNV = new THREE.Vector3(0, -1, 0);
 function lr(o, x, y, z, k) { const r = o.rotation; r.x += (x - r.x) * k; r.y += (y - r.y) * k; r.z += (z - r.z) * k; }
 // IK de dos huesos: hombro → codo → muñeca apuntando a target (mundo), plano de flexión hacia pole (mundo)
-function ik2(sh, el, tW, pW, la = .28, lb = .255) {
+const ikLb = el => { const h = el.children.find(c => /^h[LR]$/.test(c.name)); return h ? h.position.length() : .255; };
+function ik2(sh, el, tW, pW, la = el.position.length() || .28, lb = ikLb(el)) {
   const par = sh.parent; par.updateWorldMatrix(true, false);
   const T = par.worldToLocal(_iv[0].copy(tW)), P = par.worldToLocal(_iv[1].copy(pW)), S = sh.position;
   const D = _iv[2].subVectors(T, S); let d = D.length(); d = cl(d, .05, (la + lb) * .999); D.normalize();
@@ -288,7 +289,7 @@ function orientHand(hand, dirW, upW) {
 }
 const _aim = new THREE.Vector3(), _up = new THREE.Vector3(), _tg = new THREE.Vector3(), _pl = new THREE.Vector3(), _rt = new THREE.Vector3(), _fg = new THREE.Vector3();
 // s: { mode, spd, ph, run, air, wclass, aim, pitch, yawOff, punch, swing, fire, reload, hands, cower, talk, phone, carry, seat:{wheel:[..]}, lean }
-function animHuman(H, s, dt) { animHumanProc(H, s, dt); if (H.skin) skinSync(H); }
+function animHuman(H, s, dt) { animHumanProc(H, s, dt); H.st = s; if (H.skin) skinSync(H); }
 function animHumanProc(H, s, dt) {
   const B = H.b, k = damp(14, dt), kf = damp(22, dt); H.t += dt;
   const sp = s.spd || 0, amp = cl(sp / 1.5, 0, 1), run = cl((sp - 2.6) / 3.2, 0, 1), ph = s.ph || 0, t = H.t;

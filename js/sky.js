@@ -11,35 +11,91 @@ sun.shadow.bias = -.00025; sun.shadow.normalBias = .03; sun.shadow.radius = 3;
 { const s = sun.shadow.camera; s.left = s.bottom = -95; s.right = s.top = 95; s.near = 1; s.far = 900; }
 scene.add(sun, sun.target);
 
-const SKYU = { sunDir: { value: new THREE.Vector3(0, 1, 0) }, moonDir: { value: new THREE.Vector3(0, -1, 0) }, night: { value: 0 }, time: { value: 0 }, cloud: { value: .5 }, ovc: { value: 0 }, flash: { value: 0 } };
+const SKYU = { sunDir: { value: new THREE.Vector3(0, 1, 0) }, moonDir: { value: new THREE.Vector3(0, -1, 0) }, night: { value: 0 }, time: { value: 0 }, cloud: { value: .5 }, ovc: { value: 0 }, flash: { value: 0 }, cq: { value: 10 } };
 const SKY_FRAG = `
-uniform vec3 sunDir;uniform vec3 moonDir;uniform float night;uniform float time;uniform float cloud;uniform float ovc;uniform float flash;varying vec3 vD;
-float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y);}
-float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n2(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
+uniform vec3 sunDir;uniform vec3 moonDir;uniform float night;uniform float time;uniform float cloud;uniform float ovc;uniform float flash;uniform float cq;varying vec3 vD;
+#define PI 3.141592653589793
+const vec3 UP=vec3(0.,1.,0.);
+const vec3 TR=vec3(5.804542996261093E-6,1.3562911419845635E-5,3.0265902468824876E-5);
+const vec3 MC=vec3(1.8399918514433978E14,2.7798023919660528E14,4.0790479543861094E14);
+float sunInt(float zc){return 1000.*max(0.,1.-exp(-((1.6110731556870734-acos(clamp(zc,-1.,1.)))/1.5)));}
+// dispersión atmosférica (Rayleigh + Mie, modelo de Preetham como el Sky de three.js)
+vec3 atmos(vec3 d,vec3 sd,out vec3 sunT){
+ float turb=2.+ovc*9.,ray=2.6-ovc*1.5,mieC=.005+ovc*.012;
+ float sunE=sunInt(sd.y),fade=min(1.,exp(sd.y));
+ vec3 bR=TR*max(.05,ray-(1.-fade)),bM=.434*(.2*turb*1E-17)*MC*mieC;
+ float za=acos(max(0.,d.y)),inv=1./(cos(za)+.15*pow(max(93.885-za*57.29578,1e-3),-1.253));
+ vec3 Fex=exp(-(bR*8.4E3+bM*1.25E3)*inv);
+ float ct=dot(d,sd),rP=.0596831*(1.+pow(ct*.5+.5,2.)),g2=.64,mP=.0795775*((1.-g2)/pow(1.-1.6*ct+g2,1.5));
+ vec3 sc=(bR*rP+bM*mP)/(bR+bM);
+ vec3 Lin=pow(sunE*sc*(1.-Fex),vec3(1.5));
+ Lin*=mix(vec3(1.),pow(sunE*sc*Fex,vec3(.5)),clamp(pow(1.-sd.y,5.),0.,1.));
+ float zs=acos(max(0.,sd.y)),invs=1./(cos(zs)+.15*pow(max(93.885-zs*57.29578,1e-3),-1.253));
+ sunT=exp(-(bR*8.4E3+bM*1.25E3)*invs)*sunE*smoothstep(-.06,.02,sd.y);
+ vec3 tex=Lin*.04+vec3(0.,.0003,.00075);
+ vec3 r=pow(tex,vec3(1./(1.2+1.2*fade)))*.4;float l=dot(r,vec3(.3,.55,.15));
+ return max(mix(vec3(l),r,1.55-ovc*.6),0.);
+}
+// ruido 3D para las nubes
+float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+ return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm3(vec3 p,int o){float v=0.,a=.5;for(int i=0;i<5;i++){if(i>=o)break;v+=a*n3(p);p=p*2.03+vec3(13.1,7.7,3.3);a*=.5;}return v;}
+// densidad de nube (p en km): cúmulos entre 1,4 y 2,9 km
+float cden(vec3 p,int o){
+ float hg=(p.y-1.4)/1.5;if(hg<0.||hg>1.)return 0.;
+ float prof=smoothstep(0.,.18,hg)*smoothstep(1.,.5-cloud*.3,hg);
+ vec3 q=p*vec3(.32,.55,.32)+vec3(time*.01,0.,time*.004);
+ float b=fbm3(q,o);
+ if(o>3)b-=.16*fbm3(q*5.3+vec3(0.,time*.02,0.),2)*(1.-b);
+ float cov=.6-cloud*.4;
+ return clamp((b-cov)*5.5,0.,1.)*prof;
+}
+float hg(float c,float g){float g2=g*g;return (1.-g2)/(4.*PI*pow(1.+g2-2.*g*c,1.5));}
 void main(){
- vec3 d=normalize(vD);float sh=sunDir.y;
- float day=smoothstep(-.1,.22,sh);float dusk=exp(-pow(sh/.16,2.));
- vec3 top=mix(vec3(.003,.006,.02),vec3(.10,.27,.66),day);
- vec3 hor=mix(vec3(.018,.03,.065),vec3(.58,.71,.86),day);
- float sa=max(dot(normalize(d.xz+1e-4),normalize(sunDir.xz+1e-4)),0.);
- hor=mix(hor,vec3(1.,.42,.16),dusk*(.3+.7*pow(sa,3.)));
- top=mix(top,vec3(.25,.22,.45),dusk*.35);
- float y=max(d.y,0.);vec3 c=mix(hor,top,pow(y,.5));
- if(d.y<0.)c=mix(hor,hor*.45,min(1.,-d.y*3.));
- float s=max(dot(d,sunDir),0.);
- c+=vec3(1.,.86,.62)*(pow(s,1400.)*40.+pow(s,10.)*.28*(day+dusk*1.5))*step(-.06,sh)*(1.-ovc*.95);
+ vec3 d=normalize(vD);
+ vec3 sunT;vec3 col=atmos(d,sunDir,sunT);
+ vec3 dummy;vec3 amb=atmos(UP,sunDir,dummy)*.9+vec3(.0015,.002,.004)*night;
+ // noche: fondo, luna y estrellas
+ col+=vec3(.0012,.0022,.005)*night*(1.-.5*max(d.y,0.));
  if(night>.01&&d.y>0.){vec3 q=d*260.;vec3 iq=floor(q);vec3 fq=fract(q)-.5;float st=fract(sin(dot(iq,vec3(12.9898,78.233,37.719)))*43758.5453);
-  float tw=.55+.45*sin(time*2.7+st*80.);c+=vec3(.85,.92,1.)*step(.9966,st)*smoothstep(.45,.0,length(fq))*night*tw*smoothstep(0.,.25,d.y)*1.6;}
+  float tw=.55+.45*sin(time*2.7+st*80.);col+=vec3(.85,.92,1.)*step(.9966,st)*smoothstep(.45,0.,length(fq))*night*tw*smoothstep(0.,.25,d.y)*(1.-ovc)*.08;}
  float m=max(dot(d,moonDir),0.);
- c+=vec3(.95,.95,1.)*smoothstep(.99935,.9997,m)*night*2.+vec3(.25,.3,.45)*pow(m,40.)*night*.35;
- if(d.y>0.){vec2 uv=d.xz/(d.y+.1)*1.3+vec2(time*.0035,time*.0016);
-  float cv=fbm(uv*1.1);float cl=smoothstep(.62-cloud*.25,.95,cv);
-  vec3 cc=mix(vec3(.05,.06,.09),vec3(1.,.98,.96),day);cc=mix(cc,vec3(1.,.55,.35),dusk*.7);
-  cc*=.75+.35*fbm(uv*2.3+3.);
-  cc*=1.-ovc*.45;c=mix(c,cc,cl*(.85+ovc*.15)*smoothstep(0.,.12,d.y));}
- float lg=dot(c,vec3(.3,.5,.2));c=mix(c,vec3(lg)*vec3(.92,.95,1.),ovc*.75);c*=1.-ovc*.35;c+=vec3(.6,.65,.8)*flash*(.3+.5*max(d.y,0.));
- gl_FragColor=vec4(c,1.);
+ col+=(vec3(.9,.92,1.)*smoothstep(.99935,.9997,m)*.25+vec3(.02,.025,.04)*pow(m,60.)*.6)*night*(1.-ovc*.9);
+ // disco solar
+ float ct=dot(d,sunDir);col+=sunT*smoothstep(.99994,.99997,ct)*.02*(1.-ovc);
+ // nubes volumétricas
+ if(d.y>.005&&cq>0.){
+  vec3 ld=sunDir.y>-.08?sunDir:moonDir;
+  float dk=exp(-pow(sunDir.y/.14,2.));
+  vec3 lc=sunDir.y>-.08?sunT*.0011*(1.+dk*14.)+vec3(.9,.35,.2)*dk*.18*smoothstep(-.12,.0,sunDir.y):vec3(.012,.016,.028);
+  float t0=1.4/d.y,t1=min(2.9/d.y,t0+30.);
+  int N=int(cq);float dt=(t1-t0)/cq;
+  float t=t0+dt*fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);
+  float T=1.;vec3 acc=vec3(0.);
+  float ph=mix(hg(dot(d,ld),.65),hg(dot(d,ld),-.2),.45)*4.*PI;
+  for(int i=0;i<16;i++){
+   if(i>=N||T<.03)break;
+   vec3 p=d*t;float dn=cden(p,4);
+   if(dn>.004){
+    float lt=0.;for(int j=1;j<=3;j++)lt+=cden(p+ld*(.12*float(j*j)),3)*(.12*float(2*j-1));
+    float lT=exp(-lt*2.),pw=1.-exp(-dn*5.);
+    float hgt=clamp((p.y-1.4)/1.5,0.,1.);
+    vec3 c=lc*lT*ph*pw*3.2+amb*(.38+.55*hgt)+lc*.05;
+    c*=1.-ovc*.55;
+    float dT=exp(-dn*dt*2.6);
+    acc+=T*(1.-dT)*c;T*=dT;
+   }
+   t+=dt;
+  }
+  float hz=smoothstep(.005,.12,d.y);
+  col=mix(col,col*T+acc,hz);
+ }
+ // capa de cielo cubierto en mal tiempo
+ col=mix(col,amb*vec3(.85,.88,.92)*(1.2-.4*d.y),ovc*.55*smoothstep(-.05,.2,d.y));
+ if(d.y<0.)col=mix(col,amb*.6,min(1.,-d.y*4.));
+ col+=vec3(.6,.65,.8)*flash*(.15+.25*max(d.y,0.));
+ gl_FragColor=vec4(col,1.);
  #include <tonemapping_fragment>
  #include <encodings_fragment>
 }`;
@@ -49,7 +105,7 @@ const skyMat = new THREE.ShaderMaterial({
   fragmentShader: SKY_FRAG
 });
 const skyMesh = new THREE.Mesh(new THREE.SphereGeometry(1000, 32, 20), skyMat);
-skyMesh.renderOrder = -10; skyMesh.frustumCulled = false;
+skyMesh.renderOrder = 999; // se dibuja al final de los opacos: solo se calcula donde se ve el cielo skyMesh.frustumCulled = false;
 scene.add(skyMesh);
 // escena para generar el envmap
 const envScene = new THREE.Scene();
@@ -72,7 +128,7 @@ const BLACKC = new THREE.Color(0);
 const SKY = { day: 1, night: 0, dusk: 0, sunD: new THREE.Vector3(), moonD: new THREE.Vector3(), fogC: new THREE.Color(), interior: false };
 const _hc = new THREE.Color(), _tc = new THREE.Color();
 function skyUpdate(dt) {
-  SKYU.time.value += dt;
+  SKYU.time.value += dt; SKYU.cq.value = [5, 8, 11, 14][CFG.quality] || 10;
   const h = G.hour;
   // amanecer ~7:45, atardecer ~20:15 (Madrid)
   const a = (h - 7.75) / 12.5 * PI;
@@ -102,7 +158,7 @@ function skyUpdate(dt) {
   hemi.intensity = SKY.interior ? .5 : (.07 + .5 * SKY.day + .05 * SKY.dusk) * (1 - wv.ovc * .25) + wv.flash * 1.1;
   hemi.color.setRGB(.55 + .25 * SKY.day, .65 + .25 * SKY.day, .9 + .1 * SKY.day);
   hemi.groundColor.setRGB(.25 + .1 * SKY.day, .23 + .1 * SKY.day, .22 + .08 * SKY.day);
-  ren.toneMappingExposure = SKY.interior ? 1 : 1.0 + SKY.night * .2;
+  ren.toneMappingExposure = SKY.interior ? 1 : .86 + SKY.night * .3;
   skyMesh.position.copy(cam.position);
   skyMesh.visible = !SKY.interior;
   scene.background = SKY.interior ? BLACKC : null;

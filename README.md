@@ -69,6 +69,14 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
 
 **Tiempo atmosférico:** cambia solo cada pocos minutos. Puede estar despejado, nublado, con niebla, con lluvia o con tormenta. En las tormentas caen rayos con su trueno, que llega con retraso según la distancia, y pueden hacer daño. Con lluvia el asfalto se moja, refleja más y los coches agarran menos. En Sandbox puedes elegir el tiempo desde el generador de vehículos.
 
+**Cielo realista:** dispersión atmosférica física (Rayleigh y Mie, como el cielo de three.js) y nubes volumétricas con trazado de rayos, iluminadas por el sol con sombra propia. De día son cúmulos blancos, al atardecer se tiñen de naranja y rosa, y con mal tiempo el cielo se cubre.
+
+**Coches realistas:** la carrocería se genera por secciones transversales, con capó curvo, cabina más estrecha que la caja, extremos redondeados, pasos de rueda recortados, y lunas y pilares integrados. Los faros siguen la curva del frontal.
+
+**Armas detalladas:** modelos nuevos con materiales PBR (pavonado, polímero, madera con veta, acero pulido, cristal de mira) y detalles como raíles, miras, cargadores curvos, guardamanos ventilados y bocachas.
+
+**Árboles realistas:** tronco con ramas y copa hecha de tarjetas de hojas con textura recortada y translucidez (plátanos de sombra, pinos piñoneros y encinas), con sombras de las hojas. El césped de los parques también es nuevo.
+
 **Gráficos:** postprocesado HDR con bloom, tonemapping ACES, gradación de color según la hora y el tiempo, viñeta y grano. Se puede desactivar en Ajustes. Los coches se deforman con un modelo de aplastamiento por zonas: el frontal se comprime y el capó se pliega, las puertas se hunden en los golpes laterales, los cristales se agrietan o estallan, los faros se rompen, la dirección se tuerce y saltan trozos de chapa. Solo se deforma la carrocería. Los personajes tienen la cara pintada a mano (ojos con iris y pestañas, cejas, labios, barba), proporciones humanas y una animación de paso realista que también mueve los brazos cuando llevan arma. El HUD es nuevo, con barras de vida y blindaje numeradas y con brújula, y las armas tienen iconos renderizados desde su modelo 3D.
 
 **Armas nuevas:** machete, palanca, palo de golf, revólver .357, escopeta recortada, escopeta SPAS, MP5, ametralladora M249, Barrett .50, lanzacohetes RPG y cócteles molotov.
