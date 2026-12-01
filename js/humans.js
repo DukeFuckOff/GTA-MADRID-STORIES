@@ -25,7 +25,7 @@ function randomLook(sex = ri(2), kind = 'civ') {
 }
 const HGEO = {}; // caché de geometrías de extremidades
 // tronco anatómico: anillos de sección superelíptica [y, semiancho, fondo delante, fondo detrás]
-function torsoGeo(rings, seg = 24, n = 2.5) {
+function torsoGeo(rings, seg = 28, n = 2.15) {
   const pos = [], idx = [], R = rings.length;
   for (let r = 0; r < R; r++) { const [y, hw, df, db] = rings[r];
     for (let i = 0; i < seg; i++) { const a = i / seg * TAU, c = Math.cos(a), s = Math.sin(a);
@@ -38,22 +38,72 @@ function torsoGeo(rings, seg = 24, n = 2.5) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); return g;
 }
-// cabeza esculpida: esfera deformada (mandíbula, pómulos, cuencas, arco superciliar, nuca)
+// cabeza: esfera con escultura suave (proporciones humanas, sin hocico)
 function headGeo(fem) {
-  const g = new THREE.SphereGeometry(1, 36, 28), P = g.attributes.position, gs = (v, m, s) => Math.exp(-((v - m) * (v - m)) / (2 * s * s));
+  const g = new THREE.SphereGeometry(1, 40, 30), P = g.attributes.position, gs = (v, m, s) => Math.exp(-((v - m) * (v - m)) / (2 * s * s));
   for (let i = 0; i < P.count; i++) {
     let x = P.getX(i), y = P.getY(i), z = P.getZ(i); const fr = Math.max(0, z);
-    if (y < 0) { const t = Math.pow(-y, 1.3); x *= 1 - (fem ? .34 : .26) * t; z *= 1 - .1 * t * (z < 0 ? 2.2 : 0); }
-    x *= 1 - .07 * gs(y, .25, .3) * (z > -.2 ? 1 : 0);                                  // sienes
-    z += .1 * fr * gs(y, -.72, .14) * gs(x, 0, .3);                                      // barbilla
-    z += .05 * fr * gs(y, .3, .08) * (1 - gs(x, 0, .12) * .5);                           // arco superciliar
-    for (const s of [-1, 1]) { const e = gs(x, s * .37, .14) * gs(y, .07, .12) * fr; z -= .1 * e; x += s * .06 * gs(x, s * .62, .18) * gs(y, -.12, .16) * fr; } // cuencas y pómulos
-    z += .04 * gs(x, 0, .16) * gs(y, -.47, .08) * fr;                                    // labios
-    if (z < 0 && y > -.35) z -= .07 * gs(y, .15, .35);                                   // nuca
-    if (y < -.82) { const k = (y + .82) / .18; x *= 1 + k * .25; z *= 1 + k * .25; }    // base del cráneo hacia el cuello
-    P.setXYZ(i, x * .09, y * .114 + .1, z * .102 + .004);
+    if (y < -.05) { const t = Math.pow((-y - .05) / .95, 1.5); x *= 1 - (fem ? .3 : .22) * t; if (z < 0) z *= 1 - .35 * t; }   // mandíbula estrecha, nuca recogida
+    if (z > 0) z *= 1 - .1 * gs(y, -.3, .4);                                                // cara plana (sin hocico)
+    x *= 1 - .05 * gs(y, .3, .25);                                                          // sienes
+    z += .025 * fr * gs(y, .27, .07) * gs(x, 0, .35);                                       // frente/ceja muy suave
+    for (const s of [-1, 1]) { z -= .035 * gs(x, s * .36, .13) * gs(y, .08, .1) * fr; x += s * .025 * gs(x, s * .6, .15) * gs(y, -.1, .15) * fr; } // cuencas y pómulos leves
+    z += .03 * fr * gs(y, -.74, .1) * gs(x, 0, .22);                                        // barbilla
+    if (z < 0 && y > -.3) z -= .05 * gs(y, .2, .35);                                        // occipital
+    if (y > .3) { x *= 1 + .03 * (y - .3); }                                                // cráneo más alto
+    if (y < -.85) { const k = (y + .85) / .15; x *= 1 + k * .2; z *= 1 + k * .2; }
+    P.setXYZ(i, x * .089, y * .118 + .102, z * .1 + .003);
   }
   g.computeVertexNormals(); return g;
+}
+// textura de cara pintada a mano (ojos, cejas, labios, nariz, barba) — al estilo de los juegos clásicos
+const FACE_TEX = {};
+function faceTex(L) {
+  const eye = L.eye || (L.eye = pick([0x3a2414, 0x5a3a1c, 0x24486a, 0x2e5a2a, 0x1a1a1a, 0x6a7a8a]));
+  const key = [L.skin, L.sex, eye, L.beard, L.hairC, L.mk || 0].join('|'); if (FACE_TEX[key]) return FACE_TEX[key];
+  const W = 512, H = 256, hex = c => '#' + new THREE.Color(c).getHexString(), mix = (c, d, f) => { const a = new THREE.Color(c), b = new THREE.Color(d); return '#' + a.lerp(b, f).getHexString(); };
+  const skin = L.skin, sk = hex(skin), dk = mix(skin, 0x3a1a10, .35), dk2 = mix(skin, 0x2a1008, .55), blush = mix(skin, 0xd04040, .18);
+  // proyección: punto de la esfera unidad (cara frontal) → píxel
+  const PX = (ux, uy) => { const th = Math.acos(cl(uy, -1, 1)), st = Math.max(.05, Math.sin(th)), ph = Math.acos(cl(-ux / st, -1, 1)); return [ph / TAU * W, th / PI * H]; };
+  const t = canvasTex(W, H, (g) => {
+    g.fillStyle = sk; g.fillRect(0, 0, W, H);
+    // poros / variación de piel
+    for (let i = 0; i < 2600; i++) { const v = Math.random(); g.fillStyle = v > .5 ? 'rgba(255,240,230,.035)' : 'rgba(80,30,20,.04)'; g.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
+    const ell = (x, y, rx, ry, col, rot = 0) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, TAU); g.fill(); };
+    const rad = (x, y, r, col, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col.replace('A', a)); gr.addColorStop(1, col.replace('A', 0)); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
+    const c3 = new THREE.Color(skin), rgbA = (f) => `rgba(${c3.r * 255 * f | 0},${c3.g * 255 * f | 0},${c3.b * 255 * f | 0},A)`;
+    // sombreado: cuencas, bajo la nariz, mandíbula, mejillas
+    for (const s of [-1, 1]) { const [x, y] = PX(s * .36, .1); rad(x, y, 22, rgbA(.72), .45); const [cx, cy] = PX(s * .5, -.25); rad(cx, cy, 26, 'rgba(210,90,80,A)', L.sex ? .22 : .12); }
+    { const [x, y] = PX(0, -.95); rad(x, y, 60, rgbA(.75), .5); }
+    // cejas
+    for (const s of [-1, 1]) { g.strokeStyle = hex(L.hairC); g.lineCap = 'round'; const th = L.sex ? 2.4 : 4.2;
+      for (let k = 0; k < 7; k++) { const [x0, y0] = PX(s * (.2 + k * .045), .27 + Math.sin(k / 6 * PI) * .05 - k * .006); g.lineWidth = th * (1 - k / 10); g.globalAlpha = .75; g.beginPath(); g.moveTo(x0, y0); const [x1, y1] = PX(s * (.25 + k * .045), .29 + Math.sin((k + 1) / 6 * PI) * .05 - k * .006); g.lineTo(x1, y1); g.stroke(); } g.globalAlpha = 1; }
+    // ojos
+    for (const s of [-1, 1]) { const [x, y] = PX(s * .36, .08), [xi] = PX(s * .43, .08), ew = Math.abs(xi - x) * 2.2;
+      g.save(); g.beginPath(); g.ellipse(x, y, ew, ew * .45, 0, 0, TAU); g.clip();
+      g.fillStyle = '#f2eee6'; g.fillRect(x - ew, y - ew, ew * 2, ew * 2);
+      ell(x, y + .5, ew * .48, ew * .48, hex(eye)); ell(x, y + .5, ew * .3, ew * .3, mix(eye, 0x000000, .4)); ell(x, y + .5, ew * .2, ew * .2, '#0a0a0a'); ell(x - ew * .15, y - ew * .12, ew * .09, ew * .09, 'rgba(255,255,255,.9)');
+      const gr = g.createLinearGradient(0, y - ew * .5, 0, y + ew * .1); gr.addColorStop(0, 'rgba(0,0,0,.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - ew, y - ew, ew * 2, ew * 1.2);
+      g.restore();
+      g.strokeStyle = L.sex ? '#120a08' : mix(skin, 0x000000, .7); g.lineWidth = L.sex ? 2.4 : 1.6; g.beginPath(); g.ellipse(x, y, ew, ew * .45, 0, PI * 1.05, PI * 1.95); g.stroke();
+      g.strokeStyle = dk; g.lineWidth = 1; g.beginPath(); g.ellipse(x, y - 2.5, ew * 1.02, ew * .55, 0, PI * 1.1, PI * 1.9); g.stroke();   // pliegue del párpado
+      if (L.sex) { g.strokeStyle = '#120a08'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x + s * ew, y - 1); g.lineTo(x + s * ew * 1.25, y - 3); g.stroke(); }
+      g.strokeStyle = dk; g.globalAlpha = .5; g.lineWidth = 1; g.beginPath(); g.ellipse(x, y + 2, ew * .9, ew * .5, 0, PI * .15, PI * .85); g.stroke(); g.globalAlpha = 1; }
+    // nariz: sombras laterales y orificios
+    { const [x, y] = PX(0, -.27); for (const s of [-1, 1]) { ell(x + s * 5, y, 3.2, 1.8, dk2); } const [x2, y2] = PX(-.09, .0); g.strokeStyle = rgbA(.8).replace('A', .5); g.lineWidth = 2; g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - 1, y - 4); g.stroke(); }
+    // boca
+    { const [x, y] = PX(0, -.47), [xr] = PX(.19, -.47), mw = Math.abs(xr - x), lc = L.sex ? mix(skin, 0xb02838, .55) : mix(skin, 0x8a3a30, .38);
+      g.fillStyle = lc; g.beginPath(); g.moveTo(x - mw, y); g.quadraticCurveTo(x - mw * .5, y - 4.2, x, y - 2.6); g.quadraticCurveTo(x + mw * .5, y - 4.2, x + mw, y); g.quadraticCurveTo(x, y + 1, x - mw, y); g.fill();
+      g.fillStyle = mix(lc, 0xffffff, .05); g.beginPath(); g.moveTo(x - mw * .95, y + .3); g.quadraticCurveTo(x, y + 6.5, x + mw * .95, y + .3); g.fill();
+      g.strokeStyle = mix(lc, 0x000000, .55); g.lineWidth = 1.2; g.beginPath(); g.moveTo(x - mw, y); g.quadraticCurveTo(x, y + 1.4, x + mw, y); g.stroke();
+      rad(x, y + 9, 10, rgbA(.8), .35); }
+    // barba / sombra de afeitado
+    if (L.sex === 0 && L.beard !== 'none') { const hc = new THREE.Color(L.hairC), dens = L.beard === 'stubble' ? 1100 : 4200, al = L.beard === 'stubble' ? .3 : .75;
+      for (let i = 0; i < dens; i++) { const ux = rnd(-.7, .7), uy = rnd(-1, -.32); if (L.beard === 'goatee' && Math.abs(ux) > .2) continue; if (L.beard === 'stache' && (uy < -.45 || uy > -.33)) continue; if (Math.abs(ux) < .2 && uy > -.52 && uy < -.42) continue; if (Math.abs(ux) > .45 + (uy + 1) * .4) continue;
+        const [x, y] = PX(ux, uy); g.fillStyle = `rgba(${hc.r * 255 | 0},${hc.g * 255 | 0},${hc.b * 255 | 0},${al})`; g.fillRect(x, y, 1.5, 1.5); } }
+  });
+  t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.repeat.set(1, 1); t.anisotropy = 4;
+  FACE_TEX[key] = t; return t;
 }
 function hg(k, fn) { return HGEO[k] || (HGEO[k] = fn()); }
 const darken = (c, f) => { const x = new THREE.Color(c); x.multiplyScalar(f); return x.getHex(); };
@@ -85,9 +135,9 @@ function makeHuman(look, opts = {}) {
   { const g = new GB(), cw = sx * fat;
     const prof = L.sex ? [[1e-4, 0], [.15, 0], [.155, .08], [.16, .16], [.165, .22], [.14, .28], [.09, .31], [1e-4, .32]] : [[1e-4, 0], [.152, 0], [.165, .08], [.178, .16], [.18, .23], [.155, .285], [.1, .31], [1e-4, .32]];
     void prof; g.add(hg('chestT' + L.sex, () => torsoGeo(L.sex ? [[-.01, .142, .09, .088], [.07, .15, .1, .092], [.15, .158, .108, .096], [.22, .165, .098, .098], [.27, .16, .088, .094], [.3, .125, .07, .08], [.325, .065, .045, .05]] : [[-.01, .152, .1, .094], [.07, .165, .114, .1], [.15, .18, .122, .106], [.21, .19, .118, .108], [.26, .182, .1, .1], [.295, .14, .075, .085], [.325, .07, .048, .055]])), tc, 0, 0, 0, 0, 0, 0, cw, 1, fat);
-    for (const s of [-1, 1]) g.add(GEO.sph, tc, s * .075 * sx, .29, -.01, 0, 0, s * -.5, .09, .035, .07); // trapecios
-    if (L.sex) for (const s of [-1, 1]) g.add(GEO.sph, tc, s * .065, .15, .075 * fat, 0, 0, 0, .065, .06, .055);
-    for (const s of [-1, 1]) g.add(GEO.sph, tc, s * .172 * sx, .245, 0, 0, 0, s * .3, .062, .058, .064); // deltoides
+    for (const s of [-1, 1]) g.add(GEO.sph, tc, s * .07 * sx, .285, -.012, 0, 0, s * -.45, .08, .028, .06); // trapecios
+    if (L.sex) for (const s of [-1, 1]) g.add(GEO.sph, tc, s * .062, .155, .062 * fat, -.25, 0, 0, .066, .058, .046);
+    for (const s of [-1, 1]) g.add(GEO.sph, tc, s * .175 * sx, .232, 0, 0, 0, s * .35, .052, .05, .056); // deltoides
     // detalles de ropa
     if (L.top === 'shirt' || L.top === 'polo' || L.top === 'suit') { for (const s of [-1, 1]) g.add(GEO.box, L.top === 'suit' ? 0xf4f4f4 : darken(tc, .85), s * .04, .3, .085, .5, 0, s * .6, .07, .015, .05); }
     if (L.top === 'shirt') for (let k = 0; k < 4; k++) g.add(GEO.sph, 0xeeeeee, 0, .05 + k * .07, .104 * fat, 0, 0, 0, .007, .007, .004);
@@ -102,17 +152,12 @@ function makeHuman(look, opts = {}) {
   { const g = new GB(); g.add(hg("Cylinder(.046, .052, .1, 10)", () => new THREE.CylinderGeometry(.046, .052, .1, 10)), sk, 0, .03, 0); mesh(g, neck); }
   const head = grp('head', neck, 0, .08, .005);
   { const g = new GB(), lip = darken(sk, .78), brow = L.hairC, hc = L.hairC;
-    g.add(hg('head' + (L.sex ? 'f' : 'm'), () => headGeo(L.sex)), sk);                                // cráneo y cara esculpidos
-    for (const s of [-1, 1]) g.add(GEO.sph, darken(sk, .9), s * .034, .1, .088, 0, 0, 0, .019, .006, .008); // párpados inferiores
-    for (const s of [-1, 1]) g.add(GEO.sph, sk, s * .034, .117, .087, -.3, 0, 0, .02, .007, .012);          // párpados superiores
-    g.add(hg("Cone(1, 1, 8)", () => new THREE.ConeGeometry(1, 1, 8)), sk, 0, .085, .1, -1.35, 0, 0, .019, .04, .024);           // nariz
-    g.add(GEO.sph, sk, 0, .07, .108, 0, 0, 0, .019, .014, .014);
+    { const fm = new THREE.Mesh(hg('head' + (L.sex ? 'f' : 'm'), () => headGeo(L.sex)), new THREE.MeshStandardMaterial({ map: faceTex(L), roughness: .62, metalness: 0, envMapIntensity: .5 })); fm.castShadow = true; head.add(fm); H.faceMesh = fm; }
+    g.add(hg("Cone(1, 1, 14)", () => new THREE.ConeGeometry(1, 1, 14)), sk, 0, .086, .097, -1.42, 0, 0, .014, .042, .017);       // nariz
+    g.add(GEO.sph, sk, 0, .069, .104, 0, 0, 0, .014, .012, .012); for (const s of [-1, 1]) g.add(GEO.sph, sk, s * .011, .068, .098, 0, 0, 0, .009, .008, .009);
     for (const s of [-1, 1]) { g.add(GEO.sph, sk, s * .092, .095, 0, 0, s * .3, 0, .014, .028, .022); }   // orejas
-    for (const s of [-1, 1]) { g.add(GEO.sph, 0xf8f8f4, s * .034, .107, .083, 0, 0, 0, .016, .012, .01); g.add(GEO.sph, L.eye || pick([0x3a2414, 0x24486a, 0x2e5a2a, 0x1a1a1a]), s * .034, .107, .092, 0, 0, 0, .0085, .0085, .004); g.add(GEO.sph, 0x050505, s * .034, .107, .095, 0, 0, 0, .004, .004, .002); }
-    for (const s of [-1, 1]) g.add(GEO.box, brow, s * .035, .128, .092, 0, 0, s * -.12, .034, .007, .01); // cejas
-    g.add(GEO.sph, lip, 0, .05, .1, 0, 0, 0, .02, .0055, .008); g.add(GEO.sph, darken(sk, .72), 0, .042, .098, 0, 0, 0, .017, .0065, .008); for (const s of [-1, 1]) g.add(GEO.sph, darken(sk, .85), s * .013, .083, .103, 0, 0, 0, .007, .005, .006); // labios y aletas nasales
     // pelo
-    const cap = (sc, th = .55, y = .105, col = hc) => g.add(hg('Sphere-cap' + th, () => new THREE.SphereGeometry(1, 20, 12, 0, TAU, 0, PI * th)), col, 0, y, -.006, -.15, 0, 0, .097 * sc, .118 * sc, .108 * sc);
+    const cap = (sc, th = .55, y = .105, col = hc) => g.add(hg('Sphere-cap' + th, () => new THREE.SphereGeometry(1, 20, 12, 0, TAU, 0, PI * th)), col, 0, y + .008, -.012, -.42, 0, 0, .096 * sc, .122 * sc, .106 * sc);
     switch (L.hair) {
       case 'short': cap(1.04, .5); g.add(GEO.sph, hc, 0, .085, -.035, 0, 0, 0, .092, .085, .08); break;
       case 'buzz': cap(1.012, .52, .102, darken(hc, 1)); break;
@@ -125,12 +170,7 @@ function makeHuman(look, opts = {}) {
       case 'mohawk': cap(1.01, .5, .102, darken(hc, .7)); g.add(GEO.box, hc, 0, .215, -.01, 0, 0, 0, .025, .06, .2); break;
       case 'afro': g.add(GEO.sph, hc, 0, .15, -.01, 0, 0, 0, .14, .13, .14); break;
     }
-    switch (L.beard) {
-      case 'full': g.add(hg("Sphere(1, 14, 10, 0, TAU, PI * .45, PI * .55)", () => new THREE.SphereGeometry(1, 14, 10, 0, TAU, PI * .45, PI * .55)), hc, 0, .07, .025, 0, 0, 0, .082, .085, .088); break;
-      case 'goatee': g.add(GEO.sph, hc, 0, .028, .065, 0, 0, 0, .025, .03, .02); g.add(GEO.box, hc, 0, .058, .1, 0, 0, 0, .035, .008, .01); break;
-      case 'stache': g.add(GEO.box, hc, 0, .058, .102, 0, 0, 0, .04, .01, .012); break;
-      case 'stubble': g.add(hg("Sphere(1, 14, 10, 0, TAU, PI * .5, PI * .5)", () => new THREE.SphereGeometry(1, 14, 10, 0, TAU, PI * .5, PI * .5)), darken(sk, .82), 0, .07, .022, 0, 0, 0, .077, .078, .082); break;
-    }
+    // la barba va pintada en la textura de la cara (más natural que una pieza 3D)
     if (L.hat === 'cap') { g.add(hg("Sphere(1, 16, 10, 0, TAU, 0, PI * .5)", () => new THREE.SphereGeometry(1, 16, 10, 0, TAU, 0, PI * .5)), L.top2, 0, .135, -.005, 0, 0, 0, .1, .085, .11); g.add(GEO.box, L.top2, 0, .14, .1, -.15, 0, 0, .15, .012, .09); }
     if (L.hat === 'beanie') g.add(hg("Sphere(1, 16, 10, 0, TAU, 0, PI * .55)", () => new THREE.SphereGeometry(1, 16, 10, 0, TAU, 0, PI * .55)), L.top2, 0, .13, -.005, -.1, 0, 0, .1, .11, .11);
     if (L.hat === 'police') { g.add(hg("Cylinder(.105, .1, .07, 16)", () => new THREE.CylinderGeometry(.105, .1, .07, 16)), 0x0c1430, 0, .2, -.005); g.add(GEO.box, 0x0c1430, 0, .17, .095, -.2, 0, 0, .17, .012, .08); g.add(GEO.box, 0xd8c060, 0, .21, .1, 0, 0, 0, .03, .03, .01); g.add(GEO.box, 0xf2f2f2, 0, .175, 0, 0, 0, 0, .212, .015, .2); }
@@ -140,7 +180,7 @@ function makeHuman(look, opts = {}) {
   const armL = (s) => {
     const sh = grp(s > 0 ? 'shL' : 'shR', chest, s * .2 * sx * fat, .245, 0);
     { const g = new GB(); g.add(hg('ua', () => limbGeo(.05, .041, .28, .006)), sk, 0, 0, 0, 0, 0, 0, fat, 1, fat);
-      if (sleeveL > 0) g.add(hg('ua' + sleeveL, () => limbGeo(.058, .049, .28 * Math.min(1, sleeveL * 1.6) - .02, .004)), tc, 0, .01, 0, 0, 0, 0, fat, 1, fat);
+      if (sleeveL > 0) g.add(hg('ua' + sleeveL, () => limbGeo(.055, .047, .28 * Math.min(1, sleeveL * 1.6) - .02, .004)), tc, 0, .005, 0, 0, 0, 0, fat, 1, fat);
       if (L.top === 'police' || L.top === 'tee') g.add(GEO.box, L.top === 'police' ? 0xd8c060 : darken(tc, .85), s * .052, -.08, 0, 0, 0, 0, .006, .05, .04);
       mesh(g, sh); }
     const el = grp(s > 0 ? 'elL' : 'elR', sh, 0, -.28, 0);
@@ -291,10 +331,10 @@ function animHuman(H, s, dt) {
     else if (wc === 0 && s.aim) { aL = [-1.1, 0, .2]; aR = [-1.1, 0, -.2]; eL = -2.1; eR = -2.1; spx += .08; }
     else if (wc === 3) {
       if (s.swing > 0) { const p = 1 - s.swing / .5, a = p < .35 ? p / .35 : 1 - (p - .35) / .65; aR = [-2.6 * a + (1 - a) * -1.2 + (p > .35 ? (p - .35) * 3.5 : 0), 0, -.4]; eR = -1.0 * a - .2; chy = -.6 * a + (p > .35 ? (p - .35) * 1.6 : 0); aL = [-.6, 0, .3]; eL = -1.2; }
-      else { aR = [s.aim ? -1.3 : -.2, 0, -.15]; eR = s.aim ? -1.4 : -.9; }
+      else { const swg = Math.sin(ph) * (.3 * wA + .6 * rA); aR = [s.aim ? -1.3 : -.25 + swg, 0, -.15]; eR = s.aim ? -1.4 : -.55 - .5 * rA; hRr = [s.aim ? 0 : -.2 - swg * .3, 0, 0]; }
     }
     else if (wc === 4 && s.swing > 0) { const p = 1 - s.swing / .6; aR = [p < .5 ? -2.6 * p * 2 : -2.6 + (p - .5) * 4, 0, -.3]; eR = p < .5 ? -1.6 : -.3; }
-    else if (wc === 1 && !s.aim) { aR = [-.28 - wA * .1, 0, -.12]; eR = -.6; hRr = [-.35, 0, 0]; aL = [aL[0] * .6, 0, .1]; }
+    else if (wc === 1 && !s.aim) { const swg = Math.sin(ph) * (.22 * wA + .5 * rA); aR = [-.22 + swg, 0, -.12]; eR = -.45 - .7 * rA; hRr = [-.35, 0, 0]; }
     else if (wc === 1 || wc === 2) ikMode = 'gun';
   }
   // aplicar
@@ -322,6 +362,7 @@ function animHuman(H, s, dt) {
       } else {
         _tg.copy(base).addScaledVector(_aim, (s.aim ? .26 : .18) * sc).addScaledVector(_rt, s.aim ? .17 : .14).add(_up.set(0, s.aim ? -.04 : -.12, 0));
       }
+      if (!s.aim && amp > .1) { const b2 = Math.sin(ph * 2) * (.015 * wA + .035 * rA), sw2 = Math.sin(ph) * (.02 * wA + .05 * rA); _tg.y += b2; _tg.addScaledVector(_rt, sw2); }
       if (s.fire > 0) _tg.addScaledVector(_aim, -s.fire * .5);
       _pl.copy(_tg).addScaledVector(_rt, .5).add(_up.set(0, -.6, 0)).addScaledVector(_aim, -.3);
       ik2(B.shR, B.elR, _tg, _pl);

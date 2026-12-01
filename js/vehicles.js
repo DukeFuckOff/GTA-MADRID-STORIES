@@ -359,59 +359,89 @@ function vehDamage(v, dmg, by) {
   if (v.hp <= 0 && !v.fire) { v.fire = 4 + rnd(0, 2); v.hp = 0; }
 }
 // ---------------------------------------------------------------------
-//  DEFORMACIÓN DE CARROCERÍA: abolla los vértices cercanos al impacto
-//  (geometría propia por coche, normales recalculadas solo en la zona)
+//  DEFORMACIÓN DE CARROCERÍA (modelo de aplastamiento por zonas)
+//  Cada golpe crea o profundiza una "abolladura" en el marco local del coche:
+//  la chapa se comprime hacia dentro con caída suave, el capó/techo se pliega
+//  hacia arriba, aparecen arrugas y los cristales se agrietan o estallan.
+//  Siempre se recalcula desde la geometría original → sin errores acumulados.
+//  Solo afecta a la carrocería (nunca a personas ni armas dentro del coche).
 // ---------------------------------------------------------------------
-const _dfW = new THREE.Vector3(), _dfL = new THREE.Vector3(), _dfD = new THREE.Vector3(), _dfM = new THREE.Matrix4(), _dfA = new THREE.Vector3(), _dfB = new THREE.Vector3(), _dfC = new THREE.Vector3();
+const _dfM = new THREE.Matrix4(), _dfI = new THREE.Matrix4(), _dfL = new THREE.Vector3(), _dfP = new THREE.Vector3(), _dfD = new THREE.Vector3(), _dfN3 = new THREE.Matrix3(), _dfA = new THREE.Vector3(), _dfB = new THREE.Vector3(), _dfC = new THREE.Vector3();
 function vehDeform(v, wx, wz, str, wy) {
-  if (!v || v.d.cls !== 'car' || !v.P || !v.P.body || str < 3) return;
-  v.dent = v.dent || 0; if (v.dent > 1.6) return;
-  const d = v.d, depth = cl(str * .011, .02, .24) * (v.heavy ? .25 : 1) * (d.mass > 3000 ? .6 : 1);
-  v.dent += depth;
-  const R = cl(.75 + str * .045, .8, 1.9), gy = GY(v.x, v.z);
-  // punto de impacto (mundo) y dirección hacia el centro del coche
-  const cy = wy != null ? wy : v.y + gy + Math.min(.75, d.H * .45);
-  _dfW.set(wx, cy, wz);
-  let ix = v.x - wx, iz = v.z - wz; const il = hyp(ix, iz) || 1; ix /= il; iz /= il;
+  if (!v || v.d.cls !== 'car' || !v.P || !v.P.body || str < 2.5) return;
+  const d = v.d, body = v.P.body, hl = d.L / 2, hw = d.W / 2;
   v.mesh.updateMatrixWorld(true);
-  const skip = new Set(); for (const w of v.P.wheels) if (w.g) w.g.traverse(o => skip.add(o));
-  v.P.body.traverse(o => {
-    if (!o.isMesh || skip.has(o) || !o.geometry || !o.geometry.attributes.position) return;
-    const mt = o.material; if (mt === VM.rubber || mt === VM.rim) return;
-    _dfM.copy(o.matrixWorld).invert();
-    _dfL.copy(_dfW).applyMatrix4(_dfM);
-    _dfD.set(ix, -.12, iz).transformDirection(_dfM);
-    // ¿algún vértice cerca? (comprobación rápida por bounding sphere)
-    const g0 = o.geometry; if (!g0.boundingSphere) g0.computeBoundingSphere();
-    if (g0.boundingSphere.center.distanceTo(_dfL) > g0.boundingSphere.radius + R) return;
-    if (!o.userData.ownGeo) { o.geometry = g0.clone(); o.userData.ownGeo = 1; }
-    const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, a = P.array, n = P.count;
-    if (g.index) return; // solo geometría no indexada (todas las de mergeGeo)
-    const hit = new Uint8Array(n / 3 | 0); let any = false;
+  _dfI.copy(body.matrixWorld).invert();
+  _dfL.set(wx, wy != null ? wy : v.y + GY(v.x, v.z) + .55, wz).applyMatrix4(_dfI);
+  // punto de impacto sobre la caja del coche y normal hacia dentro
+  const lon = Math.abs(_dfL.z) / hl > Math.abs(_dfL.x) / hw;
+  const sgn = lon ? Math.sign(_dfL.z) || 1 : Math.sign(_dfL.x) || 1;
+  const S = lon ? { x: cl(_dfL.x, -hw, hw), z: sgn * hl, nx: 0, nz: -sgn, tx: 1, tz: 0 } : { x: sgn * hw, z: cl(_dfL.z, -hl, hl), nx: -sgn, nz: 0, tx: 0, tz: 1 };
+  S.y = cl(_dfL.y, .35, d.H * .7);
+  const k = (v.heavy ? .2 : 1) * (d.mass > 3000 ? .55 : 1) * (lon ? 1 : .65);
+  const dD = cl((str - 2.5) * .042, 0, .55) * k, maxD = lon ? (sgn > 0 ? 1.15 : .85) : .5;
+  if (dD < .01) return;
+  v.dents = v.dents || [];
+  let D = v.dents.find(q => q.lon === lon && q.sgn === sgn && Math.abs(q.x - S.x) + Math.abs(q.z - S.z) < 1.1);
+  if (D) { D.D = Math.min(maxD, D.D + dD * .8); D.x = (D.x + S.x) / 2; D.z = (D.z + S.z) / 2; }
+  else { D = Object.assign(S, { D: Math.min(maxD, dD), lon, sgn }); v.dents.push(D); if (v.dents.length > 8) v.dents.shift(); }
+  D.R = (lon ? hw * 1.05 : .75) + D.D * 1.1;
+  const belt = d.H * .58;
+  const mats = new Set(Object.values(v.P.mats));
+  body.traverse(o => {
+    if (!o.isMesh || !mats.has(o.material) && !o.userData.cracked || o.material === VM.rubber || o.material === VM.rim) return;
+    if (v.P.wheels.some(w => w.g && (w.g === o || w.g.getObjectById(o.id)))) return;
+    const g0 = o.geometry; if (g0.index || !g0.attributes.position) return;
+    if (!o.userData.ownGeo) { o.geometry = g0.clone(); o.userData.ownGeo = 1; o.userData.orig = Float32Array.from(g0.attributes.position.array); o.userData.origN = g0.attributes.normal ? Float32Array.from(g0.attributes.normal.array) : null; }
+    const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, a = P.array, O = o.userData.orig, ON = o.userData.origN, n = P.count;
+    _dfM.copy(_dfI).multiply(o.matrixWorld);                 // malla → cuerpo
+    _dfN3.setFromMatrix4(new THREE.Matrix4().copy(_dfM).invert());
+    const moved = new Uint8Array(n / 3 | 0); let any = false, maxPush = 0;
     for (let i = 0; i < n; i++) {
-      const k = i * 3, dx = a[k] - _dfL.x, dy = (a[k + 1] - _dfL.y) * 1.4, dz = a[k + 2] - _dfL.z, dd = Math.sqrt(dx * dx + dy * dy + dz * dz);
-      if (dd >= R) continue;
-      const f = (1 - dd / R) ** 2, nz = .55 + .9 * hash2(a[k] * 97 + i % 7, a[k + 2] * 131 + a[k + 1] * 53), m = depth * f * nz;
-      a[k] += _dfD.x * m; a[k + 1] += _dfD.y * m - m * .18 * nz; a[k + 2] += _dfD.z * m;
-      hit[i / 3 | 0] = 1; any = true;
+      const q = i * 3; _dfP.set(O[q], O[q + 1], O[q + 2]).applyMatrix4(_dfM);
+      let dx = 0, dy = 0, dz = 0;
+      for (const E of v.dents) {
+        const rx = _dfP.x - E.x, rz = _dfP.z - E.z, dd = rx * E.nx + rz * E.nz, t = rx * E.tx + rz * E.tz, vy = _dfP.y - E.y;
+        if (dd > E.D * 2.6) continue;
+        const wl = 1 - smooth(E.R * .3, E.R, Math.abs(t)); if (wl <= 0) continue;
+        const wv = 1 - .65 * smooth(.45, 1.3, Math.abs(vy));
+        let push = (dd < 0 ? E.D - dd * .9 : E.D * Math.pow(Math.max(0, 1 - dd / (2.2 * E.D)), 1.4)) * wl * wv;
+        // arrugas de la chapa
+        push *= 1 + .12 * Math.sin(t * 13 + vy * 9) * Math.min(1, E.D * 3);
+        dx += E.nx * push; dz += E.nz * push;
+        // capó / techo / maletero se pliegan hacia arriba; laterales se abomban
+        if (E.lon && _dfP.y > belt * .8) dy += E.D * .32 * wl * Math.sin(PI * cl(dd / (2.4 * E.D), 0, 1)) * (1 + .3 * Math.sin(t * 9));
+        if (!E.lon) dy -= push * .12;
+        dx += E.tx * Math.sign(t) * push * .06; dz += E.tz * Math.sign(t) * push * .06;
+        if (push > maxPush) maxPush = push;
+      }
+      if (dx || dy || dz) {
+        _dfD.set(dx, dy, dz).applyMatrix3(_dfN3);
+        a[q] = O[q] + _dfD.x; a[q + 1] = O[q + 1] + _dfD.y; a[q + 2] = O[q + 2] + _dfD.z;
+        if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) > .004) { moved[i / 3 | 0] = 1; any = true; }
+      } else { a[q] = O[q]; a[q + 1] = O[q + 1]; a[q + 2] = O[q + 2]; }
     }
-    if (!any) return;
-    // normales planas en los triángulos tocados → aspecto de chapa arrugada
-    if (N) { const na = N.array;
-      for (let t = 0; t < hit.length; t++) { if (!hit[t]) continue; const k = t * 9;
-        _dfA.set(a[k], a[k + 1], a[k + 2]); _dfB.set(a[k + 3], a[k + 4], a[k + 5]); _dfC.set(a[k + 6], a[k + 7], a[k + 8]);
-        _dfB.sub(_dfA); _dfC.sub(_dfA); _dfB.cross(_dfC).normalize();
-        for (let j = 0; j < 3; j++) { na[k + j * 3] = _dfB.x; na[k + j * 3 + 1] = _dfB.y; na[k + j * 3 + 2] = _dfB.z; } }
+    // normales: originales donde no hay daño, planas (chapa doblada) donde sí
+    if (N && ON) { const na = N.array; na.set(ON);
+      for (let t = 0; t < moved.length; t++) { if (!moved[t]) continue; const k3 = t * 9;
+        _dfA.set(a[k3], a[k3 + 1], a[k3 + 2]); _dfB.set(a[k3 + 3], a[k3 + 4], a[k3 + 5]); _dfC.set(a[k3 + 6], a[k3 + 7], a[k3 + 8]);
+        _dfB.sub(_dfA); _dfC.sub(_dfA); _dfB.cross(_dfC); if (_dfB.lengthSq() < 1e-12) continue; _dfB.normalize();
+        for (let j = 0; j < 3; j++) { const m = k3 + j * 3, oN = ON[m] * _dfB.x + ON[m + 1] * _dfB.y + ON[m + 2] * _dfB.z; if (oN < 0) _dfB.negate(); na[m] = lerp(ON[m], _dfB.x, .75); na[m + 1] = lerp(ON[m + 1], _dfB.y, .75); na[m + 2] = lerp(ON[m + 2], _dfB.z, .75); } }
       N.needsUpdate = true; }
     P.needsUpdate = true; g.computeBoundingSphere();
-    // cristales rotos
-    if (mt === VM.glass && str > 11) { if (!o.userData.cracked) { o.material = VM.glassCracked; o.userData.cracked = 1; AU.glass(); for (let q = 0; q < 10; q++) PFXA.emit(wx, cy, wz, rnd(-2, 2), rnd(0, 2.5), rnd(-2, 2), rnd(.5, 1), .05, .03, .85, .95, 1, .9, 9.8, .5); } }
+    // cristales: se agrietan y, con golpes fuertes, estallan
+    if ((o.material === VM.glass || o.userData.cracked) && any) {
+      if (maxPush > .32 && !o.userData.gone) { o.userData.gone = 1; o.visible = false; AU.glass(); const p = _dfP.set(D.x, D.y + .4, D.z).applyMatrix4(body.matrixWorld); for (let q = 0; q < 26; q++) PFXA.emit(p.x, p.y, p.z, rnd(-3, 3), rnd(0, 3), rnd(-3, 3), rnd(.6, 1.2), .05, .03, .85, .95, 1, .9, 9.8, .3); }
+      else if (!o.userData.cracked) { o.material = VM.glassCracked; o.userData.cracked = 1; AU.glass(); }
+    }
   });
-  // faros / pilotos rotos según el lado del golpe
-  const f = fw(v.h), lz = (wx - v.x) * f[0] + (wz - v.z) * f[1];
-  if (str > 9) { if (lz > d.L * .28) v.headBroken = 1; if (lz < -d.L * .28) v.tailBroken = 1; }
-  // dirección torcida si el golpe es fuerte en un lateral delantero
-  if (str > 14 && lz > 0) v.pull = cl((v.pull || 0) + rnd(-.05, .05), -.12, .12);
+  // trozos de pintura y plástico
+  const pw = _dfP.set(D.x, D.y, D.z).applyMatrix4(body.matrixWorld), pc = v.P.mats.paint ? v.P.mats.paint.color : null;
+  for (let i = 0; i < Math.min(18, 4 + dD * 40); i++) { const dark = Math.random() < .4; PFX.emit(pw.x, pw.y, pw.z, rnd(-3, 3) - D.nx * 2, rnd(1, 4), rnd(-3, 3) - D.nz * 2, rnd(.8, 1.6), .07, .06, dark ? .08 : pc ? pc.r : .5, dark ? .08 : pc ? pc.g : .5, dark ? .08 : pc ? pc.b : .5, 1, 9.8, .3); }
+  // faros, pilotos, dirección y motor
+  if (D.lon && D.D > .18) { if (sgn > 0) v.headBroken = 1; else v.tailBroken = 1; }
+  if (D.lon && sgn > 0 && D.D > .45) { v.pull = cl((v.pull || 0) + (S.x > 0 ? -1 : 1) * .03 + rnd(-.02, .02), -.14, .14); if (D.D > .8) v.hp = Math.min(v.hp, v.maxHp * .25); }
+  if (!D.lon && D.D > .3) for (const dr of v.P.doors) dr.jam = 1;
 }
 function vehExplode(v) {
   v.dead = 1; explode(v.x, v.y + .5, v.z, v.d.cls === 'car' ? 1.3 : .8, v.lastHitBy || null);
@@ -508,7 +538,7 @@ function vehicleContacts(dt) {
       if (rv < 0) {
         const J = -(1 + .25) * rv / (1 / ma + 1 / mbm);
         a.vx -= J / ma * best.nx; a.vz -= J / ma * best.nz; b.vx += J / mbm * best.nx; b.vz += J / mbm * best.nz;
-        if (-rv > 3) { const dm = -rv * 4; { const cx = (a.x + b.x) / 2, cz = (a.z + b.z) / 2; vehDeform(a, a.x + best.nx * a.d.W * .5 + (cx - a.x) * .4, a.z + best.nz * a.d.W * .5 + (cz - a.z) * .4, -rv * mbm / tot * 2); vehDeform(b, b.x - best.nx * b.d.W * .5 + (cx - b.x) * .4, b.z - best.nz * b.d.W * .5 + (cz - b.z) * .4, -rv * ma / tot * 2); } vehDamage(a, dm * mbm / tot * (a.heavy ? .05 : 1)); vehDamage(b, dm * ma / tot * (b.heavy ? .05 : 1)); AU.crash(-rv * ((a.driver === player || b.driver === player) ? 1 : .25)); if (a.driver === player || b.driver === player) { FX.shake = Math.min(1, -rv / 15); const o = a.driver === player ? b : a; if (o.police) crime(.6); else if (o.ai && -rv > 6) crime(.15); } FX.sparks((a.x + b.x) / 2, .6 + GY(a.x, a.z), (a.z + b.z) / 2, 0, .5, 0, 6);
+        if (-rv > 3) { const dm = -rv * 4; { const cx = (a.x + b.x) / 2, cz = (a.z + b.z) / 2; vehDeform(a, cx, cz, -rv * mbm / tot * 2.2); vehDeform(b, cx, cz, -rv * ma / tot * 2.2); } vehDamage(a, dm * mbm / tot * (a.heavy ? .05 : 1)); vehDamage(b, dm * ma / tot * (b.heavy ? .05 : 1)); AU.crash(-rv * ((a.driver === player || b.driver === player) ? 1 : .25)); if (a.driver === player || b.driver === player) { FX.shake = Math.min(1, -rv / 15); const o = a.driver === player ? b : a; if (o.police) crime(.6); else if (o.ai && -rv > 6) crime(.15); } FX.sparks((a.x + b.x) / 2, .6 + GY(a.x, a.z), (a.z + b.z) / 2, 0, .5, 0, 6);
           for (const v of [a, b]) if (v.ai && !v.driver) { v.knock = 2.5; } }
         for (const v of [a, b]) if (v.d.cls !== 'car' && -rv > 8 && v.driver) bailOut(v, -rv);
       }

@@ -170,7 +170,7 @@ function updateNPC(n, dt) {
   if (!n.story && n.role === 'civ' && n.st !== 'cower') for (const v of VEHS) { if (Math.abs(v.x - n.x) > 12 || Math.abs(v.z - n.z) > 12) continue; const vs = hyp(v.vx, v.vz); if (vs < 6) continue; const dx = n.x - v.x, dz = n.z - v.z, f = fw(v.h), fwd = dx * f[0] + dz * f[1], lat = dx * -f[1] + dz * f[0]; if (fwd > 0 && fwd < vs * 1.2 && Math.abs(lat) < 2) { n.x += -f[1] * Math.sign(lat || 1) * dt * 6; n.z += f[0] * Math.sign(lat || 1) * dt * 6; sp = Math.max(sp, 4); if (n.st === 'walk') n.st = 'wander'; } }
   // separación entre peatones y con el jugador
   if (dpl < 3 && !player.veh) { const dx = n.x - player.x, dz = n.z - player.z, d = hyp(dx, dz); if (d < .65 && d > .01) { n.x = player.x + dx / d * .65; n.z = player.z + dz / d * .65; } }
-  n.spd = lerp(n.spd, sp, damp(8, dt)); n.ph += n.spd * dt * (n.spd > 3 ? 1.55 : 2.6);
+  n.spd = lerp(n.spd, sp, damp(8, dt)); n.ph += n.spd * dt * TAU / cl(.9 + n.spd * .36, 1.4, 4.2);
   s.spd = n.spd; s.ph = n.ph;
   R.position.set(n.x, (n.y || 0) + hAt(n.x, n.z), n.z); R.rotation.y = n.h; R.rotation.x = 0;
   // LOD de animación

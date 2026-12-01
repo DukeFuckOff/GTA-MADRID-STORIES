@@ -425,7 +425,7 @@ function updatePlayer(dt) {
   if (player.firing && !UI.blocking() && !player.carry) playerFire(w);
   player.fireT = Math.max(0, player.fireT - dt);
   // animación
-  player.ph = (player.ph || 0) + spd * dt * (spd > 6.5 ? 1.28 : spd > 3 ? 1.5 : 2.6);
+  player.ph = (player.ph || 0) + spd * dt * TAU / cl(.9 + spd * .36, 1.4, 4.2); // zancada realista según velocidad
   if (spd > .5 && !air && Math.floor(player.ph / PI) !== player.lastStep) { player.lastStep = Math.floor(player.ph / PI); AU.step(spd > 4); }
   R.position.set(player.x, player.y + hAt(player.x, player.z), player.z); R.rotation.y = player.h; R.rotation.x = 0;
   const S = PS; S.mode = 'loco'; S.spd = spd; S.ph = player.ph; S.air = air; S.wclass = player.wcls; S.aim = player.aiming || (player.firing && player.wcls > 0 && player.wcls < 3) || G.T - (player.shotT || -9) < .5;
@@ -509,7 +509,7 @@ let camFov = 70;
 function updateCamera(dt) {
   if (G.cut) return;
   const v = player.veh, fp = player.camMode === 1;
-  player.H.headMesh.visible = !(fp && !player.dead);
+  player.H.headMesh.visible = !(fp && !player.dead); if (player.H.faceMesh) player.H.faceMesh.visible = player.H.headMesh.visible;
   let fov = CFG.fov;
   if (v && G.T - player.lastMouse > 1.5 && !fp) { const tgt = v.d.cls === 'plane' ? v.h : (Math.abs(v.spd || 0) > 1 || v.d.air ? v.h + ((v.spd || 0) < -1 ? PI : 0) : player.yaw); player.yaw += ad(player.yaw, tgt) * Math.min(1, dt * 2.5); player.pitch += (-.12 - player.pitch) * Math.min(1, dt * 1.2); }
   if (fp && !player.dead) {

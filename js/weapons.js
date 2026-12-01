@@ -62,6 +62,30 @@ function weaponGeo(id) {
   }
   const g = b.build(); g.userData = ud; WGEO[id] = g; return g;
 }
+// iconos: se renderiza el modelo 3D real del arma a una imagen (silueta con luz de estudio)
+const WICON = {};
+function weaponIcon(id) {
+  if (id in WICON) return WICON[id];
+  const w = WBYID[id], m = id === 'fists' ? null : weaponMesh(id); if (!m) return WICON[id] = null;
+  try {
+    const sc = new THREE.Scene(); sc.add(new THREE.AmbientLight(0xffffff, .9)); const dl = new THREE.DirectionalLight(0xffffff, 2.4); dl.position.set(.5, 2, 3); sc.add(dl); const dl2 = new THREE.DirectionalLight(0xffe0b0, 1.2); dl2.position.set(-2, -1, 1); sc.add(dl2);
+    const piv = new THREE.Group(); piv.add(m); sc.add(piv);
+    if (w.melee || w.thr) m.rotation.set(0, 0, -PI / 2 + (w.thr ? PI / 2 : 0)); else m.rotation.set(0, PI / 2, 0);
+    piv.rotation.set(.2, -.25, 0); piv.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(piv), c = bb.getCenter(new THREE.Vector3()), s = bb.getSize(new THREE.Vector3());
+    const W = 192, H = 96, asp = W / H, half = Math.max(s.x / 2 / asp, s.y / 2) * 1.12 + .005;
+    const oc = new THREE.OrthographicCamera(-half * asp, half * asp, half, -half, -10, 10); oc.position.set(c.x, c.y, c.z + 2); oc.lookAt(c);
+    const rt = new THREE.WebGLRenderTarget(W, H), prevT = ren.getRenderTarget(), pc = ren.getClearColor(new THREE.Color()), pa = ren.getClearAlpha(), env = sc.environment;
+    ren.setRenderTarget(rt); ren.setClearColor(0x000000, 0); ren.clear(); ren.render(sc, oc);
+    const px = new Uint8Array(W * H * 4); ren.readRenderTargetPixels(rt, 0, 0, W, H, px);
+    ren.setRenderTarget(prevT); ren.setClearColor(pc, pa); rt.dispose(); void env;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), im = g.createImageData(W, H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const s0 = ((H - 1 - y) * W + x) * 4, d0 = (y * W + x) * 4; for (let k = 0; k < 3; k++) im.data[d0 + k] = Math.pow(px[s0 + k] / 255, 1 / 2.2) * 255 * 1.15; im.data[d0 + 3] = px[s0 + 3]; }
+    g.putImageData(im, 0, 0);
+    return WICON[id] = cv.toDataURL();
+  } catch (e) { return WICON[id] = null; }
+}
+const wIconHTML = (id, h = 34) => { const u = weaponIcon(id); return u ? `<img src="${u}" style="height:${h}px;vertical-align:middle;filter:drop-shadow(0 2px 2px #000)">` : (WBYID[id] ? WBYID[id].icon : ''); };
 function weaponMesh(id) { const g = weaponGeo(id); if (!g) return null; const m = new THREE.Mesh(g, VCMAT_M); m.castShadow = true; m.userData = { muzzle: g.userData.muzzle.clone(), fore: g.userData.fore ? g.userData.fore.clone() : null, id }; return m; }
 
 // ---------------------------------------------------------------------

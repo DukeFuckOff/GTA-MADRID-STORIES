@@ -22,7 +22,7 @@ const UI = {
   // ---------------- HUD básico ----------------
   money(n) { const el = $('moneyDelta'); if (!n) return; el.textContent = (n > 0 ? '+' : '−') + Math.abs(Math.round(n)).toLocaleString('es-ES') + ' €'; el.style.color = n > 0 ? '#6fd35f' : '#e3233a'; el.style.opacity = 1; clearTimeout(this._md); this._md = setTimeout(() => el.style.opacity = 0, 2200); },
   exp(n) { this.toast('+' + n + ' EXP'); },
-  weapon() { const w = WBYID[player.wid]; $('wIcon').textContent = w.icon; $('wName').textContent = w.n; },
+  weapon() { const w = WBYID[player.wid]; $('wIcon').innerHTML = wIconHTML(w.id, 40); $('wName').textContent = w.n; },
   zone(n) { this.lastZone = n; $('zone').textContent = n; this.zoneT = 5; },
   banner(t, s = '', c = '#ffd23a', dur = 3) { const b = $('banner'); b.querySelector('h1').textContent = t; b.querySelector('h1').style.color = c; b.querySelector('h2').textContent = s; b.style.opacity = 1; clearTimeout(this._bn); this._bn = setTimeout(() => b.style.opacity = 0, dur * 1000); },
   toast(t) { const e = $('toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(this._ts); this._ts = setTimeout(() => e.style.opacity = 0, 2500); },
@@ -39,7 +39,7 @@ const UI = {
     if (on === this.wheelOn) return; this.wheelOn = on; const W = $('wheel');
     if (on) {
       const slots = [1, 2, 3, 4, 5, 8, 9], names = { 1: 'Cuerpo a cuerpo', 2: 'Pistolas', 3: 'Escopetas', 4: 'Subfusiles', 5: 'Fusiles', 8: 'Francotirador', 9: 'Lanzables' };
-      W.innerHTML = slots.map((s, i) => { const a = i / slots.length * TAU - PI / 2, ws = WEAPONS.filter(w => w.slot === s && player.owned[w.id]), cur = ws.find(w => w.id === player.wid) || ws[0]; return `<div class="seg ${ws.length ? '' : 'off'}" data-s="${s}" style="left:${220 + Math.cos(a) * 160}px;top:${220 + Math.sin(a) * 160}px"><big>${cur ? cur.icon : '·'}</big>${cur ? cur.n : names[s]}${cur && cur.mag ? '<br>' + ((player.mag[cur.id] || 0) + (player.ammo[cur.id] || 0)) : ''}</div>`; }).join('') + '<div class="mid">ARMAS</div>';
+      W.innerHTML = slots.map((s, i) => { const a = i / slots.length * TAU - PI / 2, ws = WEAPONS.filter(w => w.slot === s && player.owned[w.id]), cur = ws.find(w => w.id === player.wid) || ws[0]; return `<div class="seg ${ws.length ? '' : 'off'}" data-s="${s}" style="left:${220 + Math.cos(a) * 160}px;top:${220 + Math.sin(a) * 160}px"><big>${cur ? wIconHTML(cur.id, 30) : '·'}</big>${cur ? cur.n : names[s]}${cur && cur.mag ? '<br>' + ((player.mag[cur.id] || 0) + (player.ammo[cur.id] || 0)) : ''}</div>`; }).join('') + '<div class="mid">ARMAS</div>';
       W.style.display = 'block'; this.wsum = [0, 0]; this.wheelSel = -1;
     } else {
       W.style.display = 'none';
@@ -53,7 +53,7 @@ const UI = {
     let items = [];
     const P = (n, ic, desc, price, fn) => items.push({ n, ic, desc, price, fn });
     if (T === 'armeria') {
-      for (const w of WEAPONS) if (w.price) { const own = player.owned[w.id]; P(w.n + (own ? ' ✔' : ''), w.icon, own ? 'Ya la tienes' : (w.melee ? 'Cuerpo a cuerpo · Daño ' + w.dmg : 'Daño ' + w.dmg + (w.auto ? ' · Automática' : '') + (w.mag ? ' · Cargador ' + w.mag : '')), own ? 0 : w.price, own ? null : () => { giveWeapon(w.id, w.ammoN || 0); }); }
+      for (const w of WEAPONS) if (w.price) { const own = player.owned[w.id]; P(w.n + (own ? ' ✔' : ''), wIconHTML(w.id, 22), own ? 'Ya la tienes' : (w.melee ? 'Cuerpo a cuerpo · Daño ' + w.dmg : 'Daño ' + w.dmg + (w.auto ? ' · Automática' : '') + (w.mag ? ' · Cargador ' + w.mag : '')), own ? 0 : w.price, own ? null : () => { giveWeapon(w.id, w.ammoN || 0); }); }
       for (const w of WEAPONS) if (w.mag && player.owned[w.id]) P('Munición ' + w.n, '🧰', '+' + (w.thr ? 3 : w.rocket ? 2 : w.mag * 2) + ' ' + (w.thr ? 'unidades' : w.rocket ? 'cohetes' : 'balas'), w.ammoP, () => { player.ammo[w.id] = (player.ammo[w.id] || 0) + (w.thr ? 3 : w.rocket ? 2 : w.mag * 2); });
       P('Chaleco antibalas', '🦺', 'Blindaje al 100%', 250, () => player.armor = 100);
     } else if (T === 'super' || T === 'gas') {
@@ -181,7 +181,7 @@ const UI = {
     const w = WBYID[p.wid];
     $('wAmmo').innerHTML = w.mag ? (w.thr ? (p.ammo[w.id] || 0) : `${p.mag[w.id] || 0}<em> / ${p.ammo[w.id] || 0}</em>`) + (p.reloadT > 0 ? ' ⟳' : '') : '';
     $('wpn').style.opacity = p.veh ? .4 : 1;
-    $('hpB').style.width = cl(p.hp, 0, 100) + '%'; $('arB').style.width = cl(p.armor, 0, 100) + '%'; $('stB').style.width = p.stamina * 100 + '%';
+    $('hpB').style.width = cl(p.hp, 0, 100) + '%'; $('hpN').textContent = Math.max(0, Math.ceil(p.hp)); $('arN').textContent = Math.ceil(p.armor || 0); $('hpB').parentNode.classList.toggle('low', p.hp < 30); $('arB').style.width = cl(p.armor, 0, 100) + '%'; $('stB').style.width = p.stamina * 100 + '%';
     const lv = p.level, a0 = 120 * (lv - 1) ** 2, a1 = 120 * lv ** 2; $('expB').style.width = cl((p.exp - a0) / (a1 - a0) * 100, 0, 100) + '%'; $('lvl').textContent = 'NV ' + lv + ' · ' + p.exp + ' EXP';
     // zona
     this.zoneTick = (this.zoneTick || 0) - dt;
