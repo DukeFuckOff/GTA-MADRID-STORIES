@@ -1,107 +1,222 @@
 // =====================================================================
-//  skins.js — personajes 3D reales (modelos con esqueleto Mixamo).
-//  Se cargan de internet (repositorio de ejemplos de three.js) y se
-//  animan con el MISMO sistema procedural del juego: cada fotograma la
-//  pose del esqueleto interno (andar, correr, conducir, apuntar, morir…)
-//  se transfiere hueso a hueso al esqueleto del modelo real.
-//  Si no hay conexión, el juego usa los personajes procedurales.
+//  skins.js — personas 3D realistas generadas con MakeHuman (CC0).
+//  Cuerpo base con 92 morphs (sexo, edad, peso, músculo, altura, cara),
+//  6 peinados y 11 prendas, todos con el mismo esqueleto. Cada NPC es una
+//  combinación distinta: complexión y cara (morphs horneados), tono de
+//  piel, peinado, color de pelo y ojos, y ropa con su color.
+//  Fuente de los recursos (CC0): github.com/kblood/CharacterCreator
+//  (generados con MakeHuman/MPFB). Se animan con el sistema procedural
+//  del juego por transferencia de pose. Sin conexión → procedurales.
 // =====================================================================
-const SKIN = { ok: false, models: {} };
-const SKIN_SRC = { man: 'readyplayer.me.glb', woman: 'Michelle.glb' };
-const SKIN_BASES = ['https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/models/gltf/', 'https://raw.githubusercontent.com/mrdoob/three.js/r170/examples/models/gltf/'];
-// hueso procedural → hueso Mixamo (y hueso hijo que marca su dirección)
+const SKIN = { ok: false, base: null, joints: null, hair: {}, cloth: {}, catalog: null, presets: [] };
+const SKIN_URLS = ['https://cdn.jsdelivr.net/gh/kblood/CharacterCreator@852e48f316b90a0937234886630e4fb4cdfd1f78/output/', 'https://raw.githubusercontent.com/kblood/CharacterCreator/852e48f316b90a0937234886630e4fb4cdfd1f78/output/'];
+const SKIN_HAIRS = ['short02', 'short04', 'bob02', 'long01', 'ponytail01', 'afro01'];
+const SKIN_CLOTHES = ['tshirt', 'shirt', 'hoodie', 'jacket', 'trenchcoat', 'dress', 'jeans', 'shorts', 'skirt', 'shoes', 'boots'];
+// hueso procedural → hueso del esqueleto MakeHuman "game_engine" (+ hijo que marca la dirección)
 const SKIN_MAP = [
-  ['hips', 'Hips', 'Spine', [0, 1, 0]], ['spine', 'Spine', 'Spine1', [0, 1, 0]], ['spine', 'Spine1', 'Spine2', [0, 1, 0]], ['chest', 'Spine2', 'Neck', [0, 1, 0]],
-  ['neck', 'Neck', 'Head', [0, 1, 0]], ['head', 'Head', 'HeadTop_End', [0, 1, 0]],
-  ['shL', 'LeftArm', 'LeftForeArm', [0, -1, 0]], ['elL', 'LeftForeArm', 'LeftHand', [0, -1, 0]], ['hL', 'LeftHand', 'LeftHandMiddle1', [0, -1, 0]],
-  ['shR', 'RightArm', 'RightForeArm', [0, -1, 0]], ['elR', 'RightForeArm', 'RightHand', [0, -1, 0]], ['hR', 'RightHand', 'RightHandMiddle1', [0, -1, 0]],
-  ['thL', 'LeftUpLeg', 'LeftLeg', [0, -1, 0]], ['knL', 'LeftLeg', 'LeftFoot', [0, -1, 0]], ['ftL', 'LeftFoot', 'LeftToeBase', [0, -.55, 1]],
-  ['thR', 'RightUpLeg', 'RightLeg', [0, -1, 0]], ['knR', 'RightLeg', 'RightFoot', [0, -1, 0]], ['ftR', 'RightFoot', 'RightToeBase', [0, -.55, 1]],
+  // columna, cuello y cabeza conservan su curva natural (sin alinear)
+  ['hips', 'pelvis', null, null], ['spine', 'spine_01', null, null], ['spine', 'spine_02', null, null], ['chest', 'spine_03', null, null],
+  ['neck', 'neck_01', null, null], ['head', 'head', null, null],
+  ['shL', 'upperarm_l', 'lowerarm_l', [0, -1, 0]], ['elL', 'lowerarm_l', 'hand_l', [0, -1, 0]], ['hL', 'hand_l', 'middle_01_l', [0, -1, 0]],
+  ['shR', 'upperarm_r', 'lowerarm_r', [0, -1, 0]], ['elR', 'lowerarm_r', 'hand_r', [0, -1, 0]], ['hR', 'hand_r', 'middle_01_r', [0, -1, 0]],
+  ['thL', 'thigh_l', 'calf_l', [0, -1, 0]], ['knL', 'calf_l', 'foot_l', [0, -1, 0]], ['ftL', 'foot_l', 'ball_l', [0, -.5, 1]],
+  ['thR', 'thigh_r', 'calf_r', [0, -1, 0]], ['knR', 'calf_r', 'foot_r', [0, -1, 0]], ['ftR', 'foot_r', 'ball_r', [0, -.5, 1]],
 ];
-const skinBone = (root, n) => { let f = null; root.traverse(o => { if (!f && o.isBone && (o.name === n || o.name.replace(/^mixamorig:?/, '') === n)) f = o; }); return f; };
+// ---------------------------------------------------------------------
+//  carga
+// ---------------------------------------------------------------------
+function skinFetch(file, json) {
+  return new Promise(res => {
+    let i = 0; const next = () => {
+      if (i >= SKIN_URLS.length) return res(null); const u = SKIN_URLS[i++] + file;
+      if (json) fetch(u).then(r => r.ok ? r.json() : Promise.reject()).then(res, next);
+      else new THREE.GLTFLoader().load(u, res, undefined, next);
+    }; next();
+  });
+}
 function loadSkins() {
   if (!THREE.GLTFLoader || !THREE.SkeletonUtils) return Promise.resolve(false);
-  const ld = new THREE.GLTFLoader();
-  const one = k => new Promise(res => { let i = 0; const next = () => { if (i >= SKIN_BASES.length) return res(null); ld.load(SKIN_BASES[i++] + SKIN_SRC[k], g => res(g), undefined, () => next()); }; next(); });
-  return Promise.all(Object.keys(SKIN_SRC).map(k => one(k).then(g => { if (g) try { SKIN.models[k] = prepSkin(k, g); } catch (e) { console.warn('skin', k, e); } })))
-    .then(() => (SKIN.ok = !!(SKIN.models.man && SKIN.models.woman)));
+  const firstMesh = g => { let m = null; g && g.scene.traverse(o => { if (!m && o.isSkinnedMesh) m = o; }); return m; };
+  const jobs = [
+    skinFetch('base_body.glb').then(g => { SKIN.base = g; }),
+    skinFetch('base_body.joints.json', true).then(j => { SKIN.joints = j; }),
+    skinFetch('clothing.json', true).then(j => { SKIN.catalog = j; }),
+    ...SKIN_HAIRS.map(h => skinFetch('hair_' + h + '.glb').then(g => { const m = firstMesh(g); if (m) SKIN.hair[h] = m; })),
+    ...SKIN_CLOTHES.map(c => skinFetch('clothing_' + c + '.glb').then(g => { const m = firstMesh(g); if (m) SKIN.cloth[c] = m; })),
+  ];
+  return Promise.all(jobs).then(() => {
+    if (!SKIN.base || !SKIN.joints || !SKIN.catalog || !SKIN.cloth.tshirt || !SKIN.cloth.jeans) return false;
+    skinPresets(); SKIN.ok = true; return true;
+  }).catch(e => { console.warn('skins', e); return false; });
 }
-// calibración: orienta el modelo hacia +z, pone sus extremidades en la pose de
-// reposo del esqueleto procedural (brazos y piernas hacia abajo) y lo escala
-function prepSkin(k, gltf) {
-  const fix = new THREE.Group(), sc = gltf.scene; fix.add(sc);
-  sc.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; if (o.material) { o.material.envMapIntensity = .7; if (o.material.metalness > .5) o.material.metalness = .2; } } });
-  // la cabeza/sombrero de vaquero del avatar no pega en Madrid
-  sc.traverse(o => { if (/Headwear/i.test(o.name)) o.visible = false; });
-  fix.updateMatrixWorld(true);
-  const B = {}; for (const [, m, c] of SKIN_MAP) { B[m] = skinBone(sc, m); B[c] = B[c] || skinBone(sc, c); }
-  if (!B.Hips || !B.LeftUpLeg || !B.RightUpLeg) throw new Error('esqueleto no compatible');
-  const wp = (o, v = new THREE.Vector3()) => o.getWorldPosition(v);
-  // mirar hacia +z (izquierda del personaje = +x)
-  const lr = wp(B.LeftUpLeg).sub(wp(B.RightUpLeg)); fix.rotation.y = Math.atan2(lr.z, lr.x); fix.updateMatrixWorld(true);
-  // alinear cada hueso con la dirección de reposo procedural
-  const q = new THREE.Quaternion(), pq = new THREE.Quaternion(), wq = new THREE.Quaternion(), a = new THREE.Vector3(), b = new THREE.Vector3(), t = new THREE.Vector3();
-  for (const [, m, c, dir] of SKIN_MAP) {
-    const bone = B[m], ch = B[c]; if (!bone || !ch) continue;
-    fix.updateMatrixWorld(true);
-    wp(bone, a); wp(ch, b); b.sub(a).normalize(); t.set(...dir).normalize();
-    q.setFromUnitVectors(b, t); bone.getWorldQuaternion(wq); wq.premultiply(q);
-    bone.parent.getWorldQuaternion(pq); bone.quaternion.copy(pq.invert().multiply(wq));
-  }
-  fix.updateMatrixWorld(true);
-  // escala: altura de cadera = 0,94 m (la del esqueleto procedural)
-  let ground = Infinity; for (const n of ['LeftToeBase', 'RightToeBase', 'LeftFoot', 'RightFoot']) { const bn = skinBone(sc, n); if (bn) ground = Math.min(ground, wp(bn).y); }
-  const hipY = wp(B.Hips).y, s = .94 / Math.max(.2, hipY - ground + .06);
-  fix.scale.setScalar(s); fix.updateMatrixWorld(true);
-  // desplazamiento para que la cadera quede en (0, .94, 0)
-  const hp = wp(B.Hips); fix.position.set(-hp.x, .94 - hp.y, -hp.z); fix.updateMatrixWorld(true);
-  // offsets de rotación (pose de reposo procedural = identidad)
-  const off = {}; for (const [, m] of SKIN_MAP) if (B[m]) off[m] = B[m].getWorldQuaternion(new THREE.Quaternion());
-  // cabeza del modelo (para colocar el pelo/gorras del juego encima)
-  let head = null; sc.traverse(o => { if (o.isMesh && /Wolf3D_Head/.test(o.name)) head = o; });
-  let hm = null;
-  if (head) { const bb = new THREE.Box3().setFromObject(head), c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3()); hm = { c, h: sz.y, w: sz.x }; }
-  return { k, tpl: fix, off, head: hm };
-}
-// materiales por variante (tinte de ropa y de piel), compartidos entre clones
-const SKIN_MATS = {};
-function skinTint(mat, col, key) {
-  const kk = mat.uuid + '|' + key; if (SKIN_MATS[kk]) return SKIN_MATS[kk];
-  const m = mat.clone(); m.color.copy(col); return SKIN_MATS[kk] = m;
-}
-const _skc = new THREE.Color(), SKIN_BASE_TONE = new THREE.Color(0xf0c8a8);
-function attachSkin(H, L) {
-  const cop = L.top === 'police', kind = L.sex && !cop ? 'woman' : 'man', M = SKIN.models[kind]; if (!M) return false;
-  const root = THREE.SkeletonUtils.clone(M.tpl); H.body.add(root);
-  const bones = {}; root.traverse(o => { if (o.isBone) bones[o.name.replace(/^mixamorig:?/, '')] = o; });
-  const order = []; for (const [p, m] of SKIN_MAP) if (bones[m] && H.b[p]) order.push({ P: H.b[p], M: bones[m], off: M.off[m], hips: m === 'Hips' });
-  // variación: color de ropa y tono de piel
-  const tone = new THREE.Color(L.skin); const r = (c, b) => cl(c / b, .25, 1.08);
-  const skinCol = new THREE.Color(r(tone.r, SKIN_BASE_TONE.r), r(tone.g, SKIN_BASE_TONE.g), r(tone.b, SKIN_BASE_TONE.b));
-  const light = c => { _skc.set(c); const l = _skc.r * .3 + _skc.g * .55 + _skc.b * .15; return _skc.clone().lerp(new THREE.Color(l, l, l), .35).lerp(new THREE.Color(1, 1, 1), cop ? .08 : .3); };
-  H.skinHead = [];
-  root.traverse(o => {
-    if (!o.isMesh) return; o.frustumCulled = false;
-    const n = o.name + ' ' + (o.material && o.material.name || '');
-    if (kind === 'man') {
-      if (/Skin|Body/i.test(n)) o.material = skinTint(o.material, skinCol, 'sk' + L.skin);
-      else if (/Outfit_Top/i.test(n)) o.material = skinTint(o.material, light(L.topC), 'top' + L.topC);
-      else if (/Outfit_Bottom/i.test(n)) o.material = skinTint(o.material, light(L.legC), 'leg' + L.legC);
-      else if (/Footwear/i.test(n)) o.material = skinTint(o.material, light(L.shoeC), 'sh' + L.shoeC);
-      else if (/Beard/i.test(n)) { o.visible = L.beard !== 'none'; if (o.visible) o.material = skinTint(o.material, light(L.hairC), 'hb' + L.hairC); }
-      else if (/^Mesh/i.test(o.name) || /hair/i.test(n)) o.material = skinTint(o.material, light(L.hairC), 'h' + L.hairC);
-      if (/Head|Eye|Teeth|Beard|Headwear|^Mesh/i.test(o.name)) H.skinHead.push(o);
-    } else if (kind === 'woman') {
-      const v = .82 + hash2(L.topC & 255, L.legC & 255) * .3; o.material = skinTint(o.material, new THREE.Color(v, v * (.94 + (L.topC & 7) * .015), v * (.9 + (L.legC & 7) * .02)), 'w' + v.toFixed(2));
-      H.skinHead.push(o);
-    }
+// ---------------------------------------------------------------------
+//  complexiones: valores de los deslizadores de MakeHuman
+// ---------------------------------------------------------------------
+const SKIN_FACE = ['nose_width', 'nose_length', 'nose_height', 'jaw_width', 'chin', 'cheekbones', 'eye_size', 'eye_spacing', 'eye_tilt', 'lips', 'mouth_width', 'ear_size', 'forehead'];
+function skinPresets() {
+  const R = mulberry(777), r = (a, b) => a + R() * (b - a);
+  const M = [[-.25, -.35, .15, .25], [.05, 0, .05, 0], [.3, .5, -.15, -.15], [.65, .15, -.3, -.3], [-.1, -.1, .55, .35], [.45, -.25, -.1, .15], [.15, .3, .3, .1], [-.3, .15, -.2, -.25]];
+  const F = [[-.3, -.4, -.2, .1], [.05, 0, -.1, 0], [.3, .45, -.25, -.2], [.65, .15, -.35, -.3], [-.15, -.25, .15, .35], [.4, .25, -.2, .05], [.1, -.1, 0, -.25], [-.2, .2, -.15, .15]];
+  for (const [sex, list] of [[1, M], [-1, F]]) list.forEach(([age, weight, muscle, height]) => {
+    const v = { gender: sex, age, weight, muscle, height, proportions: r(.1, .6), breastSize: sex < 0 ? r(.15, .6) : 0, breastFirmness: r(.3, .6) };
+    for (const f of SKIN_FACE) v[f] = r(-.55, .55);
+    SKIN.presets.push({ sex: sex > 0 ? 0 : 1, v, inf: skinInfluences(v), geo: {} });
   });
-  for (const o of H.skinHead) o.userData.hv = o.visible;
-  for (const m of H.meshes) m.visible = false; if (H.faceMesh) H.faceMesh.visible = false;
-  H.skin = { root, order, kind };
+}
+function skinInfluences(v) {
+  const out = {}, put = (neg, pos, x, sc = 1) => { x = cl(x || 0, -1, 1); out[neg] = x < 0 ? -x * sc : 0; out[pos] = x > 0 ? x * sc : 0; };
+  put('gender_female', 'gender_male', v.gender); put('age_child', 'age_old', v.age); put('height_short', 'height_tall', v.height, v.height > 0 ? .45 : 1);
+  put('weight_min', 'weight_max', v.weight); put('muscle_min', 'muscle_max', v.muscle); put('proportions_uncommon', 'proportions_ideal', v.proportions);
+  for (const f of SKIN_FACE) put('face_' + f + '_decr', 'face_' + f + '_incr', v[f], f === 'eye_size' ? .7 : f === 'forehead' ? .6 : 1);
+  const gate = Math.max(0, -v.gender) * cl(1 + v.age, 0, 1);
+  put('breast_cup_min', 'breast_cup_max', (v.breastSize || 0) * gate); put('breast_firm_min', 'breast_firm_max', (v.breastFirmness || 0) * gate);
+  const ax = [['gender_female', 'gender_male', 'age_child', 'age_old'], ['weight_min', 'weight_max', 'muscle_min', 'muscle_max'], ['gender_female', 'gender_male', 'muscle_min', 'muscle_max'], ['gender_female', 'gender_male', 'weight_min', 'weight_max'], ['breast_cup_min', 'breast_cup_max', 'breast_firm_min', 'breast_firm_max'], ['breast_cup_min', 'breast_cup_max', 'age_child', 'age_old'], ['breast_cup_min', 'breast_cup_max', 'muscle_min', 'muscle_max'], ['breast_firm_min', 'breast_firm_max', 'age_child', 'age_old']];
+  for (const [a0, a1, b0, b1] of ax) for (const a of [a0, a1]) for (const b of [b0, b1]) out['corr_' + a + '__' + b] = (out[a] || 0) * (out[b] || 0);
+  return out;
+}
+// hornea los morphs en una geometría nueva (sin morphs → mucho más ligera en GPU)
+function skinBake(src, inf) {
+  const g = new THREE.BufferGeometry(), P = src.attributes.position, N = src.attributes.normal, n = P.count;
+  const pos = new Float32Array(n * 3), nor = N ? new Float32Array(n * 3) : null;
+  for (let i = 0; i < n; i++) { pos[i * 3] = P.getX(i); pos[i * 3 + 1] = P.getY(i); pos[i * 3 + 2] = P.getZ(i); if (nor) { nor[i * 3] = N.getX(i); nor[i * 3 + 1] = N.getY(i); nor[i * 3 + 2] = N.getZ(i); } }
+  const MA = src.morphAttributes || {}, dict = src.morphTargetDictionary || {}, rel = src.morphTargetsRelative !== false;
+  if (MA.position) for (const name in dict) {
+    const w = inf[name]; if (!w) continue; const k = dict[name], MP = MA.position[k], MN = MA.normal && MA.normal[k];
+    for (let i = 0; i < n; i++) {
+      if (rel) { pos[i * 3] += MP.getX(i) * w; pos[i * 3 + 1] += MP.getY(i) * w; pos[i * 3 + 2] += MP.getZ(i) * w; }
+      else { pos[i * 3] += (MP.getX(i) - P.getX(i)) * w; pos[i * 3 + 1] += (MP.getY(i) - P.getY(i)) * w; pos[i * 3 + 2] += (MP.getZ(i) - P.getZ(i)) * w; }
+      if (nor && MN && rel) { nor[i * 3] += MN.getX(i) * w; nor[i * 3 + 1] += MN.getY(i) * w; nor[i * 3 + 2] += MN.getZ(i) * w; }
+    }
+  }
+  if (nor) for (let i = 0; i < n; i++) { const x = nor[i * 3], y = nor[i * 3 + 1], z = nor[i * 3 + 2], l = Math.hypot(x, y, z) || 1; nor[i * 3] = x / l; nor[i * 3 + 1] = y / l; nor[i * 3 + 2] = z / l; }
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); if (nor) g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  for (const k in src.attributes) if (k !== 'position' && k !== 'normal') g.setAttribute(k, src.attributes[k]);
+  if (src.index) g.setIndex(src.index); for (const gr of src.groups) g.addGroup(gr.start, gr.count, gr.materialIndex);
+  g.computeBoundingSphere(); return g;
+}
+// piel oculta bajo la ropa (atributo de zonas del cuerpo)
+function skinZoneGeo(geo, mask) {
+  if (!mask || !geo.index) return geo; const C = geo.userData.zc || (geo.userData.zc = {}); if (C[mask]) return C[mask];
+  const z = geo.attributes._cczone; if (!z) return geo;
+  const idx = geo.index.array, out = [];
+  for (let i = 0; i < idx.length; i += 3) { const a = idx[i], b = idx[i + 1], c = idx[i + 2]; if ((z.getX(a) & mask) && (z.getX(b) & mask) && (z.getX(c) & mask)) continue; out.push(a, b, c); }
+  const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(out); g.boundingSphere = geo.boundingSphere;
+  for (const gr of geo.groups) g.addGroup(0, out.length, gr.materialIndex);
+  return C[mask] = g;
+}
+// ---------------------------------------------------------------------
+//  materiales teñidos (color = tinte lineal × ganancia, como en el original)
+// ---------------------------------------------------------------------
+const SKIN_MATS = {};
+function skinMat(m, hex, key) {
+  const kk = m.uuid + '|' + key; if (SKIN_MATS[kk]) return SKIN_MATS[kk];
+  const c = m.clone(), gain = +(m.userData && m.userData.tint && m.userData.tint.gain) || 1;
+  if (hex != null) { c.color.set(hex); c.color.multiplyScalar(gain); }
+  c.envMapIntensity = .55;
+  return SKIN_MATS[kk] = c;
+}
+const SKIN_TONES = ['#f1c7a8', '#e3b08c', '#d29b76', '#c08a64', '#a5714f', '#8a5c3e', '#6e4630'];
+const SKIN_EYES = ['#4a2f19', '#3a2414', '#5a4020', '#4a6a8a', '#3d6a4a', '#6a7a6a'];
+const hexOf = c => '#' + new THREE.Color(c).getHexString();
+// ---------------------------------------------------------------------
+//  montar un personaje
+// ---------------------------------------------------------------------
+function skinOutfit(L) {
+  const cop = L.top === 'police', fem = !!L.sex, o = [];
+  const top = { tee: 'tshirt', tank: 'tshirt', polo: 'tshirt', shirt: 'shirt', hoodie: 'hoodie', jacket: 'tshirt', suit: 'shirt', coat: 'shirt', police: 'shirt' }[L.top] || 'tshirt';
+  const dress = fem && L.legs === 'skirt' && ((L.topC | 0) & 3) === 0 && SKIN.cloth.dress;
+  if (dress) o.push(['dress', L.topC]); else {
+    o.push([top, cop ? 0x1a2440 : L.top === 'suit' || L.top === 'coat' ? 0xe8e8e8 : L.topC]);
+    const leg = L.legs === 'shorts' ? 'shorts' : L.legs === 'skirt' ? 'skirt' : 'jeans'; o.push([leg, cop ? 0x141b2e : L.legC]);
+  }
+  if (L.top === 'jacket' || L.top === 'suit' || cop) o.push(['jacket', cop ? 0x101830 : L.top === 'suit' ? L.topC : L.top2]);
+  else if (L.top === 'coat' && !dress) o.push(['trenchcoat', L.topC]);
+  o.push([L.shoe === 'boot' || cop ? 'boots' : 'shoes', cop ? 0x111111 : L.shoeC]);
+  return o.filter(([id]) => SKIN.cloth[id]);
+}
+function skinHair(L) {
+  const h = { short: 'short02', buzz: 'short04', side: 'short02', mohawk: 'short04', long: 'long01', pony: 'ponytail01', bun: 'ponytail01', bob: 'bob02', curly: 'afro01', afro: 'afro01', bald: null }[L.hair];
+  return h === undefined ? (L.sex ? 'long01' : 'short02') : h;
+}
+const _bone = (root, n) => { let f = null; root.traverse(o => { if (!f && o.isBone && o.name === n) f = o; }); return f; };
+function attachSkin(H, L) {
+  if (!SKIN.ok) return false;
+  const fem = L.sex ? 1 : 0, list = SKIN.presets.filter(p => p.sex === fem);
+  if (L.preset == null || !list[L.preset]) L.preset = (hash2((L.topC | 0) + (L.legC | 0) * 3, (L.skin | 0) + (L.hairC | 0)) * list.length) | 0;
+  const PR = list[L.preset % list.length];
+  // --- clonar el cuerpo y hornear su complexión ---
+  const root = THREE.SkeletonUtils.clone(SKIN.base.scene), fix = new THREE.Group(); fix.add(root);
+  const outfit = skinOutfit(L), cat = SKIN.catalog; let mask = 0;
+  for (const [id] of outfit) { const it = cat.items.find(i => i.id === id); for (const z of (it && it.hidesBodyZones) || []) mask |= cat.bodyZones[z] || 0; }
+  const toneHex = SKIN_TONES[cl(SKINS.indexOf(L.skin), 0, 6)] || SKIN_TONES[1], hairHex = hexOf(L.hairC), eyeHex = SKIN_EYES[(hash2(L.skin | 0, L.topC | 0) * SKIN_EYES.length) | 0];
+  let body = null; const skinned = [];
+  root.traverse(o => {
+    if (!o.isSkinnedMesh) return; skinned.push(o);
+    const key = o.name; PR.geo[key] = PR.geo[key] || skinBake(o.geometry, PR.inf);
+    o.geometry = o.name === 'Body' ? skinZoneGeo(PR.geo[key], mask) : PR.geo[key];
+    o.morphTargetInfluences = undefined; o.morphTargetDictionary = undefined;
+    const tint = m => /Skin/.test(m.name) ? skinMat(m, toneHex, 'sk' + toneHex) : /Eyebrow|Eyelash/.test(m.name) ? skinMat(m, hairHex, 'h' + hairHex) : /Iris/.test(m.name) ? skinMat(m, eyeHex, 'e' + eyeHex) : skinMat(m, null, 'n');
+    o.material = Array.isArray(o.material) ? o.material.map(tint) : tint(o.material);
+    o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
+    if (o.name === 'Body') body = o;
+  });
+  if (!body) return false;
+  // cada malla con su propia copia de las matrices inversas (se van a reajustar)
+  for (const o of skinned) o.skeleton = new THREE.Skeleton(o.skeleton.bones, o.skeleton.boneInverses.map(m => m.clone()));
+  for (const o of skinned) o.bind(o.skeleton, o.bindMatrix);
+  // --- prendas y pelo, atados al mismo esqueleto ---
+  const add = (tpl, key, hex) => {
+    PR.geo[key] = PR.geo[key] || skinBake(tpl.geometry, PR.inf);
+    const m = new THREE.SkinnedMesh(PR.geo[key], skinMat(tpl.material, hex, key + hex));
+    m.name = key; m.position.copy(tpl.position); m.quaternion.copy(tpl.quaternion); m.scale.copy(tpl.scale);
+    body.parent.add(m); m.bind(new THREE.Skeleton(body.skeleton.bones, tpl.skeleton.boneInverses.map(x => x.clone())), tpl.bindMatrix);
+    m.castShadow = true; m.frustumCulled = false; skinned.push(m); return m;
+  };
+  for (const [id, col] of outfit) add(SKIN.cloth[id], 'c_' + id, hexOf(col));
+  const hid = skinHair(L); let hairMesh = null; if (hid && SKIN.hair[hid]) hairMesh = add(SKIN.hair[hid], 'h_' + hid, hairHex);
+  if (hairMesh) { const hm = hairMesh.material; if (!hm.userData.fixed) { hm.side = THREE.DoubleSide; hm.alphaTest = Math.max(.4, hm.alphaTest || 0); hm.transparent = false; hm.depthWrite = true; hm.userData.fixed = 1; } }
+  // --- esqueleto ajustado a la complexión (sidecar de articulaciones) ---
+  skinFitSkeleton(root, skinned, PR);
+  // --- calibración: orientación, pose de reposo procedural y escala ---
+  fix.updateMatrixWorld(true);
+  const B = {}; for (const [, m, c] of SKIN_MAP) { B[m] = B[m] || _bone(root, m); if (c) B[c] = B[c] || _bone(root, c); }
+  for (const n of ['ball_l', 'ball_r']) B[n] = B[n] || _bone(root, n);
+  const wp = (o, v = new THREE.Vector3()) => o.getWorldPosition(v);
+  const lr = wp(B.thigh_l).sub(wp(B.thigh_r)); fix.rotation.y = Math.atan2(lr.z, lr.x); fix.updateMatrixWorld(true);
+  const q = new THREE.Quaternion(), pq = new THREE.Quaternion(), wq = new THREE.Quaternion(), a = new THREE.Vector3(), b = new THREE.Vector3(), t = new THREE.Vector3();
+  for (const [, m, c, dir] of SKIN_MAP) { const bone = B[m], ch = c && B[c]; if (!bone || !ch || !dir) continue; fix.updateMatrixWorld(true);
+    wp(bone, a); wp(ch, b); b.sub(a).normalize(); t.set(...dir).normalize(); q.setFromUnitVectors(b, t); bone.getWorldQuaternion(wq); wq.premultiply(q); bone.parent.getWorldQuaternion(pq); bone.quaternion.copy(pq.invert().multiply(wq)); }
+  // dedos algo cerrados (mano relajada)
+  fix.updateMatrixWorld(true);
+  let ground = Infinity; for (const n of ['ball_l', 'ball_r', 'foot_l', 'foot_r']) if (B[n]) ground = Math.min(ground, wp(B[n]).y);
+  const s = .94 / Math.max(.2, wp(B.pelvis).y - ground + .045); fix.scale.setScalar(s); fix.updateMatrixWorld(true);
+  const hp = wp(B.pelvis); fix.position.set(-hp.x, .94 - hp.y, -hp.z); fix.updateMatrixWorld(true);
+  // offsets de rotación respecto a la pose de reposo procedural (identidad)
+  const off = {}; for (const [, m] of SKIN_MAP) if (B[m]) off[m] = B[m].getWorldQuaternion(new THREE.Quaternion());
+  H.body.add(fix);
+  const order = []; for (const [p, m] of SKIN_MAP) if (B[m] && H.b[p] && !order.find(e => e.M === B[m])) order.push({ P: H.b[p], M: B[m], off: off[m], hips: m === 'pelvis' });
+  for (const mm of H.meshes) mm.visible = false; if (H.faceMesh) H.faceMesh.visible = false;
+  H.skinHead = []; root.traverse(o => { if (o.isSkinnedMesh && /Eye|Teeth|Tongue|Eyebrow|Eyelash|^h_/.test(o.name)) { H.skinHead.push(o); o.userData.hv = true; } });
+  H.skin = { root: fix, order, kind: fem ? 'woman' : 'man' };
   return true;
 }
-// transferencia de pose: esqueleto procedural → esqueleto real
+// ajuste del esqueleto a los morphs (misma idea que applySkeleton del proyecto original)
+function skinFitSkeleton(root, meshes, PR) {
+  const J = SKIN.joints; if (!J || !J.morphs) return;
+  const bones = meshes[0].skeleton.bones, delta = bones.map(() => new THREE.Vector3());
+  for (const name in PR.inf) { const w = PR.inf[name], offs = w && J.morphs[name]; if (!offs) continue; bones.forEach((b, i) => { const d = offs[b.name]; if (d) { delta[i].x += w * d[0]; delta[i].y += w * d[1]; delta[i].z += w * d[2]; } }); }
+  root.updateMatrixWorld(true);
+  const rootInv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const world = bones.map(b => new THREE.Matrix4().multiplyMatrices(rootInv, b.matrixWorld)), worldInv = world.map(m => m.clone().invert());
+  const toParent = bones.map(b => { if (!b.parent) return new THREE.Matrix4(); const r = new THREE.Matrix4().multiplyMatrices(rootInv, b.parent.matrixWorld); r.setPosition(0, 0, 0); return r.invert(); });
+  const idx = new Map(bones.map((b, i) => [b, i])), tmp = new THREE.Vector3();
+  bones.forEach((b, i) => { const pi = idx.get(b.parent); tmp.copy(delta[i]); if (pi !== undefined) tmp.sub(delta[pi]); tmp.applyMatrix4(toParent[i]); b.position.add(tmp); });
+  root.updateMatrixWorld(true);
+  const m = new THREE.Matrix4(), tr = new THREE.Matrix4();
+  for (const mesh of meshes) { const sk = mesh.skeleton, inv0 = sk.boneInverses.map(x => x.clone());
+    sk.bones.forEach((b, j) => { const i = idx.get(b); if (i === undefined) return; const d = delta[i]; tr.makeTranslation(-d.x, -d.y, -d.z); m.copy(worldInv[i]).multiply(tr).multiply(world[i]).multiply(inv0[j]); sk.boneInverses[j].copy(m); }); }
+}
+// transferencia de pose: esqueleto procedural → esqueleto real (cada fotograma)
 const _sq1 = new THREE.Quaternion(), _sq2 = new THREE.Quaternion(), _sv = new THREE.Vector3();
 function skinSync(H) {
   const S = H.skin; if (!S) return;
