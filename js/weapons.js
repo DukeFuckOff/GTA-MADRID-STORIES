@@ -8,22 +8,29 @@ const WEAPONS = [
   { id: 'knife', n: 'Navaja', slot: 1, melee: 1, dmg: 38, rate: .42, range: 1.6, price: 120, icon: '🔪' },
   { id: 'bat', n: 'Bate de béisbol', slot: 1, melee: 1, dmg: 32, rate: .65, range: 2, price: 90, icon: '🏏' },
   { id: 'katana', n: 'Katana', slot: 1, melee: 1, dmg: 70, rate: .6, range: 2.3, price: 750, icon: '🗡️' },
+  { id: 'axe', n: 'Hacha', slot: 1, melee: 1, dmg: 60, rate: .75, range: 2, price: 280, icon: '🪓' },
   { id: 'machete', n: 'Machete', slot: 1, melee: 1, dmg: 52, rate: .5, range: 1.9, price: 320, icon: '🔪' },
   { id: 'crowbar', n: 'Palanca', slot: 1, melee: 1, dmg: 40, rate: .6, range: 1.9, price: 150, icon: '🔧' },
   { id: 'golf', n: 'Palo de golf', slot: 1, melee: 1, dmg: 36, rate: .62, range: 2.2, price: 220, icon: '🏌️' },
   { id: 'pistol', n: 'Pistola 9mm', slot: 2, cls: 1, dmg: 24, rate: .2, mag: 15, rl: 1.3, rng: 130, spr: .012, pel: 1, price: 450, ammoP: 40, ammoN: 45, snd: 'pistol', icon: '🔫' },
   { id: 'deagle', n: 'Desert Eagle', slot: 2, cls: 1, dmg: 55, rate: .42, mag: 7, rl: 1.6, rng: 150, spr: .016, pel: 1, price: 1300, ammoP: 80, ammoN: 21, snd: 'deagle', icon: '🔫' },
+  { id: 'glock18', n: 'Pistola automática', slot: 2, cls: 1, dmg: 17, rate: .055, mag: 33, rl: 1.6, rng: 110, spr: .03, pel: 1, auto: 1, price: 2200, ammoP: 70, ammoN: 99, snd: 'smg', icon: '🔫' },
   { id: 'revolver', n: 'Revólver .357', slot: 2, cls: 1, dmg: 62, rate: .55, mag: 6, rl: 2.4, rng: 160, spr: .01, pel: 1, price: 1700, ammoP: 90, ammoN: 18, snd: 'revolver', icon: '🔫' },
   { id: 'shotgun', n: 'Escopeta', slot: 3, cls: 2, dmg: 13, rate: .85, mag: 8, rl: 2.8, rng: 50, spr: .06, pel: 9, price: 1600, ammoP: 90, ammoN: 24, snd: 'shotgun', pump: 1, icon: '💥' },
   { id: 'sawnoff', n: 'Escopeta recortada', slot: 3, cls: 1, dmg: 15, rate: .38, mag: 2, rl: 2, rng: 26, spr: .1, pel: 11, price: 1100, ammoP: 70, ammoN: 16, snd: 'sawnoff', icon: '💥' },
   { id: 'spas', n: 'Escopeta de combate SPAS', slot: 3, cls: 2, dmg: 14, rate: .32, mag: 8, rl: 3, rng: 55, spr: .055, pel: 8, price: 3800, ammoP: 120, ammoN: 32, snd: 'spas', icon: '💥' },
+  { id: 'aa12', n: 'Escopeta automática AA-12', slot: 3, cls: 2, dmg: 13, rate: .2, mag: 20, rl: 3.2, rng: 45, spr: .07, pel: 8, auto: 1, price: 6500, ammoP: 160, ammoN: 40, snd: 'spas', icon: '💥' },
   { id: 'smg', n: 'Uzi', slot: 4, cls: 1, dmg: 15, rate: .065, mag: 32, rl: 1.8, rng: 90, spr: .032, pel: 1, auto: 1, price: 1900, ammoP: 100, ammoN: 96, snd: 'smg', icon: '🔫' },
   { id: 'mp5', n: 'Subfusil MP5', slot: 4, cls: 2, dmg: 18, rate: .075, mag: 30, rl: 2, rng: 110, spr: .02, pel: 1, auto: 1, price: 2600, ammoP: 110, ammoN: 90, snd: 'mp5', icon: '🔫' },
+  { id: 'bullpup', n: 'Subfusil bullpup', slot: 4, cls: 2, dmg: 17, rate: .058, mag: 50, rl: 2.4, rng: 120, spr: .022, pel: 1, auto: 1, price: 3400, ammoP: 120, ammoN: 150, snd: 'mp5', icon: '🔫' },
   { id: 'ak', n: 'AK-47', slot: 5, cls: 2, dmg: 28, rate: .1, mag: 30, rl: 2.3, rng: 230, spr: .016, pel: 1, auto: 1, price: 3500, ammoP: 150, ammoN: 90, snd: 'ak', icon: '🔫' },
   { id: 'm4', n: 'Fusil M4', slot: 5, cls: 2, dmg: 25, rate: .085, mag: 30, rl: 2.1, rng: 250, spr: .012, pel: 1, auto: 1, price: 4200, ammoP: 160, ammoN: 90, snd: 'm4', icon: '🔫' },
+  { id: 'g36', n: 'Fusil G36 (Ejército)', slot: 5, cls: 2, dmg: 27, rate: .09, mag: 30, rl: 2.3, rng: 260, spr: .011, pel: 1, auto: 1, price: 5200, ammoP: 160, ammoN: 120, snd: 'm4', icon: '🔫' },
   { id: 'lmg', n: 'Ametralladora M249', slot: 5, cls: 2, dmg: 27, rate: .085, mag: 100, rl: 4.4, rng: 220, spr: .03, pel: 1, auto: 1, price: 7500, ammoP: 300, ammoN: 200, snd: 'lmg', icon: '🔫' },
   { id: 'sniper', n: 'Rifle de francotirador', slot: 8, cls: 2, dmg: 140, rate: 1.25, mag: 5, rl: 3.2, rng: 700, spr: .0008, pel: 1, scope: 1, price: 6500, ammoP: 220, ammoN: 15, snd: 'sniper', icon: '🎯' },
   { id: 'heavysniper', n: 'Barrett .50', slot: 8, cls: 2, dmg: 320, rate: 1.7, mag: 5, rl: 3.8, rng: 900, spr: .0006, pel: 1, scope: 1, price: 12000, ammoP: 400, ammoN: 10, snd: 'heavysniper', icon: '🎯' },
+  { id: 'gl', n: 'Lanzagranadas', slot: 8, cls: 2, gl: 1, dmg: 0, rate: .9, mag: 6, rl: 3.5, rng: 200, spr: .01, pel: 1, price: 11000, ammoP: 700, ammoN: 12, snd: 'rpg', icon: '💣' },
+  { id: 'minigun', n: 'Minigun', slot: 8, cls: 2, dmg: 22, rate: .028, mag: 400, rl: 6, rng: 200, spr: .035, pel: 1, auto: 1, price: 25000, ammoP: 900, ammoN: 800, snd: 'lmg', icon: '🔫' },
   { id: 'rpg', n: 'Lanzacohetes RPG', slot: 8, cls: 2, rocket: 1, dmg: 0, rate: 1.4, mag: 1, rl: 2.6, rng: 400, spr: .004, pel: 1, price: 15000, ammoP: 900, ammoN: 4, snd: 'rpg', icon: '🚀' },
   { id: 'grenade', n: 'Granadas', slot: 9, thr: 1, dmg: 160, rate: 1, mag: 1, price: 350, ammoP: 350, ammoN: 3, icon: '💣' },
   { id: 'molotov', n: 'Cócteles molotov', slot: 9, thr: 1, fire: 1, dmg: 60, rate: 1, mag: 1, price: 200, ammoP: 220, ammoN: 3, icon: '🍾' },
@@ -242,6 +249,7 @@ function los(ax, ay, az, bx, by, bz) { ay += GY(ax, az); by += GY(bx, bz); const
 // ---------------------------------------------------------------------
 const _mz = new THREE.Vector3(), _hp = new THREE.Vector3();
 function fireBullets(shooter, w, ox, oy, oz, dx, dy, dz, spread, muzzleW) {
+  if (w.gl) { const m = muzzleW || new THREE.Vector3(ox, oy, oz); AU.noise(.25, .5, 300, 'lowpass', 1); FX.flash(m, false); throwGrenade(shooter, m.x, m.y, m.z, dx, dy + .08, dz, 34, false, true); return null; }
   if (w.rocket) { fireRocket(shooter, muzzleW || new THREE.Vector3(ox, oy, oz), ox, oy, oz, dx, dy, dz); return null; }
   AU.shot(shooter === player ? w.snd : 'cop', shooter === player ? null : ox, shooter === player ? null : oz);
   if (muzzleW) { FX.flash(muzzleW, w.pel > 1 || w.id === 'sniper'); PFX.emit(muzzleW.x, muzzleW.y, muzzleW.z, 0, .5, 0, .5, .1, .5, .7, .7, .7, .3, -.3, 1); }
@@ -255,7 +263,7 @@ function fireBullets(shooter, w, ox, oy, oz, dx, dy, dz, spread, muzzleW) {
     const dmg = w.dmg * (h.head ? 2.6 : 1) * (shooter === player ? 1 : .6);
     if (h.kind === 'human') { hurtNPC(h.obj, dmg, shooter, ddx, ddz, h.head); FX.blood(h.x, h.y, h.z, 8, ddx, ddz); anyHit = 'h'; }
     else if (h.kind === 'player') { hurtPlayer(dmg * .5, shooter); FX.blood(h.x, h.y, h.z, 6, ddx, ddz); }
-    else if (h.kind === 'veh') { vehDamage(h.obj, dmg * .55 * (h.obj.armored ? .1 : 1), shooter); if (h.obj.driver === player && shooter !== player && !h.obj.armored && Math.random() < .3) hurtPlayer(dmg * .45, shooter); FX.sparks(h.x, h.y, h.z, h.nx, .2, h.nz, 5); AU.hit(); anyHit = 'v'; if (shooter === player) { if (h.obj.police) crime(.4); else if (Math.random() < .2) crime(.05); } }
+    else if (h.kind === 'veh') { vehDamage(h.obj, dmg * .55 * (h.obj.armored ? .1 : 1), shooter); /* las balas dan al coche, no atraviesan al conductor */ if (h.obj.driver === player && shooter !== player && h.obj.d.cls !== 'car' && Math.random() < .25) hurtPlayer(dmg * .4, shooter); FX.sparks(h.x, h.y, h.z, h.nx, .2, h.nz, 5); AU.hit(); anyHit = 'v'; if (shooter === player) { if (h.obj.police) crime(.4); else if (Math.random() < .2) crime(.05); } }
     else if (h.kind === 'register') { robRegister(h.obj, dmg); FX.sparks(h.x, h.y, h.z, -ddx, .3, -ddz, 8); }
     else if (h.kind === 'target') { hitTarget(h.obj, dmg, shooter); FX.sparks(h.x, h.y, h.z, -ddx, .3, -ddz, 8); }
     else { FX.sparks(h.x, h.y, h.z, h.nx, h.ny, h.nz, 4); if (h.kind !== 'ground' || Math.random() < .5) FX.decal(h.x, h.y, h.z, h.nx, h.ny, h.nz); FX.dust(h.x, h.y, h.z, 2); if (Math.random() < .25) AU.ric(); }
@@ -289,7 +297,7 @@ function hitTarget(T, dmg, shooter) {
   if (T.kind === 'atm') {
     const a = T.atm; if (a.broken) return;
     a.hp -= dmg;
-    if (a.hp <= 0) { a.broken = 1; a.resetT = G.T + 300; AU.glass(); const n = 4 + ri(5); for (let i = 0; i < n; i++) spawnPickup(a.x + rnd(-1, 1), a.z + rnd(-1, 1), 'cash', 60 + ri(180)); notify('¡Cajero reventado! Recoge el dinero.'); if (shooter === player) crime(2.2); FX.smoke(a.ax, 1.2 + GY(a.ax, a.az), a.az, .4); a.ms.scr.material.emissive.setHex(0x330000); }
+    if (a.hp <= 0) { a.broken = 1; if (shooter === player) player.stats.robberies++; a.resetT = G.T + 300; AU.glass(); const n = 4 + ri(5); for (let i = 0; i < n; i++) spawnPickup(a.x + rnd(-1, 1), a.z + rnd(-1, 1), 'cash', 60 + ri(180)); notify('¡Cajero reventado! Recoge el dinero.'); if (shooter === player) crime(2.2); FX.smoke(a.ax, 1.2 + GY(a.ax, a.az), a.az, .4); a.ms.scr.material.emissive.setHex(0x330000); }
   }
 }
 // ---------------------------------------------------------------------
@@ -297,9 +305,9 @@ function hitTarget(T, dmg, shooter) {
 // ---------------------------------------------------------------------
 const PROJ = [];
 const GREN_MESH_G = () => weaponGeo('grenade');
-function throwGrenade(from, x, y, z, dx, dy, dz, pw = 16, molo) {
+function throwGrenade(from, x, y, z, dx, dy, dz, pw = 16, molo, impact) {
   const m = new THREE.Mesh(weaponGeo(molo ? 'molotov' : 'grenade'), VCMAT_M); m.position.set(x, y, z); scene.add(m); y -= G.inside ? 0 : hAt(x, z);
-  PROJ.push({ m, x, y, z, vx: dx * pw, vy: dy * pw + 4, vz: dz * pw, t: molo ? 8 : 2.6, from, molo: !!molo });
+  PROJ.push({ m, x, y, z, vx: dx * pw, vy: dy * pw + 4, vz: dz * pw, t: molo ? 8 : 2.6, from, molo: !!molo, impact: !!impact });
 }
 // cohete: vuela recto, raycast por tramos, explota al impactar
 function fireRocket(shooter, mz, ox, oy, oz, dx, dy, dz) {
@@ -347,6 +355,7 @@ function updateProjectiles(dt) {
     }
     p.vy -= 9.8 * dt;
     const nx = p.x + p.vx * dt, ny = p.y + p.vy * dt, nz = p.z + p.vz * dt;
+    if (p.impact && (ny < .08 || bAt(nx, nz, .05, p.y) >= 0 || VEHS.some(v => Math.abs(v.x - nx) < v.d.W && Math.abs(v.z - nz) < v.d.L / 2 && p.y < v.d.H + (v.y || 0)) || PEDS.some(n => !n.dead && hyp(n.x - nx, n.z - nz) < .6 && p.y < 2))) { scene.remove(p.m); PROJ.splice(i, 1); explode(nx, Math.max(0, p.y), nz, .9, p.from); continue; }
     if (ny < .08) { if (p.molo) { scene.remove(p.m); PROJ.splice(i, 1); fireZone(p.x, p.z, 0, p.from); continue; } p.y = .08; p.vy *= -.35; p.vx *= .6; p.vz *= .6; } else p.y = ny;
     if (bAt(nx, nz, .05, p.y) >= 0) { if (p.molo) { scene.remove(p.m); PROJ.splice(i, 1); fireZone(p.x, p.z, 0, p.from); continue; } p.vx *= -.4; p.vz *= -.4; } else { p.x = nx; p.z = nz; }
     p.m.position.set(p.x, p.y + (G.inside ? 0 : hAt(p.x, p.z)), p.z); p.m.rotation.x += dt * 8;

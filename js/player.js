@@ -414,6 +414,7 @@ function updatePlayer(dt) {
   if (player.chute) { player.vy = Math.max(player.vy, -4.3); const cm = player.chuteMesh; if (cm) { cm.rotation.z = -player.vx * .03; cm.rotation.x = player.vz * .0; } }
   player.y += player.vy * dt;
   if (player.y <= g && (player.chute || player.chuteReady)) { closeChute(); }
+  if (player.y <= g && player.vy < -4) player.landT = cl(-player.vy / 14, .15, .5);
   if (player.y <= g) { if (player.vy < -11) hurtPlayer((-player.vy - 11) * 9); player.y = g; player.vy = 0; }
   // orientación
   const spd = hyp(player.vx, player.vz); let th = player.h;
@@ -434,6 +435,8 @@ function updatePlayer(dt) {
   S.pitch = player.pitch; S.yawOff = ad(player.h, player.yaw); S.punch = player.punchT; S.punchSide = player.punchSide; S.swing = player.swingT; S.fire = player.fireT;
   if (player.danceT > 0) { player.danceT -= dt; if (spd > .5) player.danceT = 0; } S.dance = player.danceT > 0 && spd < .5;
   S.phone = typeof PHONE !== 'undefined' && PHONE.open;
+  { const tr = ad(player.prevH == null ? player.h : player.prevH, player.h) / Math.max(dt, 1e-3); player.prevH = player.h; player.turnR = lerp(player.turnR || 0, tr, Math.min(1, dt * 6)); S.turn = player.turnR; }
+  player.landT = Math.max(0, (player.landT || 0) - dt); S.land = player.landT; S.tired = 1 - player.stamina;
   S.reload = player.reloadT > 0; S.crouch = player.crouch; S.carry = !!(player.carry && player.carry.box); S.bags = player.bags; S.hands = false; S.talk = false; S.phone = false; S.lookY = 0;
   if (player.wcls === 0 && player.aimHeld) S.aim = true;
   animHuman(H, S, dt);

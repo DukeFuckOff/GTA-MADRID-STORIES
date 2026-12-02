@@ -36,13 +36,13 @@ const store = {
 };
 
 // ---------------- ajustes ----------------
-const CFG_DEF = { quality: 2, shadows: 1, draw: 1700, sens: 1, fov: 72, invY: 0, vol: .8, sfx: 1, music: .5, dayLen: 30, peds: 1, traffic: 1, fps: 0, post: 1, subs: 1, bob: 1, mph: 0 };
+const CFG_DEF = { quality: 2, shadows: 1, draw: 1700, sens: 1, fov: 72, invY: 0, vol: .8, sfx: 1, music: .5, dayLen: 30, peds: 1, traffic: 1, fps: 0, post: 1, dynres: 0, subs: 1, bob: 1, mph: 0 };
 const CFG = Object.assign({}, CFG_DEF, store.get('ms_cfg', {}));
 function saveCfg() { store.set('ms_cfg', CFG); }
 const QUAL = [
   { pr: 1, sh: 1024, lamps: 0, name: 'Baja' },
-  { pr: 1, sh: 2048, lamps: 2, name: 'Media' },
-  { pr: 1.25, sh: 2048, lamps: 4, name: 'Alta' },
+  { pr: 1.1, sh: 2048, lamps: 2, name: 'Media' },
+  { pr: 1.5, sh: 4096, lamps: 4, name: 'Alta' },
   { pr: 2, sh: 4096, lamps: 6, name: 'Ultra' }];
 
 // ---------------- renderer ----------------

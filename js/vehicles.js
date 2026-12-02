@@ -12,6 +12,9 @@ const VDEF = {
   pickup: { n: 'Pick-up', cls: 'car', L: 5.3, W: 1.95, H: 1.85, wb: 3.2, wr: .39, mass: 2100, pow: 14, vmax: 52, brk: 22, grip: .95, seat: [.42, .66, .15], prof: 'pickup' },
   luxury: { n: 'Berlina de lujo', cls: 'car', L: 5.1, W: 1.92, H: 1.48, wb: 3.1, wr: .35, mass: 1900, pow: 18, vmax: 70, brk: 28, grip: 1.1, seat: [.4, .46, -.35], prof: 'luxury' },
   city: { n: 'Utilitario', cls: 'car', L: 3.65, W: 1.66, H: 1.5, wb: 2.4, wr: .29, mass: 950, pow: 8.5, vmax: 44, brk: 20, grip: .95, seat: [.34, .46, -.1], prof: 'city' },
+  cabrio: { n: 'Descapotable', cls: 'car', L: 4.5, W: 1.85, H: 1.15, wb: 2.6, wr: .33, mass: 1400, pow: 17, vmax: 70, brk: 26, grip: 1.1, seat: [.38, .38, -.4], prof: 'cabrio' },
+  smallvan: { n: 'Furgoneta pequeña', cls: 'car', L: 4.4, W: 1.85, H: 1.85, wb: 2.75, wr: .32, mass: 1500, pow: 9, vmax: 44, brk: 20, grip: .92, seat: [.38, .62, .25], prof: 'mpv' },
+  hothatch: { n: 'Compacto deportivo', cls: 'car', L: 4.3, W: 1.8, H: 1.42, wb: 2.63, wr: .33, mass: 1300, pow: 19, vmax: 72, brk: 28, grip: 1.15, seat: [.36, .44, -.15], prof: 'hatch' },
   sedan: { n: 'Berlina', cls: 'car', L: 4.75, W: 1.84, H: 1.45, wb: 2.85, wr: .33, mass: 1450, pow: 12, vmax: 58, brk: 24, grip: 1, seat: [.38, .46, -.3], prof: 'sedan' },
   taxi: { n: 'Taxi', cls: 'car', L: 4.75, W: 1.84, H: 1.45, wb: 2.85, wr: .33, mass: 1450, pow: 12, vmax: 56, brk: 24, grip: 1, seat: [.38, .46, -.3], prof: 'sedan', liv: 'taxi' },
   suv: { n: 'Todoterreno', cls: 'car', L: 4.65, W: 1.92, H: 1.75, wb: 2.8, wr: .37, mass: 1900, pow: 13, vmax: 54, brk: 22, grip: .95, seat: [.4, .62, -.2], prof: 'suv' },
@@ -96,6 +99,7 @@ const SHELL = {
   pickup: L => ({ sil: [[L / 2, .66], [L / 2 - .05, .95], [L / 2 - .4, 1.06], [1.05, 1.12], [.45, 1.82], [-.6, 1.84], [-.85, 1.12], [-L / 2, 1.1]], cowl: 1.05, rf: .45, rr: -.6, tr: -.85, bot: .45 }),
   luxury: L => ({ sil: [[L / 2, .52], [L / 2 - .05, .7], [L / 2 - .35, .8], [.95, .9], [.1, 1.42], [-1.05, 1.45], [-1.75, 1.0], [-L / 2 + .25, .96], [-L / 2 + .03, .84], [-L / 2, .62]], cowl: .95, rf: .1, rr: -1.05, tr: -1.75, bot: .3 }),
   city: L => ({ sil: [[L / 2, .5], [L / 2 - .04, .64], [L / 2 - .2, .74], [.55, .84], [-.15, 1.42], [-1.05, 1.44], [-L / 2 + .06, 1.06], [-L / 2, .64]], cowl: .55, rf: -.15, rr: -1.05, tr: -L / 2 + .06, bot: .3 }),
+  cabrio: L => ({ sil: [[L / 2, .48], [L / 2 - .04, .62], [L / 2 - .3, .74], [.5, .83], [-.12, 1.13], [-.3, .89], [-1.85, .9], [-L / 2 + .2, .88], [-L / 2, .62]], cowl: .5, rf: -.12, rr: -.3, tr: -1.85, bot: .28 }),
   sport: L => ({ sil: [[L / 2, .4], [L / 2 - .05, .54], [L / 2 - .4, .66], [.35, .75], [-.4, 1.15], [-.95, 1.17], [-1.7, .85], [-L / 2 + .15, .83], [-L / 2, .58]], cowl: .35, rf: -.4, rr: -.95, tr: -1.7, bot: .25 }),
 };
 function carShell(d, mb) {
@@ -392,7 +396,7 @@ function buildHeli(type, opt) {
 }
 function buildPlane(type, opt) {
   const d = VDEF[type], g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-  const s = type === 'airliner' ? 4.4 : type === 'jet' ? 1.9 : 1;
+  const s = type === 'airliner' ? 4.4 : type === 'cargoplane' ? 3.4 : type === 'jet' ? 1.9 : 1;
   const paint = new THREE.MeshPhysicalMaterial({ color: 0xf4f4f2, metalness: .45, roughness: .3, clearcoat: 1 });
   const stripe = new THREE.MeshStandardMaterial({ color: opt.col || pick([0xc8102e, 0x0b4ea2, 0xf2a900, 0x1d8a3c]), roughness: .4 });
   const M = { paint, stripe, glass: VM.glass, dark: VM.dark, rubber: VM.rubber, chrome: VM.chrome, inter: VM.inter,
@@ -421,7 +425,7 @@ function buildPlane(type, opt) {
     const tail = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(-2.6 * s, 0), new THREE.Vector2(-3.4 * s, 3.4 * s), new THREE.Vector2(-2.4 * s, 3.4 * s)]);
     mb.k('stripe').add(new THREE.ExtrudeGeometry(tail, { depth: .2 * s, bevelEnabled: false }).translate(0, 0, -.1 * s).rotateY(-PI / 2), null, 0, fy + r * .6, -L / 2 + 3.4 * s);
     for (const sx of [-1, 1]) mb.k('paint').add(GEO.box, null, sx * 2.4 * s, fy + .2, -L / 2 + 1.6 * s, 0, sx * .3, 0, 4 * s, .12 * s, 1.4 * s);
-    if (type === 'airliner') for (const sx of [-1, 1]) { mb.k('dark').add(GEO.cyl, null, sx * 5.8, fy - r * .9, L * .1, PI / 2, 0, 0, .9, 3.2, .9); mb.k('chrome').add(GEO.cyl, null, sx * 5.8, fy - r * .9, L * .1 + 1.6, PI / 2, 0, 0, .75, .1, .75); }
+    if (type === 'airliner' || type === 'cargoplane') for (const sx of [-1, 1]) { mb.k('dark').add(GEO.cyl, null, sx * 5.8, fy - r * .9, L * .1, PI / 2, 0, 0, .9, 3.2, .9); mb.k('chrome').add(GEO.cyl, null, sx * 5.8, fy - r * .9, L * .1 + 1.6, PI / 2, 0, 0, .75, .1, .75); }
     else for (const sx of [-1, 1]) mb.k('dark').add(GEO.cyl, null, sx * 1.6, fy + .3, -L / 2 + 4, PI / 2, 0, 0, .5, 2.6, .5);
     if (type === 'airliner') { const wt = canvasTex(512, 16, (g, w, h) => { g.fillStyle = '#f4f4f2'; g.fillRect(0, 0, w, h); g.fillStyle = '#1a2430'; for (let x = 6; x < w; x += 9) g.fillRect(x, 4, 5, 8); }); for (const sx of [-1, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(L - 14, .7), new THREE.MeshStandardMaterial({ map: wt })); m.position.set(sx * (r + .02), fy + .4, -1); m.rotation.y = sx * PI / 2; body.add(m); } const lg = new THREE.Mesh(new THREE.PlaneGeometry(14, 2.4), new THREE.MeshStandardMaterial({ map: textTex('AIR MADRID', { col: '#0b4ea2', size: 90, w: 512, h: 96 }), transparent: true })); for (const sx of [-1, 1]) { const c = lg.clone(); c.position.set(sx * (r + .03), fy + 1.2, 4); c.rotation.y = sx * PI / 2; body.add(c); } }
     for (const [x, z] of [[-r * 1.6, L * .05], [r * 1.6, L * .05], [0, L / 2 - 3 * s]]) { const w = new THREE.Mesh(GEO.cylX, VM.rubber); w.scale.set(.3 * s * .6, .5 * s * .6, .5 * s * .6); w.position.set(x, .3 * s * .6 + .02, z); body.add(w); mb.k('dark').add(GEO.box, null, x, (fy - r) / 2 + .2, z, 0, 0, 0, .12 * s, fy - r, .12 * s); }

@@ -18,6 +18,14 @@ const POST = {
     // desenfoque gaussiano separable (9 muestras con filtrado lineal)
     this.mBlur = mk({ t: { value: null }, dir: { value: new THREE.Vector2() } },
       'uniform sampler2D t;uniform vec2 dir;varying vec2 vU;void main(){vec3 c=texture2D(t,vU).rgb*.2270270270;c+=(texture2D(t,vU+dir*1.3846153846).rgb+texture2D(t,vU-dir*1.3846153846).rgb)*.3162162162;c+=(texture2D(t,vU+dir*3.2307692308).rgb+texture2D(t,vU-dir*3.2307692308).rgb)*.0702702703;gl_FragColor=vec4(c,1.);}');
+    // FXAA + enfoque suave (sobre la imagen ya tonemapeada) → bordes limpios sin pixelado
+    this.mFxaa = mk({ t: { value: null }, rs: { value: new THREE.Vector2() }, sh: { value: .25 } }, `uniform sampler2D t;uniform vec2 rs;uniform float sh;varying vec2 vU;
+void main(){vec3 L=vec3(.299,.587,.114);vec3 nw=texture2D(t,vU+vec2(-1.,-1.)*rs).rgb,ne=texture2D(t,vU+vec2(1.,-1.)*rs).rgb,sw=texture2D(t,vU+vec2(-1.,1.)*rs).rgb,se=texture2D(t,vU+vec2(1.,1.)*rs).rgb,m=texture2D(t,vU).rgb;
+float a=dot(nw,L),b=dot(ne,L),c=dot(sw,L),d=dot(se,L),e=dot(m,L),mn=min(e,min(min(a,b),min(c,d))),mx=max(e,max(max(a,b),max(c,d)));
+vec2 dir=vec2(-((a+b)-(c+d)),((a+c)-(b+d)));float dr=max((a+b+c+d)*.03125,1./128.);float rc=1./(min(abs(dir.x),abs(dir.y))+dr);dir=clamp(dir*rc,-8.,8.)*rs;
+vec3 A=.5*(texture2D(t,vU+dir*(1./3.-.5)).rgb+texture2D(t,vU+dir*(2./3.-.5)).rgb);vec3 B=A*.5+.25*(texture2D(t,vU-dir*.5).rgb+texture2D(t,vU+dir*.5).rgb);
+float lb=dot(B,L);vec3 col=(lb<mn||lb>mx)?A:B;if(mx-mn<.04)col=m;
+vec3 bl=(nw+ne+sw+se)*.25;col+=(m-bl)*sh;gl_FragColor=vec4(clamp(col,0.,1.),1.);}`);
     this.mCopy = mk({ t: { value: null } }, 'uniform sampler2D t;varying vec2 vU;void main(){gl_FragColor=texture2D(t,vU);}');
     // composición final
     this.U = { t: { value: null }, b1: { value: null }, b2: { value: null }, expo: { value: 1 }, bloom: { value: .5 }, time: { value: 0 }, sat: { value: 1.08 }, con: { value: 1.06 },
@@ -58,7 +66,8 @@ void main(){
     const pr = ren.getPixelRatio() * this.scale, w = Math.floor(innerWidth * pr), h = Math.floor(innerHeight * pr);
     if (w === this.w && h === this.h && this.rt && this.ms === this.msWant) return;
     this.w = w; this.h = h; this.ms = this.msWant;
-    for (const k of ['rt', 'bA', 'bB', 'cA', 'cB']) if (this[k]) this[k].dispose();
+    for (const k of ['rt', 'bA', 'bB', 'cA', 'cB', 'ldr']) if (this[k]) this[k].dispose();
+    this.ldr = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
     this.rt = this.mkRT(w, h, true);
     this.bA = this.mkRT(w >> 2, h >> 2); this.bB = this.mkRT(w >> 2, h >> 2);
     this.cA = this.mkRT(w >> 4, h >> 4); this.cB = this.mkRT(w >> 4, h >> 4);
@@ -86,13 +95,14 @@ void main(){
   render(dt) {
     // resolución dinámica: baja la resolución interna si no se llega a ~50 fps y la sube si sobra
     const fdt = cl(dt || .016, .004, .2); this.ft = lerp(this.ft, fdt, .05); this.adjT -= fdt;
-    if (CFG.dynres !== 0 && this.adjT <= 0) { this.adjT = 1; const prev = this.scale;
-      if (this.ft > 1 / 48) this.scale = Math.max(.5, this.scale - (this.ft > 1 / 30 ? .12 : .06)); else if (this.ft < 1 / 58) this.scale = Math.min(1, this.scale + .04);
+    if (CFG.dynres && this.adjT <= 0) { this.adjT = 1; const prev = this.scale;
+      if (this.ft > 1 / 48) this.scale = Math.max(.85, this.scale - .05); else if (this.ft < 1 / 58) this.scale = Math.min(1, this.scale + .04);
       if (Math.abs(prev - this.scale) < .01) this.scale = prev; }
-    this.msWant = CFG.quality >= 2 && this.scale > .9 ? (CFG.quality >= 3 ? 8 : 4) : 0;
+    if (!CFG.dynres) this.scale = 1;
+    this.msWant = CFG.quality >= 3 ? 8 : CFG.quality >= 2 ? 4 : 0;
     this.on = CFG.post && CFG.quality >= 1;
     this.resize(); this.grade();
-    if (!this.on) { const U = this.U; U.bloom.value = 0; U.vig.value = 0; U.ca.value = 0; U.grain.value = 0; U.sat.value = 1; U.con.value = 1; U.tint.value.set(1, 1, 1); U.shad.value.set(1, 1, 1); ren.setRenderTarget(this.rt); ren.render(scene, cam); U.t.value = this.rt.texture; U.b1.value = this.bA.texture; U.b2.value = this.cA.texture; this.pass(this.mComp, null); return; }
+    if (!this.on) { const U = this.U; U.bloom.value = 0; U.vig.value = 0; U.ca.value = 0; U.grain.value = 0; U.sat.value = 1; U.con.value = 1; U.tint.value.set(1, 1, 1); U.shad.value.set(1, 1, 1); ren.setRenderTarget(this.rt); ren.render(scene, cam); U.t.value = this.rt.texture; U.b1.value = this.bA.texture; U.b2.value = this.cA.texture; this.pass(this.mComp, this.ldr); this.fxaa(); return; }
     const U = this.U; U.time.value = (U.time.value + (dt || .016)) % 100;
     U.hurt.value = typeof player !== 'undefined' && !player.dead ? cl((45 - player.hp) / 45, 0, 1) * .8 : 0;
     U.ca.value = .0012 + (typeof FX !== 'undefined' ? FX.shake * .004 : 0);
@@ -102,7 +112,8 @@ void main(){
     this.pass(this.mBright, this.bA); this.blur(this.bA, this.bB); this.blur(this.bA, this.bB);
     this.mCopy.uniforms.t.value = this.bA.texture; this.pass(this.mCopy, this.cA); this.blur(this.cA, this.cB); this.blur(this.cA, this.cB);
     U.t.value = this.rt.texture; U.b1.value = this.bA.texture; U.b2.value = this.cA.texture;
-    this.pass(this.mComp, null);
-  }
+    this.pass(this.mComp, this.ldr); this.fxaa();
+  },
+  fxaa() { this.mFxaa.uniforms.t.value = this.ldr.texture; this.mFxaa.uniforms.rs.value.set(1 / this.w, 1 / this.h); this.mFxaa.uniforms.sh.value = CFG.quality >= 2 ? .3 : .2; this.pass(this.mFxaa, null); }
 };
 POST.init();

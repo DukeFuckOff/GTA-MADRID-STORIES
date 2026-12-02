@@ -156,7 +156,7 @@ const UI = {
   },
   // ---------------- generar vehículo (sandbox) ----------------
   spawner() {
-    const list = ['city', 'compact', 'sedan', 'wagon', 'mpv', 'luxury', 'pickup', 'taxi', 'suv', 'sport', 'muscle', 'van', 'truck', 'bus', 'scooter', 'moto', 'bike', 'police', 'jeep', 'armytruck', 'tank'];
+    const list = ['city', 'compact', 'hothatch', 'sedan', 'wagon', 'mpv', 'smallvan', 'luxury', 'cabrio', 'pickup', 'taxi', 'suv', 'sport', 'muscle', 'van', 'truck', 'bus', 'scooter', 'moto', 'bike', 'police', 'jeep', 'armytruck', 'apc', 'tank'];
     const p = this.openPanel('spawn', `<header><h3>GENERAR VEHÍCULO</h3><span>Sandbox</span></header><div class="list">${list.map(t => `<div class="row" data-t="${t}"><span class="ic">${VDEF[t].cls === 'moto' ? '🏍️' : VDEF[t].cls === 'bike' ? '🚲' : t === 'bus' ? '🚌' : t === 'truck' ? '🚚' : t === 'police' ? '🚓' : '🚗'}</span><span class="nm">${VDEF[t].n}</span></div>`).join('')}<div class="row dis"><span class="ic">✈️</span><span class="nm">Helicópteros y aviones<small>Solo en el aeropuerto Adolfo Suárez Madrid-Barajas</small></span></div><div class="row dis"><span class="ic">🌦️</span><span class="nm">Tiempo atmosférico</span></div>${Object.keys(WX_TYPES).map(k => `<div class="row" data-w="${k}"><span class="ic">${WX_TYPES[k].ic}</span><span class="nm">${WX_TYPES[k].n}${WX.cur === k ? ' ✔' : ''}</span></div>`).join('')}</div><footer><span>Esc cerrar</span></footer>`);
     p.querySelectorAll('[data-w]').forEach(r => r.onclick = () => { setWeather(r.dataset.w); this.close(); G.state = 'play'; $('menu').classList.add('hidden'); });
     p.querySelectorAll('[data-t]').forEach(r => r.onclick = () => { const f = fw(player.h); const v = spawnVehicle(r.dataset.t, player.x + f[0] * 5, player.z + f[1] * 5, player.h + PI / 2, { parked: 1 }); v.keep = 1; this.close(); G.state = 'play'; $('menu').classList.add('hidden'); });
@@ -177,7 +177,7 @@ const UI = {
     $('clock').textContent = (WX_TYPES[WX.cur] ? WX_TYPES[WX.cur].ic + ' ' : '') + String(G.hour | 0).padStart(2, '0') + ':' + String((G.hour % 1) * 60 | 0).padStart(2, '0');
     $('cash').innerHTML = p.cash.toLocaleString('es-ES') + ' <small>€</small>';
     $('bank').textContent = p.bank ? '🏦 ' + p.bank.toLocaleString('es-ES') + ' €' : '';
-    const st = $('stars'); st.innerHTML = G.wanted ? [0, 1, 2, 3, 4].map(i => `<span class="${i < G.wanted ? 'on' : ''}">★</span>`).join('') : ''; st.classList.toggle('flash', G.wanted > 0 && (POL.flash > 0 || G.T - G.lastSeen > 6));
+    const st = $('stars'); st.innerHTML = G.wanted ? (player.stats.robberies >= 5 ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4]).map(i => `<span class="${i < G.wanted ? 'on' : ''}${i === 5 ? ' army' : ''}">★</span>`).join('') : ''; st.classList.toggle('flash', G.wanted > 0 && (POL.flash > 0 || G.T - G.lastSeen > 6));
     const w = WBYID[p.wid];
     $('wAmmo').innerHTML = w.mag ? (w.thr ? (p.ammo[w.id] || 0) : `${p.mag[w.id] || 0}<em> / ${p.ammo[w.id] || 0}</em>`) + (p.reloadT > 0 ? ' ⟳' : '') : '';
     $('wpn').style.opacity = p.veh ? .4 : 1;
@@ -378,7 +378,7 @@ function missionsView(inGame) {
 function confirmView(msg, yes, no) { const c = card(`<h2>¿SEGURO?</h2><p style="font:600 18px Rajdhani">${msg}</p><div class="tabs"><button class="btn pri" id="cy">Sí</button><button class="btn" id="cn">No</button></div>`); $('cy').onclick = yes; $('cn').onclick = no || (() => { $('mRight').innerHTML = G.state === 'pause' ? pauseInfo() : ''; }); }
 function settingsView() {
   const S = [
-    ['Gráficos', [['Calidad', 'quality', 'sel', QUAL.map((q, i) => [i, q.name])], ['Sombras', 'shadows', 'sel', [[0, 'No'], [1, 'Sí']]], ['Postprocesado (bloom, color)', 'post', 'sel', [[0, 'No'], [1, 'Sí']]], ['Distancia de dibujado', 'draw', 'range', 700, 3000, 100], ['Campo de visión (FOV)', 'fov', 'range', 55, 100, 1], ['Mostrar FPS', 'fps', 'sel', [[0, 'No'], [1, 'Sí']]]]],
+    ['Gráficos', [['Calidad', 'quality', 'sel', QUAL.map((q, i) => [i, q.name])], ['Sombras', 'shadows', 'sel', [[0, 'No'], [1, 'Sí']]], ['Postprocesado (bloom, color)', 'post', 'sel', [[0, 'No'], [1, 'Sí']]], ['Resolución dinámica (más fps, menos nitidez)', 'dynres', 'sel', [[0, 'No'], [1, 'Sí']]], ['Distancia de dibujado', 'draw', 'range', 700, 3000, 100], ['Campo de visión (FOV)', 'fov', 'range', 55, 100, 1], ['Mostrar FPS', 'fps', 'sel', [[0, 'No'], [1, 'Sí']]]]],
     ['Juego', [['Densidad de peatones', 'peds', 'range', .2, 1.6, .1], ['Densidad de tráfico', 'traffic', 'range', .2, 1.6, .1], ['Duración del día (min reales)', 'dayLen', 'range', 6, 96, 2], ['Subtítulos', 'subs', 'sel', [[1, 'Sí'], [0, 'No']]], ['Velocímetro', 'mph', 'sel', [[0, 'km/h'], [1, 'mph']]]]],
     ['Controles', [['Sensibilidad del ratón', 'sens', 'range', .2, 3, .05], ['Invertir eje Y', 'invY', 'sel', [[0, 'No'], [1, 'Sí']]], ['Balanceo de cámara', 'bob', 'sel', [[1, 'Sí'], [0, 'No']]]]],
     ['Audio', [['Volumen general', 'vol', 'range', 0, 1, .05], ['Efectos', 'sfx', 'range', 0, 1, .05], ['Música', 'music', 'range', 0, 1, .05]]],

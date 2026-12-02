@@ -102,6 +102,18 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
 
 **Otros detalles:** los peatones sacan el paraguas cuando llueve. El logo usa letras clásicas (tipografía Ultra; Pricedown no se puede incrustar en un juego con su licencia gratuita), con «MADRID» en una placa del Metro y «STORIES» en una matrícula de coche. El menú se adapta a pantallas bajas.
 
+**6 estrellas (Ejército):** solo si has atracado 5 sitios (cajas registradoras o cajeros). Al llegar a 6★ salen VAMTAC, blindados Dragón 8x8, carros de combate que disparan el cañón, soldados con G36 y ametralladora, y el helicóptero de ataque del Ejército.
+
+**Disparos justos:** el helicóptero ya no tiene puntería perfecta. Dispara balas reales con un error que crece con la distancia y con tu velocidad. Si vas en coche, las balas dan al coche, no a ti.
+
+**Armas nuevas:** hacha, pistola automática, escopeta automática AA-12, subfusil bullpup, fusil G36 del Ejército, lanzagranadas (las granadas explotan al impactar) y minigun.
+
+**Vehículos nuevos:** descapotable, furgoneta pequeña, compacto deportivo, blindado 8x8 Dragón (con ametralladora en la torreta) y avión de transporte militar en la base.
+
+**Animaciones:** el cuerpo se inclina en las curvas, las rodillas ceden al caer de un salto, la carrera va más inclinada hacia delante y la respiración se agita tras esprintar.
+
+**Imagen nítida:** se renderiza a la resolución nativa (la resolución dinámica es opcional en Ajustes y no baja del 85 %), con antialiasing FXAA y enfoque suave en todas las calidades y MSAA en Alta y Ultra. El cielo se pinta en HD (cubemap de hasta 1024 px por cara). La luz ambiental es más realista, así que el asfalto a la sombra es gris y no azul.
+
 **Gráficos:** postprocesado HDR con bloom, tonemapping ACES, gradación de color según la hora y el tiempo, viñeta y grano. Se puede desactivar en Ajustes. Los coches se deforman con un modelo de aplastamiento por zonas: el frontal se comprime y el capó se pliega, las puertas se hunden en los golpes laterales, los cristales se agrietan o estallan, los faros se rompen, la dirección se tuerce y saltan trozos de chapa. Solo se deforma la carrocería. Los personajes tienen la cara pintada a mano (ojos con iris y pestañas, cejas, labios, barba), proporciones humanas y una animación de paso realista que también mueve los brazos cuando llevan arma. El HUD es nuevo, con barras de vida y blindaje numeradas y con brújula, y las armas tienen iconos renderizados desde su modelo 3D.
 
 **Armas nuevas:** machete, palanca, palo de golf, revólver .357, escopeta recortada, escopeta SPAS, MP5, ametralladora M249, Barrett .50, lanzacohetes RPG y cócteles molotov.

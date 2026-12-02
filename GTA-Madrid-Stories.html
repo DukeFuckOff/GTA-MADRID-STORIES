@@ -321,6 +321,7 @@ button { font-family: var(--font); }
 .ph-note { margin-top: 18px; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.35); font: 600 13px var(--font); }
 .ph-home { position: absolute; left: 50%; bottom: 10px; width: 110px; height: 5px; margin-left: -55px; border-radius: 3px; background: #fff; opacity: .8; cursor: pointer; }
 .ph-body .btn { margin-top: 10px; width: 100%; }
+#stars .army.on { color: #d8c060; text-shadow: 0 0 10px #6a7a20, 0 0 2px #000; }
 
 </style>
 </head>
@@ -419,13 +420,13 @@ const store = {
 };
 
 // ---------------- ajustes ----------------
-const CFG_DEF = { quality: 2, shadows: 1, draw: 1700, sens: 1, fov: 72, invY: 0, vol: .8, sfx: 1, music: .5, dayLen: 30, peds: 1, traffic: 1, fps: 0, post: 1, subs: 1, bob: 1, mph: 0 };
+const CFG_DEF = { quality: 2, shadows: 1, draw: 1700, sens: 1, fov: 72, invY: 0, vol: .8, sfx: 1, music: .5, dayLen: 30, peds: 1, traffic: 1, fps: 0, post: 1, dynres: 0, subs: 1, bob: 1, mph: 0 };
 const CFG = Object.assign({}, CFG_DEF, store.get('ms_cfg', {}));
 function saveCfg() { store.set('ms_cfg', CFG); }
 const QUAL = [
   { pr: 1, sh: 1024, lamps: 0, name: 'Baja' },
-  { pr: 1, sh: 2048, lamps: 2, name: 'Media' },
-  { pr: 1.25, sh: 2048, lamps: 4, name: 'Alta' },
+  { pr: 1.1, sh: 2048, lamps: 2, name: 'Media' },
+  { pr: 1.5, sh: 4096, lamps: 4, name: 'Alta' },
   { pr: 2, sh: 4096, lamps: 6, name: 'Ultra' }];
 
 // ---------------- renderer ----------------
@@ -833,7 +834,7 @@ skyMesh.frustumCulled = false;
 // el cielo (nubes volumétricas incluidas) se pinta en un cubemap HDR que se
 // refresca una cara por fotograma: el coste por píxel en pantalla es casi cero
 const skyScene = new THREE.Scene(); skyScene.add(skyMesh);
-const skyCubeRT = new THREE.WebGLCubeRenderTarget(320, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter });
+const skyCubeRT = new THREE.WebGLCubeRenderTarget(CFG.quality >= 2 ? 1024 : 640, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter });
 const skyCubeCam = new THREE.CubeCamera(1, 2000, skyCubeRT); skyScene.add(skyCubeCam);
 let skyFace = 0;
 function skyCubeUpdate(all) {
@@ -889,11 +890,11 @@ function skyUpdate(dt) {
   sun.target.position.set(P.x, PY, P.z); sun.target.updateMatrixWorld();
   if (up) { sun.color.setRGB(1, .93 - SKY.dusk * .35, .84 - SKY.dusk * .5); sun.intensity = SKY.interior ? 0 : 2.4 * smooth(-.05, .2, sh) * (1 - wv.ovc * .8); }
   else { sun.color.setRGB(.55, .65, 1); sun.intensity = SKY.interior ? 0 : .22 * smooth(-.05, .3, SKY.moonD.y); }
-  hemi.intensity = SKY.interior ? .32 : (.07 + .5 * SKY.day + .05 * SKY.dusk) * (1 - wv.ovc * .25) + wv.flash * 1.1;
-  hemi.color.setRGB(.55 + .25 * SKY.day, .65 + .25 * SKY.day, .9 + .1 * SKY.day);
-  hemi.groundColor.setRGB(.25 + .1 * SKY.day, .23 + .1 * SKY.day, .22 + .08 * SKY.day);
+  hemi.intensity = SKY.interior ? .32 : (.08 + .95 * SKY.day + .1 * SKY.dusk) * (1 - wv.ovc * .25) + wv.flash * 1.1;
+  hemi.color.setRGB(.7 + .2 * SKY.day, .72 + .2 * SKY.day, .8 + .14 * SKY.day);
+  hemi.groundColor.setRGB(.36 + .16 * SKY.day, .33 + .15 * SKY.day, .3 + .12 * SKY.day);
   ren.toneMappingExposure = SKY.interior ? 1 : .86 + SKY.night * .3;
-  if (!SKY.interior) { if (!skyCubeUpdate.init || Math.abs(G.hour - (skyCubeUpdate.h || 0)) > .5 || WX.flash > .3) { skyCubeUpdate(true); skyCubeUpdate.init = 1; skyCubeUpdate.h = G.hour; } else skyCubeUpdate(false); }
+  if (!SKY.interior) { if (!skyCubeUpdate.init || Math.abs(G.hour - (skyCubeUpdate.h || 0)) > .5 || WX.flash > .3) { skyCubeUpdate(true); skyCubeUpdate.init = 1; skyCubeUpdate.h = G.hour; } else if ((skyCubeUpdate.k = (skyCubeUpdate.k || 0) + 1) % 2 === 0) skyCubeUpdate(false); }
   scene.background = SKY.interior ? BLACKC : skyCubeRT.texture;
   if (typeof NIGHTU !== 'undefined') NIGHTU.value = SKY.interior ? 0 : SKY.night;
 }
@@ -921,6 +922,14 @@ const POST = {
     // desenfoque gaussiano separable (9 muestras con filtrado lineal)
     this.mBlur = mk({ t: { value: null }, dir: { value: new THREE.Vector2() } },
       'uniform sampler2D t;uniform vec2 dir;varying vec2 vU;void main(){vec3 c=texture2D(t,vU).rgb*.2270270270;c+=(texture2D(t,vU+dir*1.3846153846).rgb+texture2D(t,vU-dir*1.3846153846).rgb)*.3162162162;c+=(texture2D(t,vU+dir*3.2307692308).rgb+texture2D(t,vU-dir*3.2307692308).rgb)*.0702702703;gl_FragColor=vec4(c,1.);}');
+    // FXAA + enfoque suave (sobre la imagen ya tonemapeada) → bordes limpios sin pixelado
+    this.mFxaa = mk({ t: { value: null }, rs: { value: new THREE.Vector2() }, sh: { value: .25 } }, `uniform sampler2D t;uniform vec2 rs;uniform float sh;varying vec2 vU;
+void main(){vec3 L=vec3(.299,.587,.114);vec3 nw=texture2D(t,vU+vec2(-1.,-1.)*rs).rgb,ne=texture2D(t,vU+vec2(1.,-1.)*rs).rgb,sw=texture2D(t,vU+vec2(-1.,1.)*rs).rgb,se=texture2D(t,vU+vec2(1.,1.)*rs).rgb,m=texture2D(t,vU).rgb;
+float a=dot(nw,L),b=dot(ne,L),c=dot(sw,L),d=dot(se,L),e=dot(m,L),mn=min(e,min(min(a,b),min(c,d))),mx=max(e,max(max(a,b),max(c,d)));
+vec2 dir=vec2(-((a+b)-(c+d)),((a+c)-(b+d)));float dr=max((a+b+c+d)*.03125,1./128.);float rc=1./(min(abs(dir.x),abs(dir.y))+dr);dir=clamp(dir*rc,-8.,8.)*rs;
+vec3 A=.5*(texture2D(t,vU+dir*(1./3.-.5)).rgb+texture2D(t,vU+dir*(2./3.-.5)).rgb);vec3 B=A*.5+.25*(texture2D(t,vU-dir*.5).rgb+texture2D(t,vU+dir*.5).rgb);
+float lb=dot(B,L);vec3 col=(lb<mn||lb>mx)?A:B;if(mx-mn<.04)col=m;
+vec3 bl=(nw+ne+sw+se)*.25;col+=(m-bl)*sh;gl_FragColor=vec4(clamp(col,0.,1.),1.);}`);
     this.mCopy = mk({ t: { value: null } }, 'uniform sampler2D t;varying vec2 vU;void main(){gl_FragColor=texture2D(t,vU);}');
     // composición final
     this.U = { t: { value: null }, b1: { value: null }, b2: { value: null }, expo: { value: 1 }, bloom: { value: .5 }, time: { value: 0 }, sat: { value: 1.08 }, con: { value: 1.06 },
@@ -961,7 +970,8 @@ void main(){
     const pr = ren.getPixelRatio() * this.scale, w = Math.floor(innerWidth * pr), h = Math.floor(innerHeight * pr);
     if (w === this.w && h === this.h && this.rt && this.ms === this.msWant) return;
     this.w = w; this.h = h; this.ms = this.msWant;
-    for (const k of ['rt', 'bA', 'bB', 'cA', 'cB']) if (this[k]) this[k].dispose();
+    for (const k of ['rt', 'bA', 'bB', 'cA', 'cB', 'ldr']) if (this[k]) this[k].dispose();
+    this.ldr = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
     this.rt = this.mkRT(w, h, true);
     this.bA = this.mkRT(w >> 2, h >> 2); this.bB = this.mkRT(w >> 2, h >> 2);
     this.cA = this.mkRT(w >> 4, h >> 4); this.cB = this.mkRT(w >> 4, h >> 4);
@@ -989,13 +999,14 @@ void main(){
   render(dt) {
     // resolución dinámica: baja la resolución interna si no se llega a ~50 fps y la sube si sobra
     const fdt = cl(dt || .016, .004, .2); this.ft = lerp(this.ft, fdt, .05); this.adjT -= fdt;
-    if (CFG.dynres !== 0 && this.adjT <= 0) { this.adjT = 1; const prev = this.scale;
-      if (this.ft > 1 / 48) this.scale = Math.max(.5, this.scale - (this.ft > 1 / 30 ? .12 : .06)); else if (this.ft < 1 / 58) this.scale = Math.min(1, this.scale + .04);
+    if (CFG.dynres && this.adjT <= 0) { this.adjT = 1; const prev = this.scale;
+      if (this.ft > 1 / 48) this.scale = Math.max(.85, this.scale - .05); else if (this.ft < 1 / 58) this.scale = Math.min(1, this.scale + .04);
       if (Math.abs(prev - this.scale) < .01) this.scale = prev; }
-    this.msWant = CFG.quality >= 2 && this.scale > .9 ? (CFG.quality >= 3 ? 8 : 4) : 0;
+    if (!CFG.dynres) this.scale = 1;
+    this.msWant = CFG.quality >= 3 ? 8 : CFG.quality >= 2 ? 4 : 0;
     this.on = CFG.post && CFG.quality >= 1;
     this.resize(); this.grade();
-    if (!this.on) { const U = this.U; U.bloom.value = 0; U.vig.value = 0; U.ca.value = 0; U.grain.value = 0; U.sat.value = 1; U.con.value = 1; U.tint.value.set(1, 1, 1); U.shad.value.set(1, 1, 1); ren.setRenderTarget(this.rt); ren.render(scene, cam); U.t.value = this.rt.texture; U.b1.value = this.bA.texture; U.b2.value = this.cA.texture; this.pass(this.mComp, null); return; }
+    if (!this.on) { const U = this.U; U.bloom.value = 0; U.vig.value = 0; U.ca.value = 0; U.grain.value = 0; U.sat.value = 1; U.con.value = 1; U.tint.value.set(1, 1, 1); U.shad.value.set(1, 1, 1); ren.setRenderTarget(this.rt); ren.render(scene, cam); U.t.value = this.rt.texture; U.b1.value = this.bA.texture; U.b2.value = this.cA.texture; this.pass(this.mComp, this.ldr); this.fxaa(); return; }
     const U = this.U; U.time.value = (U.time.value + (dt || .016)) % 100;
     U.hurt.value = typeof player !== 'undefined' && !player.dead ? cl((45 - player.hp) / 45, 0, 1) * .8 : 0;
     U.ca.value = .0012 + (typeof FX !== 'undefined' ? FX.shake * .004 : 0);
@@ -1005,8 +1016,9 @@ void main(){
     this.pass(this.mBright, this.bA); this.blur(this.bA, this.bB); this.blur(this.bA, this.bB);
     this.mCopy.uniforms.t.value = this.bA.texture; this.pass(this.mCopy, this.cA); this.blur(this.cA, this.cB); this.blur(this.cA, this.cB);
     U.t.value = this.rt.texture; U.b1.value = this.bA.texture; U.b2.value = this.cA.texture;
-    this.pass(this.mComp, null);
-  }
+    this.pass(this.mComp, this.ldr); this.fxaa();
+  },
+  fxaa() { this.mFxaa.uniforms.t.value = this.ldr.texture; this.mFxaa.uniforms.rs.value.set(1 / this.w, 1 / this.h); this.mFxaa.uniforms.sh.value = CFG.quality >= 2 ? .3 : .2; this.pass(this.mFxaa, null); }
 };
 POST.init();
 
@@ -1978,7 +1990,7 @@ const MAT = {};
 function groundMaterials() {
   const det = TEX.detail;
   MAT.asph = new THREE.MeshStandardMaterial({ map: TEX.asph, roughness: .92, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-  MAT.asph.color.setRGB(2.35, 2.25, 2.05); // albedo real del asfalto (~0,1), algo cálido para compensar el cielo azul
+  MAT.asph.color.setRGB(2.75, 2.62, 2.4); // albedo real del asfalto (~0,1), algo cálido para compensar el cielo azul
   MAT.walk = new THREE.MeshStandardMaterial({ map: TEX.walk, roughness: .88, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 });
   MAT.curb = new THREE.MeshStandardMaterial({ color: 0xbab5ab, roughness: .8 });
   MAT.mark = new THREE.MeshStandardMaterial({ map: TEX.lane, transparent: true, roughness: .7, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -6 });
@@ -3670,6 +3682,11 @@ function animHumanProc(H, s, dt) {
       hdy += Math.sin(t * .23 + H.hs * 9) * .35 * (s.lookAround === false ? 0 : 1); hdx += Math.sin(t * .17) * .05;
       aL = [.04 + br, 0, .1]; aR = [.04 - br, 0, -.1]; eL = -.15; eR = -.15;
     }
+    // inclinación en las curvas, aterrizaje y respiración agitada
+    const tl = cl(-(s.turn || 0) * sp * .012, -.22, .22); hrz += tl; chz = (chz || 0) - tl * .5;
+    if (s.land > 0) { const q = Math.sin(s.land / .5 * PI); hy -= .12 * q; kL += .6 * q; kR += .6 * q; tL -= .35 * q; tR -= .35 * q; spx += .15 * q; }
+    if ((s.tired || 0) > .6 && amp < .3) { const br = Math.sin(t * 6) * .03 * s.tired; chx += br; spx += .06 * s.tired; hdx += br * .5; }
+    spx += .08 * rA; // carrera más inclinada hacia delante
     if (s.air) { tL = -.75; tR = .1; kL = 1.1; kR = .55; fL = -.2; fR = .2; aL = [-.5, 0, .6]; aR = [-.3, 0, -.6]; eL = -.6; eR = -.6; hy = .94; spx = .05; }
     if (s.crouch) { hy = .62; tL = -1.25; tR = -1.1; kL = 2.0; kR = 2.0; fL = -.65; fR = -.85; spx = .35; hdx = -.25; }
   } else if (mode === 'seat' || mode === 'moto') {
@@ -4053,22 +4070,29 @@ const WEAPONS = [
   { id: 'knife', n: 'Navaja', slot: 1, melee: 1, dmg: 38, rate: .42, range: 1.6, price: 120, icon: '🔪' },
   { id: 'bat', n: 'Bate de béisbol', slot: 1, melee: 1, dmg: 32, rate: .65, range: 2, price: 90, icon: '🏏' },
   { id: 'katana', n: 'Katana', slot: 1, melee: 1, dmg: 70, rate: .6, range: 2.3, price: 750, icon: '🗡️' },
+  { id: 'axe', n: 'Hacha', slot: 1, melee: 1, dmg: 60, rate: .75, range: 2, price: 280, icon: '🪓' },
   { id: 'machete', n: 'Machete', slot: 1, melee: 1, dmg: 52, rate: .5, range: 1.9, price: 320, icon: '🔪' },
   { id: 'crowbar', n: 'Palanca', slot: 1, melee: 1, dmg: 40, rate: .6, range: 1.9, price: 150, icon: '🔧' },
   { id: 'golf', n: 'Palo de golf', slot: 1, melee: 1, dmg: 36, rate: .62, range: 2.2, price: 220, icon: '🏌️' },
   { id: 'pistol', n: 'Pistola 9mm', slot: 2, cls: 1, dmg: 24, rate: .2, mag: 15, rl: 1.3, rng: 130, spr: .012, pel: 1, price: 450, ammoP: 40, ammoN: 45, snd: 'pistol', icon: '🔫' },
   { id: 'deagle', n: 'Desert Eagle', slot: 2, cls: 1, dmg: 55, rate: .42, mag: 7, rl: 1.6, rng: 150, spr: .016, pel: 1, price: 1300, ammoP: 80, ammoN: 21, snd: 'deagle', icon: '🔫' },
+  { id: 'glock18', n: 'Pistola automática', slot: 2, cls: 1, dmg: 17, rate: .055, mag: 33, rl: 1.6, rng: 110, spr: .03, pel: 1, auto: 1, price: 2200, ammoP: 70, ammoN: 99, snd: 'smg', icon: '🔫' },
   { id: 'revolver', n: 'Revólver .357', slot: 2, cls: 1, dmg: 62, rate: .55, mag: 6, rl: 2.4, rng: 160, spr: .01, pel: 1, price: 1700, ammoP: 90, ammoN: 18, snd: 'revolver', icon: '🔫' },
   { id: 'shotgun', n: 'Escopeta', slot: 3, cls: 2, dmg: 13, rate: .85, mag: 8, rl: 2.8, rng: 50, spr: .06, pel: 9, price: 1600, ammoP: 90, ammoN: 24, snd: 'shotgun', pump: 1, icon: '💥' },
   { id: 'sawnoff', n: 'Escopeta recortada', slot: 3, cls: 1, dmg: 15, rate: .38, mag: 2, rl: 2, rng: 26, spr: .1, pel: 11, price: 1100, ammoP: 70, ammoN: 16, snd: 'sawnoff', icon: '💥' },
   { id: 'spas', n: 'Escopeta de combate SPAS', slot: 3, cls: 2, dmg: 14, rate: .32, mag: 8, rl: 3, rng: 55, spr: .055, pel: 8, price: 3800, ammoP: 120, ammoN: 32, snd: 'spas', icon: '💥' },
+  { id: 'aa12', n: 'Escopeta automática AA-12', slot: 3, cls: 2, dmg: 13, rate: .2, mag: 20, rl: 3.2, rng: 45, spr: .07, pel: 8, auto: 1, price: 6500, ammoP: 160, ammoN: 40, snd: 'spas', icon: '💥' },
   { id: 'smg', n: 'Uzi', slot: 4, cls: 1, dmg: 15, rate: .065, mag: 32, rl: 1.8, rng: 90, spr: .032, pel: 1, auto: 1, price: 1900, ammoP: 100, ammoN: 96, snd: 'smg', icon: '🔫' },
   { id: 'mp5', n: 'Subfusil MP5', slot: 4, cls: 2, dmg: 18, rate: .075, mag: 30, rl: 2, rng: 110, spr: .02, pel: 1, auto: 1, price: 2600, ammoP: 110, ammoN: 90, snd: 'mp5', icon: '🔫' },
+  { id: 'bullpup', n: 'Subfusil bullpup', slot: 4, cls: 2, dmg: 17, rate: .058, mag: 50, rl: 2.4, rng: 120, spr: .022, pel: 1, auto: 1, price: 3400, ammoP: 120, ammoN: 150, snd: 'mp5', icon: '🔫' },
   { id: 'ak', n: 'AK-47', slot: 5, cls: 2, dmg: 28, rate: .1, mag: 30, rl: 2.3, rng: 230, spr: .016, pel: 1, auto: 1, price: 3500, ammoP: 150, ammoN: 90, snd: 'ak', icon: '🔫' },
   { id: 'm4', n: 'Fusil M4', slot: 5, cls: 2, dmg: 25, rate: .085, mag: 30, rl: 2.1, rng: 250, spr: .012, pel: 1, auto: 1, price: 4200, ammoP: 160, ammoN: 90, snd: 'm4', icon: '🔫' },
+  { id: 'g36', n: 'Fusil G36 (Ejército)', slot: 5, cls: 2, dmg: 27, rate: .09, mag: 30, rl: 2.3, rng: 260, spr: .011, pel: 1, auto: 1, price: 5200, ammoP: 160, ammoN: 120, snd: 'm4', icon: '🔫' },
   { id: 'lmg', n: 'Ametralladora M249', slot: 5, cls: 2, dmg: 27, rate: .085, mag: 100, rl: 4.4, rng: 220, spr: .03, pel: 1, auto: 1, price: 7500, ammoP: 300, ammoN: 200, snd: 'lmg', icon: '🔫' },
   { id: 'sniper', n: 'Rifle de francotirador', slot: 8, cls: 2, dmg: 140, rate: 1.25, mag: 5, rl: 3.2, rng: 700, spr: .0008, pel: 1, scope: 1, price: 6500, ammoP: 220, ammoN: 15, snd: 'sniper', icon: '🎯' },
   { id: 'heavysniper', n: 'Barrett .50', slot: 8, cls: 2, dmg: 320, rate: 1.7, mag: 5, rl: 3.8, rng: 900, spr: .0006, pel: 1, scope: 1, price: 12000, ammoP: 400, ammoN: 10, snd: 'heavysniper', icon: '🎯' },
+  { id: 'gl', n: 'Lanzagranadas', slot: 8, cls: 2, gl: 1, dmg: 0, rate: .9, mag: 6, rl: 3.5, rng: 200, spr: .01, pel: 1, price: 11000, ammoP: 700, ammoN: 12, snd: 'rpg', icon: '💣' },
+  { id: 'minigun', n: 'Minigun', slot: 8, cls: 2, dmg: 22, rate: .028, mag: 400, rl: 6, rng: 200, spr: .035, pel: 1, auto: 1, price: 25000, ammoP: 900, ammoN: 800, snd: 'lmg', icon: '🔫' },
   { id: 'rpg', n: 'Lanzacohetes RPG', slot: 8, cls: 2, rocket: 1, dmg: 0, rate: 1.4, mag: 1, rl: 2.6, rng: 400, spr: .004, pel: 1, price: 15000, ammoP: 900, ammoN: 4, snd: 'rpg', icon: '🚀' },
   { id: 'grenade', n: 'Granadas', slot: 9, thr: 1, dmg: 160, rate: 1, mag: 1, price: 350, ammoP: 350, ammoN: 3, icon: '💣' },
   { id: 'molotov', n: 'Cócteles molotov', slot: 9, thr: 1, fire: 1, dmg: 60, rate: 1, mag: 1, price: 200, ammoP: 220, ammoN: 3, icon: '🍾' },
@@ -4287,6 +4311,7 @@ function los(ax, ay, az, bx, by, bz) { ay += GY(ax, az); by += GY(bx, bz); const
 // ---------------------------------------------------------------------
 const _mz = new THREE.Vector3(), _hp = new THREE.Vector3();
 function fireBullets(shooter, w, ox, oy, oz, dx, dy, dz, spread, muzzleW) {
+  if (w.gl) { const m = muzzleW || new THREE.Vector3(ox, oy, oz); AU.noise(.25, .5, 300, 'lowpass', 1); FX.flash(m, false); throwGrenade(shooter, m.x, m.y, m.z, dx, dy + .08, dz, 34, false, true); return null; }
   if (w.rocket) { fireRocket(shooter, muzzleW || new THREE.Vector3(ox, oy, oz), ox, oy, oz, dx, dy, dz); return null; }
   AU.shot(shooter === player ? w.snd : 'cop', shooter === player ? null : ox, shooter === player ? null : oz);
   if (muzzleW) { FX.flash(muzzleW, w.pel > 1 || w.id === 'sniper'); PFX.emit(muzzleW.x, muzzleW.y, muzzleW.z, 0, .5, 0, .5, .1, .5, .7, .7, .7, .3, -.3, 1); }
@@ -4300,7 +4325,7 @@ function fireBullets(shooter, w, ox, oy, oz, dx, dy, dz, spread, muzzleW) {
     const dmg = w.dmg * (h.head ? 2.6 : 1) * (shooter === player ? 1 : .6);
     if (h.kind === 'human') { hurtNPC(h.obj, dmg, shooter, ddx, ddz, h.head); FX.blood(h.x, h.y, h.z, 8, ddx, ddz); anyHit = 'h'; }
     else if (h.kind === 'player') { hurtPlayer(dmg * .5, shooter); FX.blood(h.x, h.y, h.z, 6, ddx, ddz); }
-    else if (h.kind === 'veh') { vehDamage(h.obj, dmg * .55 * (h.obj.armored ? .1 : 1), shooter); if (h.obj.driver === player && shooter !== player && !h.obj.armored && Math.random() < .3) hurtPlayer(dmg * .45, shooter); FX.sparks(h.x, h.y, h.z, h.nx, .2, h.nz, 5); AU.hit(); anyHit = 'v'; if (shooter === player) { if (h.obj.police) crime(.4); else if (Math.random() < .2) crime(.05); } }
+    else if (h.kind === 'veh') { vehDamage(h.obj, dmg * .55 * (h.obj.armored ? .1 : 1), shooter); /* las balas dan al coche, no atraviesan al conductor */ if (h.obj.driver === player && shooter !== player && h.obj.d.cls !== 'car' && Math.random() < .25) hurtPlayer(dmg * .4, shooter); FX.sparks(h.x, h.y, h.z, h.nx, .2, h.nz, 5); AU.hit(); anyHit = 'v'; if (shooter === player) { if (h.obj.police) crime(.4); else if (Math.random() < .2) crime(.05); } }
     else if (h.kind === 'register') { robRegister(h.obj, dmg); FX.sparks(h.x, h.y, h.z, -ddx, .3, -ddz, 8); }
     else if (h.kind === 'target') { hitTarget(h.obj, dmg, shooter); FX.sparks(h.x, h.y, h.z, -ddx, .3, -ddz, 8); }
     else { FX.sparks(h.x, h.y, h.z, h.nx, h.ny, h.nz, 4); if (h.kind !== 'ground' || Math.random() < .5) FX.decal(h.x, h.y, h.z, h.nx, h.ny, h.nz); FX.dust(h.x, h.y, h.z, 2); if (Math.random() < .25) AU.ric(); }
@@ -4334,7 +4359,7 @@ function hitTarget(T, dmg, shooter) {
   if (T.kind === 'atm') {
     const a = T.atm; if (a.broken) return;
     a.hp -= dmg;
-    if (a.hp <= 0) { a.broken = 1; a.resetT = G.T + 300; AU.glass(); const n = 4 + ri(5); for (let i = 0; i < n; i++) spawnPickup(a.x + rnd(-1, 1), a.z + rnd(-1, 1), 'cash', 60 + ri(180)); notify('¡Cajero reventado! Recoge el dinero.'); if (shooter === player) crime(2.2); FX.smoke(a.ax, 1.2 + GY(a.ax, a.az), a.az, .4); a.ms.scr.material.emissive.setHex(0x330000); }
+    if (a.hp <= 0) { a.broken = 1; if (shooter === player) player.stats.robberies++; a.resetT = G.T + 300; AU.glass(); const n = 4 + ri(5); for (let i = 0; i < n; i++) spawnPickup(a.x + rnd(-1, 1), a.z + rnd(-1, 1), 'cash', 60 + ri(180)); notify('¡Cajero reventado! Recoge el dinero.'); if (shooter === player) crime(2.2); FX.smoke(a.ax, 1.2 + GY(a.ax, a.az), a.az, .4); a.ms.scr.material.emissive.setHex(0x330000); }
   }
 }
 // ---------------------------------------------------------------------
@@ -4342,9 +4367,9 @@ function hitTarget(T, dmg, shooter) {
 // ---------------------------------------------------------------------
 const PROJ = [];
 const GREN_MESH_G = () => weaponGeo('grenade');
-function throwGrenade(from, x, y, z, dx, dy, dz, pw = 16, molo) {
+function throwGrenade(from, x, y, z, dx, dy, dz, pw = 16, molo, impact) {
   const m = new THREE.Mesh(weaponGeo(molo ? 'molotov' : 'grenade'), VCMAT_M); m.position.set(x, y, z); scene.add(m); y -= G.inside ? 0 : hAt(x, z);
-  PROJ.push({ m, x, y, z, vx: dx * pw, vy: dy * pw + 4, vz: dz * pw, t: molo ? 8 : 2.6, from, molo: !!molo });
+  PROJ.push({ m, x, y, z, vx: dx * pw, vy: dy * pw + 4, vz: dz * pw, t: molo ? 8 : 2.6, from, molo: !!molo, impact: !!impact });
 }
 // cohete: vuela recto, raycast por tramos, explota al impactar
 function fireRocket(shooter, mz, ox, oy, oz, dx, dy, dz) {
@@ -4392,6 +4417,7 @@ function updateProjectiles(dt) {
     }
     p.vy -= 9.8 * dt;
     const nx = p.x + p.vx * dt, ny = p.y + p.vy * dt, nz = p.z + p.vz * dt;
+    if (p.impact && (ny < .08 || bAt(nx, nz, .05, p.y) >= 0 || VEHS.some(v => Math.abs(v.x - nx) < v.d.W && Math.abs(v.z - nz) < v.d.L / 2 && p.y < v.d.H + (v.y || 0)) || PEDS.some(n => !n.dead && hyp(n.x - nx, n.z - nz) < .6 && p.y < 2))) { scene.remove(p.m); PROJ.splice(i, 1); explode(nx, Math.max(0, p.y), nz, .9, p.from); continue; }
     if (ny < .08) { if (p.molo) { scene.remove(p.m); PROJ.splice(i, 1); fireZone(p.x, p.z, 0, p.from); continue; } p.y = .08; p.vy *= -.35; p.vx *= .6; p.vz *= .6; } else p.y = ny;
     if (bAt(nx, nz, .05, p.y) >= 0) { if (p.molo) { scene.remove(p.m); PROJ.splice(i, 1); fireZone(p.x, p.z, 0, p.from); continue; } p.vx *= -.4; p.vz *= -.4; } else { p.x = nx; p.z = nz; }
     p.m.position.set(p.x, p.y + (G.inside ? 0 : hAt(p.x, p.z)), p.z); p.m.rotation.x += dt * 8;
@@ -4550,6 +4576,14 @@ function gunParts(id) {
       box('metal', -.05, .13, .12, .012, .05, .05); cyl('glass', -.05, .13, .1, .012, .05);
       cone('olive', 0, .07, .79, .045, .02, .22); cone('metal', 0, .07, .68, .03, .045, .1); cyl('steel', 0, .07, .91, .008, .04);
       ud.muzzle.set(0, .07, .92); ud.fore = new THREE.Vector3(0, -.03, .24); break;
+    case 'glock18': box('metal', 0, .05, .055, .028, .03, .19); box('poly', 0, .026, .06, .026, .02, .17); box('poly', 0, -.035, -.012, .028, .105, .046, -.28); box('poly', 0, -.13, -.04, .024, .12, .04, -.28); guard('poly', .045, .008); trig(.042, .01); cyl('steel', 0, .052, .15, .006, .012); box('steel', 0, .068, -.02, .01, .006, .02); ud.muzzle.set(0, .052, .156); break;
+    case 'aa12': box('poly', 0, .045, .1, .05, .075, .36); cyl('steel', 0, .06, .4, .012, .3); box('poly', 0, .035, .33, .05, .05, .16); cyl('poly', 0, -.06, .14, .085, .07, 0, 0, PI / 2); box('poly', 0, -.035, -.02, .032, .09, .042, -.3); guard('poly', .05, .005, .05); trig(.05, .007); box('poly', 0, .03, -.22, .045, .1, .24); box('metal', 0, .1, .1, .012, .012, .3); ud.muzzle.set(0, .06, .56); ud.fore = new THREE.Vector3(0, .0, .33); break;
+    case 'bullpup': box('poly', 0, .04, .02, .05, .09, .42); box('tan', 0, .03, .02, .052, .06, .3); cyl('steel', 0, .05, .26, .009, .08); box('poly', 0, .1, .0, .04, .015, .34); box('poly', 0, -.03, .12, .032, .09, .04, -.25); guard('poly', .12, -.005, .05); trig(.12, -.003); ud.muzzle.set(0, .05, .31); ud.fore = new THREE.Vector3(0, -.02, .2); break;
+    case 'g36': box('poly', 0, .05, .1, .046, .07, .34); box('poly', 0, .045, .36, .05, .06, .2); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) box('poly', s * .026, .045, .29 + i * .03, .003, .03, .012); cyl('steel', 0, .05, .55, .009, .2); cyl('poly', 0, .05, .66, .012, .05);
+      box('poly', 0, .115, .1, .02, .05, .26); box('poly', 0, .14, .1, .03, .02, .3); cyl('glass', 0, .14, .24, .014, .01); box('poly', 0, -.05, .16, .03, .12, .06, .18); box('poly', 0, -.035, -.01, .032, .09, .04, -.3); guard('poly', .055, .005, .06); trig(.055, .007); box('poly', 0, .04, -.2, .036, .09, .26); box('poly', 0, .0, -.32, .04, .12, .03); ud.muzzle.set(0, .05, .69); ud.fore = new THREE.Vector3(0, .01, .36); break;
+    case 'gl': box('olive', 0, .04, .05, .05, .07, .26); cyl('olive', 0, .06, .1, .055, .14, 0, 0, PI / 2); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; cyl('metal', Math.cos(a) * .035, .06 + Math.sin(a) * .035, .1, .014, .145); } cyl('metal', 0, .06, .36, .024, .3); box('poly', 0, -.035, -.02, .034, .1, .044, -.3); guard('metal', .03, .005, .05); trig(.03, .007); box('poly', 0, .03, -.22, .03, .06, .26); box('poly', 0, -.03, .24, .03, .09, .04); ud.muzzle.set(0, .06, .52); ud.fore = new THREE.Vector3(0, -.03, .24); break;
+    case 'minigun': for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; cyl('steel', Math.cos(a) * .035, .02 + Math.sin(a) * .035, .4, .009, .7); } cyl('metal', 0, .02, .1, .07, .14); cyl('metal', 0, .02, .72, .06, .02); cyl('metal', 0, .02, .5, .055, .02); box('metal', 0, .02, -.1, .12, .14, .2); box('olive', -.11, -.04, -.08, .1, .16, .18); box('poly', 0, .12, -.05, .03, .06, .2); box('poly', 0, -.08, -.05, .03, .09, .04, -.3); ud.muzzle.set(0, .02, .78); ud.fore = new THREE.Vector3(0, .12, -.05); break;
+    case 'axe': cyl('wood', 0, .3, 0, .016, .7, 0); box('steel', .0, .62, .05, .012, .12, .14); box('steel', 0, .62, -.03, .012, .05, .04); break;
     default: return null;
   }
   return { K, ud };
@@ -4582,6 +4616,9 @@ const VDEF = {
   pickup: { n: 'Pick-up', cls: 'car', L: 5.3, W: 1.95, H: 1.85, wb: 3.2, wr: .39, mass: 2100, pow: 14, vmax: 52, brk: 22, grip: .95, seat: [.42, .66, .15], prof: 'pickup' },
   luxury: { n: 'Berlina de lujo', cls: 'car', L: 5.1, W: 1.92, H: 1.48, wb: 3.1, wr: .35, mass: 1900, pow: 18, vmax: 70, brk: 28, grip: 1.1, seat: [.4, .46, -.35], prof: 'luxury' },
   city: { n: 'Utilitario', cls: 'car', L: 3.65, W: 1.66, H: 1.5, wb: 2.4, wr: .29, mass: 950, pow: 8.5, vmax: 44, brk: 20, grip: .95, seat: [.34, .46, -.1], prof: 'city' },
+  cabrio: { n: 'Descapotable', cls: 'car', L: 4.5, W: 1.85, H: 1.15, wb: 2.6, wr: .33, mass: 1400, pow: 17, vmax: 70, brk: 26, grip: 1.1, seat: [.38, .38, -.4], prof: 'cabrio' },
+  smallvan: { n: 'Furgoneta pequeña', cls: 'car', L: 4.4, W: 1.85, H: 1.85, wb: 2.75, wr: .32, mass: 1500, pow: 9, vmax: 44, brk: 20, grip: .92, seat: [.38, .62, .25], prof: 'mpv' },
+  hothatch: { n: 'Compacto deportivo', cls: 'car', L: 4.3, W: 1.8, H: 1.42, wb: 2.63, wr: .33, mass: 1300, pow: 19, vmax: 72, brk: 28, grip: 1.15, seat: [.36, .44, -.15], prof: 'hatch' },
   sedan: { n: 'Berlina', cls: 'car', L: 4.75, W: 1.84, H: 1.45, wb: 2.85, wr: .33, mass: 1450, pow: 12, vmax: 58, brk: 24, grip: 1, seat: [.38, .46, -.3], prof: 'sedan' },
   taxi: { n: 'Taxi', cls: 'car', L: 4.75, W: 1.84, H: 1.45, wb: 2.85, wr: .33, mass: 1450, pow: 12, vmax: 56, brk: 24, grip: 1, seat: [.38, .46, -.3], prof: 'sedan', liv: 'taxi' },
   suv: { n: 'Todoterreno', cls: 'car', L: 4.65, W: 1.92, H: 1.75, wb: 2.8, wr: .37, mass: 1900, pow: 13, vmax: 54, brk: 22, grip: .95, seat: [.4, .62, -.2], prof: 'suv' },
@@ -4666,6 +4703,7 @@ const SHELL = {
   pickup: L => ({ sil: [[L / 2, .66], [L / 2 - .05, .95], [L / 2 - .4, 1.06], [1.05, 1.12], [.45, 1.82], [-.6, 1.84], [-.85, 1.12], [-L / 2, 1.1]], cowl: 1.05, rf: .45, rr: -.6, tr: -.85, bot: .45 }),
   luxury: L => ({ sil: [[L / 2, .52], [L / 2 - .05, .7], [L / 2 - .35, .8], [.95, .9], [.1, 1.42], [-1.05, 1.45], [-1.75, 1.0], [-L / 2 + .25, .96], [-L / 2 + .03, .84], [-L / 2, .62]], cowl: .95, rf: .1, rr: -1.05, tr: -1.75, bot: .3 }),
   city: L => ({ sil: [[L / 2, .5], [L / 2 - .04, .64], [L / 2 - .2, .74], [.55, .84], [-.15, 1.42], [-1.05, 1.44], [-L / 2 + .06, 1.06], [-L / 2, .64]], cowl: .55, rf: -.15, rr: -1.05, tr: -L / 2 + .06, bot: .3 }),
+  cabrio: L => ({ sil: [[L / 2, .48], [L / 2 - .04, .62], [L / 2 - .3, .74], [.5, .83], [-.12, 1.13], [-.3, .89], [-1.85, .9], [-L / 2 + .2, .88], [-L / 2, .62]], cowl: .5, rf: -.12, rr: -.3, tr: -1.85, bot: .28 }),
   sport: L => ({ sil: [[L / 2, .4], [L / 2 - .05, .54], [L / 2 - .4, .66], [.35, .75], [-.4, 1.15], [-.95, 1.17], [-1.7, .85], [-L / 2 + .15, .83], [-L / 2, .58]], cowl: .35, rf: -.4, rr: -.95, tr: -1.7, bot: .25 }),
 };
 function carShell(d, mb) {
@@ -4962,7 +5000,7 @@ function buildHeli(type, opt) {
 }
 function buildPlane(type, opt) {
   const d = VDEF[type], g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-  const s = type === 'airliner' ? 4.4 : type === 'jet' ? 1.9 : 1;
+  const s = type === 'airliner' ? 4.4 : type === 'cargoplane' ? 3.4 : type === 'jet' ? 1.9 : 1;
   const paint = new THREE.MeshPhysicalMaterial({ color: 0xf4f4f2, metalness: .45, roughness: .3, clearcoat: 1 });
   const stripe = new THREE.MeshStandardMaterial({ color: opt.col || pick([0xc8102e, 0x0b4ea2, 0xf2a900, 0x1d8a3c]), roughness: .4 });
   const M = { paint, stripe, glass: VM.glass, dark: VM.dark, rubber: VM.rubber, chrome: VM.chrome, inter: VM.inter,
@@ -4991,7 +5029,7 @@ function buildPlane(type, opt) {
     const tail = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(-2.6 * s, 0), new THREE.Vector2(-3.4 * s, 3.4 * s), new THREE.Vector2(-2.4 * s, 3.4 * s)]);
     mb.k('stripe').add(new THREE.ExtrudeGeometry(tail, { depth: .2 * s, bevelEnabled: false }).translate(0, 0, -.1 * s).rotateY(-PI / 2), null, 0, fy + r * .6, -L / 2 + 3.4 * s);
     for (const sx of [-1, 1]) mb.k('paint').add(GEO.box, null, sx * 2.4 * s, fy + .2, -L / 2 + 1.6 * s, 0, sx * .3, 0, 4 * s, .12 * s, 1.4 * s);
-    if (type === 'airliner') for (const sx of [-1, 1]) { mb.k('dark').add(GEO.cyl, null, sx * 5.8, fy - r * .9, L * .1, PI / 2, 0, 0, .9, 3.2, .9); mb.k('chrome').add(GEO.cyl, null, sx * 5.8, fy - r * .9, L * .1 + 1.6, PI / 2, 0, 0, .75, .1, .75); }
+    if (type === 'airliner' || type === 'cargoplane') for (const sx of [-1, 1]) { mb.k('dark').add(GEO.cyl, null, sx * 5.8, fy - r * .9, L * .1, PI / 2, 0, 0, .9, 3.2, .9); mb.k('chrome').add(GEO.cyl, null, sx * 5.8, fy - r * .9, L * .1 + 1.6, PI / 2, 0, 0, .75, .1, .75); }
     else for (const sx of [-1, 1]) mb.k('dark').add(GEO.cyl, null, sx * 1.6, fy + .3, -L / 2 + 4, PI / 2, 0, 0, .5, 2.6, .5);
     if (type === 'airliner') { const wt = canvasTex(512, 16, (g, w, h) => { g.fillStyle = '#f4f4f2'; g.fillRect(0, 0, w, h); g.fillStyle = '#1a2430'; for (let x = 6; x < w; x += 9) g.fillRect(x, 4, 5, 8); }); for (const sx of [-1, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(L - 14, .7), new THREE.MeshStandardMaterial({ map: wt })); m.position.set(sx * (r + .02), fy + .4, -1); m.rotation.y = sx * PI / 2; body.add(m); } const lg = new THREE.Mesh(new THREE.PlaneGeometry(14, 2.4), new THREE.MeshStandardMaterial({ map: textTex('AIR MADRID', { col: '#0b4ea2', size: 90, w: 512, h: 96 }), transparent: true })); for (const sx of [-1, 1]) { const c = lg.clone(); c.position.set(sx * (r + .03), fy + 1.2, 4); c.rotation.y = sx * PI / 2; body.add(c); } }
     for (const [x, z] of [[-r * 1.6, L * .05], [r * 1.6, L * .05], [0, L / 2 - 3 * s]]) { const w = new THREE.Mesh(GEO.cylX, VM.rubber); w.scale.set(.3 * s * .6, .5 * s * .6, .5 * s * .6); w.position.set(x, .3 * s * .6 + .02, z); body.add(w); mb.k('dark').add(GEO.box, null, x, (fy - r) / 2 + .2, z, 0, 0, 0, .12 * s, fy - r, .12 * s); }
@@ -5436,6 +5474,8 @@ Object.assign(VDEF, {
   tank: { n: 'Carro de combate', cls: 'car', L: 7.6, W: 3.6, H: 2.5, wb: 4.6, wr: .42, mass: 55000, pow: 7.5, vmax: 19, brk: 18, grip: 1.4, seat: [0, 1.75, -.6], prof: 'tank', hp: 6000, arm: 'cannon', heavyV: 1 },
   jeep: { n: 'VAMTAC militar', cls: 'car', L: 4.9, W: 2.2, H: 1.95, wb: 3.3, wr: .44, mass: 3500, pow: 14, vmax: 44, brk: 20, grip: 1.05, seat: [.45, .7, -.1], prof: 'suv', liv: 'army' },
   armytruck: { n: 'Camión militar', cls: 'car', L: 8.2, W: 2.5, H: 3.4, wb: 4.6, wr: .55, mass: 9000, pow: 6.5, vmax: 30, brk: 14, grip: .85, seat: [.55, 1.3, 2.75], prof: 'truck', liv: 'army' },
+  apc: { n: 'Blindado 8x8 Dragón', cls: 'car', L: 8, W: 2.9, H: 2.9, wb: 5, wr: .58, mass: 26000, pow: 9, vmax: 28, brk: 18, grip: 1.1, seat: [0, 2.1, .4], prof: 'apc', hp: 3500, arm: 'gun' },
+  cargoplane: { n: 'Avión de transporte militar', cls: 'plane', air: 1, L: 34, W: 40, H: 11, vtake: 52, vmax: 120, turn: .45, hp: 2500, seat: [-.5, 3.2, 13.5] },
   fighter: { n: 'Caza de combate', cls: 'plane', air: 1, L: 15.9, W: 11, H: 5.3, vtake: 72, vmax: 260, turn: 1.5, hp: 1600, seat: [0, 1.75, 4.6], arm: 'missile' },
   armyheli: { n: 'Helicóptero de ataque', cls: 'heli', air: 1, L: 14, W: 3, H: 3.6, hp: 1800, seat: [0, .8, 1.6], arm: 'gun' },
 });
@@ -5452,12 +5492,15 @@ function buildTank(type, opt) {
   const M = { paint: MILMAT.camo, olive: MILMAT.olive, dark: VM.dark, rubber: VM.rubber, glass: VM.glass, chrome: VM.chrome,
     head: new THREE.MeshStandardMaterial({ color: 0xdddddd, emissive: 0xfff6dc, emissiveIntensity: 0 }), tail: new THREE.MeshStandardMaterial({ color: 0x6a0808, emissive: 0xff1a10, emissiveIntensity: .05 }),
     indL: new THREE.MeshStandardMaterial({ color: 0x8a4a00, emissive: 0xff9a00, emissiveIntensity: 0 }), indR: new THREE.MeshStandardMaterial({ color: 0x8a4a00, emissive: 0xff9a00, emissiveIntensity: 0 }) };
-  const mb = new MB(), P = { wheels: [], mats: M, body, doors: [] }, L = d.L, W = d.W;
+  const mb = new MB(), P = { wheels: [], mats: M, body, doors: [] }, L = d.L, W = d.W, apc = d.prof === 'apc', yo = apc ? .55 : 0;
   // casco con frontal inclinado
-  const hull = new THREE.Shape([[-L / 2, .55], [L / 2 - .9, .55], [L / 2, 1.0], [L / 2 - .2, 1.55], [-L / 2 + .2, 1.6], [-L / 2, 1.3]].map(p => new THREE.Vector2(p[0], p[1])));
+  const hull = new THREE.Shape((apc ? [[-L / 2, .75], [L / 2 - .8, .75], [L / 2, 1.3], [L / 2 - .6, 2.2], [-L / 2 + .2, 2.25], [-L / 2, 1.9]] : [[-L / 2, .55], [L / 2 - .9, .55], [L / 2, 1.0], [L / 2 - .2, 1.55], [-L / 2 + .2, 1.6], [-L / 2, 1.3]]).map(p => new THREE.Vector2(p[0], p[1])));
   mb.k('paint').add(new THREE.ExtrudeGeometry(hull, { depth: W - 1.3, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 1 }).translate(0, 0, -(W - 1.3) / 2).rotateY(-PI / 2), null, 0, 0, 0);
-  mb.k('olive').add(GEO.box, null, 0, 1.6, 0, 0, 0, 0, W, .08, L - .6);                                       // guardabarros sobre cadenas
-  for (const s of [-1, 1]) {
+  if (apc) { for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const z = L / 2 - 1.3 - i * 1.65, wg = new THREE.Group(), spin = new THREE.Group(); wg.add(spin); wg.position.set(s * (W / 2 - .3), d.wr, z); g.add(wg);
+      const w = new THREE.Mesh(hg('apcw', () => new THREE.CylinderGeometry(d.wr, d.wr, .5, 18).rotateZ(PI / 2)), VM.rubber); spin.add(w); const hb = new THREE.Mesh(hg('apch', () => new THREE.CylinderGeometry(.3, .3, .52, 10).rotateZ(PI / 2)), MILMAT.olive); spin.add(hb); P.wheels.push({ g: wg, spin, front: i < 2, s }); }
+    mb.k('glass').add(GEO.box, null, 0, 1.95, L / 2 - .5, -.6, 0, 0, 1.6, .25, .05); }
+  else mb.k('olive').add(GEO.box, null, 0, 1.6, 0, 0, 0, 0, W, .08, L - .6);                                       // guardabarros sobre cadenas
+  if (!apc) for (const s of [-1, 1]) {
     mb.k('olive').add(GEO.box, null, s * (W / 2 - .05), 1.2, 0, 0, 0, 0, .08, .7, L - .8);                    // faldones laterales
     mb.k('dark').add(GEO.box, null, s * (W / 2 - .33), .45, 0, 0, 0, 0, .58, .9, L - .5);                   // cadena
     for (let i = 0; i < 7; i++) { const z = -L / 2 + .9 + i * (L - 1.8) / 6, wg = new THREE.Group(), spin = new THREE.Group(); wg.add(spin); wg.position.set(s * (W / 2 - .33), .42, z); g.add(wg);
@@ -5468,7 +5511,7 @@ function buildTank(type, opt) {
   for (const s of [-1, 1]) { mb.k('head').add(GEO.box, null, s * 1.1, 1.45, L / 2 - .25, 0, 0, 0, .22, .14, .1); mb.k('tail').add(GEO.box, null, s * 1.2, 1.4, -L / 2 + .05, 0, 0, 0, .2, .1, .06); mb.k(s > 0 ? 'indL' : 'indR').add(GEO.box, null, s * 1.4, 1.45, L / 2 - .3, 0, 0, 0, .1, .1, .06); }
   mb.meshes(M, body, true);
   // torreta
-  const tur = new THREE.Group(); tur.position.set(0, 1.62, -.4); body.add(tur);
+  const tur = new THREE.Group(); tur.position.set(0, 1.62 + yo + (apc ? .1 : 0), apc ? .6 : -.4); if (apc) tur.scale.setScalar(.5); body.add(tur);
   const tb = new MB(), ts = new THREE.Shape([[-1.6, -1.5], [1.6, -1.5], [1.75, .9], [1.0, 2.0], [-1.0, 2.0], [-1.75, .9]].map(p => new THREE.Vector2(p[0], p[1])));
   tb.k('paint').add(new THREE.ExtrudeGeometry(ts, { depth: .85, bevelEnabled: true, bevelSize: .06, bevelThickness: .06, bevelSegments: 1 }).rotateX(-PI / 2), null, 0, 0, 0);
   tb.k('olive').add(GEO.cyl, null, .7, 1.0, -.4, 0, 0, 0, .38, .18, .38); tb.k('dark').add(GEO.cyl, null, -.7, 1.0, -.2, 0, 0, 0, .32, .12, .32); tb.k('olive').add(GEO.box, null, 0, .55, -1.75, 0, 0, 0, 2.6, .6, .5);
@@ -5476,6 +5519,7 @@ function buildTank(type, opt) {
   tb.meshes(M, tur, true);
   const gun = new THREE.Group(); gun.position.set(0, .45, 1.9); tur.add(gun);
   const gb = new MB(); gb.k('olive').add(GEO.cyl, null, 0, 0, 2.6, PI / 2, 0, 0, .1, 5.2, .1); gb.k('olive').add(GEO.cyl, null, 0, 0, 1.6, PI / 2, 0, 0, .17, .9, .17); gb.k('dark').add(GEO.cyl, null, 0, 0, 5.15, PI / 2, 0, 0, .13, .12, .13); gb.k('olive').add(GEO.box, null, 0, 0, .1, 0, 0, 0, .7, .55, .5); gb.meshes(M, gun, true);
+  if (apc) gun.scale.set(.4, .4, .7);
   P.turret = tur; P.gun = gun; P.muzzle = new THREE.Vector3(0, 0, 5.3);
   P.seat = new THREE.Vector3(...d.seat); P.seatY = d.seat[1];
   return { g, P };
@@ -5507,8 +5551,8 @@ function buildFighter(type, opt) {
   return { g, P };
 }
 const _buildCarMil = buildCar, _buildPlaneMil = buildPlane, _buildHeliMil = buildHeli;
-buildCar = function (type, opt) { if (VDEF[type].prof === 'tank') return buildTank(type, opt); if (VDEF[type].liv === 'army') opt = Object.assign({}, opt, { col: MIL.olive }); return _buildCarMil(type, opt); };
-buildPlane = function (type, opt) { return type === 'fighter' ? buildFighter(type, opt) : _buildPlaneMil(type, opt); };
+buildCar = function (type, opt) { if (VDEF[type].prof === 'tank' || VDEF[type].prof === 'apc') return buildTank(type, opt); if (VDEF[type].liv === 'army') opt = Object.assign({}, opt, { col: MIL.olive }); return _buildCarMil(type, opt); };
+buildPlane = function (type, opt) { if (type === 'fighter') return buildFighter(type, opt); const r = _buildPlaneMil(type, opt); if (type === 'cargoplane') { r.P.mats.paint.color.setHex(0x7a8288); r.P.mats.paint.clearcoat = 0; r.P.mats.paint.roughness = .6; r.P.mats.stripe.color.setHex(0x4b5320); } return r; };
 buildHeli = function (type, opt) { const r = _buildHeliMil(type, opt); if (type === 'armyheli') { r.P.mats.paint.color.setHex(MIL.olive); r.P.mats.paint.clearcoat = 0; r.P.mats.paint.roughness = .75; r.P.mats.paint.metalness = .15;
   const s = new MB(); for (const sx of [-1, 1]) { s.k('dark').add(GEO.box, null, sx * .9, .9, .4, 0, 0, 0, 1.4, .08, .5); s.k('dark').add(GEO.cyl, null, sx * 1.5, .75, .5, PI / 2, 0, 0, .18, 1.6, .18); } s.k('dark').add(GEO.cyl, null, 0, .5, 3.4, PI / 2, 0, 0, .05, 1.2, .05); s.meshes({ dark: VM.dark }, r.P.body, true); } return r; };
 // ---------------------------------------------------------------------
@@ -5552,6 +5596,8 @@ function spawnMilitaryFleet() {
   const keep = v => { v.keep = 1; return v; };
   for (let k = 0; k < 3; k++) { const t = keep(spawnVehicle('tank', 7300 + k * 14, -4240, PI, { parked: 1 })); t.heavy = 1; t.armored = 1; }
   for (let k = 0; k < 3; k++) keep(spawnVehicle('jeep', 7400 + k * 7, -4160, PI / 2, { parked: 1 }));
+  for (let k = 0; k < 2; k++) keep(spawnVehicle('apc', 7560 + k * 12, -4240, PI, { parked: 1 }));
+  keep(spawnVehicle('cargoplane', 8250, -3830, PI / 2, { parked: 1 }));
   for (let k = 0; k < 2; k++) keep(spawnVehicle('armytruck', 7460 + k * 10, -4240, PI, { parked: 1 }));
   for (let k = 0; k < 3; k++) keep(spawnVehicle('fighter', 7650 + k * 40, -3760, PI / 2, { parked: 1 }));
   keep(spawnVehicle('armyheli', 8350, -4100, PI, { parked: 1 })); keep(spawnVehicle('armyheli', 8450, -4100, PI, { parked: 1 }));
@@ -5575,6 +5621,12 @@ function militaryUpdate(dt) {
   // torreta del carro siguiendo la cámara
   for (const v of VEHS) if (v.P.turret && !v.dead) { const tgt = v.driver === player ? ad(v.h, player.yaw) : 0; v.P.turret.rotation.y += ad(v.P.turret.rotation.y, tgt) * Math.min(1, dt * 1.6); if (v.driver === player) v.P.gun.rotation.x = cl(-player.pitch, -.15, .35); }
   for (const v of VEHS) if (v.P.flame) v.P.flame.material.opacity = v.driver ? cl(v.th || 0, 0, 1) * .8 : 0;
+  // carros del Ejército (6★) disparan su cañón
+  for (const t of VEHS) if (t.army && t.P.gun && !t.dead && t.copUnit) { t.armCd = (t.armCd || rnd(2, 4)) - dt; const tg = player.veh || player, d = hyp(tg.x - t.x, tg.z - t.z);
+    t.P.turret.rotation.y += ad(t.P.turret.rotation.y, ad(t.h, Math.atan2(tg.x - t.x, tg.z - t.z))) * Math.min(1, dt * 1.2);
+    if (t.armCd <= 0 && d < 160 && los(t.x, 2.5, t.z, tg.x, 1.2, tg.z)) { t.armCd = t.d.arm === 'cannon' ? rnd(4, 6) : .12; t.P.gun.updateWorldMatrix(true, false); const mz = t.P.gun.localToWorld(_mq.copy(t.P.muzzle)).clone(), ty = GY(tg.x, tg.z) + 1, e = d * .012;
+      let dx = tg.x + rnd(-e, e) * 6 - mz.x, dy = ty - mz.y, dz = tg.z + rnd(-e, e) * 6 - mz.z; const L2 = Math.hypot(dx, dy, dz); dx /= L2; dy /= L2; dz /= L2;
+      if (t.d.arm === 'cannon') { fireRocket(t, mz, mz.x, mz.y, mz.z, dx, dy, dz); AU.boom(t.x, t.z); } else fireBullets({ x: t.x, z: t.z, veh: t }, Object.assign({}, WBYID.lmg, { dmg: 18 }), mz.x, mz.y, mz.z, dx, dy, dz, .03 + e * .01, mz); } }
   // disparo desde el vehículo
   const v = player.veh; if (!v || !v.d.arm || !player.firing || UI.blocking()) return;
   v.armCd = (v.armCd || 0) - dt; if (v.armCd > 0) return;
@@ -5582,7 +5634,7 @@ function militaryUpdate(dt) {
   if (v.d.arm === 'cannon') { v.armCd = 2.2; v.P.gun.updateWorldMatrix(true, false); const mz = v.P.gun.localToWorld(_mq.copy(v.P.muzzle)); fireRocket(player, mz.clone(), _mo.x, _mo.y, _mo.z, _md.x, _md.y, _md.z); AU.boom(); FX.shake = Math.max(FX.shake, .6); for (let i = 0; i < 20; i++) PFX.emit(mz.x, mz.y, mz.z, rnd(-3, 3), rnd(0, 3), rnd(-3, 3), rnd(1, 2), .6, 3, .7, .68, .62, .55, -.2, 1.2); }
   else if (v.d.arm === 'missile') { v.armCd = .7; v.hp_i = ((v.hp_i || 0) + 1) % v.P.hardpoints.length; v.mesh.updateWorldMatrix(true, true); const hp = v.P.body.localToWorld(_mq.copy(v.P.hardpoints[v.hp_i])), f = fw(v.h), cp = Math.cos(v.pitchA || 0);
     fireRocket(player, hp.clone(), hp.x + f[0] * 12, hp.y + Math.sin(v.pitchA || 0) * 12, hp.z + f[1] * 12, f[0] * cp, Math.sin(v.pitchA || 0), f[1] * cp); }
-  else if (v.d.arm === 'gun') { v.armCd = .08; const w = WBYID.lmg; v.mesh.updateWorldMatrix(true, true); const mz = v.P.body.localToWorld(_mq.set(0, .5, 4)); fireBullets(player, Object.assign({}, w, { dmg: 45, rng: 400 }), _mo.x + _md.x * 8, _mo.y + _md.y * 8, _mo.z + _md.z * 8, _md.x, _md.y, _md.z, .012, mz.clone()); }
+  else if (v.d.arm === 'gun') { v.armCd = .08; const w = WBYID.lmg; v.mesh.updateWorldMatrix(true, true); const mz = v.P.gun ? v.P.gun.localToWorld(_mq.copy(v.P.muzzle)) : v.P.body.localToWorld(_mq.set(0, .5, 4)); fireBullets(player, Object.assign({}, w, { dmg: 45, rng: 400 }), _mo.x + _md.x * 8, _mo.y + _md.y * 8, _mo.z + _md.z * 8, _md.x, _md.y, _md.z, .012, mz.clone()); }
 }
 
 </script>
@@ -5874,7 +5926,7 @@ function aiResnap(v) {
 // ---------------------------------------------------------------------
 //  APARICIÓN / DESAPARICIÓN
 // ---------------------------------------------------------------------
-const TRAFFIC_TYPES = [['compact', 18], ['city', 14], ['sedan', 18], ['wagon', 7], ['mpv', 6], ['luxury', 4], ['pickup', 3], ['taxi', 12], ['suv', 10], ['sport', 5], ['muscle', 4], ['van', 8], ['scooter', 6], ['moto', 4], ['bike', 3], ['police', 3], ['bus', 2], ['truck', 2]];
+const TRAFFIC_TYPES = [['compact', 18], ['city', 14], ['sedan', 18], ['wagon', 7], ['mpv', 6], ['smallvan', 5], ['cabrio', 2], ['hothatch', 3], ['luxury', 4], ['pickup', 3], ['taxi', 12], ['suv', 10], ['sport', 5], ['muscle', 4], ['van', 8], ['scooter', 6], ['moto', 4], ['bike', 3], ['police', 3], ['bus', 2], ['truck', 2]];
 const TT_SUM = TRAFFIC_TYPES.reduce((a, b) => a + b[1], 0);
 function pickTrafficType(e) { let r = Math.random() * TT_SUM; for (const [t, w] of TRAFFIC_TYPES) { r -= w; if (r <= 0) { if ((t === 'bus' || t === 'truck') && e.type === 'mn') return 'sedan'; if (t === 'bike' && e.type === 'hw') return 'compact'; return t; } } return 'sedan'; }
 function camDot(x, z) { const dx = x - cam.position.x, dz = z - cam.position.z, L = hyp(dx, dz) || 1; const cf = _iv[7]; cam.getWorldDirection(cf); return (dx * cf.x + dz * cf.z) / L; }
@@ -6011,7 +6063,9 @@ function crime(n, quiet) {
     if (!wit) return;
   }
   const before = G.wanted;
-  G.wl = Math.min(G.forceWanted ? G.forceWanted + .5 : 5.99, G.wl + n); G.wanted = Math.min(5, Math.floor(G.wl)); G.lastCrime = G.T; G.lastSeen = G.T;
+  const top = player.stats && player.stats.robberies >= 5 ? 6 : 5;
+  G.wl = Math.min(G.forceWanted ? G.forceWanted + .5 : top + .99, G.wl + n); G.wanted = Math.min(top, Math.floor(G.wl));
+  if (G.wanted >= 6 && before < 6) { notify('🪖 <b>¡6 ESTRELLAS!</b> Has robado demasiado: el Ejército sale a por ti.', 7); UI.banner && UI.banner('EJÉRCITO', 'Tanques, blindados y helicópteros de ataque', '#c8b060', 4); } G.lastCrime = G.T; G.lastSeen = G.T;
   if (G.wanted > before) { AU.star(); POL.flash = 2; }
 }
 function setWanted(n) { G.wl = n + .5; G.wanted = n; G.lastSeen = G.T; G.lastCrime = G.T; if (n) POL.flash = 2; }
@@ -6025,10 +6079,11 @@ function spawnPoliceUnit(van, behind) {
     if (d < 140 || d > 330) continue;
     if (behind || G.chaseOnly) { const ref = player.veh || player, f = fw(ref.h); if ((p[0] - px) * f[0] + (p[1] - pz) * f[1] > -40 && tries < 12) continue; }
     if (VEHS.some(o => Math.abs(o.x - p[0]) < 10 && Math.abs(o.z - p[1]) < 10)) continue;
-    const v = spawnVehicle(van ? 'policevan' : 'police', p[0], p[1], Math.atan2(p[2], p[3]), { eng: 1 });
-    v.siren = 1; v.lights = 1; v.copUnit = { st: 'chase', crew: [], path: null, pathT: 0, stuck: 0, rev: 0, nIdx: 0 };
-    const dr = spawnNPC(randomLook(ri(4) === 0 ? 1 : 0, 'cop'), v.x, v.z, v.h, 'cop'); seatNPC(dr, v); dr.unit = v;
-    v.copUnit.crewN = van ? 4 : 2;
+    const army = G.wanted >= 6, typ = army ? (Math.random() < .2 ? 'tank' : Math.random() < .5 ? 'apc' : 'jeep') : van ? 'policevan' : 'police';
+    const v = spawnVehicle(typ, p[0], p[1], Math.atan2(p[2], p[3]), { eng: 1 }); if (army) { v.army = 1; if (typ === 'tank') { v.heavy = 1; v.armored = 1; } }
+    v.siren = army ? 0 : 1; v.lights = 1; v.copUnit = { st: 'chase', crew: [], path: null, pathT: 0, stuck: 0, rev: 0, nIdx: 0 };
+    const dr = spawnNPC(army ? soldierLook() : randomLook(ri(4) === 0 ? 1 : 0, 'cop'), v.x, v.z, v.h, 'cop'); seatNPC(dr, v); dr.unit = v;
+    v.copUnit.crewN = army ? (typ === 'tank' ? 0 : 4) : van ? 4 : 2;
     POL.units.push(v); return v;
   }
 }
@@ -6085,8 +6140,8 @@ function deployCrew(v) {
   for (let i = 0; i < n; i++) {
     let c;
     if (i === 0 && v.npcDriver && !v.npcDriver.dead) { c = v.npcDriver; unseatNPC(c, v); c.x = v.x + rx * 1.6 + f[0] * .3; c.z = v.z + rz * 1.6 + f[1] * .3; }
-    else { const s = i % 2 ? -1 : 1; c = spawnNPC(randomLook(ri(4) === 0 ? 1 : 0, 'cop'), v.x + rx * 1.6 * s - f[0] * (i > 1 ? 1.4 : .2), v.z + rz * 1.6 * s - f[1] * (i > 1 ? 1.4 : .2), v.h, 'cop'); }
-    c.unit = v; c.backIn = false; c.st = 'engage'; giveNPCWeapon(c, G.wanted >= 4 && i > 1 ? 'smg' : G.wanted >= 3 && i === 1 ? 'shotgun' : 'pistol'); c.hostile = true;
+    else { const s = i % 2 ? -1 : 1; c = spawnNPC(v.army ? soldierLook() : randomLook(ri(4) === 0 ? 1 : 0, 'cop'), v.x + rx * 1.6 * s - f[0] * (i > 1 ? 1.4 : .2), v.z + rz * 1.6 * s - f[1] * (i > 1 ? 1.4 : .2), v.h, 'cop'); }
+    c.unit = v; c.backIn = false; c.st = 'engage'; giveNPCWeapon(c, v.army ? pick(['g36', 'g36', 'lmg']) : G.wanted >= 4 && i > 1 ? 'smg' : G.wanted >= 3 && i === 1 ? 'shotgun' : 'pistol'); c.hostile = true;
     U.crew.push(c);
   }
 }
@@ -6138,6 +6193,18 @@ function combatAI(n, dt, s) {
 // ---------------------------------------------------------------------
 //  helicóptero policial
 // ---------------------------------------------------------------------
+// disparo del helicóptero: bala de verdad (raycast) con error según distancia y
+// velocidad del objetivo; si vas en coche, las balas dan al coche, no a ti
+const _hs = new THREE.Vector3();
+function heliShoot(v, tg, dp) {
+  const army = v.type === 'armyheli'; v.cd = army ? rnd(.12, .2) : rnd(1.1, 1.8); v.burst = (v.burst || 0) + 1; if (army && v.burst % 12 === 0) v.cd = rnd(1.5, 2.5);
+  const oy = v.y + GY(v.x, v.z) - .5, ty = (tg.y || 0) + (player.veh ? .8 : 1.1) + GY(tg.x, tg.z), sp = hyp(tg.vx || 0, tg.vz || 0);
+  const err = .02 + dp * .00035 + sp * .004 + (G.T - G.lastSeen > 2 ? .05 : 0);
+  let dx = tg.x - v.x, dy = ty - oy, dz = tg.z - v.z; const L = Math.hypot(dx, dy, dz); dx /= L; dy /= L; dz /= L;
+  const w = army ? Object.assign({}, WBYID.lmg, { dmg: 22, rng: 260 }) : Object.assign({}, WBYID.sniper, { dmg: 45, rng: 260 });
+  fireBullets({ x: v.x, z: v.z, isHeli: 1, veh: v }, w, v.x + dx * 4, oy + dy * 4, v.z + dz * 4, dx, dy, dz, err, _hs.set(v.x + dx * 3, oy + dy * 3, v.z + dz * 3));
+  if (army && G.wanted >= 6 && Math.random() < .04 && player.veh) fireRocket({ x: v.x, z: v.z }, _hs.set(v.x, oy - 1, v.z), v.x, oy - 1, v.z, dx, dy, dz);
+}
 function updatePoliceHeli(v, dt) {
   if (v.dead) return;
   const tg = player.veh || player, ang = G.T * .25, R = 42;
@@ -6151,7 +6218,7 @@ function updatePoliceHeli(v, dt) {
   v.cd = (v.cd || 0) - dt;
   const dp = hyp(tg.x - v.x, tg.z - v.z);
   if (dp < 130) G.lastSeen = G.T;
-  if (v.cd <= 0 && dp < 110 && !G.inside) { v.cd = rnd(1, 1.6); AU.shot('sniper', v.x, v.z); FX.tracer(new THREE.Vector3(v.x, v.y + GY(v.x, v.z), v.z), new THREE.Vector3(tg.x + rnd(-2, 2), (tg.y || 0) + 1 + GY(tg.x, tg.z), tg.z + rnd(-2, 2))); if (Math.random() < .3) hurtPlayer(8, v); }
+  if (v.cd <= 0 && dp < 120 && !G.inside) { heliShoot(v, tg, dp); }
 }
 // ---------------------------------------------------------------------
 //  controles de carretera (vallas + pinchos)
@@ -6224,6 +6291,7 @@ function updatePolice(dt) {
     POL.spawnT -= dt;
     const want = [0, 2, 3, 4, 6, 8][G.wanted], have = POL.units.filter(v => !v.dead && v.copUnit && v.copUnit.st !== 'leave').length;
     if (POL.spawnT <= 0 && have < want && !G.inside) { POL.spawnT = 2.5; spawnPoliceUnit(G.wanted >= 3 && Math.random() < .4); }
+    if (G.wanted >= 6 && (!POL.heli || POL.heli.type !== 'armyheli') && !G.inside) { if (POL.heli && !POL.heli.dead) { POL.heli.keep = 0; POL.heli.policeAI = 0; } POL.heli = spawnVehicle('armyheli', player.x + 300, player.z - 220, 0, { eng: 1, y: 80 }); POL.heli.policeAI = 1; POL.heli.keep = 1; POL.heli.rot = 1; }
     if (G.wanted >= 5 && !POL.heli && !G.inside) { POL.heli = spawnVehicle('policeheli', player.x + 260, player.z + 200, 0, { eng: 1, y: 70 }); POL.heli.policeAI = 1; POL.heli.keep = 1; POL.heli.rot = 1; }
     if (G.wanted >= 4) { POL.blockT -= dt; if (POL.blockT <= 0 && player.veh && hyp(player.veh.vx, player.veh.vz) > 8) { POL.blockT = G.wanted >= 5 ? 16 : 24; makeRoadblock(); } }
   } else {
@@ -6236,6 +6304,8 @@ function updatePolice(dt) {
   let sd = 1e9; for (const v of VEHS) if (v.siren && !v.dead) sd = Math.min(sd, hyp(v.x - cam.position.x, v.z - cam.position.z));
   AU.siren(cl(1 - sd / 220, 0, 1), G.wanted >= 3);
 }
+
+function soldierLook() { return Object.assign(randomLook(0, 'cop'), { top: 'jacket', topC: 0x4b5320, top2: 0x3b4426, legs: 'trousers', legC: 0x4b5320, shoe: 'boot', shoeC: 0x1a1a1a, hat: 'beanie', glasses: 0 }); }
 
 </script>
 <script>
@@ -6656,6 +6726,7 @@ function updatePlayer(dt) {
   if (player.chute) { player.vy = Math.max(player.vy, -4.3); const cm = player.chuteMesh; if (cm) { cm.rotation.z = -player.vx * .03; cm.rotation.x = player.vz * .0; } }
   player.y += player.vy * dt;
   if (player.y <= g && (player.chute || player.chuteReady)) { closeChute(); }
+  if (player.y <= g && player.vy < -4) player.landT = cl(-player.vy / 14, .15, .5);
   if (player.y <= g) { if (player.vy < -11) hurtPlayer((-player.vy - 11) * 9); player.y = g; player.vy = 0; }
   // orientación
   const spd = hyp(player.vx, player.vz); let th = player.h;
@@ -6676,6 +6747,8 @@ function updatePlayer(dt) {
   S.pitch = player.pitch; S.yawOff = ad(player.h, player.yaw); S.punch = player.punchT; S.punchSide = player.punchSide; S.swing = player.swingT; S.fire = player.fireT;
   if (player.danceT > 0) { player.danceT -= dt; if (spd > .5) player.danceT = 0; } S.dance = player.danceT > 0 && spd < .5;
   S.phone = typeof PHONE !== 'undefined' && PHONE.open;
+  { const tr = ad(player.prevH == null ? player.h : player.prevH, player.h) / Math.max(dt, 1e-3); player.prevH = player.h; player.turnR = lerp(player.turnR || 0, tr, Math.min(1, dt * 6)); S.turn = player.turnR; }
+  player.landT = Math.max(0, (player.landT || 0) - dt); S.land = player.landT; S.tired = 1 - player.stamina;
   S.reload = player.reloadT > 0; S.crouch = player.crouch; S.carry = !!(player.carry && player.carry.box); S.bags = player.bags; S.hands = false; S.talk = false; S.phone = false; S.lookY = 0;
   if (player.wcls === 0 && player.aimHeld) S.aim = true;
   animHuman(H, S, dt);
@@ -7730,7 +7803,7 @@ const UI = {
   },
   // ---------------- generar vehículo (sandbox) ----------------
   spawner() {
-    const list = ['city', 'compact', 'sedan', 'wagon', 'mpv', 'luxury', 'pickup', 'taxi', 'suv', 'sport', 'muscle', 'van', 'truck', 'bus', 'scooter', 'moto', 'bike', 'police', 'jeep', 'armytruck', 'tank'];
+    const list = ['city', 'compact', 'hothatch', 'sedan', 'wagon', 'mpv', 'smallvan', 'luxury', 'cabrio', 'pickup', 'taxi', 'suv', 'sport', 'muscle', 'van', 'truck', 'bus', 'scooter', 'moto', 'bike', 'police', 'jeep', 'armytruck', 'apc', 'tank'];
     const p = this.openPanel('spawn', `<header><h3>GENERAR VEHÍCULO</h3><span>Sandbox</span></header><div class="list">${list.map(t => `<div class="row" data-t="${t}"><span class="ic">${VDEF[t].cls === 'moto' ? '🏍️' : VDEF[t].cls === 'bike' ? '🚲' : t === 'bus' ? '🚌' : t === 'truck' ? '🚚' : t === 'police' ? '🚓' : '🚗'}</span><span class="nm">${VDEF[t].n}</span></div>`).join('')}<div class="row dis"><span class="ic">✈️</span><span class="nm">Helicópteros y aviones<small>Solo en el aeropuerto Adolfo Suárez Madrid-Barajas</small></span></div><div class="row dis"><span class="ic">🌦️</span><span class="nm">Tiempo atmosférico</span></div>${Object.keys(WX_TYPES).map(k => `<div class="row" data-w="${k}"><span class="ic">${WX_TYPES[k].ic}</span><span class="nm">${WX_TYPES[k].n}${WX.cur === k ? ' ✔' : ''}</span></div>`).join('')}</div><footer><span>Esc cerrar</span></footer>`);
     p.querySelectorAll('[data-w]').forEach(r => r.onclick = () => { setWeather(r.dataset.w); this.close(); G.state = 'play'; $('menu').classList.add('hidden'); });
     p.querySelectorAll('[data-t]').forEach(r => r.onclick = () => { const f = fw(player.h); const v = spawnVehicle(r.dataset.t, player.x + f[0] * 5, player.z + f[1] * 5, player.h + PI / 2, { parked: 1 }); v.keep = 1; this.close(); G.state = 'play'; $('menu').classList.add('hidden'); });
@@ -7751,7 +7824,7 @@ const UI = {
     $('clock').textContent = (WX_TYPES[WX.cur] ? WX_TYPES[WX.cur].ic + ' ' : '') + String(G.hour | 0).padStart(2, '0') + ':' + String((G.hour % 1) * 60 | 0).padStart(2, '0');
     $('cash').innerHTML = p.cash.toLocaleString('es-ES') + ' <small>€</small>';
     $('bank').textContent = p.bank ? '🏦 ' + p.bank.toLocaleString('es-ES') + ' €' : '';
-    const st = $('stars'); st.innerHTML = G.wanted ? [0, 1, 2, 3, 4].map(i => `<span class="${i < G.wanted ? 'on' : ''}">★</span>`).join('') : ''; st.classList.toggle('flash', G.wanted > 0 && (POL.flash > 0 || G.T - G.lastSeen > 6));
+    const st = $('stars'); st.innerHTML = G.wanted ? (player.stats.robberies >= 5 ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4]).map(i => `<span class="${i < G.wanted ? 'on' : ''}${i === 5 ? ' army' : ''}">★</span>`).join('') : ''; st.classList.toggle('flash', G.wanted > 0 && (POL.flash > 0 || G.T - G.lastSeen > 6));
     const w = WBYID[p.wid];
     $('wAmmo').innerHTML = w.mag ? (w.thr ? (p.ammo[w.id] || 0) : `${p.mag[w.id] || 0}<em> / ${p.ammo[w.id] || 0}</em>`) + (p.reloadT > 0 ? ' ⟳' : '') : '';
     $('wpn').style.opacity = p.veh ? .4 : 1;
@@ -7952,7 +8025,7 @@ function missionsView(inGame) {
 function confirmView(msg, yes, no) { const c = card(`<h2>¿SEGURO?</h2><p style="font:600 18px Rajdhani">${msg}</p><div class="tabs"><button class="btn pri" id="cy">Sí</button><button class="btn" id="cn">No</button></div>`); $('cy').onclick = yes; $('cn').onclick = no || (() => { $('mRight').innerHTML = G.state === 'pause' ? pauseInfo() : ''; }); }
 function settingsView() {
   const S = [
-    ['Gráficos', [['Calidad', 'quality', 'sel', QUAL.map((q, i) => [i, q.name])], ['Sombras', 'shadows', 'sel', [[0, 'No'], [1, 'Sí']]], ['Postprocesado (bloom, color)', 'post', 'sel', [[0, 'No'], [1, 'Sí']]], ['Distancia de dibujado', 'draw', 'range', 700, 3000, 100], ['Campo de visión (FOV)', 'fov', 'range', 55, 100, 1], ['Mostrar FPS', 'fps', 'sel', [[0, 'No'], [1, 'Sí']]]]],
+    ['Gráficos', [['Calidad', 'quality', 'sel', QUAL.map((q, i) => [i, q.name])], ['Sombras', 'shadows', 'sel', [[0, 'No'], [1, 'Sí']]], ['Postprocesado (bloom, color)', 'post', 'sel', [[0, 'No'], [1, 'Sí']]], ['Resolución dinámica (más fps, menos nitidez)', 'dynres', 'sel', [[0, 'No'], [1, 'Sí']]], ['Distancia de dibujado', 'draw', 'range', 700, 3000, 100], ['Campo de visión (FOV)', 'fov', 'range', 55, 100, 1], ['Mostrar FPS', 'fps', 'sel', [[0, 'No'], [1, 'Sí']]]]],
     ['Juego', [['Densidad de peatones', 'peds', 'range', .2, 1.6, .1], ['Densidad de tráfico', 'traffic', 'range', .2, 1.6, .1], ['Duración del día (min reales)', 'dayLen', 'range', 6, 96, 2], ['Subtítulos', 'subs', 'sel', [[1, 'Sí'], [0, 'No']]], ['Velocímetro', 'mph', 'sel', [[0, 'km/h'], [1, 'mph']]]]],
     ['Controles', [['Sensibilidad del ratón', 'sens', 'range', .2, 3, .05], ['Invertir eje Y', 'invY', 'sel', [[0, 'No'], [1, 'Sí']]], ['Balanceo de cámara', 'bob', 'sel', [[1, 'Sí'], [0, 'No']]]]],
     ['Audio', [['Volumen general', 'vol', 'range', 0, 1, .05], ['Efectos', 'sfx', 'range', 0, 1, .05], ['Música', 'music', 'range', 0, 1, .05]]],

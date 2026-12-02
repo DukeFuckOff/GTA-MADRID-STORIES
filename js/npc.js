@@ -284,7 +284,7 @@ function aiResnap(v) {
 // ---------------------------------------------------------------------
 //  APARICIÓN / DESAPARICIÓN
 // ---------------------------------------------------------------------
-const TRAFFIC_TYPES = [['compact', 18], ['city', 14], ['sedan', 18], ['wagon', 7], ['mpv', 6], ['luxury', 4], ['pickup', 3], ['taxi', 12], ['suv', 10], ['sport', 5], ['muscle', 4], ['van', 8], ['scooter', 6], ['moto', 4], ['bike', 3], ['police', 3], ['bus', 2], ['truck', 2]];
+const TRAFFIC_TYPES = [['compact', 18], ['city', 14], ['sedan', 18], ['wagon', 7], ['mpv', 6], ['smallvan', 5], ['cabrio', 2], ['hothatch', 3], ['luxury', 4], ['pickup', 3], ['taxi', 12], ['suv', 10], ['sport', 5], ['muscle', 4], ['van', 8], ['scooter', 6], ['moto', 4], ['bike', 3], ['police', 3], ['bus', 2], ['truck', 2]];
 const TT_SUM = TRAFFIC_TYPES.reduce((a, b) => a + b[1], 0);
 function pickTrafficType(e) { let r = Math.random() * TT_SUM; for (const [t, w] of TRAFFIC_TYPES) { r -= w; if (r <= 0) { if ((t === 'bus' || t === 'truck') && e.type === 'mn') return 'sedan'; if (t === 'bike' && e.type === 'hw') return 'compact'; return t; } } return 'sedan'; }
 function camDot(x, z) { const dx = x - cam.position.x, dz = z - cam.position.z, L = hyp(dx, dz) || 1; const cf = _iv[7]; cam.getWorldDirection(cf); return (dx * cf.x + dz * cf.z) / L; }

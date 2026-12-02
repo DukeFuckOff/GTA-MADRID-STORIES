@@ -600,7 +600,7 @@ const MAT = {};
 function groundMaterials() {
   const det = TEX.detail;
   MAT.asph = new THREE.MeshStandardMaterial({ map: TEX.asph, roughness: .92, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-  MAT.asph.color.setRGB(2.35, 2.25, 2.05); // albedo real del asfalto (~0,1), algo cálido para compensar el cielo azul
+  MAT.asph.color.setRGB(2.75, 2.62, 2.4); // albedo real del asfalto (~0,1), algo cálido para compensar el cielo azul
   MAT.walk = new THREE.MeshStandardMaterial({ map: TEX.walk, roughness: .88, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 });
   MAT.curb = new THREE.MeshStandardMaterial({ color: 0xbab5ab, roughness: .8 });
   MAT.mark = new THREE.MeshStandardMaterial({ map: TEX.lane, transparent: true, roughness: .7, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -6 });

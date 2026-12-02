@@ -13,7 +13,9 @@ function crime(n, quiet) {
     if (!wit) return;
   }
   const before = G.wanted;
-  G.wl = Math.min(G.forceWanted ? G.forceWanted + .5 : 5.99, G.wl + n); G.wanted = Math.min(5, Math.floor(G.wl)); G.lastCrime = G.T; G.lastSeen = G.T;
+  const top = player.stats && player.stats.robberies >= 5 ? 6 : 5;
+  G.wl = Math.min(G.forceWanted ? G.forceWanted + .5 : top + .99, G.wl + n); G.wanted = Math.min(top, Math.floor(G.wl));
+  if (G.wanted >= 6 && before < 6) { notify('🪖 <b>¡6 ESTRELLAS!</b> Has robado demasiado: el Ejército sale a por ti.', 7); UI.banner && UI.banner('EJÉRCITO', 'Tanques, blindados y helicópteros de ataque', '#c8b060', 4); } G.lastCrime = G.T; G.lastSeen = G.T;
   if (G.wanted > before) { AU.star(); POL.flash = 2; }
 }
 function setWanted(n) { G.wl = n + .5; G.wanted = n; G.lastSeen = G.T; G.lastCrime = G.T; if (n) POL.flash = 2; }
@@ -27,10 +29,11 @@ function spawnPoliceUnit(van, behind) {
     if (d < 140 || d > 330) continue;
     if (behind || G.chaseOnly) { const ref = player.veh || player, f = fw(ref.h); if ((p[0] - px) * f[0] + (p[1] - pz) * f[1] > -40 && tries < 12) continue; }
     if (VEHS.some(o => Math.abs(o.x - p[0]) < 10 && Math.abs(o.z - p[1]) < 10)) continue;
-    const v = spawnVehicle(van ? 'policevan' : 'police', p[0], p[1], Math.atan2(p[2], p[3]), { eng: 1 });
-    v.siren = 1; v.lights = 1; v.copUnit = { st: 'chase', crew: [], path: null, pathT: 0, stuck: 0, rev: 0, nIdx: 0 };
-    const dr = spawnNPC(randomLook(ri(4) === 0 ? 1 : 0, 'cop'), v.x, v.z, v.h, 'cop'); seatNPC(dr, v); dr.unit = v;
-    v.copUnit.crewN = van ? 4 : 2;
+    const army = G.wanted >= 6, typ = army ? (Math.random() < .2 ? 'tank' : Math.random() < .5 ? 'apc' : 'jeep') : van ? 'policevan' : 'police';
+    const v = spawnVehicle(typ, p[0], p[1], Math.atan2(p[2], p[3]), { eng: 1 }); if (army) { v.army = 1; if (typ === 'tank') { v.heavy = 1; v.armored = 1; } }
+    v.siren = army ? 0 : 1; v.lights = 1; v.copUnit = { st: 'chase', crew: [], path: null, pathT: 0, stuck: 0, rev: 0, nIdx: 0 };
+    const dr = spawnNPC(army ? soldierLook() : randomLook(ri(4) === 0 ? 1 : 0, 'cop'), v.x, v.z, v.h, 'cop'); seatNPC(dr, v); dr.unit = v;
+    v.copUnit.crewN = army ? (typ === 'tank' ? 0 : 4) : van ? 4 : 2;
     POL.units.push(v); return v;
   }
 }
@@ -87,8 +90,8 @@ function deployCrew(v) {
   for (let i = 0; i < n; i++) {
     let c;
     if (i === 0 && v.npcDriver && !v.npcDriver.dead) { c = v.npcDriver; unseatNPC(c, v); c.x = v.x + rx * 1.6 + f[0] * .3; c.z = v.z + rz * 1.6 + f[1] * .3; }
-    else { const s = i % 2 ? -1 : 1; c = spawnNPC(randomLook(ri(4) === 0 ? 1 : 0, 'cop'), v.x + rx * 1.6 * s - f[0] * (i > 1 ? 1.4 : .2), v.z + rz * 1.6 * s - f[1] * (i > 1 ? 1.4 : .2), v.h, 'cop'); }
-    c.unit = v; c.backIn = false; c.st = 'engage'; giveNPCWeapon(c, G.wanted >= 4 && i > 1 ? 'smg' : G.wanted >= 3 && i === 1 ? 'shotgun' : 'pistol'); c.hostile = true;
+    else { const s = i % 2 ? -1 : 1; c = spawnNPC(v.army ? soldierLook() : randomLook(ri(4) === 0 ? 1 : 0, 'cop'), v.x + rx * 1.6 * s - f[0] * (i > 1 ? 1.4 : .2), v.z + rz * 1.6 * s - f[1] * (i > 1 ? 1.4 : .2), v.h, 'cop'); }
+    c.unit = v; c.backIn = false; c.st = 'engage'; giveNPCWeapon(c, v.army ? pick(['g36', 'g36', 'lmg']) : G.wanted >= 4 && i > 1 ? 'smg' : G.wanted >= 3 && i === 1 ? 'shotgun' : 'pistol'); c.hostile = true;
     U.crew.push(c);
   }
 }
@@ -140,6 +143,18 @@ function combatAI(n, dt, s) {
 // ---------------------------------------------------------------------
 //  helicóptero policial
 // ---------------------------------------------------------------------
+// disparo del helicóptero: bala de verdad (raycast) con error según distancia y
+// velocidad del objetivo; si vas en coche, las balas dan al coche, no a ti
+const _hs = new THREE.Vector3();
+function heliShoot(v, tg, dp) {
+  const army = v.type === 'armyheli'; v.cd = army ? rnd(.12, .2) : rnd(1.1, 1.8); v.burst = (v.burst || 0) + 1; if (army && v.burst % 12 === 0) v.cd = rnd(1.5, 2.5);
+  const oy = v.y + GY(v.x, v.z) - .5, ty = (tg.y || 0) + (player.veh ? .8 : 1.1) + GY(tg.x, tg.z), sp = hyp(tg.vx || 0, tg.vz || 0);
+  const err = .02 + dp * .00035 + sp * .004 + (G.T - G.lastSeen > 2 ? .05 : 0);
+  let dx = tg.x - v.x, dy = ty - oy, dz = tg.z - v.z; const L = Math.hypot(dx, dy, dz); dx /= L; dy /= L; dz /= L;
+  const w = army ? Object.assign({}, WBYID.lmg, { dmg: 22, rng: 260 }) : Object.assign({}, WBYID.sniper, { dmg: 45, rng: 260 });
+  fireBullets({ x: v.x, z: v.z, isHeli: 1, veh: v }, w, v.x + dx * 4, oy + dy * 4, v.z + dz * 4, dx, dy, dz, err, _hs.set(v.x + dx * 3, oy + dy * 3, v.z + dz * 3));
+  if (army && G.wanted >= 6 && Math.random() < .04 && player.veh) fireRocket({ x: v.x, z: v.z }, _hs.set(v.x, oy - 1, v.z), v.x, oy - 1, v.z, dx, dy, dz);
+}
 function updatePoliceHeli(v, dt) {
   if (v.dead) return;
   const tg = player.veh || player, ang = G.T * .25, R = 42;
@@ -153,7 +168,7 @@ function updatePoliceHeli(v, dt) {
   v.cd = (v.cd || 0) - dt;
   const dp = hyp(tg.x - v.x, tg.z - v.z);
   if (dp < 130) G.lastSeen = G.T;
-  if (v.cd <= 0 && dp < 110 && !G.inside) { v.cd = rnd(1, 1.6); AU.shot('sniper', v.x, v.z); FX.tracer(new THREE.Vector3(v.x, v.y + GY(v.x, v.z), v.z), new THREE.Vector3(tg.x + rnd(-2, 2), (tg.y || 0) + 1 + GY(tg.x, tg.z), tg.z + rnd(-2, 2))); if (Math.random() < .3) hurtPlayer(8, v); }
+  if (v.cd <= 0 && dp < 120 && !G.inside) { heliShoot(v, tg, dp); }
 }
 // ---------------------------------------------------------------------
 //  controles de carretera (vallas + pinchos)
@@ -226,6 +241,7 @@ function updatePolice(dt) {
     POL.spawnT -= dt;
     const want = [0, 2, 3, 4, 6, 8][G.wanted], have = POL.units.filter(v => !v.dead && v.copUnit && v.copUnit.st !== 'leave').length;
     if (POL.spawnT <= 0 && have < want && !G.inside) { POL.spawnT = 2.5; spawnPoliceUnit(G.wanted >= 3 && Math.random() < .4); }
+    if (G.wanted >= 6 && (!POL.heli || POL.heli.type !== 'armyheli') && !G.inside) { if (POL.heli && !POL.heli.dead) { POL.heli.keep = 0; POL.heli.policeAI = 0; } POL.heli = spawnVehicle('armyheli', player.x + 300, player.z - 220, 0, { eng: 1, y: 80 }); POL.heli.policeAI = 1; POL.heli.keep = 1; POL.heli.rot = 1; }
     if (G.wanted >= 5 && !POL.heli && !G.inside) { POL.heli = spawnVehicle('policeheli', player.x + 260, player.z + 200, 0, { eng: 1, y: 70 }); POL.heli.policeAI = 1; POL.heli.keep = 1; POL.heli.rot = 1; }
     if (G.wanted >= 4) { POL.blockT -= dt; if (POL.blockT <= 0 && player.veh && hyp(player.veh.vx, player.veh.vz) > 8) { POL.blockT = G.wanted >= 5 ? 16 : 24; makeRoadblock(); } }
   } else {
@@ -238,3 +254,5 @@ function updatePolice(dt) {
   let sd = 1e9; for (const v of VEHS) if (v.siren && !v.dead) sd = Math.min(sd, hyp(v.x - cam.position.x, v.z - cam.position.z));
   AU.siren(cl(1 - sd / 220, 0, 1), G.wanted >= 3);
 }
+
+function soldierLook() { return Object.assign(randomLook(0, 'cop'), { top: 'jacket', topC: 0x4b5320, top2: 0x3b4426, legs: 'trousers', legC: 0x4b5320, shoe: 'boot', shoeC: 0x1a1a1a, hat: 'beanie', glasses: 0 }); }

@@ -316,6 +316,11 @@ function animHumanProc(H, s, dt) {
       hdy += Math.sin(t * .23 + H.hs * 9) * .35 * (s.lookAround === false ? 0 : 1); hdx += Math.sin(t * .17) * .05;
       aL = [.04 + br, 0, .1]; aR = [.04 - br, 0, -.1]; eL = -.15; eR = -.15;
     }
+    // inclinación en las curvas, aterrizaje y respiración agitada
+    const tl = cl(-(s.turn || 0) * sp * .012, -.22, .22); hrz += tl; chz = (chz || 0) - tl * .5;
+    if (s.land > 0) { const q = Math.sin(s.land / .5 * PI); hy -= .12 * q; kL += .6 * q; kR += .6 * q; tL -= .35 * q; tR -= .35 * q; spx += .15 * q; }
+    if ((s.tired || 0) > .6 && amp < .3) { const br = Math.sin(t * 6) * .03 * s.tired; chx += br; spx += .06 * s.tired; hdx += br * .5; }
+    spx += .08 * rA; // carrera más inclinada hacia delante
     if (s.air) { tL = -.75; tR = .1; kL = 1.1; kR = .55; fL = -.2; fR = .2; aL = [-.5, 0, .6]; aR = [-.3, 0, -.6]; eL = -.6; eR = -.6; hy = .94; spx = .05; }
     if (s.crouch) { hy = .62; tL = -1.25; tR = -1.1; kL = 2.0; kR = 2.0; fL = -.65; fR = -.85; spx = .35; hdx = -.25; }
   } else if (mode === 'seat' || mode === 'moto') {

@@ -311,3 +311,4 @@ button { font-family: var(--font); }
 .ph-note { margin-top: 18px; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.35); font: 600 13px var(--font); }
 .ph-home { position: absolute; left: 50%; bottom: 10px; width: 110px; height: 5px; margin-left: -55px; border-radius: 3px; background: #fff; opacity: .8; cursor: pointer; }
 .ph-body .btn { margin-top: 10px; width: 100%; }
+#stars .army.on { color: #d8c060; text-shadow: 0 0 10px #6a7a20, 0 0 2px #000; }

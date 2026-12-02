@@ -109,7 +109,7 @@ skyMesh.frustumCulled = false;
 // el cielo (nubes volumétricas incluidas) se pinta en un cubemap HDR que se
 // refresca una cara por fotograma: el coste por píxel en pantalla es casi cero
 const skyScene = new THREE.Scene(); skyScene.add(skyMesh);
-const skyCubeRT = new THREE.WebGLCubeRenderTarget(320, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter });
+const skyCubeRT = new THREE.WebGLCubeRenderTarget(CFG.quality >= 2 ? 1024 : 640, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter });
 const skyCubeCam = new THREE.CubeCamera(1, 2000, skyCubeRT); skyScene.add(skyCubeCam);
 let skyFace = 0;
 function skyCubeUpdate(all) {
@@ -165,11 +165,11 @@ function skyUpdate(dt) {
   sun.target.position.set(P.x, PY, P.z); sun.target.updateMatrixWorld();
   if (up) { sun.color.setRGB(1, .93 - SKY.dusk * .35, .84 - SKY.dusk * .5); sun.intensity = SKY.interior ? 0 : 2.4 * smooth(-.05, .2, sh) * (1 - wv.ovc * .8); }
   else { sun.color.setRGB(.55, .65, 1); sun.intensity = SKY.interior ? 0 : .22 * smooth(-.05, .3, SKY.moonD.y); }
-  hemi.intensity = SKY.interior ? .32 : (.07 + .5 * SKY.day + .05 * SKY.dusk) * (1 - wv.ovc * .25) + wv.flash * 1.1;
-  hemi.color.setRGB(.55 + .25 * SKY.day, .65 + .25 * SKY.day, .9 + .1 * SKY.day);
-  hemi.groundColor.setRGB(.25 + .1 * SKY.day, .23 + .1 * SKY.day, .22 + .08 * SKY.day);
+  hemi.intensity = SKY.interior ? .32 : (.08 + .95 * SKY.day + .1 * SKY.dusk) * (1 - wv.ovc * .25) + wv.flash * 1.1;
+  hemi.color.setRGB(.7 + .2 * SKY.day, .72 + .2 * SKY.day, .8 + .14 * SKY.day);
+  hemi.groundColor.setRGB(.36 + .16 * SKY.day, .33 + .15 * SKY.day, .3 + .12 * SKY.day);
   ren.toneMappingExposure = SKY.interior ? 1 : .86 + SKY.night * .3;
-  if (!SKY.interior) { if (!skyCubeUpdate.init || Math.abs(G.hour - (skyCubeUpdate.h || 0)) > .5 || WX.flash > .3) { skyCubeUpdate(true); skyCubeUpdate.init = 1; skyCubeUpdate.h = G.hour; } else skyCubeUpdate(false); }
+  if (!SKY.interior) { if (!skyCubeUpdate.init || Math.abs(G.hour - (skyCubeUpdate.h || 0)) > .5 || WX.flash > .3) { skyCubeUpdate(true); skyCubeUpdate.init = 1; skyCubeUpdate.h = G.hour; } else if ((skyCubeUpdate.k = (skyCubeUpdate.k || 0) + 1) % 2 === 0) skyCubeUpdate(false); }
   scene.background = SKY.interior ? BLACKC : skyCubeRT.texture;
   if (typeof NIGHTU !== 'undefined') NIGHTU.value = SKY.interior ? 0 : SKY.night;
 }
