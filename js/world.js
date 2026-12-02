@@ -318,9 +318,17 @@ function buildLandmarks() {
     fb(LMB, 'red', f, 30, 24, 20, 40, 2, 30); }
   // glorietas
   for (const c of WORLD.rings) monumentAt(c);
+  // ===== PUENTES SOBRE EL MANZANARES (pretiles de granito con pilastras y farolas) =====
+  for (const e of RG.edges) { if (e.type === 'ring') continue; const A = RG.nodes[e.a]; let t0 = -1;
+    for (let t = 0; t <= e.len + 2; t += 2) { const x = A.x + e.ux * Math.min(t, e.len), z = A.z + e.uz * Math.min(t, e.len), w = t <= e.len && mGet(x, z) === M_WATER;
+      if (w && t0 < 0) t0 = t; if ((!w || t > e.len) && t0 >= 0) { const a = Math.max(0, t0 - 8), b2 = Math.min(e.len, t + 6), L = b2 - a, mx = A.x + e.ux * (a + b2) / 2, mz = A.z + e.uz * (a + b2) / 2, rot = Math.atan2(-e.uz, e.ux), f = FR(mx, mz, rot);
+        for (const s of [-1, 1]) { const o = s * (e.w / 2 + Math.max(e.sw, 1.5) + .3); fb(LMB, 'granite', f, 0, .55, o, L, 1.1, .5); bAdd(...f.w(0, o), L, .5, rot, 1.1);
+          for (let k = -L / 2 + 1; k <= L / 2 - 1; k += 9) { fb(LMB, 'granite', f, k, .75, o, .9, 1.5, .8); fb(LMB, 'dark', f, k, 2.6, o, .12, 2.4, .12, GEO.cylL); fb(LMB, 'lampE', f, k, 3.9, o, .35, .45, .35, GEO.sphL); }
+          fb(LMB, 'stone', f, 0, -1.2, o * .98, L, 2.6, 1.4); }
+        t0 = -1; } } }
   // ===== TIENDAS, CASA, GARAJE, ETC. =====
   buildShopsAndPlaces();
-  buildAirport();
+  buildAirport(); buildMilitaryBase(); buildStreetProps();
   // asentar en el relieve todo lo colocado suelto (lo combinado ya lleva la cota)
   for (let i = n0; i < scene.children.length; i++) { const o = scene.children[i]; if (o.position.x === 0 && o.position.y === 0 && o.position.z === 0) continue; if (o.userData.abs) continue; o.position.y += hAt(o.position.x, o.position.z); }
   LMB.meshes(L, scene, true);

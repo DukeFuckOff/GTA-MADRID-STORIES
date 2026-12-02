@@ -7,6 +7,11 @@
 // =====================================================================
 const VDEF = {
   compact: { n: 'Compacto', cls: 'car', L: 4.2, W: 1.78, H: 1.45, wb: 2.6, wr: .31, mass: 1150, pow: 10, vmax: 50, brk: 22, grip: 1, seat: [.36, .46, -.15], prof: 'hatch' },
+  wagon: { n: 'Familiar', cls: 'car', L: 4.8, W: 1.84, H: 1.5, wb: 2.85, wr: .33, mass: 1550, pow: 12, vmax: 56, brk: 24, grip: 1, seat: [.38, .46, -.3], prof: 'wagon' },
+  mpv: { n: 'Monovolumen', cls: 'car', L: 4.7, W: 1.9, H: 1.75, wb: 2.9, wr: .34, mass: 1750, pow: 11, vmax: 50, brk: 22, grip: .95, seat: [.4, .6, .2], prof: 'mpv' },
+  pickup: { n: 'Pick-up', cls: 'car', L: 5.3, W: 1.95, H: 1.85, wb: 3.2, wr: .39, mass: 2100, pow: 14, vmax: 52, brk: 22, grip: .95, seat: [.42, .66, .15], prof: 'pickup' },
+  luxury: { n: 'Berlina de lujo', cls: 'car', L: 5.1, W: 1.92, H: 1.48, wb: 3.1, wr: .35, mass: 1900, pow: 18, vmax: 70, brk: 28, grip: 1.1, seat: [.4, .46, -.35], prof: 'luxury' },
+  city: { n: 'Utilitario', cls: 'car', L: 3.65, W: 1.66, H: 1.5, wb: 2.4, wr: .29, mass: 950, pow: 8.5, vmax: 44, brk: 20, grip: .95, seat: [.34, .46, -.1], prof: 'city' },
   sedan: { n: 'Berlina', cls: 'car', L: 4.75, W: 1.84, H: 1.45, wb: 2.85, wr: .33, mass: 1450, pow: 12, vmax: 58, brk: 24, grip: 1, seat: [.38, .46, -.3], prof: 'sedan' },
   taxi: { n: 'Taxi', cls: 'car', L: 4.75, W: 1.84, H: 1.45, wb: 2.85, wr: .33, mass: 1450, pow: 12, vmax: 56, brk: 24, grip: 1, seat: [.38, .46, -.3], prof: 'sedan', liv: 'taxi' },
   suv: { n: 'Todoterreno', cls: 'car', L: 4.65, W: 1.92, H: 1.75, wb: 2.8, wr: .37, mass: 1900, pow: 13, vmax: 54, brk: 22, grip: .95, seat: [.4, .62, -.2], prof: 'suv' },
@@ -58,6 +63,7 @@ const LIVERY = {};
 function liveryTex(kind) {
   if (LIVERY[kind]) return LIVERY[kind];
   let t;
+  if (kind === 'army') { t = canvasTex(256, 128, (g, w, h) => { g.fillStyle = '#4b5320'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(0,0,0,.25)'; for (let x = 0; x < w; x += 22) { g.beginPath(); g.moveTo(x, 0); g.quadraticCurveTo(x + 6, h / 2, x, h); g.stroke(); } g.fillStyle = 'rgba(255,255,255,.75)'; g.font = '900 22px Arial'; g.fillText('ET', 20, 110); }); return LIVERY[kind] = t; }
   if (kind === 'police') t = canvasTex(512, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#123a9a'; g.fillRect(0, 50, w, 40); g.fillStyle = '#ffffff'; for (let x = 0; x < w; x += 32) g.fillRect(x, 60, 16, 20); g.fillStyle = '#123a9a'; g.font = '900 44px Arial'; g.textAlign = 'center'; g.fillText('POLICÍA', w / 2, 40); });
   if (kind === 'taxi') t = canvasTex(256, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#c8102e'; g.beginPath(); g.moveTo(40, h); g.lineTo(110, h); g.lineTo(220, 0); g.lineTo(150, 0); g.closePath(); g.fill(); g.fillStyle = '#c8102e'; g.font = 'bold 18px Arial'; g.fillText('MADRID', 20, 30); });
   if (kind === 'mercadona') t = canvasTex(1024, 256, (g, w, h) => { g.fillStyle = '#fbfbf8'; g.fillRect(0, 0, w, h); g.fillStyle = '#1d8a3c'; g.fillRect(0, h - 40, w, 40); g.fillStyle = '#f08a1c'; g.fillRect(0, h - 52, w, 12); g.fillStyle = '#1d8a3c'; g.font = '900 120px Arial'; g.textAlign = 'center'; g.fillText('MERCADONA', w / 2, 140); g.fillStyle = '#f08a1c'; g.beginPath(); g.arc(80, 90, 40, 0, TAU); g.fill(); g.fillStyle = '#1d8a3c'; g.beginPath(); g.arc(80, 90, 22, 0, TAU); g.fill(); });
@@ -85,6 +91,11 @@ const SHELL = {
   sedan: L => ({ sil: [[L / 2, .5], [L / 2 - .04, .66], [L / 2 - .28, .77], [.8, .87], [.05, 1.37], [-.85, 1.41], [-1.55, .98], [-L / 2 + .25, .94], [-L / 2 + .03, .82], [-L / 2, .6]], cowl: .8, rf: .05, rr: -.85, tr: -1.55, bot: .3 }),
   coupe: L => ({ sil: [[L / 2, .48], [L / 2 - .04, .62], [L / 2 - .3, .74], [.5, .83], [-.3, 1.27], [-.9, 1.29], [-1.85, .9], [-L / 2 + .2, .88], [-L / 2, .62]], cowl: .5, rf: -.3, rr: -.9, tr: -1.85, bot: .3 }),
   suv: L => ({ sil: [[L / 2, .62], [L / 2 - .05, .9], [L / 2 - .3, 1.01], [.85, 1.09], [.2, 1.7], [-L / 2 + .35, 1.73], [-L / 2 + .08, 1.15], [-L / 2, .8]], cowl: .85, rf: .2, rr: -L / 2 + .35, tr: -L / 2 + .08, bot: .42 }),
+  wagon: L => ({ sil: [[L / 2, .5], [L / 2 - .04, .66], [L / 2 - .28, .77], [.85, .87], [.1, 1.37], [-1.75, 1.39], [-L / 2 + .08, 1.12], [-L / 2, .64]], cowl: .85, rf: .1, rr: -1.75, tr: -L / 2 + .08, bot: .3 }),
+  mpv: L => ({ sil: [[L / 2, .58], [L / 2 - .05, .78], [L / 2 - .3, .9], [1.15, .98], [.2, 1.68], [-L / 2 + .3, 1.72], [-L / 2 + .06, 1.2], [-L / 2, .72]], cowl: 1.15, rf: .2, rr: -L / 2 + .3, tr: -L / 2 + .06, bot: .34 }),
+  pickup: L => ({ sil: [[L / 2, .66], [L / 2 - .05, .95], [L / 2 - .4, 1.06], [1.05, 1.12], [.45, 1.82], [-.6, 1.84], [-.85, 1.12], [-L / 2, 1.1]], cowl: 1.05, rf: .45, rr: -.6, tr: -.85, bot: .45 }),
+  luxury: L => ({ sil: [[L / 2, .52], [L / 2 - .05, .7], [L / 2 - .35, .8], [.95, .9], [.1, 1.42], [-1.05, 1.45], [-1.75, 1.0], [-L / 2 + .25, .96], [-L / 2 + .03, .84], [-L / 2, .62]], cowl: .95, rf: .1, rr: -1.05, tr: -1.75, bot: .3 }),
+  city: L => ({ sil: [[L / 2, .5], [L / 2 - .04, .64], [L / 2 - .2, .74], [.55, .84], [-.15, 1.42], [-1.05, 1.44], [-L / 2 + .06, 1.06], [-L / 2, .64]], cowl: .55, rf: -.15, rr: -1.05, tr: -L / 2 + .06, bot: .3 }),
   sport: L => ({ sil: [[L / 2, .4], [L / 2 - .05, .54], [L / 2 - .4, .66], [.35, .75], [-.4, 1.15], [-.95, 1.17], [-1.7, .85], [-L / 2 + .15, .83], [-L / 2, .58]], cowl: .35, rf: -.4, rr: -.95, tr: -1.7, bot: .25 }),
 };
 function carShell(d, mb) {
@@ -177,7 +188,7 @@ function buildCar(type, opt) {
       mb.k('glass').add(GEO.box, null, 0, 2.3, L / 2 - .02, -.08, 0, 0, W - .3, .9, .04);
       for (const s of [-1, 1]) mb.k('glass').add(GEO.box, null, s * (hx + .005), 2.25, L / 2 - .9, 0, 0, 0, .02, .8, 1);
       mb.k('dark').add(GEO.box, null, 0, .75, 0, 0, 0, 0, W - .4, .4, L - .5);
-      const cargo = new THREE.Mesh(GEO.box, new THREE.MeshStandardMaterial({ map: liveryTex(d.liv === 'mercadona' && opt.liv !== 'plain' ? 'mercadona' : 'reformas'), roughness: .6 })); cargo.position.set(0, 2.15, -1.05); cargo.scale.set(W + .05, 2.9, 5.8); cargo.castShadow = true; body.add(cargo);
+      const cargo = new THREE.Mesh(GEO.box, new THREE.MeshStandardMaterial({ map: liveryTex(d.liv === 'army' ? 'army' : d.liv === 'mercadona' && opt.liv !== 'plain' ? 'mercadona' : 'reformas'), roughness: .6 })); cargo.position.set(0, 2.15, -1.05); cargo.scale.set(W + .05, 2.9, 5.8); cargo.castShadow = true; body.add(cargo);
       cabFront = L / 2 - .5; beltY = 1.9; frontY = .95; rearY = 1.0; roofY = 3.6;
     } else {
       const bt = new THREE.Mesh(GEO.box, new THREE.MeshStandardMaterial({ map: liveryTex('emt'), roughness: .5, metalness: .2 })); bt.position.set(0, 1.85, 0); bt.scale.set(W, 2.5, L); bt.castShadow = true; body.add(bt);
@@ -188,6 +199,7 @@ function buildCar(type, opt) {
     }
   } else {
     const SH = carShell(d, mb); P.shell = SH;
+    if (d.prof === 'pickup') { const zb = (-L / 2 - .85) / 2, lb = L / 2 - .85 - .2; mb.k('dark').add(GEO.box, null, 0, 1.11, zb, 0, 0, 0, W - .3, .02, lb); for (const s of [-1, 1]) mb.k('paint').add(GEO.box, null, s * (W / 2 - .1), 1.17, zb, 0, 0, 0, .08, .12, lb); }
     cabFront = SH.cabFront; beltY = SH.beltY; frontY = SH.frontY; rearY = SH.rearY; roofY = SH.roofY;
     mb.k('dark').add(GEO.box, null, 0, frontY - .1, SH.zFront(.3) - .02, 0, 0, 0, W * .42, .14, .05); // parrilla
     mb.k('dark').add(GEO.box, null, 0, SH.S.bot + .12, SH.zFront(.5) - .02, 0, 0, 0, W * .7, .1, .06); // toma inferior
@@ -572,6 +584,7 @@ function carPhysics(v, dt, inp) {
   if (inp.hb && Math.abs(vf) > 6) vl += v.w * Math.abs(vf) * .12 * dt * 10;
   if (v.flat) v.w += Math.sin(G.T * 13) * .04 * Math.min(1, Math.abs(vf) / 10);
   v.h += v.w * dt;
+  if (d.prof === 'tank') v.h += inp.s * .55 * dt * (1 - cl(Math.abs(v.spd || 0) / 8, 0, 1)); // gira sobre sí mismo
   const f2 = fw(v.h), r2x = -f2[1], r2z = f2[0];
   v.vx = f2[0] * vf + r2x * vl; v.vz = f2[1] * vf + r2z * vl;
   // marchas
@@ -822,7 +835,7 @@ function updateVehicles(dt) {
     if (v.dead && v.wreckAir) { v.burnT -= dt; wreckFall(v, dt); vehVisual(v, dt); continue; }
     if (v.dead) { v.burnT -= dt; if (v.burnT > 0 && Math.random() < dt * 6) FX.smoke(v.x, v.y + 1.2 + GY(v.x, v.z), v.z, .1, 1.2); v.vx *= Math.exp(-dt * 3); v.vz *= Math.exp(-dt * 3); integrateVehicle(v, dt); vehVisual(v, dt); continue; }
     if (v.driver === player) { /* player.js */ }
-    else if (v.ai || v.copUnit) { /* traffic.js / police.js */ }
+    else if (v.ai || v.copUnit || v.raceAI) { /* traffic.js / police.js / race.js */ }
     else if (v.d.cls === 'heli') { if (!v.policeAI) { heliPhysics(v, dt, { t: 0, s: 0, up: 0, dn: 0, strafe: 0 }); } }
     else if (v.d.cls === 'plane') { if (v.y > .5) planePhysics(v, dt, { t: 0, s: 0, up: 0, dn: 1 }); }
     else { if (v.knock) v.knock = Math.max(0, v.knock - dt); carPhysics(v, dt, { t: 0, s: 0, hb: v.parked ? 1 : 0 }); integrateVehicle(v, dt); }

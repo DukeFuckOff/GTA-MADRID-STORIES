@@ -388,5 +388,5 @@ function updateGivers(dt) {
 function enterInteriorNow(shop) {
   const I = INTERIORS[shopInterior(shop)]; G.inside = { shop, I, kind: shopInterior(shop) }; MISSION.houseShop = shop; player.inside = shop; I.grp.visible = true; SKY.interior = true;
   player.x = I.spawn.x - 3; player.z = I.spawn.z - 4; player.y = 0; player.h = PI * .3; player.yaw = player.h;
-  INT_LIGHTS.forEach((l, i) => { l.position.set(I.ox + (i ? I.W / 4 : -I.W / 4), I.H - .4, I.oz); l.intensity = 1.6; });
+  INT_LIGHTS.forEach((l, i) => { l.position.set(I.ox + (i ? I.W / 4 : -I.W / 4), I.H - .4, I.oz); l.intensity = 1.05; });
 }

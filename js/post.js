@@ -72,7 +72,7 @@ void main(){
   // gradación de color según hora del día
   grade() {
     const U = this.U, dy = SKY.day, du = SKY.dusk, ni = SKY.night;
-    if (SKY.interior) { U.tint.value.set(1.02, 1, .96); U.shad.value.set(1, 1, 1); U.sat.value = 1.05; U.expo.value = 1.0; U.bloom.value = .55; this.mBright.uniforms.th.value = 1.1; return; }
+    if (SKY.interior) { U.tint.value.set(1.02, 1, .96); U.shad.value.set(1, 1, 1); U.sat.value = 1.08; U.expo.value = .74; U.bloom.value = .22; this.mBright.uniforms.th.value = 1.6; return; }
     U.tint.value.set(1.02 + du * .1 - ni * .05, 1 - du * .02 - ni * .02, .97 - du * .12 + ni * .08);
     U.shad.value.set(.97, .985, 1.03); // sombras ligeramente frías
     U.sat.value = 1 + du * .08 - ni * .1;

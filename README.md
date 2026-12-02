@@ -77,6 +77,20 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
 
 **Árboles realistas:** tronco con ramas y copa hecha de tarjetas de hojas con textura recortada y translucidez (plátanos de sombra, pinos piñoneros y encinas), con sombras de las hojas. El césped de los parques también es nuevo.
 
+**Naturaleza:** matas de césped que se mecen con el viento alrededor de la cámara, flores silvestres, caminos de albero y setos. El Retiro tiene sus paseos reales (Paseo de la Argentina con setos, Fernán Núñez, Paseo de Coches, anillo del Estanque), el Parterre y la Rosaleda. Madrid Río tiene paseos y carril bici a ambos lados del río, setos y puentes con pretiles de granito y farolas. En la otra orilla del río están Puerta del Ángel e Imperial. Los pinos piñoneros tienen ahora copa de sombrilla.
+
+**Base Aérea Militar** (junto a Barajas, por el Acceso Base Aérea): pista, hangares, torre, barracones, valla, garita y soldados. Hay carros de combate (la torreta sigue a la cámara y el cañón dispara con clic), VAMTAC, camiones militares, cazas con misiles (clic) y helicópteros de ataque con ametralladora (clic). Si entras sin permiso, te ganas 4 estrellas al instante.
+
+**Más coches:** utilitario, familiar, monovolumen, pick-up y berlina de lujo. También hay más tráfico y más peatones, sobre todo en avenidas y autovías.
+
+**Modo carreras** (Pausa → CARRERAS): 4 carreras por calles reales (Gran Vía–Castellana, Vuelta al Retiro, Rondas y Lavapiés, Princesa–Moncloa–Bailén) contra un piloto con IA que frena en las curvas. Tienen controles, cuenta atrás, GPS, posición en directo y premio.
+
+**Diálogos:** los peatones charlan entre ellos con bocadillos castizos, y puedes hablar con cualquiera con E. Responden según la situación: si vas armado, si es un policía o si es de noche.
+
+**Tiendas:** estanterías llenas de producto, carteles de pasillo, cinta de caja y carritos en el súper. La armería tiene panel con armas expuestas, munición y diana. En la ropa hay maniquíes vestidos y mesas de ropa doblada. El bar tiene grifos de cerveza, vitrina de tapas, pizarra con el menú del día y la tele con el fútbol. En la calle hay bocas de Metro con el rombo y el nombre de 28 estaciones reales, marquesinas de la EMT y contenedores de reciclaje.
+
+**Sandbox:** en el mapa (M), haz clic en un icono o en cualquier punto y te teletransportas.
+
 **Gráficos:** postprocesado HDR con bloom, tonemapping ACES, gradación de color según la hora y el tiempo, viñeta y grano. Se puede desactivar en Ajustes. Los coches se deforman con un modelo de aplastamiento por zonas: el frontal se comprime y el capó se pliega, las puertas se hunden en los golpes laterales, los cristales se agrietan o estallan, los faros se rompen, la dirección se tuerce y saltan trozos de chapa. Solo se deforma la carrocería. Los personajes tienen la cara pintada a mano (ojos con iris y pestañas, cejas, labios, barba), proporciones humanas y una animación de paso realista que también mueve los brazos cuando llevan arma. El HUD es nuevo, con barras de vida y blindaje numeradas y con brújula, y las armas tienen iconos renderizados desde su modelo 3D.
 
 **Armas nuevas:** machete, palanca, palo de golf, revólver .357, escopeta recortada, escopeta SPAS, MP5, ametralladora M249, Barrett .50, lanzacohetes RPG y cócteles molotov.

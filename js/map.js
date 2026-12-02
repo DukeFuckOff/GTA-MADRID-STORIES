@@ -6,7 +6,7 @@
 const MAP = { x0: -5500, x1: 8900, z0: -7400, z1: 2800, R: 4 };
 MAP.W = Math.ceil((MAP.x1 - MAP.x0) / MAP.R); MAP.H = Math.ceil((MAP.z1 - MAP.z0) / MAP.R);
 const MK = new Uint8Array(MAP.W * MAP.H);
-const M_FREE = 0, M_ROAD = 1, M_WALK = 2, M_PARK = 3, M_WATER = 4, M_PLAZA = 5, M_BLD = 6, M_RES = 7, M_AIR = 8, M_FIELD = 9, M_BUF = 10;
+const M_FREE = 0, M_ROAD = 1, M_WALK = 2, M_PARK = 3, M_WATER = 4, M_PLAZA = 5, M_BLD = 6, M_RES = 7, M_AIR = 8, M_FIELD = 9, M_BUF = 10, M_PATH = 11;
 function mIdx(x, z) { const i = ((x - MAP.x0) / MAP.R) | 0, j = ((z - MAP.z0) / MAP.R) | 0; return (i < 0 || j < 0 || i >= MAP.W || j >= MAP.H) ? -1 : j * MAP.W + i; }
 function mGet(x, z) { const k = mIdx(x, z); return k < 0 ? M_FIELD : MK[k]; }
 function mSet(x, z, v) { const k = mIdx(x, z); if (k >= 0) MK[k] = v; }
@@ -346,6 +346,7 @@ async function generateMap(progress) {
   for (let i = 0; i < RV.length - 1; i++) fillCapsule(RV[i][0], RV[i][1], RV[i + 1][0], RV[i + 1][1], 55, M_PARK, v => v !== M_WATER);
   for (let i = 0; i < RV.length - 1; i++) fillCapsule(RV[i][0], RV[i][1], RV[i + 1][0], RV[i + 1][1], 17, M_WATER);
   for (const [n, la, lo, w, d] of LAKES) { const [x, z] = LL(la, lo); WORLD.lakes.push({ n, x, z, w, d }); const P = []; for (let k = 0; k < 24; k++) { const a = k / 24 * TAU; P.push([x + Math.cos(a) * w / 2, z + Math.sin(a) * d / 2]); } fillPoly(P, M_WATER); }
+  parkPaths();
   reserveLandmarks();
   await tick(.08, 'Trazando Gran Vía, Castellana y el Paseo del Prado…');
   // glorietas
@@ -423,7 +424,7 @@ async function generateMap(progress) {
   buildRoadMeshes();
   await tick(.8, 'Renderizando edificios…');
   buildBuildingMeshes();
-  buildPropMeshes();
+  buildPropMeshes(); buildHedges();
   await tick(.9, 'Dibujando el mapa…');
   buildMinimapCanvas();
 }
@@ -606,8 +607,9 @@ function groundMaterials() {
   MAT.markS = new THREE.MeshStandardMaterial({ map: TEX.solid, roughness: .7, depthWrite: false, transparent: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -6 });
   MAT.zebra = new THREE.MeshStandardMaterial({ map: TEX.zebra, transparent: true, roughness: .7, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -6 });
   MAT.granite = new THREE.MeshStandardMaterial({ map: TEX.granite, roughness: .85, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  MAT.granite.color.setScalar(.72); MAT.walk.color.setScalar(.8);
   MAT.grass = new THREE.MeshStandardMaterial({ map: TEX.grass, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-  MAT.water = new THREE.MeshStandardMaterial({ color: 0x23495a, roughness: .08, metalness: .65, map: TEX.water });
+  MAT.water = new THREE.MeshStandardMaterial({ color: 0x2a5052, roughness: .05, metalness: .15, envMapIntensity: 1.6, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
   MAT.water.onBeforeCompile = s => {
     s.uniforms.uT = SKYU.time;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.)).xyz;');
@@ -637,11 +639,45 @@ function boxS(cb, cx, cz, L, H, D, rot, y) {
   const n = Math.max(1, Math.ceil(L / 18)), ax = Math.cos(rot), az = -Math.sin(rot);
   for (let k = 0; k < n; k++) { const o = ((k + .5) / n - .5) * L, x = cx + ax * o, z = cz + az * o; cb.k(x, z).add(GEO.box, 0xffffff, x, y, z, 0, rot, 0, L / n + .01, H, D); }
 }
+// caminos de arena (albero), setos y parterres en los parques
+function parkPaths() {
+  WORLD.hedges = []; WORLD.beds = [];
+  const isP = v => v === M_PARK, seg = (pts, w) => { const P = pts.map(p => Array.isArray(p) && Math.abs(p[0]) < 90 ? LL(p[0], p[1]) : p); for (let i = 0; i < P.length - 1; i++) fillCapsule(P[i][0], P[i][1], P[i + 1][0], P[i + 1][1], w / 2, M_PATH, isP); return P; };
+  // El Retiro (paseos reales aproximados)
+  const R = [
+    [[[40.4198, -3.6868], [40.4192, -3.6857], [40.4186, -3.6846]], 9],                            // Paseo de la Argentina (de las Estatuas)
+    [[[40.4152, -3.6886], [40.4128, -3.6855], [40.4102, -3.6826]], 9],                            // Paseo de Fernán Núñez
+    [[[40.4165, -3.6880], [40.4164, -3.6840], [40.4163, -3.6800]], 7],                            // Paseo de México
+    [[[40.4112, -3.6886], [40.4111, -3.6850], [40.4112, -3.6805]], 7],                            // Paseo de Cuba
+    [[[40.4178, -3.6850], [40.4158, -3.6834], [40.4138, -3.6822]], 6],                            // Paseo de Venezuela → Palacio de Cristal
+    [[[40.4205, -3.6808], [40.4170, -3.6797], [40.4130, -3.6800], [40.4098, -3.6812], [40.4092, -3.6845], [40.4100, -3.6878]], 10], // Paseo de Coches
+    [[[40.4196, -3.6832], [40.4180, -3.6815], [40.4160, -3.6810]], 6],
+  ];
+  for (const [p, w] of R) seg(p, w);
+  // paseo alrededor del Estanque Grande
+  { const [lx, lz] = LL(40.4181, -3.6836), ring = []; for (let k = 0; k <= 32; k++) { const a = k / 32 * TAU; ring.push([lx + Math.cos(a) * 80, lz + Math.sin(a) * 45]); } seg(ring, 8); }
+  // setos a ambos lados del Paseo de la Argentina
+  { const P = [[40.4198, -3.6868], [40.4186, -3.6846]].map(p => LL(p[0], p[1])), dx = P[1][0] - P[0][0], dz = P[1][1] - P[0][1], L = hyp(dx, dz), ux = dx / L, uz = dz / L;
+    for (let t = 4; t < L - 4; t += 7) for (const s of [-1, 1]) WORLD.hedges.push({ x: P[0][0] + ux * t - uz * s * 6.5, z: P[0][1] + uz * t + ux * s * 6.5, rot: Math.atan2(-uz, ux), len: 5.5, h: .9, w: .8 }); }
+  // El Parterre (junto a la Puerta de Felipe IV): parterres con borde de seto
+  { const [cx, cz] = LL(40.4160, -3.6872); for (let i = -1; i <= 1; i++) for (let j = -2; j <= 1; j++) { const x = cx + i * 13, z = cz + j * 17 + 8; if (mGet(x, z) !== M_PARK) continue; WORLD.beds.push({ x, z, rot: 0, w: 9, d: 13 }); for (const [ox, oz, rot, len] of [[0, -7, 0, 10], [0, 7, 0, 10], [-5, 0, PI / 2, 14], [5, 0, PI / 2, 14]]) WORLD.hedges.push({ x: x + ox, z: z + oz, rot, len, h: .55, w: .5 }); } }
+  // La Rosaleda: corona de parterres
+  { const [cx, cz] = LL(40.4108, -3.6845); for (let k = 0; k < 12; k++) { const a = k / 12 * TAU, x = cx + Math.cos(a) * 24, z = cz + Math.sin(a) * 24; if (mGet(x, z) === M_PARK) WORLD.beds.push({ x, z, rot: -a, w: 4, d: 10 }); } fillCapsule(cx - 30, cz, cx + 30, cz, 3, M_PATH, isP); fillCapsule(cx, cz - 30, cx, cz + 30, 3, M_PATH, isP); }
+  // resto de parques: anillo + radios
+  for (const p of WORLD.parks) { if (p.n === 'El Retiro') continue; let cx = 0, cz = 0; for (const q of p.P) { cx += q[0]; cz += q[1]; } cx /= p.P.length; cz /= p.P.length;
+    const big = p.n === 'Casa de Campo', ring = p.P.map(q => [cx + (q[0] - cx) * (big ? .55 : .72), cz + (q[1] - cz) * (big ? .55 : .72)]); ring.push(ring[0]); seg(ring, big ? 7 : 5);
+    for (const q of p.P) seg([[cx, cz], [lerp(cx, q[0], .97), lerp(cz, q[1], .97)]], big ? 6 : 4); }
+  // Madrid Río: paseos peatonales y carril bici a ambos lados del río
+  const RV = WORLD.river;
+  for (let i = 0; i < RV.length - 1; i++) { const a = RV[i], b = RV[i + 1], L = hyp(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L;
+    for (const s of [-1, 1]) { fillCapsule(a[0] + nx * s * 24, a[1] + nz * s * 24, b[0] + nx * s * 24, b[1] + nz * s * 24, 3.5, M_PATH, isP); fillCapsule(a[0] + nx * s * 40, a[1] + nz * s * 40, b[0] + nx * s * 40, b[1] + nz * s * 40, 2, M_PATH, isP);
+      for (let t = 6; t < L; t += 9) WORLD.hedges.push({ x: a[0] + (b[0] - a[0]) * t / L + nx * s * 20, z: a[1] + (b[1] - a[1]) * t / L + nz * s * 20, rot: Math.atan2(-(b[1] - a[1]), b[0] - a[0]), len: 7, h: .7, w: 1.2 }); } }
+}
 function buildGround() {
   // textura de usos del suelo (1px = 8 m) para el terreno, con sombreado del relieve
-  const S = 8, W = Math.ceil((MAP.x1 - MAP.x0) / S), H = Math.ceil((MAP.z1 - MAP.z0) / S);
+  const S = 4, W = Math.ceil((MAP.x1 - MAP.x0) / S), H = Math.ceil((MAP.z1 - MAP.z0) / S);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), img = g.createImageData(W, H);
-  const COL = { [M_FREE]: [150, 146, 138], [M_ROAD]: [70, 72, 76], [M_WALK]: [160, 156, 148], [M_PARK]: [86, 118, 58], [M_WATER]: [40, 70, 80], [M_PLAZA]: [184, 174, 156], [M_BLD]: [120, 116, 110], [M_RES]: [150, 146, 138], [M_AIR]: [104, 104, 100], [M_FIELD]: [158, 146, 100] };
+  const COL = { [M_FREE]: [150, 146, 138], [M_ROAD]: [70, 72, 76], [M_WALK]: [160, 156, 148], [M_PARK]: [86, 118, 58], [M_WATER]: [40, 70, 80], [M_PLAZA]: [184, 174, 156], [M_BLD]: [120, 116, 110], [M_RES]: [150, 146, 138], [M_AIR]: [104, 104, 100], [M_FIELD]: [128, 126, 86], [M_PATH]: [146, 122, 86] };
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const x = MAP.x0 + i * S + 4, z = MAP.z0 + j * S + 4, v = mGet(x, z), C = COL[v] || COL[0], k = (j * W + i) * 4, n = (hash2(i, j) - .5) * 14;
     const sh = cl(1 + (hAt(x - 8, z - 8) - hAt(x + 8, z + 8)) * .04, .8, 1.15);
@@ -654,7 +690,7 @@ function buildGround() {
     s.uniforms.tDet = { value: TEX.detail }; s.uniforms.tGrass = { value: TEX.grass }; s.uniforms.tGran = { value: TEX.granite };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;uniform sampler2D tDet;uniform sampler2D tGrass;uniform sampler2D tGran;')
-      .replace('#include <map_fragment>', '#include <map_fragment>\nfloat dt=texture2D(tDet,vWp.xz*.25).r*.6+texture2D(tDet,vWp.xz*.031).r*.8;diffuseColor.rgb*=.55+dt*.75;vec3 gr=mix(texture2D(tGrass,vWp.xz*.11).rgb,texture2D(tGrass,vWp.xz*.017+.3).rgb,.45);float isG=smoothstep(.09,.02,abs(diffuseColor.r/max(diffuseColor.g,.01)-.73));diffuseColor.rgb=mix(diffuseColor.rgb,gr*(.55+dt*.3),isG*.95);');
+      .replace('#include <map_fragment>', '#include <map_fragment>\nfloat dt=texture2D(tDet,vWp.xz*.25).r*.6+texture2D(tDet,vWp.xz*.031).r*.8;diffuseColor.rgb*=.55+dt*.75;vec3 gr=mix(texture2D(tGrass,vWp.xz*.11).rgb,texture2D(tGrass,vWp.xz*.017+.3).rgb,.45);float rg=diffuseColor.g/max(diffuseColor.r,.004);float isG=smoothstep(1.45,1.75,rg)*step(diffuseColor.b,diffuseColor.g*.6);diffuseColor.rgb=mix(diffuseColor.rgb,gr*(.55+dt*.3),isG*.95);');
   };
   const pg = new THREE.PlaneGeometry(MAP.x1 - MAP.x0, MAP.z1 - MAP.z0, Math.round((MAP.x1 - MAP.x0) / TER.S), Math.round((MAP.z1 - MAP.z0) / TER.S)).rotateX(-PI / 2);
   pg.translate((MAP.x0 + MAP.x1) / 2, 0, (MAP.z0 + MAP.z1) / 2);
@@ -662,7 +698,7 @@ function buildGround() {
   drapeY(pg, -.02); pg.computeVertexNormals();
   const ground = new THREE.Mesh(pg, gm); ground.receiveShadow = true; scene.add(ground);
   // campo exterior
-  const outer = new THREE.Mesh(new THREE.PlaneGeometry(60000, 60000).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: TEX.field, roughness: 1, color: 0xb8aa7a }));
+  const outer = new THREE.Mesh(new THREE.PlaneGeometry(60000, 60000).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: TEX.field, roughness: 1, color: 0x9a9a6e }));
   TEX.field.repeat.set(1200, 1200); outer.position.set(1500, -.6, -2500); outer.receiveShadow = true; scene.add(outer);
   // agua: río (sigue el fondo del valle) y lagos
   const RV = WORLD.river, rg = new CB(800);
@@ -897,7 +933,7 @@ function leafTex(kind) {
 }
 function treeParts(kind) {
   const R = mulberry(7 + kind * 13), r = (a, b) => a + R() * (b - a), bark = new GB(), pos = [], nor = [], uv = [], col = [];
-  const P = kind === 0 ? { h: 4.6, tr: .2, cy: 7.2, rx: 3.6, ry: 2.9, n: 70, s: 2.1, br: 5 } : kind === 1 ? { h: 7.4, tr: .24, cy: 8.4, rx: 4.2, ry: 1.5, n: 60, s: 2.3, br: 6 } : { h: 2.4, tr: .2, cy: 3.9, rx: 2.8, ry: 2.1, n: 54, s: 1.7, br: 4 };
+  const P = kind === 0 ? { h: 4.6, tr: .2, cy: 7.2, rx: 3.6, ry: 2.9, n: 80, s: 2.1, br: 5 } : kind === 1 ? { h: 7.4, tr: .24, cy: 8.6, rx: 4.4, ry: 1.7, n: 110, s: 2.2, br: 6 } : { h: 2.4, tr: .2, cy: 3.9, rx: 2.8, ry: 2.1, n: 54, s: 1.7, br: 4 };
   const barkC = kind === 0 ? 0x9a8e7a : kind === 1 ? 0x6a4a34 : 0x5a4636;
   bark.add(new THREE.CylinderGeometry(P.tr * .75, P.tr * 1.25, P.h, 8, 3), barkC, 0, P.h / 2, 0);
   for (let i = 0; i < P.br; i++) { const a = i / P.br * TAU + r(-.3, .3), L = r(P.rx * .45, P.rx * .8), el = kind === 1 ? r(.15, .4) : r(.5, .9), q = new THREE.Vector3(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el));
@@ -907,10 +943,11 @@ function treeParts(kind) {
   const v = new THREE.Vector3(), n = new THREE.Vector3(), ax = new THREE.Vector3(), ay = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   for (let i = 0; i < P.n; i++) {
     const u = r(-1, 1), th = r(0, TAU), rr = Math.pow(r(.35, 1), .5), sx = Math.sqrt(1 - u * u);
-    n.set(sx * Math.cos(th), u * (kind === 1 ? .5 : 1), sx * Math.sin(th)).normalize();
-    v.set(n.x * P.rx * rr, P.cy + u * P.ry * rr, n.z * P.rx * rr);
+    const uu = kind === 1 ? Math.abs(u) * .9 - .2 : u; // pino piñonero: copa en sombrilla (más arriba que abajo)
+    n.set(sx * Math.cos(th), uu, sx * Math.sin(th)).normalize();
+    v.set(n.x * P.rx * rr, P.cy + (kind === 1 ? uu : u) * P.ry * rr, n.z * P.rx * rr);
     ax.set(r(-1, 1), r(-1, 1), r(-1, 1)).normalize(); ay.crossVectors(ax, n.clone().add(new THREE.Vector3(r(-.5, .5), r(-.5, .5), r(-.5, .5))).normalize()).normalize(); ax.crossVectors(ay, n).normalize();
-    if (kind === 1) { ay.copy(up).cross(n).normalize(); ax.crossVectors(ay, up).normalize(); }
+    if (kind === 1 && i % 3 === 0) { ay.copy(up).cross(n).normalize(); ax.crossVectors(ay, up).normalize(); }
     const s = P.s * r(.75, 1.25), sh = .75 + .25 * (u * .5 + .5) * rr, cc = [sh * r(.9, 1.05), sh * r(.95, 1.05), sh * r(.85, 1)];
     const corners = [[-1, -1, 0, 0], [1, -1, 1, 0], [1, 1, 1, 1], [-1, 1, 0, 1]];
     const Q = corners.map(([a, b, tu, tv]) => [v.x + (ax.x * a + ay.x * b) * s / 2, v.y + (ax.y * a + ay.y * b) * s / 2, v.z + (ax.z * a + ay.z * b) * s / 2, tu, tv]);
@@ -923,7 +960,7 @@ function leafMat(kind) {
   const m = new THREE.MeshStandardMaterial({ map: leafTex(kind), alphaTest: .45, side: THREE.DoubleSide, vertexColors: true, roughness: .85, metalness: 0, envMapIntensity: .6 });
   m.userData.depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafTex(kind), alphaTest: .45, side: THREE.DoubleSide });
   // translucidez: la luz atraviesa las hojas por detrás
-  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse += diffuseColor.rgb * 0.18;'); };
+  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse += diffuseColor.rgb * 0.18;'); };
   return m;
 }
 function instChunks(list, geo, mat, fn, CH = 600, shadow = true) {

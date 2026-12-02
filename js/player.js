@@ -184,7 +184,7 @@ function enterInterior(shop) {
     G.inside = { shop, I, kind: shopInterior(shop) }; player.inside = shop; I.grp.visible = true; SKY.interior = true;
     player.outPos = { x: player.x, z: player.z, h: player.h };
     player.x = I.spawn.x; player.z = I.spawn.z; player.y = 0; player.h = I.spawn.h; player.yaw = player.h; player.vx = player.vz = 0;
-    INT_LIGHTS.forEach((l, i) => { l.position.set(I.ox + (i ? I.W / 4 : -I.W / 4), I.H - .4, I.oz); l.intensity = 1.6; });
+    INT_LIGHTS.forEach((l, i) => { l.position.set(I.ox + (i ? I.W / 4 : -I.W / 4), I.H - .4, I.oz); l.intensity = 1.05; });
     // dependiente
     const K = shopInterior(shop);
     if (K === 'club') { INT_LIGHTS.forEach(l => l.intensity = .35); for (let i = 0; i < 8; i++) { const d = spawnNPC(randomLook(), I.ox + rnd(-4, 4), I.oz + 1 + rnd(-2.5, 2.5), rnd(0, TAU), 'civ', { inside: shop }); d.st = 'dance'; d.keep = 1; d.H.t = rnd(0, 10); } }

@@ -284,12 +284,13 @@ function aiResnap(v) {
 // ---------------------------------------------------------------------
 //  APARICIÓN / DESAPARICIÓN
 // ---------------------------------------------------------------------
-const TRAFFIC_TYPES = [['compact', 22], ['sedan', 22], ['taxi', 12], ['suv', 10], ['sport', 5], ['muscle', 4], ['van', 8], ['scooter', 6], ['moto', 4], ['bike', 3], ['police', 3], ['bus', 2], ['truck', 2]];
+const TRAFFIC_TYPES = [['compact', 18], ['city', 14], ['sedan', 18], ['wagon', 7], ['mpv', 6], ['luxury', 4], ['pickup', 3], ['taxi', 12], ['suv', 10], ['sport', 5], ['muscle', 4], ['van', 8], ['scooter', 6], ['moto', 4], ['bike', 3], ['police', 3], ['bus', 2], ['truck', 2]];
 const TT_SUM = TRAFFIC_TYPES.reduce((a, b) => a + b[1], 0);
 function pickTrafficType(e) { let r = Math.random() * TT_SUM; for (const [t, w] of TRAFFIC_TYPES) { r -= w; if (r <= 0) { if ((t === 'bus' || t === 'truck') && e.type === 'mn') return 'sedan'; if (t === 'bike' && e.type === 'hw') return 'compact'; return t; } } return 'sedan'; }
 function camDot(x, z) { const dx = x - cam.position.x, dz = z - cam.position.z, L = hyp(dx, dz) || 1; const cf = _iv[7]; cam.getWorldDirection(cf); return (dx * cf.x + dz * cf.z) / L; }
 function spawnTrafficCar() {
   const px = player.x, pz = player.z, near = [...edgesNear(px, pz, 3)];
+  for (const id of near.slice()) { const t = RG.edges[id].type; if (t === 'hw' || t === 'av') near.push(id, id); } // más tráfico en avenidas y autovías
   for (let tries = 0; tries < 12; tries++) {
     const e = RG.edges[pick(near)]; if (!e || e.type === 'ring' && Math.random() < .5) continue;
     const dir = e.ow ? 1 : (ri(2) ? 1 : -1), lane = ri(e.lanes), s = rnd(trimA(e, dir) + 2, Math.max(trimA(e, dir) + 2.1, e.len - trimB(e, dir) - 4));
@@ -314,7 +315,7 @@ function spawnParked() {
     if (d < 45 || d > 170) continue; if (d < 90 && camDot(x, z) > .4) continue;
     if (VEHS.some(q => Math.abs(q.x - x) < 7 && Math.abs(q.z - z) < 7)) continue;
     if (G.mode === 'story' && !G.unlocked && !inCenter(x, z)) continue;
-    const type = pick(['compact', 'compact', 'sedan', 'sedan', 'suv', 'van', 'sport', 'muscle', 'scooter', 'moto', 'taxi']);
+    const type = pick(['compact', 'compact', 'city', 'city', 'sedan', 'sedan', 'wagon', 'mpv', 'luxury', 'pickup', 'suv', 'van', 'sport', 'muscle', 'scooter', 'moto', 'taxi', 'taxi']);
     const h = Math.atan2(e.ux * side, e.uz * side);
     const v = spawnVehicle(type, x, z, h, { parked: 1 }); v.parkedSpawn = 1;
     return v;
@@ -337,7 +338,7 @@ function spawnPed() {
 function inCenter(x, z) { const Z = CENTER_ZONE; return x > Z.x0 && x < Z.x1 && z > Z.z0 && z < Z.z1; }
 let popT = 0;
 function populationTick(dt) {
-  popT -= dt; if (popT > 0) return; popT = .22; populationTick.k = (populationTick.k || 0) + 1;
+  popT -= dt; if (popT > 0) return; popT = .14; populationTick.k = (populationTick.k || 0) + 1;
   if (G.inside || G.cut) return;
   const px = player.x, pz = player.z;
   // limpiar lejanos
@@ -347,7 +348,7 @@ function populationTick(dt) {
   let peds = 0, cars = 0, parked = 0;
   for (const n of PEDS) if (n.role === 'civ' && !n.seated && !n.story) peds++;
   for (const v of VEHS) { if (v.traffic && v.ai) cars++; if (v.parkedSpawn) parked++; }
-  const PT = Math.round(46 * CFG.peds), CT = Math.round(30 * CFG.traffic), KT = 24;
+  const PT = Math.round(72 * CFG.peds), CT = Math.round(50 * CFG.traffic), KT = 30;
   // una sola creación por tick para evitar tirones
   const ph = populationTick.k % 3;
   if (ph === 0 && !air && peds < PT) spawnPed();
@@ -359,7 +360,7 @@ function updateTraffic(dt) {
   rebuildVGrid();
   for (const v of VEHS) {
     if (v.dead || v.driver === player) continue;
-    if (v.ai && !v.copUnit) {
+    if (v.ai && !v.copUnit && !v.raceAI) {
       if (v.knock > 0) { v.knock -= dt; carPhysics(v, dt, { t: 0, s: 0, hb: 0 }); integrateVehicle(v, dt); if (v.knock <= 0) { if (v.npcDriver && !v.npcDriver.dead) aiResnap(v); else { v.ai = null; v.parked = true; } } continue; }
       if (!v.npcDriver || v.npcDriver.dead) { v.ai = null; v.parked = true; continue; }
       trafficAI(v, dt);

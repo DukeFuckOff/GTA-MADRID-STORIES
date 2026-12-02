@@ -250,3 +250,14 @@ button { font-family: var(--font); }
 #panel .row .ic img { max-width: 60px; }
 #objective:empty, #subs:empty { display: none; }
 #wIcon img { height: 44px !important; }
+
+/* ------------------------------ LOGO estilo GTA ------------------------------ */
+.gtaL { display: inline-flex; flex-direction: column; line-height: .78; transform: rotate(-3deg); margin: 0 0 10px 6px; font-family: 'Anton', 'Impact', 'Arial Black', sans-serif; text-transform: lowercase; letter-spacing: -1px; }
+.gtaL span { color: #fff; -webkit-text-stroke: 3px #000; paint-order: stroke fill; text-shadow: 4px 4px 0 #000, -1px -1px 0 #000, 0 0 18px rgba(0, 0, 0, .55); }
+.gtaL .w1 { font-size: 68px; } .gtaL .w2 { font-size: 78px; margin-left: 26px; } .gtaL .w3 { font-size: 92px; margin-left: 8px; }
+.gtaL.big .w1 { font-size: min(13vw, 96px); } .gtaL.big .w2 { font-size: min(15vw, 110px); } .gtaL.big .w3 { font-size: min(17vw, 128px); }
+.msL { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; transform: rotate(-3deg); margin-left: 10px; }
+.msL span { font: 400 46px 'Bebas Neue', Impact, sans-serif; letter-spacing: 6px; color: #fff; background: #c8102e; padding: 2px 14px 0; border: 3px solid #000; box-shadow: 5px 5px 0 #000; line-height: 1.05; }
+.msL .st { background: #f2c21a; color: #000; margin-left: 30px; }
+#loading .msL span { font-size: min(8vw, 60px); }
+#logo .gta, #logo .ms { display: none; }

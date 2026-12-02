@@ -156,7 +156,7 @@ const UI = {
   },
   // ---------------- generar vehículo (sandbox) ----------------
   spawner() {
-    const list = ['compact', 'sedan', 'taxi', 'suv', 'sport', 'muscle', 'van', 'truck', 'bus', 'scooter', 'moto', 'bike', 'police'];
+    const list = ['city', 'compact', 'sedan', 'wagon', 'mpv', 'luxury', 'pickup', 'taxi', 'suv', 'sport', 'muscle', 'van', 'truck', 'bus', 'scooter', 'moto', 'bike', 'police', 'jeep', 'armytruck', 'tank'];
     const p = this.openPanel('spawn', `<header><h3>GENERAR VEHÍCULO</h3><span>Sandbox</span></header><div class="list">${list.map(t => `<div class="row" data-t="${t}"><span class="ic">${VDEF[t].cls === 'moto' ? '🏍️' : VDEF[t].cls === 'bike' ? '🚲' : t === 'bus' ? '🚌' : t === 'truck' ? '🚚' : t === 'police' ? '🚓' : '🚗'}</span><span class="nm">${VDEF[t].n}</span></div>`).join('')}<div class="row dis"><span class="ic">✈️</span><span class="nm">Helicópteros y aviones<small>Solo en el aeropuerto Adolfo Suárez Madrid-Barajas</small></span></div><div class="row dis"><span class="ic">🌦️</span><span class="nm">Tiempo atmosférico</span></div>${Object.keys(WX_TYPES).map(k => `<div class="row" data-w="${k}"><span class="ic">${WX_TYPES[k].ic}</span><span class="nm">${WX_TYPES[k].n}${WX.cur === k ? ' ✔' : ''}</span></div>`).join('')}</div><footer><span>Esc cerrar</span></footer>`);
     p.querySelectorAll('[data-w]').forEach(r => r.onclick = () => { setWeather(r.dataset.w); this.close(); G.state = 'play'; $('menu').classList.add('hidden'); });
     p.querySelectorAll('[data-t]').forEach(r => r.onclick = () => { const f = fw(player.h); const v = spawnVehicle(r.dataset.t, player.x + f[0] * 5, player.z + f[1] * 5, player.h + PI / 2, { parked: 1 }); v.keep = 1; this.close(); G.state = 'play'; $('menu').classList.add('hidden'); });
@@ -169,7 +169,7 @@ const UI = {
   map(on) {
     if (!on) { this.close(); return; }
     this.modal = 'map'; G.state = 'pause'; if (document.exitPointerLock) document.exitPointerLock();
-    const bm = $('bigmap'); bm.style.display = 'block'; bigMap.open();
+    const bm = $('bigmap'); bm.style.display = 'block'; bigMap.open(); bm.querySelector('.hint').textContent = G.mode === 'sandbox' ? 'SANDBOX: clic en un icono o punto para TELETRANSPORTARTE · Arrastra para mover · Rueda zoom · M / Esc cerrar' : 'Arrastra para mover · Rueda para zoom · Clic para marcar destino (GPS) · Clic derecho borra · M / Esc cerrar';
   },
   // ---------------- actualización por fotograma ----------------
   update(dt) {
@@ -215,6 +215,7 @@ function notify(html, t = 4.5) { const el = document.createElement('div'); el.in
 function bubble(n, txt) { if (UI.bubbles.length > 5) return; const el = document.createElement('div'); el.className = 'bubble'; el.textContent = txt; document.body.appendChild(el); UI.bubbles.push({ el, n, t: 2.6 }); }
 addEventListener('mousemove', e => { if (UI.wheelOn) UI.wheelMove(e.movementX, e.movementY); });
 function zoneName(x, z) {
+  if (x > MIL.x0 && x < MIL.x1 && z > MIL.z0 && z < MIL.z1) return 'Base Aérea Militar';
   if (x > AIRPORT.x0 - 200 && z < AIRPORT.z1 + 200) return 'Aeropuerto de Barajas';
   let best = null, bd = 1e9; for (const [n, la, lo, r] of ZONES) { const [zx, zz] = LL(la, lo), d = hyp(zx - x, zz - z) / r; if (d < 1 && d < bd) { bd = d; best = n; } }
   if (best) return best;
@@ -326,7 +327,7 @@ const bigMap = {
 { const c = bigMap.c;
   c.addEventListener('mousedown', e => { bigMap.drag = [e.clientX, e.clientY, bigMap.x, bigMap.z, false]; });
   addEventListener('mousemove', e => { const d = bigMap.drag; if (!d) return; const dx = e.clientX - d[0], dy = e.clientY - d[1]; if (Math.abs(dx) + Math.abs(dy) > 4) d[4] = true; bigMap.x = d[2] - dx * bigMap.s; bigMap.z = d[3] - dy * bigMap.s; bigMap.draw(); });
-  addEventListener('mouseup', e => { const d = bigMap.drag; bigMap.drag = null; if (!d || d[4] || UI.modal !== 'map') return; if (e.button === 2) { UI.waypoint = null; } else { const [x, z] = bigMap.s2w(e.clientX, e.clientY); UI.waypoint = { x, z }; } UI.gpsT = 0; bigMap.draw(); });
+  addEventListener('mouseup', e => { const d = bigMap.drag; bigMap.drag = null; if (!d || d[4] || UI.modal !== 'map') return; if (e.button === 2) { UI.waypoint = null; } else { const [x, z] = bigMap.s2w(e.clientX, e.clientY); if (G.mode === 'sandbox') { teleportTo(x, z); return; } UI.waypoint = { x, z }; } UI.gpsT = 0; bigMap.draw(); });
   c.addEventListener('wheel', e => { const [wx, wz] = bigMap.s2w(e.clientX, e.clientY); bigMap.s = cl(bigMap.s * (e.deltaY > 0 ? 1.15 : .87), .25, 12); const [nx, nz] = bigMap.s2w(e.clientX, e.clientY); bigMap.x += wx - nx; bigMap.z += wz - nz; bigMap.draw(); }, { passive: true });
   c.addEventListener('contextmenu', e => e.preventDefault()); }
 
@@ -338,7 +339,7 @@ let menuItem = 0;
 function showMenu(pause) {
   const m = $('menu'); m.classList.remove('hidden'); m.classList.toggle('pause', !!pause);
   const items = pause
-    ? [['REANUDAR', () => UI.pause(false)], ['MAPA', () => { $('menu').classList.add('hidden'); UI.modal = null; UI.map(true); }], ['MISIONES', () => missionsView(true)], ['GUARDAR PARTIDA', () => slotsView(true)], ['CARGAR PARTIDA', () => slotsView(false)], ['AJUSTES', settingsView], ['CONTROLES', controlsView]].concat(G.mode === 'sandbox' ? [['GENERAR VEHÍCULO', () => { UI.spawner(); }]] : []).concat([['MENÚ PRINCIPAL', () => confirmView('¿Volver al menú principal? Se perderá el progreso no guardado.', () => location.reload())]])
+    ? [['REANUDAR', () => UI.pause(false)], ['MAPA', () => { $('menu').classList.add('hidden'); UI.modal = null; UI.map(true); }], ['MISIONES', () => missionsView(true)], ['CARRERAS', () => racesView()], ['GUARDAR PARTIDA', () => slotsView(true)], ['CARGAR PARTIDA', () => slotsView(false)], ['AJUSTES', settingsView], ['CONTROLES', controlsView]].concat(G.mode === 'sandbox' ? [['GENERAR VEHÍCULO', () => { UI.spawner(); }]] : []).concat([['MENÚ PRINCIPAL', () => confirmView('¿Volver al menú principal? Se perderá el progreso no guardado.', () => location.reload())]])
     : [['CONTINUAR', () => { const n = store.get('ms_last', 0), d = n && readSlot(n); if (d) startGame(d, n); }, !(store.get('ms_last', 0) && readSlot(store.get('ms_last', 0)))], ['NUEVA PARTIDA', newGameView], ['CARGAR PARTIDA', () => slotsView(false)], ['MISIONES', () => missionsView(false)], ['AJUSTES', settingsView], ['CONTROLES', controlsView], ['CRÉDITOS', creditsView]];
   $('mItems').innerHTML = items.map((it, i) => `<button data-i="${i}" ${it[2] ? 'disabled' : ''}><span class="num">${String(i + 1).padStart(2, '0')}</span>${it[0]}</button>`).join('');
   $('mItems').querySelectorAll('button').forEach(b => { b.onclick = () => { AU.init(); AU.click(); items[+b.dataset.i][1](); }; b.onmouseenter = () => AU.hover(); });

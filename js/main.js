@@ -11,7 +11,7 @@ async function boot() {
     await generateMap(prog);
     prog(.94, 'Preparando interiores, tiendas y personajes…'); await new Promise(r => setTimeout(r, 0));
     prog(.96, 'Cargando personajes 3D…'); await Promise.race([skinP, new Promise(r => setTimeout(r, 25000))]);
-    buildInteriors(); initInteriorLights(); initLampLights(); FX.init(); weatherInit();
+    buildInteriors(); initInteriorLights(); initLampLights(); FX.init(); weatherInit(); natureInit();
     applyQuality();
     initPlayer(DEFAULT_LOOK);
     const P = PLACES.house || { x: -700, z: -650 };
@@ -36,6 +36,7 @@ function spawnAirportFleet() {
   for (let k = 0; k < 3; k++) keep(spawnVehicle('airliner', AIRPORT.term.x + 115, AIRPORT.term.z0 + 160 + k * 260, -PI / 2, { parked: 1, col: [0xc8102e, 0x0b4ea2, 0xf2a900][k] }));
   for (const [x, z] of PLACES.helipads.slice(0, 2)) keep(spawnVehicle('heli', x, z, PI, { parked: 1 }));
   keep(spawnVehicle('sport', 6900, -5000, PI, { parked: 1, col: 0xf2a900 }));
+  spawnMilitaryFleet();
 }
 function spawnSandboxGarage() {
   const H = PLACES.house; if (!H) return; const f = [Math.sin(H.ch), Math.cos(H.ch)], c = H.curb;
@@ -115,7 +116,7 @@ function update(dt) {
     updateCamera(dt); updateViewModel(dt);
     if (G.forceWanted && G.wanted < G.forceWanted) setWanted(G.forceWanted);
   }
-  weatherUpdate(dt); skyUpdate(dt); updateEnv(false); updateLampLights(dt); updateTrafficLights(dt); updateChunks(dt); updateWorldFX(dt);
+  weatherUpdate(dt); grassUpdate(dt); if (G.state === 'play') { militaryUpdate(dt); raceUpdate(dt); dialogUpdate(dt); } skyUpdate(dt); updateEnv(false); updateLampLights(dt); updateTrafficLights(dt); updateChunks(dt); updateWorldFX(dt);
   FX.update(dt);
   AU.ambient(SKY.day, !!G.inside, player.veh ? Math.abs(player.veh.spd || 0) : 0);
   if (G.state === 'play' || G.state === 'pause') UI.update(dt);
