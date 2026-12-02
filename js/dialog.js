@@ -64,3 +64,19 @@ function talkTo(n) {
 // gancho en las interacciones del jugador
 const _nearInteractBase = nearInteract;
 nearInteract = function () { const it = _nearInteractBase(); if (it) return it; const n = nearTalk(); return n ? { label: 'Hablar con ' + (n.name || (n.H && n.H.look.sex ? 'la vecina' : 'el vecino')), fn: () => talkTo(n) } : null; };
+// paraguas cuando llueve (realismo de calle)
+const UMB = { geo: null, mats: null };
+function umbrellaMesh() {
+  if (!UMB.geo) { const b = new GB(); b.add(new THREE.ConeGeometry(.62, .28, 10, 1, true), null, 0, 2.05, .12); UMB.canopy = b.build(); const h = new GB(); h.add(GEO.cylL, null, 0, 1.55, .12, 0, 0, 0, .012, 1.0, .012); h.add(GEO.torus, null, 0, 1.06, .16, PI / 2, 0, 0, .05, .05, .05); UMB.geo = h.build();
+    UMB.mats = [0x111111, 0x1a2a6a, 0x8a1a1a, 0x2a5a2a, 0xe8d8a0].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: .5, side: THREE.DoubleSide })); UMB.hm = stdMat(0x333333, .4, .6); }
+  const g = new THREE.Group(), c = new THREE.Mesh(UMB.canopy, pick(UMB.mats)); c.castShadow = true; g.add(c, new THREE.Mesh(UMB.geo, UMB.hm)); g.position.x = .14; return g;
+}
+let umbT = 0;
+function umbrellaUpdate(dt) {
+  umbT -= dt; if (umbT > 0) return; umbT = .7;
+  const rain = typeof WX !== 'undefined' && WX.rain > .3 && !G.inside;
+  for (const n of PEDS) { if (!n.H || n.role !== 'civ') continue; if (n.umbOk == null) n.umbOk = Math.random() < .7; const want = rain && !n.dead && !n.seated && n.umbOk;
+    if (want && !n.umb) { n.umb = umbrellaMesh(); n.H.root.add(n.umb); } else if (!want && n.umb) { n.H.root.remove(n.umb); n.umb = null; } }
+}
+const _dialogUpdateBase = dialogUpdate;
+dialogUpdate = function (dt) { _dialogUpdateBase(dt); umbrellaUpdate(dt); };

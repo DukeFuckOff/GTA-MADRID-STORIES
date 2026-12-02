@@ -4,7 +4,7 @@
 //  suave, grano de película y salida sRGB
 // =====================================================================
 const POST = {
-  on: false, rt: null, bA: null, bB: null, cA: null, cB: null, w: 0, h: 0,
+  on: false, scale: 1, msWant: 4, ft: 1 / 60, adjT: 0, rt: null, bA: null, bB: null, cA: null, cB: null, w: 0, h: 0,
   init() {
     const FS = 'varying vec2 vU;void main(){vU=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}';
     const tri = new THREE.BufferGeometry();
@@ -50,14 +50,14 @@ void main(){
   mkRT(w, h, ms) {
     const o = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: !!ms };
     const r = new THREE.WebGLRenderTarget(Math.max(1, w), Math.max(1, h), o);
-    if (ms && ren.capabilities.isWebGL2) r.samples = CFG.quality >= 3 ? 8 : 4;
+    if (ms && ren.capabilities.isWebGL2 && this.msWant) r.samples = this.msWant;
     return r;
   },
   resize() {
     if (!this.mComp) return;
-    const pr = ren.getPixelRatio(), w = Math.floor(innerWidth * pr), h = Math.floor(innerHeight * pr);
-    if (w === this.w && h === this.h && this.rt) return;
-    this.w = w; this.h = h;
+    const pr = ren.getPixelRatio() * this.scale, w = Math.floor(innerWidth * pr), h = Math.floor(innerHeight * pr);
+    if (w === this.w && h === this.h && this.rt && this.ms === this.msWant) return;
+    this.w = w; this.h = h; this.ms = this.msWant;
     for (const k of ['rt', 'bA', 'bB', 'cA', 'cB']) if (this[k]) this[k].dispose();
     this.rt = this.mkRT(w, h, true);
     this.bA = this.mkRT(w >> 2, h >> 2); this.bB = this.mkRT(w >> 2, h >> 2);
@@ -71,6 +71,7 @@ void main(){
   },
   // gradación de color según hora del día
   grade() {
+    this.U.vig.value = .2;
     const U = this.U, dy = SKY.day, du = SKY.dusk, ni = SKY.night;
     if (SKY.interior) { U.tint.value.set(1.02, 1, .96); U.shad.value.set(1, 1, 1); U.sat.value = 1.08; U.expo.value = .74; U.bloom.value = .22; this.mBright.uniforms.th.value = 1.6; return; }
     U.tint.value.set(1.02 + du * .1 - ni * .05, 1 - du * .02 - ni * .02, .97 - du * .12 + ni * .08);
@@ -83,9 +84,15 @@ void main(){
     this.mBright.uniforms.th.value = 1.4 - ni * .8;
   },
   render(dt) {
+    // resolución dinámica: baja la resolución interna si no se llega a ~50 fps y la sube si sobra
+    const fdt = cl(dt || .016, .004, .2); this.ft = lerp(this.ft, fdt, .05); this.adjT -= fdt;
+    if (CFG.dynres !== 0 && this.adjT <= 0) { this.adjT = 1; const prev = this.scale;
+      if (this.ft > 1 / 48) this.scale = Math.max(.5, this.scale - (this.ft > 1 / 30 ? .12 : .06)); else if (this.ft < 1 / 58) this.scale = Math.min(1, this.scale + .04);
+      if (Math.abs(prev - this.scale) < .01) this.scale = prev; }
+    this.msWant = CFG.quality >= 2 && this.scale > .9 ? (CFG.quality >= 3 ? 8 : 4) : 0;
     this.on = CFG.post && CFG.quality >= 1;
-    if (!this.on) { ren.toneMapping = THREE.ACESFilmicToneMapping; ren.setRenderTarget(null); ren.render(scene, cam); return; }
     this.resize(); this.grade();
+    if (!this.on) { const U = this.U; U.bloom.value = 0; U.vig.value = 0; U.ca.value = 0; U.grain.value = 0; U.sat.value = 1; U.con.value = 1; U.tint.value.set(1, 1, 1); U.shad.value.set(1, 1, 1); ren.setRenderTarget(this.rt); ren.render(scene, cam); U.t.value = this.rt.texture; U.b1.value = this.bA.texture; U.b2.value = this.cA.texture; this.pass(this.mComp, null); return; }
     const U = this.U; U.time.value = (U.time.value + (dt || .016)) % 100;
     U.hurt.value = typeof player !== 'undefined' && !player.dead ? cl((45 - player.hp) / 45, 0, 1) * .8 : 0;
     U.ca.value = .0012 + (typeof FX !== 'undefined' ? FX.shake * .004 : 0);

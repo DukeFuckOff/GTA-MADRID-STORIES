@@ -88,7 +88,7 @@ function updateViewModel(dt) {
 // ---------------------------------------------------------------------
 const CANVAS = ren.domElement;
 let mouseDown = { 0: false, 2: false };
-function lockPointer() { if (document.pointerLockElement !== CANVAS && CANVAS.requestPointerLock) { try { CANVAS.requestPointerLock(); } catch (e) { } } }
+function lockPointer() { if (document.pointerLockElement !== CANVAS && CANVAS.requestPointerLock) { try { const r = CANVAS.requestPointerLock(); if (r && r.catch) r.catch(() => { }); } catch (e) { } } }
 addEventListener('mousemove', e => {
   if (G.state !== 'play' || document.pointerLockElement !== CANVAS) return;
   const s = .0022 * CFG.sens / (player.aiming ? (WBYID[player.wid].scope ? 5 * player.aimZoom : 1.6) : 1);
@@ -170,6 +170,8 @@ function nearInteract() {
   if (!best) return null;
   if (best.kind === 'shop') return { label: best.label, fn: () => enterInterior(best.shop) };
   if (best.kind === 'house') return { label: 'Entrar en casa', fn: () => enterInterior({ type: 'house', name: 'Casa de Francisco', house: 1, x: best.x, z: best.z, p: PLACES.house.p }) };
+  if (best.kind === 'metro') return { label: '🚇 Entrar en el Metro (' + best.st + ')', fn: () => transitMenu('metro', best) };
+  if (best.kind === 'bus') return { label: '🚌 Coger el autobús (' + best.stop.n + ')', fn: () => transitMenu('bus', best) };
   if (best.kind === 'atm') return { label: best.atm.broken ? 'Cajero roto' : 'Usar cajero', fn: () => { if (!best.atm.broken) UI.atm(best.atm); } };
   if (best.kind === 'repair') return { label: 'Reparar vehículo (300 €)', fn: () => { const v = player.lastVeh; if (player.cash < 300) { notify('No tienes suficiente dinero.'); return; } addMoney(-300); v.hp = v.maxHp; v.flat = 0; v.fire = 0; notify('Vehículo reparado como nuevo.'); AU.cash(); if (G.wanted && G.wanted < 3) clearWanted(); } };
   return null;
@@ -431,6 +433,7 @@ function updatePlayer(dt) {
   const S = PS; S.mode = 'loco'; S.spd = spd; S.ph = player.ph; S.air = air; S.wclass = player.wcls; S.aim = player.aiming || (player.firing && player.wcls > 0 && player.wcls < 3) || G.T - (player.shotT || -9) < .5;
   S.pitch = player.pitch; S.yawOff = ad(player.h, player.yaw); S.punch = player.punchT; S.punchSide = player.punchSide; S.swing = player.swingT; S.fire = player.fireT;
   if (player.danceT > 0) { player.danceT -= dt; if (spd > .5) player.danceT = 0; } S.dance = player.danceT > 0 && spd < .5;
+  S.phone = typeof PHONE !== 'undefined' && PHONE.open;
   S.reload = player.reloadT > 0; S.crouch = player.crouch; S.carry = !!(player.carry && player.carry.box); S.bags = player.bags; S.hands = false; S.talk = false; S.phone = false; S.lookY = 0;
   if (player.wcls === 0 && player.aimHeld) S.aim = true;
   animHuman(H, S, dt);

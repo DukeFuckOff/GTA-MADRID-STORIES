@@ -167,7 +167,7 @@ const UI = {
     else { this.modal = null; G.state = 'play'; $('menu').classList.add('hidden'); lockPointer(); }
   },
   map(on) {
-    if (!on) { this.close(); return; }
+    if (!on) { bigMap.pick = null; this.close(); return; }
     this.modal = 'map'; G.state = 'pause'; if (document.exitPointerLock) document.exitPointerLock();
     const bm = $('bigmap'); bm.style.display = 'block'; bigMap.open(); bm.querySelector('.hint').textContent = G.mode === 'sandbox' ? 'SANDBOX: clic en un icono o punto para TELETRANSPORTARTE · Arrastra para mover · Rueda zoom · M / Esc cerrar' : 'Arrastra para mover · Rueda para zoom · Clic para marcar destino (GPS) · Clic derecho borra · M / Esc cerrar';
   },
@@ -189,7 +189,7 @@ const UI = {
     this.zoneT -= dt; $('zoneBox').style.opacity = (this.zoneT > 0 || p.veh) && !p.veh ? 1 : p.veh ? .0 : 0;
     // aviso de interacción
     let pr = '';
-    if (!p.veh && !p.dead && !G.cut && !this.modal) { const it = nearInteract(); if (it) pr = '<kbd>E</kbd>' + it.label; else { const v = nearVehicle(); if (v) pr = '<kbd>F</kbd>' + (v.npcDriver ? 'Robar ' : 'Subir a ') + v.d.n.toLowerCase(); } }
+    if (!p.veh && !p.dead && !G.cut && !this.modal) { const it = nearInteract(); if (it) pr = '<kbd>E</kbd>' + it.label; else { const v = nearVehicle(); if (v && PHONE.ride && PHONE.ride.v === v && PHONE.ride.st === 'here') pr = '<kbd>F</kbd>Subir (' + PHONE.ride.fare.toFixed(2) + ' €)'; else if (v) pr = '<kbd>F</kbd>' + (v.npcDriver ? 'Robar ' : 'Subir a ') + v.d.n.toLowerCase(); } }
     else if (p.veh && !this.modal) { if (p.veh.d.air && p.veh.y > 2.5) pr = ''; }
     const pe = $('prompt'); pe.innerHTML = pr; pe.style.display = pr ? 'block' : 'none';
     // mira
@@ -316,6 +316,7 @@ const bigMap = {
     if (this.s < 3) { g.font = `700 ${13 * d}px Rajdhani`; g.fillStyle = 'rgba(255,255,255,.75)'; for (const [n, la, lo, r] of ZONES) { if (r > 700 && this.s < 1.2) continue; const [x, z] = LL(la, lo), [sx, sy] = this.w2s(x, z); g.fillText(n.toUpperCase(), sx, sy); } }
     for (const s of SHOPS) { const b = BLIPS.shop[s.type]; if (b) ic(s.x, s.z, b[0], b[1], 10); }
     if (this.s < 2.5) for (const a of ATMS) ic(a.x, a.z, '€', '#3d8bff', 7);
+    if (typeof METRO_EXITS !== 'undefined') { for (const m of METRO_EXITS) ic(m.x, m.z, 'M', '#e1251b', 9); if (this.s < 1.6 || (this.pick && this.pick.mode === 'bus')) for (const b of BUS_STOPS) ic(b.x, b.z, 'B', '#ff4040', this.pick ? 9 : 6); }
     ic(PLACES.airport.x, PLACES.airport.z, '✈', '#fff', 14); if (PLACES.house) ic(PLACES.house.x, PLACES.house.z, '⌂', '#6fd35f', 12);
     if (PLACES.hospital) ic(PLACES.hospital.x, PLACES.hospital.z, '✚', '#ff5050', 10); if (PLACES.comisaria) ic(PLACES.comisaria.x, PLACES.comisaria.z, '★', '#3d8bff', 10);
     const gv = currentGiver(); if (gv) { const p = gv.giver(); if (p) ic(p.x, p.z, gv.giverKey ? gv.giverKey[0].toUpperCase() : '★', '#ffd23a', 14); }
@@ -327,7 +328,7 @@ const bigMap = {
 { const c = bigMap.c;
   c.addEventListener('mousedown', e => { bigMap.drag = [e.clientX, e.clientY, bigMap.x, bigMap.z, false]; });
   addEventListener('mousemove', e => { const d = bigMap.drag; if (!d) return; const dx = e.clientX - d[0], dy = e.clientY - d[1]; if (Math.abs(dx) + Math.abs(dy) > 4) d[4] = true; bigMap.x = d[2] - dx * bigMap.s; bigMap.z = d[3] - dy * bigMap.s; bigMap.draw(); });
-  addEventListener('mouseup', e => { const d = bigMap.drag; bigMap.drag = null; if (!d || d[4] || UI.modal !== 'map') return; if (e.button === 2) { UI.waypoint = null; } else { const [x, z] = bigMap.s2w(e.clientX, e.clientY); if (G.mode === 'sandbox') { teleportTo(x, z); return; } UI.waypoint = { x, z }; } UI.gpsT = 0; bigMap.draw(); });
+  addEventListener('mouseup', e => { const d = bigMap.drag; bigMap.drag = null; if (!d || d[4] || UI.modal !== 'map') return; if (e.button === 2) { UI.waypoint = null; } else { const [x, z] = bigMap.s2w(e.clientX, e.clientY); if (bigMap.pick) { const pk = bigMap.pick; bigMap.pick = null; pk.cb(x, z); return; } if (G.mode === 'sandbox') { teleportTo(x, z); return; } UI.waypoint = { x, z }; } UI.gpsT = 0; bigMap.draw(); });
   c.addEventListener('wheel', e => { const [wx, wz] = bigMap.s2w(e.clientX, e.clientY); bigMap.s = cl(bigMap.s * (e.deltaY > 0 ? 1.15 : .87), .25, 12); const [nx, nz] = bigMap.s2w(e.clientX, e.clientY); bigMap.x += wx - nx; bigMap.z += wz - nz; bigMap.draw(); }, { passive: true });
   c.addEventListener('contextmenu', e => e.preventDefault()); }
 

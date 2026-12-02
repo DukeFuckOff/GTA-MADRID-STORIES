@@ -893,7 +893,7 @@ const CHUNKS = [];
 let chunkT = 0;
 function updateChunks(dt) {
   chunkT -= dt; if (chunkT > 0) return; chunkT = .4;
-  const px = cam.position.x, pz = cam.position.z, D = CFG.draw * 1.1, Ds = Math.min(D * .6, 700);
+  const px = cam.position.x, pz = cam.position.z, D = CFG.draw * 1.1, Ds = Math.min(D * .6, CFG.quality >= 2 ? 700 : 480);
   for (const c of CHUNKS) { const d = hyp(c.x - px, c.z - pz) - c.r; c.m.visible = !G.inside && d < (c.small ? Ds : c.big ? D * 1.6 : D); }
 }
 let TL_MESH = null;
@@ -933,7 +933,7 @@ function leafTex(kind) {
 }
 function treeParts(kind) {
   const R = mulberry(7 + kind * 13), r = (a, b) => a + R() * (b - a), bark = new GB(), pos = [], nor = [], uv = [], col = [];
-  const P = kind === 0 ? { h: 4.6, tr: .2, cy: 7.2, rx: 3.6, ry: 2.9, n: 80, s: 2.1, br: 5 } : kind === 1 ? { h: 7.4, tr: .24, cy: 8.6, rx: 4.4, ry: 1.7, n: 110, s: 2.2, br: 6 } : { h: 2.4, tr: .2, cy: 3.9, rx: 2.8, ry: 2.1, n: 54, s: 1.7, br: 4 };
+  const P = kind === 0 ? { h: 4.6, tr: .2, cy: 7.2, rx: 3.6, ry: 2.9, n: 54, s: 2.5, br: 5 } : kind === 1 ? { h: 7.4, tr: .24, cy: 8.6, rx: 4.4, ry: 1.7, n: 70, s: 2.6, br: 6 } : { h: 2.4, tr: .2, cy: 3.9, rx: 2.8, ry: 2.1, n: 38, s: 2.0, br: 4 };
   const barkC = kind === 0 ? 0x9a8e7a : kind === 1 ? 0x6a4a34 : 0x5a4636;
   bark.add(new THREE.CylinderGeometry(P.tr * .75, P.tr * 1.25, P.h, 8, 3), barkC, 0, P.h / 2, 0);
   for (let i = 0; i < P.br; i++) { const a = i / P.br * TAU + r(-.3, .3), L = r(P.rx * .45, P.rx * .8), el = kind === 1 ? r(.15, .4) : r(.5, .9), q = new THREE.Vector3(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el));

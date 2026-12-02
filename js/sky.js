@@ -105,8 +105,18 @@ const skyMat = new THREE.ShaderMaterial({
   fragmentShader: SKY_FRAG
 });
 const skyMesh = new THREE.Mesh(new THREE.SphereGeometry(1000, 32, 20), skyMat);
-skyMesh.renderOrder = 999; // se dibuja al final de los opacos: solo se calcula donde se ve el cielo skyMesh.frustumCulled = false;
-scene.add(skyMesh);
+skyMesh.frustumCulled = false;
+// el cielo (nubes volumétricas incluidas) se pinta en un cubemap HDR que se
+// refresca una cara por fotograma: el coste por píxel en pantalla es casi cero
+const skyScene = new THREE.Scene(); skyScene.add(skyMesh);
+const skyCubeRT = new THREE.WebGLCubeRenderTarget(320, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter });
+const skyCubeCam = new THREE.CubeCamera(1, 2000, skyCubeRT); skyScene.add(skyCubeCam);
+let skyFace = 0;
+function skyCubeUpdate(all) {
+  const cams = skyCubeCam.children, prev = ren.getRenderTarget(), tm = ren.toneMapping; ren.toneMapping = THREE.NoToneMapping;
+  for (let k = 0; k < (all ? 6 : 1); k++) { const f = all ? k : skyFace; skyFace = (skyFace + 1) % 6; if (!all && (f === 3)) continue; ren.setRenderTarget(skyCubeRT, f); ren.render(skyScene, cams[f]); }
+  ren.setRenderTarget(prev); ren.toneMapping = tm;
+}
 // escena para generar el envmap
 const envScene = new THREE.Scene();
 const envSky = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), new THREE.ShaderMaterial({ uniforms: SKYU, side: THREE.BackSide, depthWrite: false, vertexShader: 'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: SKY_FRAG.replace('#include <tonemapping_fragment>', '').replace('#include <encodings_fragment>', '') }));
@@ -159,8 +169,7 @@ function skyUpdate(dt) {
   hemi.color.setRGB(.55 + .25 * SKY.day, .65 + .25 * SKY.day, .9 + .1 * SKY.day);
   hemi.groundColor.setRGB(.25 + .1 * SKY.day, .23 + .1 * SKY.day, .22 + .08 * SKY.day);
   ren.toneMappingExposure = SKY.interior ? 1 : .86 + SKY.night * .3;
-  skyMesh.position.copy(cam.position);
-  skyMesh.visible = !SKY.interior;
-  scene.background = SKY.interior ? BLACKC : null;
+  if (!SKY.interior) { if (!skyCubeUpdate.init || Math.abs(G.hour - (skyCubeUpdate.h || 0)) > .5 || WX.flash > .3) { skyCubeUpdate(true); skyCubeUpdate.init = 1; skyCubeUpdate.h = G.hour; } else skyCubeUpdate(false); }
+  scene.background = SKY.interior ? BLACKC : skyCubeRT.texture;
   if (typeof NIGHTU !== 'undefined') NIGHTU.value = SKY.interior ? 0 : SKY.night;
 }

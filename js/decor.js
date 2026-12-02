@@ -79,6 +79,7 @@ buildInteriors = function () { _buildInteriorsBase(); for (const k in INTERIORS)
 // =====================================================================
 const METRO_ST = [['Sol', 40.4169, -3.7033], ['Gran Vía', 40.4198, -3.7016], ['Callao', 40.4202, -3.7057], ['Plaza de España', 40.4236, -3.7122], ['Ópera', 40.4180, -3.7092], ['Banco de España', 40.4193, -3.6955], ['Sevilla', 40.4176, -3.6996], ['Atocha', 40.4083, -3.6935], ['Retiro', 40.4205, -3.6855], ['Colón', 40.4250, -3.6900], ['Tribunal', 40.4262, -3.7012], ['Bilbao', 40.4287, -3.7022], ['Chueca', 40.4228, -3.6976], ['Lavapiés', 40.4089, -3.7010], ['La Latina', 40.4115, -3.7090], ['Tirso de Molina', 40.4124, -3.7044], ['Antón Martín', 40.4126, -3.6986], ['Príncipe Pío', 40.4210, -3.7200], ['Moncloa', 40.4351, -3.7190], ['Nuevos Ministerios', 40.4460, -3.6920], ['Santiago Bernabéu', 40.4500, -3.6905], ['Plaza de Castilla', 40.4667, -3.6890], ['Cuatro Caminos', 40.4468, -3.7038], ['Goya', 40.4247, -3.6750], ['Manuel Becerra', 40.4285, -3.6688], ['Ventas', 40.4310, -3.6635], ['Quevedo', 40.4326, -3.7035], ['Argüelles', 40.4302, -3.7155]];
 function metroSignTex(name) { return canvasTex(256, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.save(); g.translate(128, 128); g.rotate(PI / 4); g.fillStyle = '#e1251b'; g.fillRect(-84, -84, 168, 168); g.restore(); g.fillStyle = '#2050a8'; g.fillRect(14, 104, 228, 48); g.fillStyle = '#fff'; g.font = '900 38px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('METRO', 128, 129); }, null, true); }
+const METRO_EXITS = [], BUS_STOPS = [];
 function buildStreetProps() {
   const L = lmMats(), rail = stdMat(0x2a2e34, .4, .7);
   // bocas de metro
@@ -86,6 +87,7 @@ function buildStreetProps() {
     const [px, pz] = LL(la, lo); let best = null;
     for (let r = 4; r < 60 && !best; r += 4) for (let a = 0; a < TAU && !best; a += .4) { const x = px + Math.cos(a) * r, z = pz + Math.sin(a) * r; if (mGet(x, z) === M_WALK || mGet(x, z) === M_PLAZA) { const ne = nearestEdge(x, z), e = ne && ne.e; const ok = [[0, 0], [1.6, 0], [-1.6, 0], [0, 3.4], [0, -3.4]].every(([dx, dz]) => { const m = mGet(x + dx, z + dz); return m === M_WALK || m === M_PLAZA; }) && bAt(x, z, 2.5) < 0; if (ok) best = { x, z, rot: e ? Math.atan2(-e.uz, e.ux) : 0 }; } }
     if (!best) continue; const f = FR(best.x, best.z, best.rot);
+    { const [ex, ez] = f.w(0, 3.2); METRO_EXITS.push({ n, x: ex, z: ez, rot: best.rot }); DOORS.push({ kind: 'metro', st: n, x: ex, z: ez, r: 3 }); }
     fb(LMB, 'dark', f, 0, -.02, 0, 1.9, .06, 4.2); // hueco de escalera (oscuro)
     for (const s of [-1, 1]) { fb(LMB, 'granite', f, s * 1.05, .45, 0, .2, .9, 4.2); fb(LMB, 'steel', f, s * 1.05, 1.0, 0, .05, .05, 4.2); }
     fb(LMB, 'granite', f, 0, .45, -2.1, 2.3, .9, .2); fb(LMB, 'steel', f, 0, 1.0, -2.1, 2.3, .05, .05);
@@ -98,13 +100,13 @@ function buildStreetProps() {
   // marquesinas EMT y contenedores
   const shel = [], bins = [];
   for (const e of RG.edges) { if (e.sw < 3 || e.type === 'hw' || e.type === 'ring') continue; const A = RG.nodes[e.a];
-    if (e.type === 'av') for (let t = 60; t < e.len - 40; t += 380) { const o = e.w / 2 + e.sw - 1, x = A.x + e.ux * t - e.uz * o, z = A.z + e.uz * t + e.ux * o; if (mGet(x, z) === M_WALK && bAt(x, z, 1.5) < 0) shel.push({ x, z, rot: Math.atan2(-e.uz, e.ux) }); }
+    if (e.type === 'av') for (let t = 60; t < e.len - 40; t += 380) { const o = e.w / 2 + e.sw - 1, x = A.x + e.ux * t - e.uz * o, z = A.z + e.uz * t + e.ux * o; if (mGet(x, z) === M_WALK && bAt(x, z, 1.5) < 0) shel.push({ x, z, rot: Math.atan2(-e.uz, e.ux), name: e.name || 'Avenida' }); }
     if (e.type === 'st' || e.type === 'mn') for (let t = 30 + (hash2(e.a, e.b) * 60 | 0); t < e.len - 15; t += 140) { const o = e.w / 2 + .9, x = A.x + e.ux * t + e.uz * o, z = A.z + e.uz * t - e.ux * o; if (mGet(x, z) === M_WALK && bAt(x, z, 1) < 0) bins.push({ x, z, rot: Math.atan2(-e.uz, e.ux), k: ri(4) }); } }
   const sb = new GB(); sb.add(GEO.box, 0x30343a, 0, 2.55, 0, 0, 0, 0, 3.4, .1, 1.5); for (const x of [-1.6, 1.6]) sb.add(GEO.box, 0x30343a, x, 1.25, -.55, 0, 0, 0, .08, 2.5, .08); sb.add(GEO.box, 0x30343a, 0, .45, -.45, 0, 0, 0, 2.6, .06, .4); sb.add(GEO.box, 0xe02020, 0, 2.62, .72, 0, 0, 0, 3.4, .2, .06); sb.add(GEO.box, 0xf4f4f0, 1.9, 1.3, -.55, 0, 0, 0, .9, 1.8, .12);
   const sg2 = new GB(); sg2.add(GEO.box, 0xffffff, 0, 1.4, -.6, 0, 0, 0, 3.2, 2.1, .02);
   instChunks(shel, sb.build(), VCMAT, (o, t) => { o.position.set(t.x, hAt(t.x, t.z), t.z); o.rotation.set(0, t.rot, 0); o.scale.setScalar(1); });
   instChunks(shel, sg2.build(), lmMats().glassT, (o, t) => { o.position.set(t.x, hAt(t.x, t.z), t.z); o.rotation.set(0, t.rot, 0); o.scale.setScalar(1); }, 600, false);
-  for (const s of shel) bAdd(s.x, s.z, 3.4, 1.4, s.rot, 2.6);
+  for (const s of shel) { bAdd(s.x, s.z, 3.4, 1.4, s.rot, 2.6); const f = fw(s.rot + PI / 2); const st = { n: s.name, x: s.x, z: s.z, rot: s.rot }; void f; BUS_STOPS.push(st); DOORS.push({ kind: 'bus', stop: st, x: st.x, z: st.z, r: 2.6 }); }
   const cols = [0xf2c21a, 0x2a6ab8, 0x2f8a3a, 0x7a7e82];
   for (let k = 0; k < 4; k++) { const b = new GB(); if (k === 2) { b.add(GEO.sph, cols[k], 0, .8, 0, 0, 0, 0, .8, .85, .8); b.add(GEO.cyl, cols[k], 0, .3, 0, 0, 0, 0, .8, .6, .8); } else { b.add(GEO.boxB, cols[k], 0, .1, 0, 0, 0, 0, 1.6, 1.25, 1); b.add(GEO.box, 0x3a3e44, 0, 1.38, 0, -.05, 0, 0, 1.64, .08, 1.06); } for (const x of [-.6, .6]) b.add(GEO.cylX, 0x1a1a1a, x, .08, .4, 0, 0, 0, .06, .08, .08);
     instChunks(bins.filter(q => q.k === k), b.build(), VCMAT, (o, t) => { o.position.set(t.x, hAt(t.x, t.z), t.z); o.rotation.set(0, t.rot, 0); o.scale.setScalar(1); }); }

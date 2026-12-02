@@ -91,6 +91,17 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
 
 **Sandbox:** en el mapa (M), haz clic en un icono o en cualquier punto y te teletransportas.
 
+**Transporte:**
+- **Metro de Madrid:** entra en cualquier boca (rombo rojo, «M» en el mapa) con E, elige la estación y pagas 1,50 €. Apareces allí y el reloj avanza lo que dura el trayecto.
+- **Autobuses EMT:** en una marquesina pulsa E y elige otra parada (B roja) en el mapa. Cuesta 1,50 €.
+- **Taxi y Uber** (desde el móvil): eliges el destino en el mapa y el coche viene a buscarte. Te subes con F y te deja en la puerta. El taxi cobra 2,50 € + 1,25 €/km; el Uber llega antes y cobra 3 € + 1,60 €/km.
+
+**El móvil** (tecla P, o ↑ a pie): hora, tiempo y previsión, misión actual, banco, mapa, taxi, Uber, Metro, carreras y ajustes.
+
+**Rendimiento:** el cielo volumétrico se guarda en un cubemap que se refresca una cara por fotograma. La resolución interna es dinámica: baja si no se llega a ~50 fps y sube si sobra. Las personas lejanas tienen menos detalle de animación y no proyectan sombra, y los árboles usan menos geometría.
+
+**Otros detalles:** los peatones sacan el paraguas cuando llueve. El logo usa letras clásicas (tipografía Ultra; Pricedown no se puede incrustar en un juego con su licencia gratuita), con «MADRID» en una placa del Metro y «STORIES» en una matrícula de coche. El menú se adapta a pantallas bajas.
+
 **Gráficos:** postprocesado HDR con bloom, tonemapping ACES, gradación de color según la hora y el tiempo, viñeta y grano. Se puede desactivar en Ajustes. Los coches se deforman con un modelo de aplastamiento por zonas: el frontal se comprime y el capó se pliega, las puertas se hunden en los golpes laterales, los cristales se agrietan o estallan, los faros se rompen, la dirección se tuerce y saltan trozos de chapa. Solo se deforma la carrocería. Los personajes tienen la cara pintada a mano (ojos con iris y pestañas, cejas, labios, barba), proporciones humanas y una animación de paso realista que también mueve los brazos cuando llevan arma. El HUD es nuevo, con barras de vida y blindaje numeradas y con brújula, y las armas tienen iconos renderizados desde su modelo 3D.
 
 **Armas nuevas:** machete, palanca, palo de golf, revólver .357, escopeta recortada, escopeta SPAS, MP5, ametralladora M249, Barrett .50, lanzacohetes RPG y cócteles molotov.

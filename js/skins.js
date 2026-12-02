@@ -215,6 +215,9 @@ function attachSkin(H, L) {
   const order = []; for (const [p, m] of SKIN_MAP) if (B[m] && H.b[p] && !order.find(e => e.M === B[m])) order.push({ P: H.b[p], M: B[m], off: off[m], hips: m === 'pelvis' });
   for (const mm of H.meshes) mm.visible = false; if (H.faceMesh) H.faceMesh.visible = false;
   H.skinHead = []; root.traverse(o => { if (o.isSkinnedMesh && /Eye|Teeth|Tongue|Eyebrow|Eyelash|^h_/.test(o.name)) { H.skinHead.push(o); o.userData.hv = true; } });
+  // recorte por frustum con una esfera holgada (la pose cambia) y lista para LOD/sombras
+  for (const o of skinned) { o.frustumCulled = true; const g = o.geometry; if (!g.userData.bsBig) { if (!g.boundingSphere) g.computeBoundingSphere(); g.boundingSphere = g.boundingSphere.clone(); g.boundingSphere.radius *= 1.7; g.userData.bsBig = 1; } }
+  H.skinMeshes = skinned;
   H.skin = { root: fix, order, kind: fem ? 'woman' : 'man', fingers, curl: { l: -1, r: -1 } };
   return true;
 }
@@ -238,6 +241,10 @@ function skinFitSkeleton(root, meshes, PR) {
 const _sq1 = new THREE.Quaternion(), _sq2 = new THREE.Quaternion(), _sv = new THREE.Vector3();
 function skinSync(H) {
   const S = H.skin; if (!S) return;
+  // LOD: sombras solo cerca; lejos se anima uno de cada tres fotogramas
+  const d = H.root.parent ? cam.position.distanceTo(H.root.getWorldPosition(_sv)) : 0, sh = d < (CFG.quality >= 2 ? 40 : 22);
+  if (H.skinMeshes && H.shOn !== sh) { H.shOn = sh; for (const o of H.skinMeshes) o.castShadow = sh; }
+  if (d > 70) { H.lodK = ((H.lodK || 0) + 1) % 3; if (H.lodK) return; }
   H.root.updateMatrixWorld(true);
   for (const e of S.order) {
     e.P.getWorldQuaternion(_sq1).multiply(e.off);
