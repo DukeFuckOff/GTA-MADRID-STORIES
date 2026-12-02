@@ -261,7 +261,7 @@ function fireBullets(shooter, w, ox, oy, oz, dx, dy, dz, spread, muzzleW) {
     if (muzzleW && (i < 3)) FX.tracer(muzzleW, end);
     if (!h.kind) continue;
     const dmg = w.dmg * (h.head ? 2.6 : 1) * (shooter === player ? 1 : .6);
-    if (h.kind === 'human') { hurtNPC(h.obj, dmg, shooter, ddx, ddz, h.head); FX.blood(h.x, h.y, h.z, 8, ddx, ddz); anyHit = 'h'; }
+    if (h.kind === 'human') { if (shooter === player && player.skills) player.skills.shoot = Math.min(100, player.skills.shoot + .15); hurtNPC(h.obj, dmg, shooter, ddx, ddz, h.head); FX.blood(h.x, h.y, h.z, 8, ddx, ddz); anyHit = 'h'; }
     else if (h.kind === 'player') { hurtPlayer(dmg * .5, shooter); FX.blood(h.x, h.y, h.z, 6, ddx, ddz); }
     else if (h.kind === 'veh') { vehDamage(h.obj, dmg * .55 * (h.obj.armored ? .1 : 1), shooter); /* las balas dan al coche, no atraviesan al conductor */ if (h.obj.driver === player && shooter !== player && h.obj.d.cls !== 'car' && Math.random() < .25) hurtPlayer(dmg * .4, shooter); FX.sparks(h.x, h.y, h.z, h.nx, .2, h.nz, 5); AU.hit(); anyHit = 'v'; if (shooter === player) { if (h.obj.police) crime(.4); else if (Math.random() < .2) crime(.05); } }
     else if (h.kind === 'register') { robRegister(h.obj, dmg); FX.sparks(h.x, h.y, h.z, -ddx, .3, -ddz, 8); }

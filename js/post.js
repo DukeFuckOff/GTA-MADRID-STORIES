@@ -91,6 +91,7 @@ void main(){
     U.sat.value -= WX.ovc * .2;
     U.bloom.value = .22 + ni * .5 + du * .2;
     this.mBright.uniforms.th.value = 1.4 - ni * .8;
+    if (typeof LIFE !== 'undefined' && LIFE.photo) { const f = PHOTO_F[LIFE.pf]; U.sat.value = f[1]; U.tint.value.set(...f[2]); }
   },
   render(dt) {
     // resolución dinámica: baja la resolución interna si no se llega a ~50 fps y la sube si sobra

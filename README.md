@@ -120,6 +120,24 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
 
 **Además:** ciclo de día y noche (cielo procedural con nubes, estrellas y luna, farolas y ventanas encendidas), semáforos, GPS en el minimapa, mapa grande con destino marcado, rueda de armas, mira de francotirador, nivel y experiencia, y sonido sintetizado.
 
+**Radio:** cinco emisoras (Kultura FM, Rock Castizo, Flamenquito, Madrid Lo-Fi y Onda Tertulia) con música generada al vuelo y un locutor que habla entre canciones. Se enciende al subir a un coche; la tecla R cambia de emisora y tras la última se apaga.
+
+**Taller de tuning y garajes:** en el taller mejoras motor, frenos, suspensión, blindaje, ruedas antipinchazos y pintura. Puedes guardar hasta 4 coches en tu garaje y sacarlos cuando quieras.
+
+**Propiedades:** puedes comprar un quiosco, un bar, un taller, una discoteca, un ático y un gimnasio. Cada uno da dinero diario al banco y algunos tienen ventajas (el taller hace descuento del 50 % en tuning).
+
+**Calles vivas:** eventos aleatorios como tirones de bolso, atracos, accidentes y manifestaciones en los que puedes intervenir.
+
+**Trabajos:** de rider de reparto y de taxista, desde la app Trabajos del móvil.
+
+**Habilidades:** conducción, puntería y resistencia que suben al practicar. Mejoran el agarre del coche, la precisión y el aguante al esprintar.
+
+**Apps del móvil:** Bolsa (las acciones reaccionan a lo que haces en el juego), Chirp (la red social comenta tus fechorías), Abogado (te baja estrellas pagando) y modo foto con filtros.
+
+**Madrid 2026:** pantallas LED con anuncios en Callao, terrazas de bar en las aceras, estaciones de BiciMAD, patinetes eléctricos aparcados y las obras de Madrid Nuevo Norte con grúas y estructuras de hormigón.
+
+**Pendiente:** viajar dentro del vagón del Metro (de momento el Metro te lleva directo a la parada elegida).
+
 ## Controles
 
 | A pie | |
@@ -204,6 +222,9 @@ js/npc.js         peatones, tráfico, aparcados y objetos recogibles
 js/police.js      nivel de búsqueda e IA policial
 js/player.js      jugador, cámaras, conducción e interacción
 js/story.js       misiones, diálogos y cinemáticas
+js/phone.js       móvil, transporte (Metro, bus, taxi, Uber) y apps
+js/radio.js       emisoras de radio y locutor
+js/life.js        tuning, garaje, propiedades, eventos, trabajos, habilidades, bolsa y modo foto
 js/save.js        guardado (4 ranuras, importar y exportar)
 js/ui.js          HUD, minimapa, menús, tiendas y mapa
 js/main.js        arranque y bucle principal

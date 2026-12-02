@@ -106,7 +106,13 @@ function signMesh(b, w, h) {
     g.fillText(b.t, W / 2, H / 2 - 2);
     if (b.pct) { g.font = '900 50px Arial'; g.fillText('%', W - 60, 40); }
   });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tx, emissiveMap: tx, emissive: 0xffffff, emissiveIntensity: .15, transparent: !b.bg, roughness: .5, side: THREE.DoubleSide }));
+  // dos caras de verdad (la trasera girada 180°) para que el texto no salga en espejo por detrás
+  const a = w / 2, c = h / 2, sg = new THREE.BufferGeometry();
+  sg.setAttribute('position', new THREE.Float32BufferAttribute([-a, -c, .01, a, -c, .01, a, c, .01, -a, c, .01, a, -c, -.01, -a, -c, -.01, -a, c, -.01, a, c, -.01], 3));
+  sg.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1], 3));
+  sg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1], 2));
+  sg.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
+  const m = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ map: tx, emissiveMap: tx, emissive: 0xffffff, emissiveIntensity: .15, transparent: !b.bg, roughness: .5 }));
   WFX.neons.push(m.material);
   return m;
 }
@@ -328,7 +334,7 @@ function buildLandmarks() {
         t0 = -1; } } }
   // ===== TIENDAS, CASA, GARAJE, ETC. =====
   buildShopsAndPlaces();
-  buildAirport(); buildMilitaryBase(); buildStreetProps();
+  buildAirport(); buildMilitaryBase(); buildStreetProps(); buildMadrid2026();
   // asentar en el relieve todo lo colocado suelto (lo combinado ya lleva la cota)
   for (let i = n0; i < scene.children.length; i++) { const o = scene.children[i]; if (o.position.x === 0 && o.position.y === 0 && o.position.z === 0) continue; if (o.userData.abs) continue; o.position.y += hAt(o.position.x, o.position.z); }
   LMB.meshes(L, scene, true);

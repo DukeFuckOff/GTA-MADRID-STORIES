@@ -218,7 +218,7 @@ function removeRoadblock(B) {
 function spikeCheck(v) {
   for (const B of POL.blocks) for (const s of B.spikes) {
     const dx = v.x - s.x, dz = v.z - s.z, a = dx * s.ux + dz * s.uz, b = dx * -s.uz + dz * s.ux;
-    if (Math.abs(a) < s.hd + v.d.L / 2 && Math.abs(b) < s.hw && !v.flat && v.d.cls !== 'heli' && v.d.cls !== 'plane') { v.flat = 1; if (v.driver === player) { notify('¡Has pisado los pinchos! Ruedas reventadas.'); AU.crash(15); } }
+    if (Math.abs(a) < s.hd + v.d.L / 2 && Math.abs(b) < s.hw && !v.flat && !v.bulletTires && v.d.cls !== 'heli' && v.d.cls !== 'plane') { v.flat = 1; if (v.driver === player) { notify('¡Has pisado los pinchos! Ruedas reventadas.'); AU.crash(15); } }
   }
 }
 // ---------------------------------------------------------------------

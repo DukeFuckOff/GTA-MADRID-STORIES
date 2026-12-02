@@ -546,6 +546,7 @@ function vehDeform(v, wx, wz, str, wy) {
   if (!D.lon && D.D > .3) for (const dr of v.P.doors) dr.jam = 1;
 }
 function vehExplode(v) {
+  if (typeof stockShock === 'function' && v.type === 'taxi') stockShock('TCM', -.06);
   v.dead = 1; explode(v.x, v.y + .5, v.z, v.d.cls === 'car' ? 1.3 : .8, v.lastHitBy || null);
   // carrocería quemada
   v.mesh.traverse(o => { if (o.isMesh && o.material && o.material.color) { o.material = o.material.clone(); o.material.color.setHex(0x1a1a1a); if (o.material.emissive) o.material.emissive.setHex(0); o.material.metalness = .1; } });
@@ -579,7 +580,7 @@ function carPhysics(v, dt, inp) {
   const sMax = (d.cls === 'car' ? .6 : .5) * (1 - cl(Math.abs(vf) / (vmax * 1.1), 0, .72));
   v.steer += (inp.s * sMax + (v.pull || 0) * cl(Math.abs(v.spd || 0) / 10, 0, 1) - v.steer) * damp(d.cls === 'car' ? 7 : 9, dt);
   // agarre lateral
-  const grip = d.grip * (typeof wxGrip === 'function' ? wxGrip() : 1) * (inp.hb ? .22 : 1) * (v.flat ? .6 : 1) * (v.onGround === false ? .05 : 1);
+  const grip = d.grip * (v.driver === player && player.skills ? 1 + player.skills.drive * .0012 : 1) * (v.up && v.up.susp ? 1.08 : 1) * (typeof wxGrip === 'function' ? wxGrip() : 1) * (inp.hb ? .22 : 1) * (v.flat ? .6 : 1) * (v.onGround === false ? .05 : 1);
   const slip = Math.abs(vl);
   vl -= vl * Math.min(1, grip * 9 * dt);
   // rotación

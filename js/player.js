@@ -173,7 +173,10 @@ function nearInteract() {
   if (best.kind === 'metro') return { label: '🚇 Entrar en el Metro (' + best.st + ')', fn: () => transitMenu('metro', best) };
   if (best.kind === 'bus') return { label: '🚌 Coger el autobús (' + best.stop.n + ')', fn: () => transitMenu('bus', best) };
   if (best.kind === 'atm') return { label: best.atm.broken ? 'Cajero roto' : 'Usar cajero', fn: () => { if (!best.atm.broken) UI.atm(best.atm); } };
-  if (best.kind === 'repair') return { label: 'Reparar vehículo (300 €)', fn: () => { const v = player.lastVeh; if (player.cash < 300) { notify('No tienes suficiente dinero.'); return; } addMoney(-300); v.hp = v.maxHp; v.flat = 0; v.fire = 0; notify('Vehículo reparado como nuevo.'); AU.cash(); if (G.wanted && G.wanted < 3) clearWanted(); } };
+  if (best.kind === 'repair') return { label: '🔧 Taller: reparar y tunear', fn: () => tuneMenu(player.lastVeh) };
+  if (best.kind === 'prop') return { label: best.prop.ic + ' ' + best.prop.n + (player.props && player.props[best.prop.id] ? ' (tuya)' : ' · En venta'), fn: () => propMenu(best.prop) };
+  if (best.kind === 'garage') return { label: '🅿️ Garaje', fn: garageMenu };
+  if (false) return { label: '', fn: () => { const v = player.lastVeh; if (player.cash < 300) { notify('No tienes suficiente dinero.'); return; } addMoney(-300); v.hp = v.maxHp; v.flat = 0; v.fire = 0; notify('Vehículo reparado como nuevo.'); AU.cash(); if (G.wanted && G.wanted < 3) clearWanted(); } };
   return null;
 }
 function interact() { const it = nearInteract(); if (it && it.fn) it.fn(); }
@@ -402,7 +405,7 @@ function updatePlayer(dt) {
   let tsp = ml ? (sprint ? 8.8 : player.crouch ? 1.6 : player.aiming ? 2.4 : (keys.AltLeft ? 1.7 : 4.9)) : 0;
   if (player.carry && player.carry.heavy) tsp = Math.min(tsp, 3);
   if (player.chute && ml) tsp = 7;
-  player.stamina = cl(player.stamina + (sprint ? -dt * .05 : dt * .16), 0, 1);
+  player.stamina = cl(player.stamina + (sprint ? -dt * .05 * (1 - (player.skills ? player.skills.stamina : 0) * .006) : dt * .16), 0, 1);
   const air = player.y > groundAt(player.x, player.z, player.y) + .08;
   const acc = player.chute ? 1.5 : air ? 2 : sprint ? 9 : 13;
   player.vx += ((ml ? mx / ml * tsp : 0) - player.vx) * Math.min(1, dt * acc); player.vz += ((ml ? mz / ml * tsp : 0) - player.vz) * Math.min(1, dt * acc);
@@ -458,7 +461,7 @@ function playerFire(w) {
   // rayo desde la cámara (mira)
   cam.getWorldDirection(_cd); cam.getWorldPosition(_co);
   const t0 = player.camMode === 1 || G.inside ? .3 : Math.max(.3, _pp.set(player.x - _co.x, player.y + 1.4 + hAt(player.x, player.z) - _co.y, player.z - _co.z).dot(_cd) + .4);
-  const spr = w.spr * (player.aiming ? 1 : 2.2) * (hyp(player.vx, player.vz) > 2 ? 1.6 : 1) * (player.crouch ? .7 : 1);
+  const spr = w.spr * (1 - Math.min(.4, (player.skills ? player.skills.shoot : 0) * .004)) * (player.aiming ? 1 : 2.2) * (hyp(player.vx, player.vz) > 2 ? 1.6 : 1) * (player.crouch ? .7 : 1);
   let mz;
   if (player.camMode === 1 && VM_W) { VM_W.updateWorldMatrix(true, false); mz = VM_W.localToWorld(_mz.copy(VM_W.userData.muzzle)); }
   else if (player.H.held) { player.H.held.updateWorldMatrix(true, false); mz = player.H.held.localToWorld(_mz.copy(player.H.held.userData.muzzle)); }

@@ -112,3 +112,49 @@ function buildStreetProps() {
     instChunks(bins.filter(q => q.k === k), b.build(), VCMAT, (o, t) => { o.position.set(t.x, hAt(t.x, t.z), t.z); o.rotation.set(0, t.rot, 0); o.scale.setScalar(1); }); }
   for (const q of bins) bAdd(q.x, q.z, 1.6, 1, q.rot, 1.4);
 }
+// =====================================================================
+//  MADRID 2026: pantallas LED de Callao, terrazas, BiciMAD, patinetes
+//  eléctricos y las grúas de Madrid Nuevo Norte
+// =====================================================================
+const ADS = [['KULTURA FM 101.4', '#ff2a6a', '#14002a', 'LA RADIO DE MADRID'], ['CINE CALLAO', '#ffd23a', '#101010', 'ESTRENO ESTE VIERNES'], ['MADRID 2026', '#ffffff', '#c8102e', 'VIVE TU CIUDAD'], ['CHIRP', '#ffffff', '#1d9bf0', '¿QUÉ PASA EN MADRID?'], ['BANCO CASTIZO', '#f2c21a', '#0b3a6a', 'TU DINERO, SEGURO'], ['COMIDA YA', '#ffffff', '#2ad16a', 'A DOMICILIO EN 20 MIN'], ['MERCACENTRO', '#ffffff', '#1d8a3c', 'FRESCO CADA DÍA']];
+function adTex(k, t) { const [a, fg, bg, b] = ADS[k]; return (c => { const g = c.getContext('2d'), w = c.width, h = c.height; const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, bg); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 6; i++) { g.fillStyle = `rgba(255,255,255,${.04 + .03 * Math.sin(t * 2 + i)})`; g.beginPath(); g.arc((i * 97 + t * 40) % w, h * (.2 + .6 * ((i * .37) % 1)), 60 + i * 10, 0, TAU); g.fill(); }
+  g.fillStyle = fg; g.textAlign = 'center'; g.font = '900 64px Arial'; g.fillText(a, w / 2, h * .48); g.font = '700 30px Arial'; g.globalAlpha = .85; g.fillText(b, w / 2, h * .78); g.globalAlpha = 1; return c; });
+}
+function buildMadrid2026() {
+  const L = lmMats(); WFX.screens = [];
+  // pantallas LED de Callao
+  const [cx, cz] = LL(40.4202, -3.7058), cy = hAt(cx, cz);
+  let nScr = 0; for (let q = 0; q < 16 && nScr < 4; q++) { const ang = q / 16 * TAU + .2, dx = Math.sin(ang), dz = Math.cos(ang), r = bRay(cx, cy + 14, cz, dx, 0, dz, 160); if (r.t > 150 || r.t < 8) continue; if (q % 2 && nScr >= 2) continue; nScr++;
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256; const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(14, 7), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); m.position.set(cx + dx * (r.t - .35), cy + 14 + rnd(-2, 4), cz + dz * (r.t - .35)); m.lookAt(cx, m.position.y, cz); scene.add(m); m.userData.abs = 1;
+    const fr = new THREE.Mesh(new THREE.BoxGeometry(14.6, 7.6, .3), stdMat(0x111111, .5, .5)); fr.position.copy(m.position).addScaledVector(new THREE.Vector3(dx, 0, dz), .2); fr.lookAt(cx, fr.position.y, cz); scene.add(fr); fr.userData.abs = 1;
+    WFX.screens.push({ c, tex, k: ri(ADS.length), t: rnd(0, 6) }); }
+  // terrazas delante de los bares
+  for (const s of SHOPS) { if (s.type !== 'bar') continue; const ne = nearestEdge(s.x, s.z); if (!ne) continue; const ux = ne.e.ux, uz = ne.e.uz, tx = ne.x - s.x, tz = ne.z - s.z, tl = hyp(tx, tz) || 1, nx = tx / tl, nz = tz / tl;
+    for (let k = -1; k <= 1; k++) { const x = s.x + nx * 3.2 + ux * k * 2.6, z = s.z + nz * 3.2 + uz * k * 2.6; if (mGet(x, z) !== M_WALK || bAt(x, z, .7) >= 0) continue; const f = FR(x, z, Math.atan2(-uz, ux));
+      fb(LMB, 'metal', f, 0, .72, 0, .7, .04, .7, GEO.cyl); fb(LMB, 'metal', f, 0, .36, 0, .04, .72, .04, GEO.cylL);
+      for (const [ox, oz] of [[-.6, 0], [.6, 0], [0, -.6], [0, .6]]) { fb(LMB, 'dark', f, ox, .45, oz, .38, .04, .38); fb(LMB, 'dark', f, ox * 1.25, .7, oz * 1.25, ox ? .04 : .38, .45, oz ? .04 : .38); }
+      fb(LMB, 'metal', f, 0, 1.2, 0, .03, 2.4, .03, GEO.cylL); fb(LMB, k ? 'white' : 'red', f, 0, 2.35, 0, 1.4, .35, 1.4, GEO.cone); } }
+  // BiciMAD y patinetes eléctricos
+  const bici = [], pat = [];
+  for (const e of RG.edges) { if (e.sw < 3 || (e.type !== 'av' && e.type !== 'st')) continue; const A = RG.nodes[e.a];
+    for (let t = 80 + hash2(e.a, 7) * 200; t < e.len - 30; t += 520) { const o = e.w / 2 + e.sw - .9, x = A.x + e.ux * t + e.uz * o, z = A.z + e.uz * t - e.ux * o; if (mGet(x, z) === M_WALK && bAt(x, z, 2) < 0 && hyp(x, z) < 4500) bici.push({ x, z, rot: Math.atan2(-e.uz, e.ux) }); }
+    for (let t = 20 + hash2(e.b, 3) * 120; t < e.len - 10; t += 170) { const o = e.w / 2 + .5, x = A.x + e.ux * t - e.uz * o, z = A.z + e.uz * t + e.ux * o; if (mGet(x, z) === M_WALK && bAt(x, z, .5) < 0 && hyp(x, z) < 4500) pat.push({ x, z, rot: hash2(x | 0, z | 0) * TAU }); } }
+  const bb = new GB(); bb.add(GEO.box, 0x30343a, 0, .9, -.1, 0, 0, 0, .12, 1.8, .3); bb.add(GEO.box, 0xffffff, 0, 1.55, .06, 0, 0, 0, .1, .5, .02);
+  for (let k = 0; k < 7; k++) { const z = -3.6 + k * 1.2; bb.add(GEO.box, 0x8a9096, 0, .45, z, 0, 0, 0, .08, .9, .08); bb.add(GEO.torus, 0x1a1a1a, .9, .34, z, 0, PI / 2, 0, .34, .34, .34); bb.add(GEO.torus, 0x1a1a1a, -.2, .34, z, 0, PI / 2, 0, .34, .34, .34); bb.add(GEO.box, 0xf4f4f0, .35, .62, z, 0, 0, -.25, 1.1, .08, .08); bb.add(GEO.box, 0x1b6ab8, .35, .5, z, 0, 0, 0, .5, .12, .1); bb.add(GEO.box, 0x222222, -.05, .95, z, 0, 0, 0, .25, .05, .5); }
+  instChunks(bici, bb.build(), VCMAT, (o, t) => { o.position.set(t.x, hAt(t.x, t.z), t.z); o.rotation.set(0, t.rot, 0); o.scale.setScalar(1); });
+  for (const b of bici) bAdd(b.x, b.z, 1.6, 8.6, b.rot, 1.2);
+  const pb = new GB(); pb.add(GEO.box, 0x1a1a1a, 0, .12, 0, 0, 0, 0, .18, .05, .95); pb.add(GEO.cylL, 0x2a2e34, 0, .62, .42, -.15, 0, 0, .025, 1.05, .025); pb.add(GEO.box, 0x2a2e34, 0, 1.12, .48, 0, 0, 0, .5, .04, .04); pb.add(GEO.box, 0x2ad16a, 0, .5, .4, 0, 0, 0, .06, .3, .06); pb.add(GEO.cylX, 0x111111, 0, .1, .44, 0, 0, 0, .1, .1, .1); pb.add(GEO.cylX, 0x111111, 0, .1, -.44, 0, 0, 0, .1, .1, .1);
+  instChunks(pat, pb.build(), VCMAT, (o, t) => { o.position.set(t.x, hAt(t.x, t.z), t.z); o.rotation.set(0, t.rot, .32); o.scale.setScalar(1); });
+  // Madrid Nuevo Norte (Chamartín): grúas torre y estructuras en obras
+  const [nx0, nz0] = LL(40.4745, -3.6800);
+  for (let k = 0; k < 5; k++) { const x = nx0 + (k % 3) * 70 - 70, z = nz0 + Math.floor(k / 3) * 90 - 45; if (bAt(x, z, 4) >= 0 || mGet(x, z) === M_ROAD) continue; const f = FR(x, z, k * .7), H = 52 + k * 6;
+    for (const [ox, oz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) fb(LMB, 'gold', f, ox * .9, H / 2, oz * .9, .14, H, .14);
+    for (let y = 3; y < H; y += 3) fb(LMB, 'gold', f, 0, y, 0, 2, .1, 2);
+    fb(LMB, 'gold', f, 14, H + .8, 0, 42, .8, 1.2); fb(LMB, 'gold', f, -9, H + .8, 0, 14, .8, 1.2); fb(LMB, 'concrete', f, -14, H, 0, 4, 2.4, 2.4); fb(LMB, 'dark', f, 0, H + 2.6, 0, 2.4, 2.6, 2.4); fb(LMB, 'steel', f, 26, H - 8, 0, .04, 16, .04);
+    bAdd(x, z, 3, 3, 0, H);
+    // esqueleto de hormigón
+    const g2 = FR(x + 22, z + 18, 0); for (let fl = 0; fl < 6; fl++) { fb(LMB, 'concrete', g2, 0, fl * 3.4 + 3.3, 0, 24, .3, 16); if (fl < 5) for (let i = -1; i <= 1; i++) for (const j of [-1, 1]) fb(LMB, 'concrete', g2, i * 11, fl * 3.4 + 1.7, j * 7.5, .5, 3.4, .5); } bAdd(x + 22, z + 18, 24, 16, 0, 17); }
+}
+function screensUpdate(dt) { if (!WFX.screens) return; for (const S of WFX.screens) { S.t += dt; S.f = (S.f || 0) - dt; if (S.f > 0) continue; S.f = .25; if (S.t > 7) { S.t = 0; S.k = (S.k + 1) % ADS.length; } if (hyp(player.x - S.c.x || 0, 0) > 1e9) continue; adTex(S.k, S.t)(S.c); S.tex.needsUpdate = true; } }

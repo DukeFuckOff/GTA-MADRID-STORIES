@@ -322,6 +322,10 @@ button { font-family: var(--font); }
 .ph-home { position: absolute; left: 50%; bottom: 10px; width: 110px; height: 5px; margin-left: -55px; border-radius: 3px; background: #fff; opacity: .8; cursor: pointer; }
 .ph-body .btn { margin-top: 10px; width: 100%; }
 #stars .army.on { color: #d8c060; text-shadow: 0 0 10px #6a7a20, 0 0 2px #000; }
+.ph-grid { grid-template-columns: repeat(4, 1fr); gap: 12px 4px; }
+.ph-app i { width: 46px; height: 46px; font-size: 22px; }
+.ph-app span { font-size: 11px; }
+.ph-clock { font-size: 54px; margin-top: 10px; }
 
 </style>
 </head>
@@ -995,6 +999,7 @@ void main(){
     U.sat.value -= WX.ovc * .2;
     U.bloom.value = .22 + ni * .5 + du * .2;
     this.mBright.uniforms.th.value = 1.4 - ni * .8;
+    if (typeof LIFE !== 'undefined' && LIFE.photo) { const f = PHOTO_F[LIFE.pf]; U.sat.value = f[1]; U.tint.value.set(...f[2]); }
   },
   render(dt) {
     // resolución dinámica: baja la resolución interna si no se llega a ~50 fps y la sube si sobra
@@ -2584,7 +2589,13 @@ function signMesh(b, w, h) {
     g.fillText(b.t, W / 2, H / 2 - 2);
     if (b.pct) { g.font = '900 50px Arial'; g.fillText('%', W - 60, 40); }
   });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tx, emissiveMap: tx, emissive: 0xffffff, emissiveIntensity: .15, transparent: !b.bg, roughness: .5, side: THREE.DoubleSide }));
+  // dos caras de verdad (la trasera girada 180°) para que el texto no salga en espejo por detrás
+  const a = w / 2, c = h / 2, sg = new THREE.BufferGeometry();
+  sg.setAttribute('position', new THREE.Float32BufferAttribute([-a, -c, .01, a, -c, .01, a, c, .01, -a, c, .01, a, -c, -.01, -a, -c, -.01, -a, c, -.01, a, c, -.01], 3));
+  sg.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1], 3));
+  sg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1], 2));
+  sg.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
+  const m = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ map: tx, emissiveMap: tx, emissive: 0xffffff, emissiveIntensity: .15, transparent: !b.bg, roughness: .5 }));
   WFX.neons.push(m.material);
   return m;
 }
@@ -2806,7 +2817,7 @@ function buildLandmarks() {
         t0 = -1; } } }
   // ===== TIENDAS, CASA, GARAJE, ETC. =====
   buildShopsAndPlaces();
-  buildAirport(); buildMilitaryBase(); buildStreetProps();
+  buildAirport(); buildMilitaryBase(); buildStreetProps(); buildMadrid2026();
   // asentar en el relieve todo lo colocado suelto (lo combinado ya lleva la cota)
   for (let i = n0; i < scene.children.length; i++) { const o = scene.children[i]; if (o.position.x === 0 && o.position.y === 0 && o.position.z === 0) continue; if (o.userData.abs) continue; o.position.y += hAt(o.position.x, o.position.z); }
   LMB.meshes(L, scene, true);
@@ -3360,6 +3371,52 @@ function buildStreetProps() {
     instChunks(bins.filter(q => q.k === k), b.build(), VCMAT, (o, t) => { o.position.set(t.x, hAt(t.x, t.z), t.z); o.rotation.set(0, t.rot, 0); o.scale.setScalar(1); }); }
   for (const q of bins) bAdd(q.x, q.z, 1.6, 1, q.rot, 1.4);
 }
+// =====================================================================
+//  MADRID 2026: pantallas LED de Callao, terrazas, BiciMAD, patinetes
+//  eléctricos y las grúas de Madrid Nuevo Norte
+// =====================================================================
+const ADS = [['KULTURA FM 101.4', '#ff2a6a', '#14002a', 'LA RADIO DE MADRID'], ['CINE CALLAO', '#ffd23a', '#101010', 'ESTRENO ESTE VIERNES'], ['MADRID 2026', '#ffffff', '#c8102e', 'VIVE TU CIUDAD'], ['CHIRP', '#ffffff', '#1d9bf0', '¿QUÉ PASA EN MADRID?'], ['BANCO CASTIZO', '#f2c21a', '#0b3a6a', 'TU DINERO, SEGURO'], ['COMIDA YA', '#ffffff', '#2ad16a', 'A DOMICILIO EN 20 MIN'], ['MERCACENTRO', '#ffffff', '#1d8a3c', 'FRESCO CADA DÍA']];
+function adTex(k, t) { const [a, fg, bg, b] = ADS[k]; return (c => { const g = c.getContext('2d'), w = c.width, h = c.height; const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, bg); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 6; i++) { g.fillStyle = `rgba(255,255,255,${.04 + .03 * Math.sin(t * 2 + i)})`; g.beginPath(); g.arc((i * 97 + t * 40) % w, h * (.2 + .6 * ((i * .37) % 1)), 60 + i * 10, 0, TAU); g.fill(); }
+  g.fillStyle = fg; g.textAlign = 'center'; g.font = '900 64px Arial'; g.fillText(a, w / 2, h * .48); g.font = '700 30px Arial'; g.globalAlpha = .85; g.fillText(b, w / 2, h * .78); g.globalAlpha = 1; return c; });
+}
+function buildMadrid2026() {
+  const L = lmMats(); WFX.screens = [];
+  // pantallas LED de Callao
+  const [cx, cz] = LL(40.4202, -3.7058), cy = hAt(cx, cz);
+  let nScr = 0; for (let q = 0; q < 16 && nScr < 4; q++) { const ang = q / 16 * TAU + .2, dx = Math.sin(ang), dz = Math.cos(ang), r = bRay(cx, cy + 14, cz, dx, 0, dz, 160); if (r.t > 150 || r.t < 8) continue; if (q % 2 && nScr >= 2) continue; nScr++;
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256; const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(14, 7), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); m.position.set(cx + dx * (r.t - .35), cy + 14 + rnd(-2, 4), cz + dz * (r.t - .35)); m.lookAt(cx, m.position.y, cz); scene.add(m); m.userData.abs = 1;
+    const fr = new THREE.Mesh(new THREE.BoxGeometry(14.6, 7.6, .3), stdMat(0x111111, .5, .5)); fr.position.copy(m.position).addScaledVector(new THREE.Vector3(dx, 0, dz), .2); fr.lookAt(cx, fr.position.y, cz); scene.add(fr); fr.userData.abs = 1;
+    WFX.screens.push({ c, tex, k: ri(ADS.length), t: rnd(0, 6) }); }
+  // terrazas delante de los bares
+  for (const s of SHOPS) { if (s.type !== 'bar') continue; const ne = nearestEdge(s.x, s.z); if (!ne) continue; const ux = ne.e.ux, uz = ne.e.uz, tx = ne.x - s.x, tz = ne.z - s.z, tl = hyp(tx, tz) || 1, nx = tx / tl, nz = tz / tl;
+    for (let k = -1; k <= 1; k++) { const x = s.x + nx * 3.2 + ux * k * 2.6, z = s.z + nz * 3.2 + uz * k * 2.6; if (mGet(x, z) !== M_WALK || bAt(x, z, .7) >= 0) continue; const f = FR(x, z, Math.atan2(-uz, ux));
+      fb(LMB, 'metal', f, 0, .72, 0, .7, .04, .7, GEO.cyl); fb(LMB, 'metal', f, 0, .36, 0, .04, .72, .04, GEO.cylL);
+      for (const [ox, oz] of [[-.6, 0], [.6, 0], [0, -.6], [0, .6]]) { fb(LMB, 'dark', f, ox, .45, oz, .38, .04, .38); fb(LMB, 'dark', f, ox * 1.25, .7, oz * 1.25, ox ? .04 : .38, .45, oz ? .04 : .38); }
+      fb(LMB, 'metal', f, 0, 1.2, 0, .03, 2.4, .03, GEO.cylL); fb(LMB, k ? 'white' : 'red', f, 0, 2.35, 0, 1.4, .35, 1.4, GEO.cone); } }
+  // BiciMAD y patinetes eléctricos
+  const bici = [], pat = [];
+  for (const e of RG.edges) { if (e.sw < 3 || (e.type !== 'av' && e.type !== 'st')) continue; const A = RG.nodes[e.a];
+    for (let t = 80 + hash2(e.a, 7) * 200; t < e.len - 30; t += 520) { const o = e.w / 2 + e.sw - .9, x = A.x + e.ux * t + e.uz * o, z = A.z + e.uz * t - e.ux * o; if (mGet(x, z) === M_WALK && bAt(x, z, 2) < 0 && hyp(x, z) < 4500) bici.push({ x, z, rot: Math.atan2(-e.uz, e.ux) }); }
+    for (let t = 20 + hash2(e.b, 3) * 120; t < e.len - 10; t += 170) { const o = e.w / 2 + .5, x = A.x + e.ux * t - e.uz * o, z = A.z + e.uz * t + e.ux * o; if (mGet(x, z) === M_WALK && bAt(x, z, .5) < 0 && hyp(x, z) < 4500) pat.push({ x, z, rot: hash2(x | 0, z | 0) * TAU }); } }
+  const bb = new GB(); bb.add(GEO.box, 0x30343a, 0, .9, -.1, 0, 0, 0, .12, 1.8, .3); bb.add(GEO.box, 0xffffff, 0, 1.55, .06, 0, 0, 0, .1, .5, .02);
+  for (let k = 0; k < 7; k++) { const z = -3.6 + k * 1.2; bb.add(GEO.box, 0x8a9096, 0, .45, z, 0, 0, 0, .08, .9, .08); bb.add(GEO.torus, 0x1a1a1a, .9, .34, z, 0, PI / 2, 0, .34, .34, .34); bb.add(GEO.torus, 0x1a1a1a, -.2, .34, z, 0, PI / 2, 0, .34, .34, .34); bb.add(GEO.box, 0xf4f4f0, .35, .62, z, 0, 0, -.25, 1.1, .08, .08); bb.add(GEO.box, 0x1b6ab8, .35, .5, z, 0, 0, 0, .5, .12, .1); bb.add(GEO.box, 0x222222, -.05, .95, z, 0, 0, 0, .25, .05, .5); }
+  instChunks(bici, bb.build(), VCMAT, (o, t) => { o.position.set(t.x, hAt(t.x, t.z), t.z); o.rotation.set(0, t.rot, 0); o.scale.setScalar(1); });
+  for (const b of bici) bAdd(b.x, b.z, 1.6, 8.6, b.rot, 1.2);
+  const pb = new GB(); pb.add(GEO.box, 0x1a1a1a, 0, .12, 0, 0, 0, 0, .18, .05, .95); pb.add(GEO.cylL, 0x2a2e34, 0, .62, .42, -.15, 0, 0, .025, 1.05, .025); pb.add(GEO.box, 0x2a2e34, 0, 1.12, .48, 0, 0, 0, .5, .04, .04); pb.add(GEO.box, 0x2ad16a, 0, .5, .4, 0, 0, 0, .06, .3, .06); pb.add(GEO.cylX, 0x111111, 0, .1, .44, 0, 0, 0, .1, .1, .1); pb.add(GEO.cylX, 0x111111, 0, .1, -.44, 0, 0, 0, .1, .1, .1);
+  instChunks(pat, pb.build(), VCMAT, (o, t) => { o.position.set(t.x, hAt(t.x, t.z), t.z); o.rotation.set(0, t.rot, .32); o.scale.setScalar(1); });
+  // Madrid Nuevo Norte (Chamartín): grúas torre y estructuras en obras
+  const [nx0, nz0] = LL(40.4745, -3.6800);
+  for (let k = 0; k < 5; k++) { const x = nx0 + (k % 3) * 70 - 70, z = nz0 + Math.floor(k / 3) * 90 - 45; if (bAt(x, z, 4) >= 0 || mGet(x, z) === M_ROAD) continue; const f = FR(x, z, k * .7), H = 52 + k * 6;
+    for (const [ox, oz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) fb(LMB, 'gold', f, ox * .9, H / 2, oz * .9, .14, H, .14);
+    for (let y = 3; y < H; y += 3) fb(LMB, 'gold', f, 0, y, 0, 2, .1, 2);
+    fb(LMB, 'gold', f, 14, H + .8, 0, 42, .8, 1.2); fb(LMB, 'gold', f, -9, H + .8, 0, 14, .8, 1.2); fb(LMB, 'concrete', f, -14, H, 0, 4, 2.4, 2.4); fb(LMB, 'dark', f, 0, H + 2.6, 0, 2.4, 2.6, 2.4); fb(LMB, 'steel', f, 26, H - 8, 0, .04, 16, .04);
+    bAdd(x, z, 3, 3, 0, H);
+    // esqueleto de hormigón
+    const g2 = FR(x + 22, z + 18, 0); for (let fl = 0; fl < 6; fl++) { fb(LMB, 'concrete', g2, 0, fl * 3.4 + 3.3, 0, 24, .3, 16); if (fl < 5) for (let i = -1; i <= 1; i++) for (const j of [-1, 1]) fb(LMB, 'concrete', g2, i * 11, fl * 3.4 + 1.7, j * 7.5, .5, 3.4, .5); } bAdd(x + 22, z + 18, 24, 16, 0, 17); }
+}
+function screensUpdate(dt) { if (!WFX.screens) return; for (const S of WFX.screens) { S.t += dt; S.f = (S.f || 0) - dt; if (S.f > 0) continue; S.f = .25; if (S.t > 7) { S.t = 0; S.k = (S.k + 1) % ADS.length; } if (hyp(player.x - S.c.x || 0, 0) > 1e9) continue; adTex(S.k, S.t)(S.c); S.tex.needsUpdate = true; } }
 
 </script>
 <script>
@@ -4323,7 +4380,7 @@ function fireBullets(shooter, w, ox, oy, oz, dx, dy, dz, spread, muzzleW) {
     if (muzzleW && (i < 3)) FX.tracer(muzzleW, end);
     if (!h.kind) continue;
     const dmg = w.dmg * (h.head ? 2.6 : 1) * (shooter === player ? 1 : .6);
-    if (h.kind === 'human') { hurtNPC(h.obj, dmg, shooter, ddx, ddz, h.head); FX.blood(h.x, h.y, h.z, 8, ddx, ddz); anyHit = 'h'; }
+    if (h.kind === 'human') { if (shooter === player && player.skills) player.skills.shoot = Math.min(100, player.skills.shoot + .15); hurtNPC(h.obj, dmg, shooter, ddx, ddz, h.head); FX.blood(h.x, h.y, h.z, 8, ddx, ddz); anyHit = 'h'; }
     else if (h.kind === 'player') { hurtPlayer(dmg * .5, shooter); FX.blood(h.x, h.y, h.z, 6, ddx, ddz); }
     else if (h.kind === 'veh') { vehDamage(h.obj, dmg * .55 * (h.obj.armored ? .1 : 1), shooter); /* las balas dan al coche, no atraviesan al conductor */ if (h.obj.driver === player && shooter !== player && h.obj.d.cls !== 'car' && Math.random() < .25) hurtPlayer(dmg * .4, shooter); FX.sparks(h.x, h.y, h.z, h.nx, .2, h.nz, 5); AU.hit(); anyHit = 'v'; if (shooter === player) { if (h.obj.police) crime(.4); else if (Math.random() < .2) crime(.05); } }
     else if (h.kind === 'register') { robRegister(h.obj, dmg); FX.sparks(h.x, h.y, h.z, -ddx, .3, -ddz, 8); }
@@ -5150,6 +5207,7 @@ function vehDeform(v, wx, wz, str, wy) {
   if (!D.lon && D.D > .3) for (const dr of v.P.doors) dr.jam = 1;
 }
 function vehExplode(v) {
+  if (typeof stockShock === 'function' && v.type === 'taxi') stockShock('TCM', -.06);
   v.dead = 1; explode(v.x, v.y + .5, v.z, v.d.cls === 'car' ? 1.3 : .8, v.lastHitBy || null);
   // carrocería quemada
   v.mesh.traverse(o => { if (o.isMesh && o.material && o.material.color) { o.material = o.material.clone(); o.material.color.setHex(0x1a1a1a); if (o.material.emissive) o.material.emissive.setHex(0); o.material.metalness = .1; } });
@@ -5183,7 +5241,7 @@ function carPhysics(v, dt, inp) {
   const sMax = (d.cls === 'car' ? .6 : .5) * (1 - cl(Math.abs(vf) / (vmax * 1.1), 0, .72));
   v.steer += (inp.s * sMax + (v.pull || 0) * cl(Math.abs(v.spd || 0) / 10, 0, 1) - v.steer) * damp(d.cls === 'car' ? 7 : 9, dt);
   // agarre lateral
-  const grip = d.grip * (typeof wxGrip === 'function' ? wxGrip() : 1) * (inp.hb ? .22 : 1) * (v.flat ? .6 : 1) * (v.onGround === false ? .05 : 1);
+  const grip = d.grip * (v.driver === player && player.skills ? 1 + player.skills.drive * .0012 : 1) * (v.up && v.up.susp ? 1.08 : 1) * (typeof wxGrip === 'function' ? wxGrip() : 1) * (inp.hb ? .22 : 1) * (v.flat ? .6 : 1) * (v.onGround === false ? .05 : 1);
   const slip = Math.abs(vl);
   vl -= vl * Math.min(1, grip * 9 * dt);
   // rotación
@@ -6268,7 +6326,7 @@ function removeRoadblock(B) {
 function spikeCheck(v) {
   for (const B of POL.blocks) for (const s of B.spikes) {
     const dx = v.x - s.x, dz = v.z - s.z, a = dx * s.ux + dz * s.uz, b = dx * -s.uz + dz * s.ux;
-    if (Math.abs(a) < s.hd + v.d.L / 2 && Math.abs(b) < s.hw && !v.flat && v.d.cls !== 'heli' && v.d.cls !== 'plane') { v.flat = 1; if (v.driver === player) { notify('¡Has pisado los pinchos! Ruedas reventadas.'); AU.crash(15); } }
+    if (Math.abs(a) < s.hd + v.d.L / 2 && Math.abs(b) < s.hw && !v.flat && !v.bulletTires && v.d.cls !== 'heli' && v.d.cls !== 'plane') { v.flat = 1; if (v.driver === player) { notify('¡Has pisado los pinchos! Ruedas reventadas.'); AU.crash(15); } }
   }
 }
 // ---------------------------------------------------------------------
@@ -6485,7 +6543,10 @@ function nearInteract() {
   if (best.kind === 'metro') return { label: '🚇 Entrar en el Metro (' + best.st + ')', fn: () => transitMenu('metro', best) };
   if (best.kind === 'bus') return { label: '🚌 Coger el autobús (' + best.stop.n + ')', fn: () => transitMenu('bus', best) };
   if (best.kind === 'atm') return { label: best.atm.broken ? 'Cajero roto' : 'Usar cajero', fn: () => { if (!best.atm.broken) UI.atm(best.atm); } };
-  if (best.kind === 'repair') return { label: 'Reparar vehículo (300 €)', fn: () => { const v = player.lastVeh; if (player.cash < 300) { notify('No tienes suficiente dinero.'); return; } addMoney(-300); v.hp = v.maxHp; v.flat = 0; v.fire = 0; notify('Vehículo reparado como nuevo.'); AU.cash(); if (G.wanted && G.wanted < 3) clearWanted(); } };
+  if (best.kind === 'repair') return { label: '🔧 Taller: reparar y tunear', fn: () => tuneMenu(player.lastVeh) };
+  if (best.kind === 'prop') return { label: best.prop.ic + ' ' + best.prop.n + (player.props && player.props[best.prop.id] ? ' (tuya)' : ' · En venta'), fn: () => propMenu(best.prop) };
+  if (best.kind === 'garage') return { label: '🅿️ Garaje', fn: garageMenu };
+  if (false) return { label: '', fn: () => { const v = player.lastVeh; if (player.cash < 300) { notify('No tienes suficiente dinero.'); return; } addMoney(-300); v.hp = v.maxHp; v.flat = 0; v.fire = 0; notify('Vehículo reparado como nuevo.'); AU.cash(); if (G.wanted && G.wanted < 3) clearWanted(); } };
   return null;
 }
 function interact() { const it = nearInteract(); if (it && it.fn) it.fn(); }
@@ -6714,7 +6775,7 @@ function updatePlayer(dt) {
   let tsp = ml ? (sprint ? 8.8 : player.crouch ? 1.6 : player.aiming ? 2.4 : (keys.AltLeft ? 1.7 : 4.9)) : 0;
   if (player.carry && player.carry.heavy) tsp = Math.min(tsp, 3);
   if (player.chute && ml) tsp = 7;
-  player.stamina = cl(player.stamina + (sprint ? -dt * .05 : dt * .16), 0, 1);
+  player.stamina = cl(player.stamina + (sprint ? -dt * .05 * (1 - (player.skills ? player.skills.stamina : 0) * .006) : dt * .16), 0, 1);
   const air = player.y > groundAt(player.x, player.z, player.y) + .08;
   const acc = player.chute ? 1.5 : air ? 2 : sprint ? 9 : 13;
   player.vx += ((ml ? mx / ml * tsp : 0) - player.vx) * Math.min(1, dt * acc); player.vz += ((ml ? mz / ml * tsp : 0) - player.vz) * Math.min(1, dt * acc);
@@ -6770,7 +6831,7 @@ function playerFire(w) {
   // rayo desde la cámara (mira)
   cam.getWorldDirection(_cd); cam.getWorldPosition(_co);
   const t0 = player.camMode === 1 || G.inside ? .3 : Math.max(.3, _pp.set(player.x - _co.x, player.y + 1.4 + hAt(player.x, player.z) - _co.y, player.z - _co.z).dot(_cd) + .4);
-  const spr = w.spr * (player.aiming ? 1 : 2.2) * (hyp(player.vx, player.vz) > 2 ? 1.6 : 1) * (player.crouch ? .7 : 1);
+  const spr = w.spr * (1 - Math.min(.4, (player.skills ? player.skills.shoot : 0) * .004)) * (player.aiming ? 1 : 2.2) * (hyp(player.vx, player.vz) > 2 ? 1.6 : 1) * (player.crouch ? .7 : 1);
   let mz;
   if (player.camMode === 1 && VM_W) { VM_W.updateWorldMatrix(true, false); mz = VM_W.localToWorld(_mz.copy(VM_W.userData.muzzle)); }
   else if (player.H.held) { player.H.held.updateWorldMatrix(true, false); mz = player.H.held.localToWorld(_mz.copy(player.H.held.userData.muzzle)); }
@@ -7489,7 +7550,7 @@ function phoneRender() {
   const bar = `<div class="ph-bar"><span>${hh}</span><span>📶 5G · 🔋 ${78 + ((G.T / 60) | 0) % 20}%</span></div>`;
   let body = '';
   if (PHONE.app === 'home') {
-    const apps = [['mision', '📋', 'Misión'], ['taxi', '🚕', 'Taxi'], ['uber', '🚘', 'Uber'], ['metro', '🚇', 'Metro'], ['tiempo', W.ic, 'Tiempo'], ['banco', '🏦', 'Banco'], ['mapa', '🗺️', 'Mapa'], ['carreras', '🏁', 'Carreras'], ['ajustes', '⚙️', 'Ajustes']];
+    const apps = [['mision', '📋', 'Misión'], ['taxi', '🚕', 'Taxi'], ['uber', '🚘', 'Uber'], ['trabajos', '💼', 'Trabajos'], ['chirp', '🐦', 'Chirp'], ['bolsa', '📈', 'Bolsa'], ['props', '🏠', 'Propiedades'], ['skills', '💪', 'Habilidades'], ['abogado', '⚖️', 'Abogado'], ['foto', '📷', 'Cámara'], ['tiempo', W.ic, 'Tiempo'], ['banco', '🏦', 'Banco'], ['metro', '🚇', 'Metro'], ['mapa', '🗺️', 'Mapa'], ['carreras', '🏁', 'Carreras'], ['ajustes', '⚙️', 'Ajustes']];
     body = `<div class="ph-clock">${hh}</div><div class="ph-date">${W.ic} ${W.n} · Madrid</div><div class="ph-grid">${apps.map(([k, ic, n]) => `<div class="ph-app" data-a="${k}"><i>${ic}</i><span>${n}</span></div>`).join('')}</div>
       <div class="ph-note">${M ? '📋 ' + M.title : G.mode === 'story' ? '📋 Sin misión activa' : '🎮 Modo libre'}</div>`;
   } else if (PHONE.app === 'mision') {
@@ -7500,6 +7561,19 @@ function phoneRender() {
     body = `<h3>🏦 Banco Castizo</h3><p>Efectivo: <b>${player.cash.toLocaleString('es-ES')} €</b></p><p>Cuenta: <b>${player.bank.toLocaleString('es-ES')} €</b></p><p class="ph-dim">Ingresa o saca dinero en cualquier cajero (€ en el mapa).</p>`;
   } else if (PHONE.app === 'metro') {
     body = `<h3>🚇 Metro de Madrid</h3><p>Billete sencillo: <b>${FARE.metro.toFixed(2)} €</b></p><p class="ph-dim">Entra en cualquier boca de Metro (rombo rojo, «M» en el mapa) con E y elige la estación.</p><p>${METRO_EXITS.length} estaciones disponibles</p>`;
+  } else if (PHONE.app === 'trabajos') {
+    const J = LIFE.job; body = `<h3>💼 Trabajos</h3>${J ? `<p class="ph-big">${J.kind === 'rider' ? '🛵 Rider' : '🚕 Taxista'}</p><p>${$('objective').textContent}</p><p>Servicios: ${J.n} · Ganado: <b>${J.earned.toFixed(2)} €</b></p><button class="btn dng" data-x="jobend">Terminar turno</button>` : `<p>Gana dinero honrado (más o menos).</p><button class="btn pri" data-x="rider">🛵 Rider · «Comida Ya»</button><button class="btn pri" data-x="taxi">🚕 Taxista (necesitas un taxi)</button>`}`;
+  } else if (PHONE.app === 'chirp') {
+    body = `<h3>🐦 Chirp</h3>${LIFE.feed.slice(0, 12).map(f => `<p style="border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:6px"><b style="color:#7cc8ff">${f.who}</b><br>${f.txt}</p>`).join('') || '<p class="ph-dim">Nada nuevo… todavía.</p>'}`;
+  } else if (PHONE.app === 'bolsa') {
+    body = `<h3>📈 Bolsa de Madrid</h3>${LIFE.stocks.map((s, i) => { const ch = s.h.length > 1 ? (s.p / s.h[Math.max(0, s.h.length - 6)] - 1) * 100 : 0, own = player.shares[s.s] || 0; return `<p><b>${s.s}</b> ${s.n}<br><span style="color:${ch >= 0 ? '#6fd35f' : '#ff6060'}">${s.p.toFixed(2)} € ${ch >= 0 ? '▲' : '▼'} ${ch.toFixed(1)}%</span> · tienes ${own}<br><button class="btn" data-b="${i}" style="width:48%">Comprar 10</button> <button class="btn" data-s="${i}" style="width:48%">Vender 10</button></p>`; }).join('')}<p class="ph-dim">Lo que haces en la calle mueve el mercado…</p>`;
+  } else if (PHONE.app === 'props') {
+    body = `<h3>🏠 Propiedades</h3>${PROPS.map(P => `<p>${P.ic} <b>${P.n}</b><br>${player.props[P.id] ? '<span style="color:#6fd35f">TUYA</span>' : P.price.toLocaleString('es-ES') + ' €'} · ${P.inc ? P.inc + ' €/día' : P.perk}</p>`).join('')}<p class="ph-dim">Ve a su icono en el mapa y pulsa E para comprar.</p>`;
+  } else if (PHONE.app === 'skills') {
+    const S = player.skills || {}, bar = (n, k) => `<p>${n}<br><span style="display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.12)"><i style="display:block;height:100%;width:${Math.round(S[k] || 0)}%;border-radius:4px;background:linear-gradient(90deg,#ffd23a,#6fd35f)"></i></span></p>`;
+    body = `<h3>💪 Habilidades</h3>${bar('🚗 Conducción', 'drive')}${bar('🎯 Puntería', 'shoot')}${bar('🏃 Aguante', 'stamina')}${bar('✈️ Pilotaje', 'fly')}<p class="ph-dim">Suben con el uso: más agarre, menos dispersión, más resistencia.</p>`;
+  } else if (PHONE.app === 'abogado') {
+    body = `<h3>⚖️ Abogado</h3><p>«Yo te quito una estrella, pero cobro por adelantado.»</p><p>Precio: <b>${(1500 * Math.max(1, G.wanted)).toLocaleString('es-ES')} €</b> por estrella (máx. 4★)</p><button class="btn pri" data-x="law">Llamar al abogado</button>`;
   } else if (PHONE.app === 'taxi' || PHONE.app === 'uber') {
     const u = PHONE.app === 'uber';
     body = PHONE.ride ? `<h3>${u ? '🚘 Uber' : '🚕 Taxi'}</h3><p>${PHONE.ride.st === 'coming' ? 'Tu coche está en camino…' : PHONE.ride.st === 'here' ? '¡Tu coche ha llegado! Súbete con F.' : 'En trayecto'}</p><p>Destino: <b>${PHONE.ride.name}</b></p><p>Precio: <b>${PHONE.ride.fare.toFixed(2)} €</b></p><button class="btn dng" data-x="cancel">Cancelar</button>`
@@ -7507,13 +7581,16 @@ function phoneRender() {
   }
   el.innerHTML = `<div class="ph-frame"><div class="ph-notch"></div>${bar}<div class="ph-body">${body}</div><div class="ph-home" data-x="home"></div></div>`;
   el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => phoneApp(b.dataset.a));
-  el.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const x = b.dataset.x; if (x === 'home') { if (PHONE.app === 'home') phoneToggle(false); else { PHONE.app = 'home'; phoneRender(); } } if (x === 'pick') pickRide(PHONE.app); if (x === 'cancel') { cancelRide(); phoneRender(); } });
+  el.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const x = b.dataset.x; if (x === 'home') { if (PHONE.app === 'home') phoneToggle(false); else { PHONE.app = 'home'; phoneRender(); } } if (x === 'pick') pickRide(PHONE.app); if (x === 'cancel') { cancelRide(); phoneRender(); } if (x === 'rider' || x === 'taxi') { phoneToggle(false); startJob(x); } if (x === 'jobend') { endJob(); phoneRender(); } if (x === 'law') { lawyer(); phoneRender(); } });
+  el.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const s = LIFE.stocks[+b.dataset.b], c = s.p * 10; if (player.cash < c) { UI.toast('No tienes efectivo'); return; } addMoney(-c); player.shares[s.s] = (player.shares[s.s] || 0) + 10; phoneRender(); });
+  el.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const s = LIFE.stocks[+b.dataset.s]; if ((player.shares[s.s] || 0) < 10) return; player.shares[s.s] -= 10; addMoney(s.p * 10); AU.cash(); phoneRender(); });
 }
 function phoneApp(a) {
   AU.click();
   if (a === 'mapa') { phoneToggle(false); UI.map(true); return; }
   if (a === 'carreras') { phoneToggle(false); UI.pause(true); racesView(); return; }
   if (a === 'ajustes') { phoneToggle(false); UI.pause(true); return; }
+  if (a === 'foto') { photoMode(true); return; }
   PHONE.app = a; phoneRender();
 }
 // ---------------------------------------------------------------------
@@ -7604,6 +7681,283 @@ tryEnterVehicle = function () { const R = PHONE.ride; if (R && R.st === 'here' &
 
 </script>
 <script>
+// ===== js/radio.js =====
+// =====================================================================
+//  radio.js — LA RADIO DEL COCHE: emisoras con música generada en tiempo
+//  real (secuenciador WebAudio) y locutores que hablan con la voz en
+//  castellano del navegador (speechSynthesis). Tecla R en el coche cambia
+//  de emisora. Los locutores comentan lo que haces (estrellas, hora, tiempo).
+// =====================================================================
+const RADIO_ST = [
+  { n: 'Kultura FM 101.4', g: 'Urbano latino', bpm: 96, key: 57, prog: [[0, 3, 7], [-4, 0, 3], [-7, -3, 0], [-2, 2, 5]], kick: 'x...x...x...x...', snare: '...x..x....x..x.', hat: 'x.x.x.x.x.x.x.x.', bass: [0, null, null, 0, null, null, 0, null, 0, null, null, 0, null, null, 0, null], lead: 'square', pad: 'sawtooth', voice: 1.1,
+    dj: ['Kultura FM, lo más fuerte de Madrid. Si vas por la Castellana, sube el volumen.', '¡Qué pasa, Madrid! Seguimos con temazos sin parar.', 'Esta va dedicada a todos los que están en un atasco en la M30.', 'Kultura FM, el sonido de la calle.'] },
+  { n: 'Rock Castizo 98.3', g: 'Rock', bpm: 132, key: 52, prog: [[0, 7, 12], [5, 12, 17], [7, 14, 19], [3, 10, 15]], kick: 'x.......x.x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', bass: [0, null, 0, null, 0, null, 0, 0, 0, null, 0, null, 0, null, 0, 0], lead: 'sawtooth', pad: 'dist', voice: .9,
+    dj: ['Rock Castizo, noventa y ocho tres. Guitarras de verdad para gente de verdad.', 'Esto es rock and roll del bueno, desde Malasaña para todo Madrid.', 'Si conduces rápido, que sea con esta canción.', 'Rock Castizo. Aquí no se pone reguetón, ni lo intentes.'] },
+  { n: 'Flamenquito Radio', g: 'Flamenco · rumba', bpm: 112, key: 57, prog: [[0, 3, 7], [-2, 2, 5], [-4, 0, 3], [-5, -1, 2]], kick: 'x.....x...x.....', snare: '..x..x...x..x...', hat: '................', bass: [0, null, null, null, null, null, 0, null, null, null, 0, null, null, null, null, null], lead: 'pluck', pad: 'pluck', claps: 1, voice: 1,
+    dj: ['¡Olé! Flamenquito Radio, con mucho arte para tu coche.', 'Seguimos con rumbita, que la noche es larga en Madrid.', 'Esto es sentimiento, esto es duende. Flamenquito Radio.', 'Para los que vienen de La Latina con ganas de fiesta.'] },
+  { n: 'Madrid Lo-Fi', g: 'Lo-fi · chill', bpm: 78, key: 60, prog: [[0, 4, 7, 11], [-3, 0, 4, 7], [2, 5, 9, 12], [-5, -1, 2, 5]], kick: 'x......x..x.....', snare: '....x.......x...', hat: '..x...x...x...x.', bass: [0, null, null, null, null, null, null, null, -5, null, null, null, null, null, null, null], lead: 'sine', pad: 'triangle', vinyl: 1, voice: .95,
+    dj: ['Madrid Lo-Fi. Música tranquila para un paseo por el Retiro.', 'Relájate, que Madrid siempre tiene prisa.', 'Ritmos suaves desde una azotea de Lavapiés.'] },
+  { n: 'Onda Tertulia', g: 'Tertulia · noticias', talk: 1, voice: 1,
+    dj: [] },
+];
+const RADIO = { on: false, st: 0, ctx: null, gain: null, next: 0, step: 0, bar: 0, timer: null, djT: 30, speaking: false, voice: null };
+function radioInit() {
+  if (RADIO.gain || !AU.ctx) return;
+  RADIO.gain = AU.ctx.createGain(); RADIO.gain.gain.value = 0; RADIO.gain.connect(AU.master);
+  RADIO.duck = AU.ctx.createGain(); RADIO.duck.connect(RADIO.gain);
+  RADIO.ws = AU.ctx.createWaveShaper(); const c = new Float32Array(256); for (let i = 0; i < 256; i++) { const x = i / 128 - 1; c[i] = Math.tanh(x * 6); } RADIO.ws.curve = c; RADIO.ws.connect(RADIO.duck);
+  const pickV = () => { const vs = speechSynthesis.getVoices(); RADIO.voice = vs.find(v => /es[-_]ES/i.test(v.lang)) || vs.find(v => /^es/i.test(v.lang)) || null; };
+  if ('speechSynthesis' in window) { pickV(); speechSynthesis.onvoiceschanged = pickV; }
+}
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+function rNote(t, f, dur, type, vol, dest) {
+  const c = AU.ctx, o = c.createOscillator(), g = c.createGain();
+  if (type === 'pluck') { o.type = 'triangle'; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0005, t + Math.min(dur, .6)); }
+  else { o.type = type === 'dist' ? 'sawtooth' : type; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.setTargetAtTime(0, t + dur * .7, dur * .25); }
+  o.frequency.setValueAtTime(f, t); o.connect(g); g.connect(type === 'dist' ? RADIO.ws : (dest || RADIO.duck)); o.start(t); o.stop(t + dur + .3);
+}
+function rDrum(t, kind) {
+  const c = AU.ctx;
+  if (kind === 'k') { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + .12); g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g); g.connect(RADIO.duck); o.start(t); o.stop(t + .32); return; }
+  const s = c.createBufferSource(); s.buffer = AU.noiseBuf; const f = c.createBiquadFilter(), g = c.createGain();
+  if (kind === 's') { f.type = 'bandpass'; f.frequency.value = 1800; g.gain.setValueAtTime(.5, t); g.gain.exponentialRampToValueAtTime(.001, t + .18); }
+  else if (kind === 'c') { f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = 2; g.gain.setValueAtTime(.45, t); g.gain.exponentialRampToValueAtTime(.001, t + .09); }
+  else { f.type = 'highpass'; f.frequency.value = 7000; g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + .05); }
+  s.connect(f); f.connect(g); g.connect(RADIO.duck); s.start(t, Math.random() * 1.5); s.stop(t + .25);
+}
+function radioTick() {
+  if (!RADIO.on || !AU.ctx) return; const S = RADIO_ST[RADIO.st]; if (S.talk) return;
+  const c = AU.ctx, sp = 60 / S.bpm / 4;
+  while (RADIO.next < c.currentTime + .25) {
+    const t = RADIO.next, i = RADIO.step % 16, ch = S.prog[RADIO.bar % S.prog.length], root = S.key + ch[0];
+    if (S.kick[i] === 'x') rDrum(t, 'k'); if (S.snare[i] === 'x') rDrum(t, S.claps ? 'c' : 's'); if (S.hat[i] === 'x') rDrum(t, 'h');
+    if (S.claps && (i % 4 === 2 || i === 7)) rDrum(t, 'c');
+    const b = S.bass[i]; if (b != null) rNote(t, mtof(root - 24 + b), sp * 2.5, S.lead === 'pluck' ? 'pluck' : 'triangle', .32);
+    if (i === 0) for (const n of ch) rNote(t, mtof(S.key + n), sp * 15, S.pad, S.pad === 'dist' ? .05 : .045);
+    if (S.lead === 'pluck' && i % 2 === 0) rNote(t, mtof(S.key + 12 + ch[(i / 2) % ch.length]), sp * 2, 'pluck', .14);
+    else if (i % 2 === 0 && hash2(RADIO.bar * 16 + i, RADIO.st) > .45) { const sc = [0, 2, 3, 5, 7, 8, 10], deg = sc[(hash2(i, RADIO.bar) * 7) | 0]; rNote(t, mtof(S.key + 12 + deg), sp * 1.8, S.lead === 'dist' ? 'square' : S.lead, .06); }
+    if (S.vinyl && Math.random() < .3) rDrum(t, 'h');
+    RADIO.next += sp; RADIO.step++; if (RADIO.step % 16 === 0) RADIO.bar++;
+  }
+}
+function radioSay(txt, rate = 1) {
+  if (!('speechSynthesis' in window) || !RADIO.on) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'es-ES'; if (RADIO.voice) u.voice = RADIO.voice; u.rate = rate; u.pitch = RADIO_ST[RADIO.st].voice || 1; u.volume = Math.min(1, CFG.music * 1.4 + .2);
+    u.onstart = () => { RADIO.speaking = true; if (RADIO.duck) RADIO.duck.gain.setTargetAtTime(.25, AU.ctx.currentTime, .1); }; u.onend = () => { RADIO.speaking = false; if (RADIO.duck) RADIO.duck.gain.setTargetAtTime(1, AU.ctx.currentTime, .3); };
+    speechSynthesis.speak(u); } catch (e) { }
+}
+function talkLine() {
+  const h = G.hour | 0, w = WX_TYPES[WX.cur] ? WX_TYPES[WX.cur].n.toLowerCase() : 'despejado';
+  const L = [`Son las ${h} y ${String((G.hour % 1) * 60 | 0)} en Madrid. Cielo ${w}.`, 'Tráfico denso en la M30 a la altura de Méndez Álvaro. Paciencia.', 'El Real Madrid prepara el partido del domingo en el Bernabéu con el estadio lleno.', 'El Ayuntamiento anuncia más carriles bici en la Castellana. Los taxistas no están contentos.', 'El precio del alquiler en Madrid vuelve a subir un ocho por ciento este año.', 'Llega una nueva línea de autobuses eléctricos de la EMT al centro.', 'Atención: hoy hay obras en Madrid Nuevo Norte, se esperan retenciones en Chamartín.'];
+  if (G.wanted >= 3) L.push(`Última hora: persecución policial en ${zoneName(player.x, player.z)}. Se pide precaución a los conductores.`);
+  if (G.wanted >= 6) L.push('Increíble: el Ejército ha salido a las calles de Madrid para detener a un fugitivo. Esto no se veía desde hace décadas.');
+  if (player.stats && player.stats.robberies > 0) L.push(`La policía investiga ${player.stats.robberies} atracos recientes en tiendas de la capital.`);
+  if (WX.rain > .3) L.push('Lluvia en Madrid: conduzca con cuidado, el asfalto resbala.');
+  return pick(L);
+}
+function radioSet(on, st) {
+  radioInit(); if (!RADIO.gain) return;
+  if (st != null) RADIO.st = (st + RADIO_ST.length) % RADIO_ST.length;
+  RADIO.on = on; const c = AU.ctx;
+  RADIO.gain.gain.setTargetAtTime(on ? CFG.music * .55 : 0, c.currentTime, .15);
+  if (on) { RADIO.next = c.currentTime + .1; RADIO.step = 0; RADIO.djT = RADIO_ST[RADIO.st].talk ? 1 : rnd(6, 14); if (!RADIO.timer) RADIO.timer = setInterval(radioTick, 60); UI.toast('📻 ' + RADIO_ST[RADIO.st].n + ' · ' + RADIO_ST[RADIO.st].g); }
+  else { try { speechSynthesis.cancel(); } catch (e) { } }
+}
+function radioUpdate(dt) {
+  const inCar = player.veh && (player.veh.d.cls === 'car' || player.veh.d.air) && !G.inside && G.state === 'play';
+  if (inCar && !RADIO.on && !RADIO.manualOff) radioSet(true, RADIO.lastSt != null ? RADIO.lastSt : ri(RADIO_ST.length));
+  if (!inCar && RADIO.on) { RADIO.lastSt = RADIO.st; radioSet(false); }
+  if (!inCar) RADIO.manualOff = false;
+  if (!RADIO.on) return;
+  RADIO.djT -= dt; const S = RADIO_ST[RADIO.st];
+  if (RADIO.djT <= 0 && !RADIO.speaking) { RADIO.djT = S.talk ? rnd(9, 14) : rnd(40, 70); radioSay(S.talk ? talkLine() : (Math.random() < .35 ? talkLine() : pick(S.dj)), S.talk ? 1.05 : 1.1); }
+}
+addEventListener('keydown', e => { if (G.state !== 'play' || !player.veh || UI.modal) return; if (e.code === 'KeyR') { if (!RADIO.on) { RADIO.manualOff = false; radioSet(true, RADIO.st); } else if (RADIO.st === RADIO_ST.length - 1) { RADIO.manualOff = true; RADIO.lastSt = 0; radioSet(false); UI.toast('📻 Radio apagada'); } else radioSet(true, RADIO.st + 1); } });
+
+</script>
+<script>
+// ===== js/life.js =====
+// =====================================================================
+//  life.js — VIDA EN MADRID:
+//  · Taller de tuneo (pintura, llantas, motor, turbo, suspensión, blindaje)
+//  · Garaje en casa: guarda hasta 4 coches con sus mejoras (se guardan)
+//  · Propiedades que se compran y dan dinero cada día de juego
+//  · Eventos aleatorios en la calle (tirones, atracos, accidentes, manifas)
+//  · Trabajos: rider de comida a domicilio y taxista
+//  · Habilidades que suben con el uso (conducción, puntería, aguante, vuelo)
+//  · Bolsa de Madrid, red social «Chirp», abogado y modo foto
+// =====================================================================
+const LIFE = { events: [], evT: 40, job: null, day: null, stocks: null, feed: [], photo: false };
+function lifeInit() {
+  player.skills = player.skills || { drive: 0, shoot: 0, stamina: 0, fly: 0 };
+  player.garage = player.garage || []; player.props = player.props || {}; player.shares = player.shares || {};
+  if (!LIFE.stocks) LIFE.stocks = [['TCM', 'Taxis Castizos', 18], ['MRC', 'Mercacentro', 42], ['BCZ', 'Banco Castizo', 31], ['EDF', 'Edificaciones Norte', 12], ['KFM', 'Kultura Media', 7], ['ARM', 'Armas Ibéricas', 55]].map(([s, n, p]) => ({ s, n, p, h: [p] }));
+}
+// ---------------------------------------------------------------------
+//  TALLER DE TUNEO
+// ---------------------------------------------------------------------
+const TUNE_COLS = [0xd9232d, 0x111111, 0xf2f2f2, 0x1b4ea0, 0xf2c21a, 0x2f8a3a, 0x7a2a8a, 0xff7a1a, 0x8a8f96, 0x0e2a4a, 0x5a3a20, 0xf4a6c0];
+function vehRepairFull(v) { v.hp = v.maxHp; v.flat = 0; v.fire = 0; v.headBroken = v.tailBroken = 0; v.pull = 0; v.dents = [];
+  v.mesh.traverse(o => { if (o.isMesh && o.userData.orig) { o.geometry.attributes.position.array.set(o.userData.orig); o.geometry.attributes.position.needsUpdate = true; if (o.userData.origN && o.geometry.attributes.normal) { o.geometry.attributes.normal.array.set(o.userData.origN); o.geometry.attributes.normal.needsUpdate = true; } } if (o.isMesh && o.userData.cracked) { o.material = VM.glass; o.userData.cracked = 0; } if (o.isMesh && o.userData.gone) { o.visible = true; o.userData.gone = 0; } }); }
+function vehApplyUp(v) {
+  const u = v.up || (v.up = {}); const d = v.d;
+  if (u.col != null && v.P.mats.paint) v.P.mats.paint.color.setHex(u.col);
+  if (u.rim != null) for (const w of v.P.wheels) w.spin.traverse(o => { if (o.isMesh && o.material === VM.rim) { o.material = stdMat(u.rim, .3, .9); } });
+  if (u.eng && !v.d0) { v.d0 = d; v.d = Object.assign({}, d, { pow: d.pow * (1 + u.eng * .18), vmax: d.vmax * (1 + u.eng * .1) }); }
+  if (u.turbo) v.boosts = Math.max(v.boosts || 0, 3);
+  if (u.susp && v.P.body) { v.P.body.position.y = -.06; for (const w of v.P.wheels) w.g.position.y = d.wr - .02; }
+  if (u.armor) { v.armored = 1; if (!v.armorHp) { v.armorHp = 1; v.maxHp *= 1.8; v.hp = v.maxHp; } }
+  if (u.tires) v.bulletTires = 1;
+}
+function tuneMenu(v) {
+  if (!v || v.d.cls === 'heli' || v.d.cls === 'plane') { notify('Trae un coche o una moto al taller.'); return; }
+  const u = v.up || (v.up = {}), disc = player.props && player.props.taller ? .5 : 1;
+  const items = [['🔧', 'Reparación completa', 'Chapa, motor, cristales y faros', 300, () => { vehRepairFull(v); if (G.wanted && G.wanted < 3) clearWanted(); }],
+    ['⚙️', 'Motor nivel ' + Math.min(3, (u.eng || 0) + 1), 'Más potencia y velocidad punta', 2500 * ((u.eng || 0) + 1), (u.eng || 0) >= 3 ? null : () => { u.eng = (u.eng || 0) + 1; if (v.d0) v.d = v.d0, v.d0 = null; }],
+    ['🔥', 'Turbo · nitro', '3 acelerones con Shift (se recargan aquí)', 1800, () => { u.turbo = 1; v.boosts = 3; }],
+    ['⬇️', 'Suspensión deportiva', 'Más baja y con más agarre', 600, u.susp ? null : () => { u.susp = 1; }],
+    ['🛡️', 'Blindaje', 'Resiste mucho más (+80 % de vida)', 5000, u.armor ? null : () => { u.armor = 1; }],
+    ['🛞', 'Neumáticos antipinchazos', 'Los pinchos y disparos no los revientan', 800, u.tires ? null : () => { u.tires = 1; }],
+    ...TUNE_COLS.map(c => ['🎨', 'Pintura <span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;background:#' + c.toString(16).padStart(6, '0') + '"></span>', 'Pintura metalizada', 200, () => { u.col = c; }]),
+    ...[0xc8ccd0, 0x111111, 0xd8a93e, 0xd9232d].map(c => ['🔘', 'Llantas <span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;background:#' + c.toString(16).padStart(6, '0') + '"></span>', 'Color de llantas', 150, () => { u.rim = c; }])];
+  const p = UI.openPanel('tune', `<header><h3>🔧 TALLER</h3><span>${player.cash.toLocaleString('es-ES')} €</span></header><div class="list">${items.map((it, i) => `<div class="row ${it[4] ? '' : 'dis'}" data-i="${i}"><span class="ic">${it[0]}</span><span class="nm">${it[1]}<small>${it[2]}</small></span><span class="pr">${it[4] ? Math.round(it[3] * disc).toLocaleString('es-ES') + ' €' : '✔'}</span></div>`).join('')}</div><footer><span>${v.d.n}${disc < 1 ? ' · −50 % (el taller es tuyo)' : ''}</span><span>Esc cerrar</span></footer>`);
+  p.querySelectorAll('[data-i]').forEach(r => r.onclick = () => { const it = items[+r.dataset.i]; if (!it[4]) return; const cost = Math.round(it[3] * disc); if (player.cash < cost) { UI.toast('No tienes suficiente dinero'); return; } addMoney(-cost); it[4](); vehApplyUp(v); AU.cash(); UI.toast('✔ ' + it[1].replace(/<[^>]+>/g, '').trim()); tuneMenu(v); });
+}
+// ---------------------------------------------------------------------
+//  GARAJE (en casa)
+// ---------------------------------------------------------------------
+function garagePoint() { const H = PLACES.house; if (!H || !H.curb) return null; const f = [Math.sin(H.ch), Math.cos(H.ch)]; return { x: H.curb[0] - f[0] * 8, z: H.curb[1] - f[1] * 8, h: H.side > 0 ? H.ch : H.ch + PI }; }
+function garageMenu() {
+  const g = garagePoint(); if (!g) return; const v = player.lastVeh && !player.lastVeh.dead && hyp(player.lastVeh.x - g.x, player.lastVeh.z - g.z) < 14 ? player.lastVeh : null;
+  const rows = player.garage.map((c, i) => `<div class="row" data-o="${i}"><span class="ic">🚗</span><span class="nm">${VDEF[c.type] ? VDEF[c.type].n : c.type}<small>${c.up && Object.keys(c.up).length ? 'Tuneado' : 'De serie'}</small></span><span class="pr">Sacar</span></div>`).join('');
+  const p = UI.openPanel('garage', `<header><h3>🅿️ GARAJE</h3><span>${player.garage.length}/4</span></header><div class="list">${v && !v.police && !v.d.air ? `<div class="row" data-s="1"><span class="ic">💾</span><span class="nm">Guardar ${v.d.n}<small>Se queda aquí aunque cierres el juego</small></span><span class="pr">${player.garage.length >= 4 ? 'Lleno' : 'Guardar'}</span></div>` : '<div class="row dis"><span class="ic">ℹ️</span><span class="nm">Aparca un coche cerca para guardarlo</span></div>'}${rows}</div><footer><span>Esc cerrar</span></footer>`);
+  p.querySelectorAll('[data-s]').forEach(r => r.onclick = () => { if (player.garage.length >= 4) return; player.garage.push({ type: v.type, col: v.P.mats.paint ? v.P.mats.paint.color.getHex() : null, up: Object.assign({}, v.up || {}) }); removeVehicle(v); UI.close(); G.state = 'play'; notify('🅿️ Coche guardado en el garaje.'); });
+  p.querySelectorAll('[data-o]').forEach(r => r.onclick = () => { const c = player.garage.splice(+r.dataset.o, 1)[0]; const nv = spawnVehicle(c.type, g.x, g.z, g.h, { parked: 1, col: c.col }); nv.keep = 1; nv.up = c.up || {}; vehApplyUp(nv); player.lastVeh = nv; UI.close(); G.state = 'play'; notify('🚗 Tu ' + nv.d.n + ' te espera en la puerta.'); });
+}
+// ---------------------------------------------------------------------
+//  PROPIEDADES
+// ---------------------------------------------------------------------
+const PROPS = [
+  { id: 'quiosco', n: 'Quiosco de prensa en Sol', ll: [40.4171, -3.7041], price: 9000, inc: 180, ic: '📰' },
+  { id: 'bar', n: 'Bar «El Castizo» (La Latina)', ll: [40.4116, -3.7086], price: 48000, inc: 950, ic: '🍺' },
+  { id: 'taller', n: 'Taller mecánico (Lavapiés)', ll: [40.4080, -3.7000], price: 32000, inc: 600, ic: '🔧', perk: 'Tuneo a mitad de precio' },
+  { id: 'disco', n: 'Discoteca en Chueca', ll: [40.4226, -3.6978], price: 95000, inc: 1900, ic: '🪩' },
+  { id: 'atico', n: 'Ático en Chamberí', ll: [40.4330, -3.7020], price: 140000, inc: 0, ic: '🏙️', perk: 'Piso franco: duermes y guardas partida' },
+  { id: 'gimnasio', n: 'Gimnasio en Salamanca', ll: [40.4262, -3.6790], price: 60000, inc: 1100, ic: '🏋️', perk: 'Entrenar: +aguante' },
+];
+function propsBuild() { const gp = garagePoint(); if (gp) DOORS.push({ kind: 'garage', x: gp.x, z: gp.z, r: 5 }); for (const P of PROPS) { const [x, z] = LL(...P.ll), [wx, wz] = walkPoint(x, z); P.x = wx; P.z = wz; DOORS.push({ kind: 'prop', prop: P, x: wx, z: wz, r: 2.6 }); } }
+function propMenu(P) {
+  const own = !!player.props[P.id];
+  const p = UI.openPanel('prop', `<header><h3>${P.ic} ${P.n}</h3><span>${own ? 'TUYO' : P.price.toLocaleString('es-ES') + ' €'}</span></header><div class="list">
+    <div class="row dis"><span class="ic">💶</span><span class="nm">Ingresos: ${P.inc ? P.inc.toLocaleString('es-ES') + ' € al día' : 'no genera dinero'}<small>${P.perk || 'Se ingresa en el banco cada día de juego'}</small></span></div>
+    ${own ? (P.id === 'atico' ? '<div class="row" data-a="sleep"><span class="ic">🛏️</span><span class="nm">Dormir y guardar partida</span></div>' : '') + (P.id === 'gimnasio' ? '<div class="row" data-a="gym"><span class="ic">🏋️</span><span class="nm">Entrenar (1 hora, +aguante)</span><span class="pr">20 €</span></div>' : '') : `<div class="row" data-a="buy"><span class="ic">✍️</span><span class="nm">Comprar (en efectivo o desde el banco)</span><span class="pr">${P.price.toLocaleString('es-ES')} €</span></div>`}
+  </div><footer><span>Esc cerrar</span></footer>`);
+  p.querySelectorAll('[data-a]').forEach(r => r.onclick = () => { const a = r.dataset.a;
+    if (a === 'buy') { const total = player.cash + player.bank; if (total < P.price) { UI.toast('No te llega el dinero'); return; } const fromCash = Math.min(player.cash, P.price); addMoney(-fromCash); player.bank -= P.price - fromCash; player.props[P.id] = 1; AU.cash(); UI.close(); G.state = 'play'; UI.banner && UI.banner('PROPIEDAD COMPRADA', P.n); chirp('@Francisco_G ha comprado ' + P.n + '. Ojo, que el chaval va en serio 👀'); }
+    if (a === 'sleep') { UI.close(); G.hour = 8; player.hp = 100; saveSlot(G.slot || 1); notify('🛏️ Has dormido. Partida guardada.'); }
+    if (a === 'gym') { if (player.cash < 20) return; addMoney(-20); UI.close(); G.state = 'play'; UI.fade(.4, () => { G.hour = (G.hour + 1) % 24; player.skills.stamina = Math.min(100, player.skills.stamina + 6); UI.toast('🏋️ Aguante +6 (' + Math.round(player.skills.stamina) + '/100)'); }); } });
+}
+function propsDaily() {
+  const day = Math.floor(G.playTime / (CFG.dayLen * 60)); if (LIFE.day == null) { LIFE.day = day; return; } if (day === LIFE.day) return; LIFE.day = day;
+  let tot = 0; for (const P of PROPS) if (player.props[P.id]) tot += P.inc; if (tot) { player.bank += tot; notify('💼 Tus negocios han generado <b>' + tot.toLocaleString('es-ES') + ' €</b> (ingresados en el banco).'); AU.cash(); }
+}
+// ---------------------------------------------------------------------
+//  EVENTOS ALEATORIOS EN LA CALLE
+// ---------------------------------------------------------------------
+function streetEvent() {
+  if (G.inside || MISSION.active || G.wanted || RACE.on || LIFE.job) return;
+  const ref = player.veh || player; if (player.veh && hyp(player.veh.vx, player.veh.vz) > 12) return;
+  const sp = (r0, r1) => { for (let k = 0; k < 20; k++) { const a = rnd(0, TAU), r = rnd(r0, r1), x = ref.x + Math.cos(a) * r, z = ref.z + Math.sin(a) * r; if (mGet(x, z) === M_WALK && bAt(x, z, .6) < 0) return [x, z]; } return null; };
+  const kind = pick(['tiron', 'tiron', 'atraco', 'accidente', 'manifa']);
+  if (kind === 'tiron') { const p = sp(18, 35); if (!p) return; const vic = spawnNPC(randomLook(1), p[0], p[1], 0, 'civ'), th = spawnNPC(randomLook(0, 'gang'), p[0] + 1.5, p[1], 0, 'civ', { name: 'Carterista' });
+    th.hp = 40; th.keep = 1; th.thief = 1; panicNPC(th, player.x, player.z); say3D(vic, pick(['¡Al ladrón! ¡Mi bolso!', '¡Socorro, que me roban!', '¡Que alguien pare a ese tío!'])); vic.st = 'idle'; vic.t = 8;
+    LIFE.events.push({ kind, th, vic, t: 60 }); notify('🎲 ¡Un carterista le ha robado el bolso a una señora! Atrápalo.'); }
+  if (kind === 'atraco') { const a = ATMS.find(a => !a.broken && hyp(a.x - ref.x, a.z - ref.z) < 160 && hyp(a.x - ref.x, a.z - ref.z) > 25); if (!a) return; const r = spawnNPC(randomLook(0, 'gang'), a.x + 1, a.z + 1, 0, 'gang', { name: 'Atracador' }); giveNPCWeapon(r, 'pistol'); r.keep = 1; r.hostile = true; r.st = 'engage'; r.hp = 70;
+    for (const n of PEDS) if (n.role === 'civ' && hyp(n.x - a.x, n.z - a.z) < 30) panicNPC(n, a.x, a.z); LIFE.events.push({ kind, th: r, t: 90 }); notify('🎲 Están atracando un cajero cerca. Puedes intervenir.'); }
+  if (kind === 'accidente') { const ne = nearestEdge(ref.x + rnd(-80, 80), ref.z + rnd(-80, 80), e => e.type !== 'hw' && e.type !== 'ring'); if (!ne || hyp(ne.x - ref.x, ne.z - ref.z) < 30) return; const h = Math.atan2(ne.e.ux, ne.e.uz);
+    const a = spawnVehicle(pick(['sedan', 'compact', 'city', 'taxi']), ne.x, ne.z, h + .4, { parked: 1 }), b = spawnVehicle(pick(['suv', 'van', 'wagon']), ne.x + Math.sin(h) * 4.6, ne.z + Math.cos(h) * 4.6, h + PI - .3, { parked: 1 });
+    for (const v of [a, b]) { v.hazard = 1; v.hp = v.maxHp * .25; v.keep = 1; v.evT = 120; } vehDeform(a, (a.x + b.x) / 2, (a.z + b.z) / 2, 22); vehDeform(b, (a.x + b.x) / 2, (a.z + b.z) / 2, 22);
+    const d1 = spawnNPC(randomLook(0), a.x + 2.5, a.z, 0, 'civ'), d2 = spawnNPC(randomLook(1), b.x + 2.5, b.z, 0, 'civ'); for (const n of [d1, d2]) { n.st = 'idle'; n.t = 40; n.act = 'talk'; }
+    setTimeout(() => say3D(d1, '¡Pero tú dónde miras, hombre!'), 1500); setTimeout(() => say3D(d2, '¡Te has saltado el semáforo, listo!'), 4200); setTimeout(() => say3D(d1, 'Ya, ya... llama al seguro.'), 7000);
+    LIFE.events.push({ kind, cars: [a, b], t: 120 }); chirp('Accidente en ' + placeName(ne.x, ne.z) + '. Mucho cuidado, que hay retenciones 🚗💥🚗'); }
+  if (kind === 'manifa') { const [sx, sz] = LL(40.4169, -3.7035); if (hyp(sx - ref.x, sz - ref.z) > 400) return streetEvent(); const ns = [];
+    const lemas = ['¡VIVIENDA DIGNA!', '¡SANIDAD PÚBLICA!', '¡MENOS COCHES, MÁS BICIS!', '¡ALQUILERES JUSTOS!', '¡SALVEMOS LOS ÁRBOLES!'];
+    for (let i = 0; i < 16; i++) { const n = spawnNPC(randomLook(ri(2)), sx + rnd(-14, 14), sz + rnd(-10, 10), rnd(0, TAU), 'civ'); n.st = 'idle'; n.t = 90; n.keep = 1; n.act = 'talk'; ns.push(n);
+      if (i % 3 === 0) { const s = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .6), new THREE.MeshStandardMaterial({ map: textTex(pick(lemas), { bg: '#f4f0e0', col: '#c81e2e', size: 34, w: 384, h: 192 }), side: THREE.DoubleSide })); s.position.set(0, 2.3, .2); n.H.root.add(s); } }
+    LIFE.events.push({ kind, ns, t: 90, chant: 0 }); notify('🎲 Hay una manifestación en la Puerta del Sol.'); }
+}
+function eventsUpdate(dt) {
+  LIFE.evT -= dt; if (LIFE.evT <= 0) { LIFE.evT = rnd(70, 140); try { streetEvent(); } catch (e) { console.warn(e); } }
+  for (let i = LIFE.events.length - 1; i >= 0; i--) { const E = LIFE.events[i]; E.t -= dt;
+    if ((E.kind === 'tiron' || E.kind === 'atraco') && E.th.dead && !E.done) { E.done = 1; spawnPickup(E.th.x, E.th.z, 'cash', E.kind === 'tiron' ? 220 + ri(200) : 400 + ri(400)); if (E.vic && !E.vic.dead) say3D(E.vic, '¡Gracias, chaval! ¡Eres un héroe!'); addExp(60); notify('🎲 ¡Bien hecho! Recoge el dinero.'); if (E.kind === 'atraco') { /* ayudar no da estrellas */ G.wl = Math.max(0, G.wl - 1); G.wanted = Math.floor(G.wl); } chirp('Un chaval ha parado un ' + (E.kind === 'tiron' ? 'tirón' : 'atraco') + ' en ' + zoneName(player.x, player.z) + '. ¡Así sí! 👏'); }
+    if (E.kind === 'manifa' && (E.chant -= dt) <= 0) { E.chant = 3; const n = pick(E.ns); if (n && !n.dead) say3D(n, pick(['¡Que sí, que no, que...!', '¡Madrid no se vende!', '¡Esta es nuestra ciudad!', '¡Ni un paso atrás!'])); }
+    if (E.t <= 0) { if (E.th) E.th.keep = 0; if (E.ns) for (const n of E.ns) n.keep = 0; if (E.cars) for (const v of E.cars) v.keep = 0; LIFE.events.splice(i, 1); } }
+}
+// ---------------------------------------------------------------------
+//  TRABAJOS: rider y taxista
+// ---------------------------------------------------------------------
+function jobMarker(x, z, col) { const m = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 30, 24, 1, true), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .28, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); m.position.set(x, hAt(x, z) + 15, z); scene.add(m); return m; }
+function startJob(kind) {
+  if (LIFE.job) { notify('Ya estás trabajando. Cancela desde el móvil.'); return; } if (MISSION.active || RACE.on) { notify('Ahora no puedes.'); return; }
+  LIFE.job = { kind, n: 0, earned: 0, st: 'go', m: null }; nextJob(); notify(kind === 'rider' ? '🛵 Empiezas a repartir para «Comida Ya». Mejor en moto o bici.' : '🚕 Empiezas de taxista. Necesitas ir en un taxi.');
+}
+function nextJob() {
+  const J = LIFE.job; if (J.m) scene.remove(J.m);
+  const ref = player.veh || player;
+  if (J.kind === 'rider') { if (J.st === 'go') { const s = SHOPS.filter(s => (s.type === 'bar' || s.type === 'super') && hyp(s.x - ref.x, s.z - ref.z) < 900).sort(() => Math.random() - .5)[0] || SHOPS[0]; J.tx = s.x; J.tz = s.z; J.label = 'Recoge el pedido en ' + s.name; }
+    else { const a = rnd(0, TAU), r = rnd(400, 1100), [x, z] = walkPoint(ref.x + Math.cos(a) * r, ref.z + Math.sin(a) * r); J.tx = x; J.tz = z; J.lim = r / 8 + 35; J.t0 = G.T; J.label = 'Entrega el pedido en ' + placeName(x, z); } }
+  else { if (J.st === 'go') { const ne = roadPoint(ref.x + rnd(-250, 250), ref.z + rnd(-250, 250)); J.tx = ne.x; J.tz = ne.z; J.pax = spawnNPC(randomLook(ri(2)), ne.x + 2, ne.z, 0, 'civ', { name: 'Cliente' }); J.pax.st = 'idle'; J.pax.t = 1e9; J.pax.keep = 1; J.label = 'Recoge al cliente en ' + placeName(ne.x, ne.z); }
+    else { const a = rnd(0, TAU), r = rnd(600, 2000), T = roadPoint(ref.x + Math.cos(a) * r, ref.z + Math.sin(a) * r); J.tx = T.x; J.tz = T.z; J.d0 = hyp(T.x - ref.x, T.z - ref.z); J.t0 = G.T; J.label = 'Lleva al cliente a ' + placeName(T.x, T.z); } }
+  J.m = jobMarker(J.tx, J.tz, J.kind === 'rider' ? 0x2ad16a : 0xf2c21a); UI.waypoint = { x: J.tx, z: J.tz }; UI.gpsT = 0; $('objective').innerHTML = (J.kind === 'rider' ? '🛵 ' : '🚕 ') + J.label;
+}
+function endJob(msg) { const J = LIFE.job; if (!J) return; if (J.m) scene.remove(J.m); if (J.pax && !J.pax.dead) J.pax.keep = 0; LIFE.job = null; UI.waypoint = null; $('objective').innerHTML = ''; notify((msg || 'Turno terminado.') + ' Has ganado ' + J.earned.toFixed(2) + ' € en ' + J.n + ' servicios.'); }
+function jobsUpdate(dt) {
+  const J = LIFE.job; if (!J) return; const ref = player.veh || player, d = hyp(ref.x - J.tx, ref.z - J.tz);
+  if (J.kind === 'taxi' && (!player.veh || player.veh.type !== 'taxi')) { J.out = (J.out || 0) + dt; if (J.out > 20) return endJob('Has dejado el taxi.'); } else J.out = 0;
+  if (J.kind === 'rider' && J.st === 'deliver' && G.T - J.t0 > J.lim) { J.st = 'go'; notify('⏰ El pedido ha llegado frío. Cliente enfadado, sin pago.'); nextJob(); return; }
+  if (d < (J.kind === 'taxi' ? 9 : 4) && (!player.veh || hyp(player.veh.vx, player.veh.vz) < 3)) {
+    if (J.st === 'go') { J.st = J.kind === 'rider' ? 'deliver' : 'ride'; if (J.pax) { say3D(J.pax, pick(['¡Buenas! ¿Me lleva?', 'Hola, vamos con prisa.', 'Uf, menos mal, llevaba un rato esperando.'])); removeNPC(J.pax); J.pax = null; } else UI.toast('🥡 Pedido recogido'); nextJob(); }
+    else { const pay = J.kind === 'rider' ? 6 + (J.lim - (G.T - J.t0)) * .12 + rnd(0, 4) : 3 + J.d0 / 1000 * 2.2 + Math.max(0, (J.d0 / 9 - (G.T - J.t0))) * .05; const tip = Math.random() < .4 ? rnd(1, 5) : 0;
+      addMoney(pay + tip); J.earned += pay + tip; J.n++; AU.cash(); UI.toast((J.kind === 'rider' ? '🛵 Entregado: ' : '🚕 Carrera: ') + (pay + tip).toFixed(2) + ' €' + (tip ? ' (propina ' + tip.toFixed(2) + ' €)' : '')); player.skills.drive = Math.min(100, player.skills.drive + .5); J.st = 'go'; nextJob(); } }
+}
+// ---------------------------------------------------------------------
+//  HABILIDADES
+// ---------------------------------------------------------------------
+function skillsUpdate(dt) {
+  const S = player.skills; if (!S) return; const v = player.veh;
+  if (v && !v.d.air && Math.abs(v.spd || 0) > 12) S.drive = Math.min(100, S.drive + dt * .02);
+  if (v && v.d.air && v.y > 20) S.fly = Math.min(100, S.fly + dt * .03);
+  if (!v && hyp(player.vx, player.vz) > 7) S.stamina = Math.min(100, S.stamina + dt * .02);
+}
+// ---------------------------------------------------------------------
+//  BOLSA, RED SOCIAL, ABOGADO
+// ---------------------------------------------------------------------
+function stocksUpdate(dt) { LIFE.stT = (LIFE.stT || 0) - dt; if (LIFE.stT > 0) return; LIFE.stT = 20; for (const s of LIFE.stocks) { s.p = Math.max(1, s.p * (1 + rnd(-.035, .038) + (s.shock || 0))); s.shock = (s.shock || 0) * .5; s.h.push(s.p); if (s.h.length > 30) s.h.shift(); } }
+function stockShock(sym, k) { const s = LIFE.stocks && LIFE.stocks.find(s => s.s === sym); if (s) s.shock = (s.shock || 0) + k; }
+function chirp(txt, who) { LIFE.feed.unshift({ who: who || pick(['@madrileña_93', '@chulapo_real', '@PacoDeVallekas', '@LaChata_MAD', '@noticias_mad', '@taxista_cabreado', '@guiri_in_madrid']), txt, t: G.hour }); if (LIFE.feed.length > 25) LIFE.feed.pop(); }
+function socialAuto() { LIFE.soT = (LIFE.soT || 0) - 1; if (LIFE.soT > 0) return; LIFE.soT = 25;
+  const L = ['Otra mañana más sin aparcamiento en Malasaña 🙃', 'Los bocatas de calamares de la Plaza Mayor son de otro planeta', 'Atasco en la M30, como cada día de mi vida', 'Hoy en el Retiro había más perros que personas 🐶', 'El Metro de Sol a reventar, como siempre', '¿Soy el único que ha visto un tanque por la A-2?', 'La Gran Vía de noche no tiene rival ✨'];
+  if (G.wanted >= 3) L.push('¡Persecución policial en ' + zoneName(player.x, player.z) + '! Helicóptero y todo 🚁🚓'); if (G.wanted >= 6) L.push('EL EJÉRCITO EN MADRID. QUÉ ESTÁ PASANDO 😱'); if (RACE.on) L.push('Unos locos echando una carrera por ' + placeName(player.x, player.z) + ' 🏎️');
+  chirp(pick(L)); }
+function lawyer() { if (!G.wanted) { notify('⚖️ «No tienes problemas con la ley, chaval.»'); return; } if (G.wanted >= 5) { notify('⚖️ «Con 5 estrellas no te salva ni el Supremo.»'); return; } const cost = 1500 * G.wanted; if (player.cash + player.bank < cost) { notify('⚖️ Necesitas ' + cost + ' €.'); return; } const c = Math.min(player.cash, cost); addMoney(-c); player.bank -= cost - c; G.wl = Math.max(0, G.wl - 1.2); G.wanted = Math.floor(G.wl); if (!G.wanted) clearWanted(); notify('⚖️ Tu abogado «arregla» unos papeles: −1 estrella (' + cost + ' €).'); }
+// ---------------------------------------------------------------------
+//  MODO FOTO
+// ---------------------------------------------------------------------
+const PHOTO_F = [['Normal', 1, [1, 1, 1]], ['Blanco y negro', 0, [1, 1, 1]], ['Cálido', 1.2, [1.12, 1, .85]], ['Frío', .9, [.88, .98, 1.15]], ['Vintage', .6, [1.1, 1, .8]]];
+function photoMode(on) { LIFE.photo = on; LIFE.pf = 0; $('hud').classList.toggle('hidden', on); if (on) { phoneToggle(false); UI.toast('📷 Modo foto: Q/E filtro · rueda zoom · Esc salir'); } }
+addEventListener('keydown', e => { if (!LIFE.photo) return; if (e.code === 'Escape') { photoMode(false); e.stopImmediatePropagation(); } if (e.code === 'KeyQ' || e.code === 'KeyE') { LIFE.pf = (LIFE.pf + (e.code === 'KeyE' ? 1 : -1) + PHOTO_F.length) % PHOTO_F.length; UI.toast('📷 ' + PHOTO_F[LIFE.pf][0]); } }, true);
+// ---------------------------------------------------------------------
+//  bucle
+// ---------------------------------------------------------------------
+function lifeUpdate(dt) {
+  if (!player.skills) lifeInit();
+  propsDaily(); eventsUpdate(dt); screensUpdate(dt); jobsUpdate(dt); skillsUpdate(dt); stocksUpdate(dt);
+  LIFE.secT = (LIFE.secT || 0) - dt; if (LIFE.secT <= 0) { LIFE.secT = 1; socialAuto(); }
+  if (LIFE.photo && POST.U) { const f = PHOTO_F[LIFE.pf]; POST.U.sat.value = f[1]; POST.U.tint.value.set(...f[2]); }
+}
+
+</script>
+<script>
 // ===== js/save.js =====
 // =====================================================================
 //  save.js — 4 ranuras de guardado (localStorage), autoguardado,
@@ -7615,12 +7969,13 @@ function snapshot() {
   return { v: 3, game: 'GTA Madrid Stories', date: Date.now(), mode: G.mode, diff: G.diff == null ? 1 : G.diff, story: { next: STORY.next, done: STORY.done.slice() }, unlocked: G.unlocked, hour: G.hour, wx: WX.cur, playTime: G.playTime,
     p: { x: p.x, z: p.z, h: p.h, cash: p.cash, bank: p.bank, exp: p.exp, level: p.level, hp: p.hp, armor: p.armor, owned: Object.assign({}, p.owned), ammo: Object.assign({}, p.ammo), mag: Object.assign({}, p.mag), wid: p.wid, look: Object.assign({}, p.look), stats: Object.assign({}, p.stats) } };
 }
+function snapshotLife(d) { d.p.skills = Object.assign({}, player.skills || {}); d.p.garage = (player.garage || []).slice(); d.p.props = Object.assign({}, player.props || {}); d.p.shares = Object.assign({}, player.shares || {}); return d; }
 function validSave(d) { return d && typeof d === 'object' && d.p && typeof d.p.x === 'number' && (d.mode === 'story' || d.mode === 'sandbox'); }
 function canSave() { if (MISSION.active) return 'No puedes guardar durante una misión.'; if (G.wanted) return 'No puedes guardar con la policía buscándote.'; if (player.veh && player.veh.d.air && player.veh.y > 2) return 'No puedes guardar volando.'; if (player.dead) return 'No puedes guardar ahora.'; return null; }
-function saveSlot(n) { const why = canSave(); if (why) { notify(why); return false; } const ok = store.set(SAVE_KEY(n), snapshot()); G.slot = n; notify(ok ? 'Partida guardada en la ranura ' + n + '.' : 'No se pudo guardar (almacenamiento bloqueado).'); return ok; }
+function saveSlot(n) { const why = canSave(); if (why) { notify(why); return false; } const ok = store.set(SAVE_KEY(n), snapshotLife(snapshot())); G.slot = n; notify(ok ? 'Partida guardada en la ranura ' + n + '.' : 'No se pudo guardar (almacenamiento bloqueado).'); return ok; }
 function readSlot(n) { const d = store.get(SAVE_KEY(n), null); return validSave(d) ? d : null; }
 function deleteSlot(n) { store.del(SAVE_KEY(n)); }
-function autoSave() { if (G.state !== 'play') return; setTimeout(() => { if (canSave()) return; store.set(SAVE_KEY(G.slot || 1), snapshot()); store.set('ms_last', G.slot || 1); UI.toast('💾 Autoguardado (ranura ' + (G.slot || 1) + ')'); }, 6000); }
+function autoSave() { if (G.state !== 'play') return; setTimeout(() => { if (canSave()) return; store.set(SAVE_KEY(G.slot || 1), snapshotLife(snapshot())); store.set('ms_last', G.slot || 1); UI.toast('💾 Autoguardado (ranura ' + (G.slot || 1) + ')'); }, 6000); }
 function exportSlot(n) {
   const d = readSlot(n); if (!d) { notify('La ranura ' + n + ' está vacía.'); return; }
   const blob = new Blob([JSON.stringify(d, null, 1)], { type: 'application/json' }), a = document.createElement('a');
@@ -7963,6 +8318,7 @@ const bigMap = {
     if (this.s < 3) { g.font = `700 ${13 * d}px Rajdhani`; g.fillStyle = 'rgba(255,255,255,.75)'; for (const [n, la, lo, r] of ZONES) { if (r > 700 && this.s < 1.2) continue; const [x, z] = LL(la, lo), [sx, sy] = this.w2s(x, z); g.fillText(n.toUpperCase(), sx, sy); } }
     for (const s of SHOPS) { const b = BLIPS.shop[s.type]; if (b) ic(s.x, s.z, b[0], b[1], 10); }
     if (this.s < 2.5) for (const a of ATMS) ic(a.x, a.z, '€', '#3d8bff', 7);
+    if (typeof PROPS !== 'undefined') { for (const P of PROPS) if (P.x != null) ic(P.x, P.z, P.ic, player.props && player.props[P.id] ? '#6fd35f' : '#ddd', 10); const gp = garagePoint(); if (gp) ic(gp.x, gp.z, 'P', '#6fd35f', 9); }
     if (typeof METRO_EXITS !== 'undefined') { for (const m of METRO_EXITS) ic(m.x, m.z, 'M', '#e1251b', 9); if (this.s < 1.6 || (this.pick && this.pick.mode === 'bus')) for (const b of BUS_STOPS) ic(b.x, b.z, 'B', '#ff4040', this.pick ? 9 : 6); }
     ic(PLACES.airport.x, PLACES.airport.z, '✈', '#fff', 14); if (PLACES.house) ic(PLACES.house.x, PLACES.house.z, '⌂', '#6fd35f', 12);
     if (PLACES.hospital) ic(PLACES.hospital.x, PLACES.hospital.z, '✚', '#ff5050', 10); if (PLACES.comisaria) ic(PLACES.comisaria.x, PLACES.comisaria.z, '★', '#3d8bff', 10);
@@ -8065,7 +8421,7 @@ async function boot() {
     await generateMap(prog);
     prog(.94, 'Preparando interiores, tiendas y personajes…'); await new Promise(r => setTimeout(r, 0));
     prog(.96, 'Cargando personajes 3D…'); await Promise.race([skinP, new Promise(r => setTimeout(r, 25000))]);
-    buildInteriors(); initInteriorLights(); initLampLights(); FX.init(); weatherInit(); natureInit();
+    buildInteriors(); initInteriorLights(); initLampLights(); FX.init(); weatherInit(); natureInit(); propsBuild();
     applyQuality();
     initPlayer(DEFAULT_LOOK);
     const P = PLACES.house || { x: -700, z: -650 };
@@ -8103,7 +8459,8 @@ function startGame(data, slot, mode) {
   // limpiar población del menú
   for (let i = PEDS.length - 1; i >= 0; i--) if (!PEDS[i].seated) removeNPC(PEDS[i]);
   for (let i = VEHS.length - 1; i >= 0; i--) if (!VEHS[i].keep) removeVehicle(VEHS[i]);
-  STORY.done = []; STORY.next = 1; setWeather("clear", true);
+  STORY.done = []; STORY.next = 1; setWeather("clear", true); player.skills = null; player.garage = []; player.props = {}; player.shares = {}; if (LIFE.job) endJob(); lifeInit();
+  if (data && data.p) { if (data.p.skills) player.skills = Object.assign(player.skills, data.p.skills); player.garage = (data.p.garage || []).slice(); player.props = Object.assign({}, data.p.props || {}); player.shares = Object.assign({}, data.p.shares || {}); }
   Object.assign(player, { hp: 100, armor: 0, cash: 0, bank: 0, exp: 0, level: 1, owned: { fists: 1 }, ammo: {}, mag: {}, wid: 'fists', wcls: 0, dead: false, veh: null, enter: null, carry: null, bags: false, stats: { kills: 0, robberies: 0, driven: 0 }, pitch: -.1, camMode: 3, zoom: 1 });
   let look = DEFAULT_LOOK;
   if (data) {
@@ -8170,7 +8527,7 @@ function update(dt) {
     updateCamera(dt); updateViewModel(dt);
     if (G.forceWanted && G.wanted < G.forceWanted) setWanted(G.forceWanted);
   }
-  weatherUpdate(dt); grassUpdate(dt); if (G.state === 'play') { militaryUpdate(dt); raceUpdate(dt); dialogUpdate(dt); rideUpdate(dt); } skyUpdate(dt); updateEnv(false); updateLampLights(dt); updateTrafficLights(dt); updateChunks(dt); updateWorldFX(dt);
+  weatherUpdate(dt); grassUpdate(dt); if (G.state === 'play') { militaryUpdate(dt); raceUpdate(dt); dialogUpdate(dt); rideUpdate(dt); lifeUpdate(dt); radioUpdate(dt); } skyUpdate(dt); updateEnv(false); updateLampLights(dt); updateTrafficLights(dt); updateChunks(dt); updateWorldFX(dt);
   FX.update(dt);
   AU.ambient(SKY.day, !!G.inside, player.veh ? Math.abs(player.veh.spd || 0) : 0);
   if (G.state === 'play' || G.state === 'pause') UI.update(dt);

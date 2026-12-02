@@ -8,12 +8,13 @@ function snapshot() {
   return { v: 3, game: 'GTA Madrid Stories', date: Date.now(), mode: G.mode, diff: G.diff == null ? 1 : G.diff, story: { next: STORY.next, done: STORY.done.slice() }, unlocked: G.unlocked, hour: G.hour, wx: WX.cur, playTime: G.playTime,
     p: { x: p.x, z: p.z, h: p.h, cash: p.cash, bank: p.bank, exp: p.exp, level: p.level, hp: p.hp, armor: p.armor, owned: Object.assign({}, p.owned), ammo: Object.assign({}, p.ammo), mag: Object.assign({}, p.mag), wid: p.wid, look: Object.assign({}, p.look), stats: Object.assign({}, p.stats) } };
 }
+function snapshotLife(d) { d.p.skills = Object.assign({}, player.skills || {}); d.p.garage = (player.garage || []).slice(); d.p.props = Object.assign({}, player.props || {}); d.p.shares = Object.assign({}, player.shares || {}); return d; }
 function validSave(d) { return d && typeof d === 'object' && d.p && typeof d.p.x === 'number' && (d.mode === 'story' || d.mode === 'sandbox'); }
 function canSave() { if (MISSION.active) return 'No puedes guardar durante una misión.'; if (G.wanted) return 'No puedes guardar con la policía buscándote.'; if (player.veh && player.veh.d.air && player.veh.y > 2) return 'No puedes guardar volando.'; if (player.dead) return 'No puedes guardar ahora.'; return null; }
-function saveSlot(n) { const why = canSave(); if (why) { notify(why); return false; } const ok = store.set(SAVE_KEY(n), snapshot()); G.slot = n; notify(ok ? 'Partida guardada en la ranura ' + n + '.' : 'No se pudo guardar (almacenamiento bloqueado).'); return ok; }
+function saveSlot(n) { const why = canSave(); if (why) { notify(why); return false; } const ok = store.set(SAVE_KEY(n), snapshotLife(snapshot())); G.slot = n; notify(ok ? 'Partida guardada en la ranura ' + n + '.' : 'No se pudo guardar (almacenamiento bloqueado).'); return ok; }
 function readSlot(n) { const d = store.get(SAVE_KEY(n), null); return validSave(d) ? d : null; }
 function deleteSlot(n) { store.del(SAVE_KEY(n)); }
-function autoSave() { if (G.state !== 'play') return; setTimeout(() => { if (canSave()) return; store.set(SAVE_KEY(G.slot || 1), snapshot()); store.set('ms_last', G.slot || 1); UI.toast('💾 Autoguardado (ranura ' + (G.slot || 1) + ')'); }, 6000); }
+function autoSave() { if (G.state !== 'play') return; setTimeout(() => { if (canSave()) return; store.set(SAVE_KEY(G.slot || 1), snapshotLife(snapshot())); store.set('ms_last', G.slot || 1); UI.toast('💾 Autoguardado (ranura ' + (G.slot || 1) + ')'); }, 6000); }
 function exportSlot(n) {
   const d = readSlot(n); if (!d) { notify('La ranura ' + n + ' está vacía.'); return; }
   const blob = new Blob([JSON.stringify(d, null, 1)], { type: 'application/json' }), a = document.createElement('a');
