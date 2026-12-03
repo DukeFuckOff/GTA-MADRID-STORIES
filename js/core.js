@@ -29,11 +29,30 @@ const LAT0 = 40.4169, LON0 = -3.7035, MLAT = 111320, MLON = 84830;
 const LL = (lat, lon) => [(lon - LON0) * MLON, -(lat - LAT0) * MLAT];
 
 // ---------------- almacenamiento seguro ----------------
+// Varios respaldos por si el navegador bloquea localStorage (visores, iframes,
+// modo incógnito, Chromebook con cookies bloqueadas…):
+// localStorage → IndexedDB → window.name (dura mientras la pestaña siga abierta) → memoria
 const store = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
-  del(k) { try { localStorage.removeItem(k); } catch (e) { } }
+  mem: {}, mode: 'mem', db: null,
+  init() {
+    try { const t = '__ms_t'; localStorage.setItem(t, '1'); localStorage.removeItem(t); this.mode = 'local'; } catch (e) { }
+    try { if (typeof window.name === 'string' && window.name.startsWith('MSSAVE:')) Object.assign(this.mem, JSON.parse(window.name.slice(7))); } catch (e) { }
+    if (this.mode !== 'local') { this.mode = Object.keys(this.mem).length ? 'tab' : 'mem'; this.idbOpen(); }
+  },
+  idbOpen() {
+    try { const r = indexedDB.open('madrid_stories', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => { this.db = r.result; this.mode = 'idb'; try { const q = this.db.transaction('kv').objectStore('kv').openCursor(); q.onsuccess = () => { const c = q.result; if (!c) return; if (!(c.key in this.mem)) this.mem[c.key] = c.value; c.continue(); }; } catch (e) { } }; r.onerror = () => { }; } catch (e) { }
+  },
+  mirror() { try { const o = {}; for (const k in this.mem) if (k.startsWith('ms_')) o[k] = this.mem[k]; window.name = 'MSSAVE:' + JSON.stringify(o); } catch (e) { } },
+  get(k, d) { if (this.mode === 'local') { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { } } const v = this.mem[k]; return v == null ? d : JSON.parse(v); },
+  set(k, v) { const j = JSON.stringify(v); this.mem[k] = j;
+    if (this.mode === 'local') { try { localStorage.setItem(k, j); return true; } catch (e) { this.mode = 'mem'; this.idbOpen(); } }
+    if (this.db) try { this.db.transaction('kv', 'readwrite').objectStore('kv').put(j, k); } catch (e) { }
+    this.mirror(); return true; },
+  del(k) { delete this.mem[k]; if (this.mode === 'local') try { localStorage.removeItem(k); } catch (e) { } if (this.db) try { this.db.transaction('kv', 'readwrite').objectStore('kv').delete(k); } catch (e) { } this.mirror(); },
+  persistent() { return this.mode === 'local' || this.mode === 'idb'; }
 };
+store.init();
 
 // ---------------- ajustes ----------------
 const CFG_DEF = { quality: 2, shadows: 1, draw: 1700, sens: 1, fov: 72, invY: 0, vol: .8, sfx: 1, music: .5, dayLen: 30, peds: 1, traffic: 1, fps: 0, post: 1, dynres: 0, subs: 1, bob: 1, mph: 0, touch: 0, touchSize: 1, touchAlpha: .75, real: 0, voices: 1, fiesta: 0, metroRide: 1, cb: 0 };

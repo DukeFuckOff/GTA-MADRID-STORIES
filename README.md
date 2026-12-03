@@ -174,6 +174,7 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
   - Comida rápida: bocatas, kebab, pizza y burger.
   - Loterías: rasca y gana, y décimos de Navidad que entran en sorteo al día siguiente (El Gordo, pedrea o reintegro).
   - Concesionarios: compra coches nuevos y te los dejan en la puerta.
+- **Guardado a prueba de bloqueos**: si el navegador bloquea el localStorage, la partida se guarda en IndexedDB. Si también está bloqueado, se guarda en la pestaña y se descarga una copia .json que puedes importar desde Cargar.
 - **Logros**: 20 logros con aviso al desbloquearlos y una app 🏆 en el móvil. Se guardan en la partida.
 - **Reacciones de la gente**: se asustan si llevas un arma a la vista y comentan tu ropa.
 
