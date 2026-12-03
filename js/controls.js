@@ -12,7 +12,7 @@ const KEY_ACTIONS = [
   ['KeyW', 'Avanzar / acelerar'], ['KeyS', 'Retroceder / frenar'], ['KeyA', 'Izquierda'], ['KeyD', 'Derecha'],
   ['ShiftLeft', 'Correr / nitro'], ['Space', 'Saltar / freno de mano'], ['KeyF', 'Subir / bajar del vehículo'], ['KeyE', 'Interactuar'],
   ['KeyR', 'Recargar'], ['KeyC', 'Agacharse / intermitente dcho.'], ['Tab', 'Rueda de armas'], ['KeyG', 'Granada / tren de aterrizaje'],
-  ['KeyP', 'Móvil'], ['KeyM', 'Mapa'], ['KeyI', 'Motor'], ['KeyL', 'Luces'], ['KeyN', 'Sirena'], ['KeyV', 'Cámara del vehículo'], ['KeyQ', 'Arma anterior'], ['KeyH', 'Ayuda de controles'],
+  ['KeyP', 'Móvil'], ['KeyM', 'Mapa'], ['KeyI', 'Motor'], ['KeyL', 'Luces'], ['KeyN', 'Sirena'], ['KeyV', 'Cámara del vehículo'], ['KeyQ', 'Arma anterior'], ['KeyH', 'Ayuda (a pie) / claxon'],
 ];
 const KEYNAME = c => ({ Space: 'Espacio', ShiftLeft: 'Shift', ShiftRight: 'Shift dcho.', ControlLeft: 'Ctrl', AltLeft: 'Alt', Tab: 'Tab', Enter: 'Intro', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Backquote: 'º', Minus: "'", Equal: '¡' }[c] || c.replace(/^Key|^Digit|^Numpad/, ''));
 const ARROWS = { ArrowUp: 'KeyW', ArrowDown: 'KeyS', ArrowLeft: 'KeyA', ArrowRight: 'KeyD' };
@@ -40,7 +40,7 @@ addEventListener('keyup', e => { if (!_ctlFwd && ARROWS[e.code] && typeof keys !
 // Q: arma anterior · H: ayuda en pantalla
 addEventListener('keydown', e => { if (G.state !== 'play' || UI.modal || e.repeat) return;
   if (e.code === 'KeyQ' && !player.veh && CTL.lastW && player.owned[CTL.lastW] && CTL.lastW !== player.wid) selectWeapon(CTL.lastW);
-  if (e.code === 'KeyH') ctlHelp(!CTL.help); });
+  if (e.code === 'KeyH' && !player.veh) ctlHelp(!CTL.help); });
 function ctlTrackWeapon() { if (player.wid !== CTL.curW) { CTL.lastW = CTL.curW; CTL.curW = player.wid; } }
 function ctlHelp(on) { CTL.help = on; let el = document.getElementById('ctlHelp'); if (!el) { el = document.createElement('div'); el.id = 'ctlHelp'; document.body.appendChild(el); } el.style.display = on ? 'block' : 'none'; if (on) ctlHelpRender(); }
 function ctlHelpRender() { const el = document.getElementById('ctlHelp'); if (!el || !CTL.help) return; const v = player.veh, k = c => `<kbd>${KEYNAME(physFor(c))}</kbd>`;

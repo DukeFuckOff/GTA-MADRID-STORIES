@@ -226,6 +226,11 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
 - Se acabó el solapamiento: las aceras, bordillos y líneas de una calle ya no se pintan encima de la calzada de otra.
 - Unas 45 calles reales más: Argüelles completo (Martín de los Heros, Marqués de Urquijo, Gaztambide…), Almagro, Luchana, Orense, Capitán Haya, López de Hoyos, Paseo de la Habana, Pío XII, Ronda de Segovia, Acacias, Yeserías, A-6… y Santa Engracia corregida.
 
+### El tacón (el clásico)
+- De noche (21:00–6:00) hay chicas en Montera/Gran Vía, Desengaño, Casa de Campo, Capitán Haya, Castellana y Méndez Álvaro.
+- Para el coche a su lado y **pita (H)**: se sube. Busca un sitio sin gente ni poli, para, y el coche se mueve (fuera de cámara).
+- 15 € por segundo, +6 de vida hasta **125**. Si te arrancas, te persigue la poli o te quedas sin pasta, se baja.
+
 ## Controles
 
 | A pie | |
@@ -321,6 +326,7 @@ js/ai.js          IA del tráfico, conductores cabreados, curiosos, SAMUR y cine
 js/real.js        fachadas con vida, persianas, gasolina, radares DGT, perros
 js/shops.js       tiendas de decoración, talleres, farmacias, lotería, concesionarios, logros
 js/ssao.js        oclusión ambiental (sombras de contacto) en calidad Alta/Ultra
+js/tacon.js       el tacón: chicas de noche, pitas, se suben, vida extra
 js/controls.js    flechas = WASD, Intro/E para subir al coche, Q arma anterior, H chuleta, teclas configurables
 js/touch.js       controles táctiles
 js/save.js        guardado (4 ranuras, importar y exportar)
