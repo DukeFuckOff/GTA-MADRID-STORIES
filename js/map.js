@@ -71,7 +71,7 @@ function buildTerrain() {
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { let s = 0, n = 0; for (let a = -2; a <= 2; a++) { const jj = j + a; if (jj < 0 || jj >= H) continue; s += tmp[jj * W + i]; n++; } h[j * W + i] = s / n; }
   }
   // valle del Manzanares: la ribera (Madrid Río) baja hasta el nivel del agua
-  const RV = RIVER.map(p => LL(p[0], p[1]));
+  const RV = riverPts();
   const rlev = RV.map((p, i) => 588 - 610 + 10 * (1 - i / (RV.length - 1)));
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const x = MAP.x0 + i * S, z = MAP.z0 + j * S; let bd = 1e9, lv = 0;
@@ -254,10 +254,11 @@ function buildGraph(polys) {
   for (const n of RG.nodes) {
     if (n.e.length < 3) continue;
     const big = n.e.filter(id => RG.edges[id].type === 'av' || RG.edges[id].type === 'st').length;
-    if (big < 2 || n.e.some(id => RG.edges[id].ow || RG.edges[id].type === 'hw')) continue;
+    if (big < 2 || n.e.some(id => (USE_OSM ? RG.edges[id].type === 'ring' : RG.edges[id].ow) || RG.edges[id].type === 'hw')) continue;
     const e0 = RG.edges[n.e[0]], a0 = Math.atan2(e0.uz, e0.ux), ax = {};
     for (const id of n.e) { const e = RG.edges[id]; ax[id] = Math.abs(Math.sin(Math.atan2(e.uz, e.ux) - a0)) < .55 ? 0 : 1; }
-    n.tl = { ax, off: srnd(0, 40), cyc: 34 };
+    // con calles de OSM un cruce grande son varios nodos (calzadas separadas): mismo ciclo para los nodos cercanos
+    n.tl = { ax, off: USE_OSM ? hash2(Math.floor(n.x / 70), Math.floor(n.z / 70)) * 40 : srnd(0, 40), cyc: 34 };
   }
 }
 function tlState(n, eid) { // 0 verde, 1 ámbar, 2 rojo
@@ -318,6 +319,18 @@ function clipByCircles(pts, circles) {
   // simplificar (mantener esquinas)
   return out.map(L => { const R = [L[0]]; for (let i = 1; i < L.length - 1; i++) { const a = R[R.length - 1], b = L[i], c = L[i + 1]; const c1 = Math.atan2(b[1] - a[1], b[0] - a[0]), c2 = Math.atan2(c[1] - b[1], c[0] - b[0]); if (Math.abs(ad(c1, c2)) > .04 || hyp(b[0] - a[0], b[1] - a[1]) > 160) R.push(b); } R.push(L[L.length - 1]); return R; });
 }
+// calles reales de OpenStreetMap (js/osmdata.js); sin ese archivo se usa el trazado hecho a mano de mapdata.js
+const USE_OSM = typeof OSM_ROADS !== 'undefined' && OSM_ROADS.length > 0 && !/[?&]osm=0\b/.test(location.search);
+const OSM_KEEP = ['Carretera de la Prisión'];
+function riverPts() { return typeof OSM_RIVER !== 'undefined' && OSM_RIVER.length > 1 ? OSM_RIVER.map(p => [p[0], p[1]]) : RIVER.map(p => LL(p[0], p[1])); }
+// pega los extremos de una polilínea al vértice más cercano de las calles dadas (hasta 80 m) para que queden conectadas
+function snapToOsm(pts, polys) {
+  for (const k of [0, pts.length - 1]) {
+    const p = pts[k]; let best = null, bd = 80;
+    for (const m of polys) for (const q of m.pts) { const d = hyp(q[0] - p[0], q[1] - p[1]); if (d < bd && m.type !== 'mn') { bd = d; best = q; } }
+    if (best) pts[k] = [best[0], best[1]];
+  }
+}
 function extendEnds(pts, d) {
   if (pts.length < 2) return pts; const P = pts.map(p => p.slice());
   const a = P[0], b = P[1], L1 = hyp(a[0] - b[0], a[1] - b[1]) || 1; P[0] = [a[0] + (a[0] - b[0]) / L1 * d, a[1] + (a[1] - b[1]) / L1 * d];
@@ -343,7 +356,7 @@ async function generateMap(progress) {
   // aeropuerto
   fillPoly([[AIRPORT.x0, AIRPORT.z0], [AIRPORT.x1, AIRPORT.z0], [AIRPORT.x1, AIRPORT.z1], [AIRPORT.x0, AIRPORT.z1]], M_AIR);
   // río + Madrid Río
-  const RV = RIVER.map(p => LL(p[0], p[1])); WORLD.river = RV;
+  const RV = riverPts(); WORLD.river = RV;
   for (let i = 0; i < RV.length - 1; i++) fillCapsule(RV[i][0], RV[i][1], RV[i + 1][0], RV[i + 1][1], 55, M_PARK, v => v !== M_WATER);
   for (let i = 0; i < RV.length - 1; i++) fillCapsule(RV[i][0], RV[i][1], RV[i + 1][0], RV[i + 1][1], 17, M_WATER);
   for (const [n, la, lo, w, d] of LAKES) { const [x, z] = LL(la, lo); WORLD.lakes.push({ n, x, z, w, d }); const P = []; for (let k = 0; k < 24; k++) { const a = k / 24 * TAU; P.push([x + Math.cos(a) * w / 2, z + Math.sin(a) * d / 2]); } fillPoly(P, M_WATER); }
@@ -355,17 +368,26 @@ async function generateMap(progress) {
   WORLD.rings = circles;
   // calles principales
   const majors = [];
-  for (const [name, type, w, pts] of ROADS) for (const piece of clipByCircles(pts.map(p => LL(p[0], p[1])), circles)) majors.push({ name, type, w, pts: piece });
-  for (const [name, type, w, pts] of REAL_STREETS) for (const piece of clipByCircles(pts.map(p => LL(p[0], p[1])), circles)) majors.push({ name, type, w, pts: piece.length > 1 ? extendEnds(piece, 6) : piece });
-  for (const [name, type, w, pts] of ROADS_M) majors.push({ name, type, w, pts: pts.map(p => [p[0], p[1]]) });
+  if (USE_OSM) {
+    // calles reales de OpenStreetMap (osmdata.js): ya vienen recortadas a la zona urbana y a las glorietas
+    for (const [ni, type, w, ow, f] of OSM_ROADS) { const pts = []; for (let i = 0; i < f.length; i += 2) pts.push([f[i], f[i + 1]]); majors.push({ name: ni >= 0 ? OSM_NAMES[ni] : null, type, w, ow, pts }); }
+    // accesos que no están en OSM (A-2 hasta Barajas, prisión): sus extremos se pegan a la calle real más cercana
+    const extra = REAL_STREETS.filter(r => OSM_KEEP.includes(r[0])).map(([name, type, w, pts]) => ({ name, type, w, pts: pts.map(p => LL(p[0], p[1])) }))
+      .concat(ROADS_M.map(([name, type, w, pts]) => ({ name, type, w, pts: pts.map(p => [p[0], p[1]]) })));
+    for (const m of extra) { snapToOsm(m.pts, majors); majors.push(m); }
+  } else {
+    for (const [name, type, w, pts] of ROADS) for (const piece of clipByCircles(pts.map(p => LL(p[0], p[1])), circles)) majors.push({ name, type, w, pts: piece });
+    for (const [name, type, w, pts] of REAL_STREETS) for (const piece of clipByCircles(pts.map(p => LL(p[0], p[1])), circles)) majors.push({ name, type, w, pts: piece.length > 1 ? extendEnds(piece, 6) : piece });
+    for (const [name, type, w, pts] of ROADS_M) majors.push({ name, type, w, pts: pts.map(p => [p[0], p[1]]) });
+  }
   for (const c of circles) { const P = []; for (let k = 0; k <= 20; k++) { const a = k / 20 * TAU; P.push([c.x + Math.cos(a) * c.r, c.z - Math.sin(a) * c.r]); } majors.push({ name: c.n, type: 'ring', w: 12, pts: P, ow: 1 }); }
   // zona de exclusión alrededor de las principales (para las secundarias)
-  for (const m of majors) for (let i = 0; i < m.pts.length - 1; i++) { const a = m.pts[i], b = m.pts[i + 1]; fillCapsule(a[0], a[1], b[0], b[1], m.w / 2 + 16, M_BUF, v => v === M_FREE); }
+  if (!USE_OSM) for (const m of majors) for (let i = 0; i < m.pts.length - 1; i++) { const a = m.pts[i], b = m.pts[i + 1]; fillCapsule(a[0], a[1], b[0], b[1], m.w / 2 + 16, M_BUF, v => v === M_FREE); }
   await tick(.14, 'Generando calles de los barrios…');
   // calles secundarias por distrito
   const minors = [];
   for (const [dn, r, ang, sp, fl, w, noGrid] of DISTRICTS) {
-    if (noGrid) continue;
+    if (noGrid || USE_OSM) continue; // con OSM las calles de los barrios ya son las reales
     const [xa, za] = LL(r[0], r[1]), [xb, zb] = LL(r[2], r[3]);
     const x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), z0 = Math.min(za, zb), z1 = Math.max(za, zb), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
     const a = ang * PI / 180, ca = Math.cos(a), sa = Math.sin(a), ext = Math.hypot(x1 - x0, z1 - z0) / 2 + 20;
@@ -412,7 +434,8 @@ async function generateMap(progress) {
     fillCapsule(A.x, A.z, B.x, B.z, e.w / 2 + e.sw, M_WALK, v => v !== M_ROAD && v !== M_WATER && v !== M_AIR);
   }
   for (const e of RG.edges) { const A = RG.nodes[e.a], B = RG.nodes[e.b]; fillCapsule(A.x, A.z, B.x, B.z, e.w / 2, M_ROAD); }
-  for (const [n, w, pts] of PEDS_ROADS) { const P = pts.map(p => LL(p[0], p[1])); WORLD.pedPolys.push({ n, w, P }); for (let i = 0; i < P.length - 1; i++) fillCapsule(P[i][0], P[i][1], P[i + 1][0], P[i + 1][1], w / 2, M_PLAZA, v => v !== M_ROAD); }
+  if (USE_OSM) for (const [ni, w, f] of OSM_PEDS) { const P = []; for (let i = 0; i < f.length; i += 2) P.push([f[i], f[i + 1]]); const n = OSM_NAMES[ni]; WORLD.pedPolys.push({ n, w, P }); for (let i = 0; i < P.length - 1; i++) fillCapsule(P[i][0], P[i][1], P[i + 1][0], P[i + 1][1], w / 2, M_PLAZA, v => v !== M_ROAD && v !== M_PARK && v !== M_WATER && v !== M_RES); }
+  else for (const [n, w, pts] of PEDS_ROADS) { const P = pts.map(p => LL(p[0], p[1])); WORLD.pedPolys.push({ n, w, P }); for (let i = 0; i < P.length - 1; i++) fillCapsule(P[i][0], P[i][1], P[i + 1][0], P[i + 1][1], w / 2, M_PLAZA, v => v !== M_ROAD); }
   for (const c of circles) { const P = []; for (let k = 0; k < 20; k++) { const a = k / 20 * TAU; P.push([c.x + Math.cos(a) * (c.r - 7), c.z + Math.sin(a) * (c.r - 7)]); } fillPoly(P, M_RES); ROUND_OBS.push({ x: c.x, z: c.z, r: c.r - 7.5, ring: 1 }); }
   await tick(.3, 'Levantando monumentos…');
   buildLandmarks();          // world.js

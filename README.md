@@ -20,7 +20,7 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
 **Mapa:** Madrid centro y alrededores a **escala real y con relieve**: cotas reales interpoladas, de unos 590 m en el río Manzanares a unos 730 m en las Cuatro Torres. Hay cuestas reales como la de Segovia, Bailén o la Castellana, y los coches se inclinan en las pendientes. Las coordenadas son reales (lat/lon WGS84 pasadas a metros, con el origen en el Km 0 de la Puerta del Sol).
 - Calles: Gran Vía, Alcalá, Castellana, Recoletos, Paseo del Prado, Princesa, Bailén, Serrano, Velázquez, Goya, Génova, Atocha, Toledo, Rondas, M-30…
 - Glorietas: Cibeles, Neptuno, Puerta de Alcalá, Colón, Atocha, Plaza de Castilla, Quevedo, Cuatro Caminos…
-- Barrios con su red de calles: Malasaña, Chueca, Lavapiés, Salamanca, Chamberí, Argüelles, Tetuán, Chamartín…
+- Barrios con sus calles reales de OpenStreetMap: Malasaña, Chueca, Lavapiés, Salamanca, Chamberí, Argüelles, Tetuán, Chamartín…
 - Monumentos y edificios: Edificio España, Torre de Madrid, Palacio Real, Almudena, Templo de Debod, Puerta del Sol (Casa de Correos, Oso y el Madroño), Plaza Mayor, Teatro Real, Banco de España, Palacio de Cibeles, Museo del Prado, Estación de Atocha, Torres de Colón y su bandera, Nuevos Ministerios, Torre Picasso, Santiago Bernabéu, Puerta de Europa (KIO), las Cuatro Torres, Edificio Metrópolis, Arco de la Victoria, Faro de Moncloa, San Francisco el Grande, Mercado de San Miguel, Museo Reina Sofía, Las Ventas, el Retiro (estanque, Palacio de Cristal), Casa de Campo y el río Manzanares.
 - El aeropuerto **Adolfo Suárez Madrid-Barajas** (T4, torre de control, pistas, hangares y helipuertos) está al final de la A-2. Está algo más cerca que en la realidad para que el viaje sea jugable. Es el único sitio donde hay helicópteros y aviones.
 
@@ -231,6 +231,16 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
 - Para el coche a su lado y **pita (H)**: se sube. Busca un sitio sin gente ni poli, para, y el coche se mueve (fuera de cámara).
 - 15 € por segundo, +6 de vida hasta **125**. Si te arrancas, te persigue la poli o te quedas sin pasta, se baja.
 
+### Mapa real de OpenStreetMap
+- Las calles ya no están hechas a mano: son las **calles reales de Madrid sacadas de OpenStreetMap**. Son unas 8.400 vías, desde la M-30 hasta el último callejón de Lavapiés, con su nombre real, su ancho (según los carriles) y su **sentido único**.
+- La Castellana tiene sus calzadas centrales y laterales, y Salamanca, Chamberí y Tetuán ya tienen su trazado de verdad, no una cuadrícula inventada.
+- El **Manzanares** sigue su cauce real y las calles peatonales (Preciados, Arenal, Fuencarral…) salen de OSM.
+- Ahora también hay semáforos en los cruces con calles de sentido único, y los de una misma intersección van sincronizados.
+- Las glorietas con monumento (Cibeles, Neptuno, Colón…) se mantienen como antes.
+- Para ver el mapa antiguo hecho a mano: abre el juego con `?osm=0` al final de la dirección.
+- Para regenerar los datos: descarga las vías con Overpass (`way[highway](bbox);out tags geom;`) y ejecuta `python3 tools/osm2game.py trozo1.json trozo2.json … --river rio.json`. Para rehacer el HTML único: `python3 tools/build.py`.
+- Datos © colaboradores de OpenStreetMap, licencia ODbL.
+
 ## Controles
 
 | A pie | |
@@ -306,6 +316,7 @@ js/sky.js         cielo, sol, luna, ciclo de día y noche, mapa de entorno
 js/post.js        postprocesado HDR (bloom, ACES, gradación de color)
 js/weather.js     tiempo atmosférico, lluvia, niebla, tormentas y rayos
 js/mapdata.js     datos reales de Madrid (calles, glorietas, parques, río, distritos)
+js/osmdata.js     calles reales de OpenStreetMap ya pasadas a metros (generado con tools/osm2game.py)
 js/map.js         generación del mapa: grafo de calles, edificios, aceras, árboles, minimapa
 js/world.js       monumentos, tiendas, cajeros, interiores, garaje y aeropuerto
 js/humans.js      humanoides, ropa, animación procedural e IK

@@ -35,7 +35,7 @@ const COUNTER_SHOPS = [
   ['electronica', 'MegaTech Preciados', 'electronica', 40.4185, -3.7060, 12, 14, 5], ['electronica', 'MegaTech Princesa', 'electronica', 40.4290, -3.7140, 12, 14, 5],
   ['concesionario', 'Concesionario Castellana', 'concesionario', 40.4485, -3.6912, 30, 18, 3], ['concesionario', 'Motor Madrid Sur', 'concesionario', 40.3905, -3.6955, 30, 18, 2],
 ];
-const MECHANICS = [['Taller Mecánico Paco', 40.3962, -3.7092], ['Talleres El Castizo', 40.4572, -3.6992], ['Taller Rayo', 40.4385, -3.7052], ['Neumáticos Vallekas', 40.3932, -3.6652], ['Chapa y Pintura Carabanchel', 40.3905, -3.7240], ['Taller Ventas', 40.4300, -3.6650]];
+const MECHANICS = [['Taller Mecánico Paco', 40.3962, -3.7092], ['Talleres El Castizo', 40.4572, -3.6992], ['Taller Rayo', 40.4385, -3.7052], ['Neumáticos Vallekas', 40.3932, -3.6652], ['Chapa y Pintura Acacias', 40.4020, -3.7070], ['Taller Ventas', 40.4300, -3.6650]];
 const _bsp = buildShopsAndPlaces;
 buildShopsAndPlaces = function () { _bsp(); try { buildMoreShops(); } catch (e) { console.warn('tiendas', e); } };
 function placeTry(la, lo, w, d) { let p = placeAlongRoad(la, lo, w, d); for (let k = 1; !p && k < 30; k++) { const a = k * 2.4, r = .0005 * Math.ceil(k / 3); p = placeAlongRoad(la + Math.sin(a) * r, lo + Math.cos(a) * r * 1.3, w, d); } return p; }
