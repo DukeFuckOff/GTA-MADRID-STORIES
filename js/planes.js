@@ -38,6 +38,12 @@ function windowTex(rows, opt = {}) {
     for (let x = opt.start || 30; x < w - (opt.end || 30); x += opt.step || 13) { if (opt.doors && opt.doors.some(d => Math.abs(x - d * w) < 18)) continue; g.beginPath(); g.roundRect(x, h * .32, opt.ww || 7, h * .4, 3); g.fill(); }
     if (opt.doors) { g.strokeStyle = 'rgba(40,50,60,.8)'; g.lineWidth = 2; for (const d of opt.doors) { g.beginPath(); g.roundRect(d * w - 9, h * .12, 18, h * .8, 4); g.stroke(); } } });
 }
+const PLANE_FX = { beacon: new THREE.MeshStandardMaterial({ color: 0x400000, emissive: 0xff1a1a, emissiveIntensity: 0 }), strobe: new THREE.MeshStandardMaterial({ color: 0xdddddd, emissive: 0xffffff, emissiveIntensity: 0 }),
+  fan: new THREE.MeshStandardMaterial({ map: canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#1a1c1f'; g.fillRect(0, 0, w, h); g.translate(64, 64); for (let i = 0; i < 22; i++) { g.rotate(TAU / 22); g.fillStyle = i % 2 ? '#5a5f66' : '#3a3e44'; g.beginPath(); g.moveTo(8, -2); g.quadraticCurveTo(40, -12, 62, -4); g.lineTo(62, 4); g.quadraticCurveTo(40, -2, 8, 4); g.fill(); } }), metalness: .8, roughness: .35 }) };
+function planeFxUpdate() { const t = G.T % 1.2; PLANE_FX.beacon.emissiveIntensity = t < .12 ? 7 : 0; const t2 = (G.T + .5) % 1.4; PLANE_FX.strobe.emissiveIntensity = t2 < .05 || (t2 > .15 && t2 < .2) ? 12 : 0; }
+function regTex(reg, col) { return textTex(reg, { col: col || '#222222', size: 80, w: 512, h: 96 }); }
+function tailLogo(col) { return canvasTex(256, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(128, 128, 92, 0, TAU); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(128, 128, 80, 0, TAU); g.fill();
+  g.fillStyle = '#ffffff'; g.font = '900 120px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('M', 128, 136); g.fillStyle = '#ffd23a'; g.beginPath(); g.arc(128, 60, 12, 0, TAU); g.fill(); }, null, true); }
 buildPlane = function (type, opt = {}) {
   const d = VDEF[type], g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   const paint = new THREE.MeshPhysicalMaterial({ color: 0xf4f4f2, metalness: .35, roughness: .32, clearcoat: 1, clearcoatRoughness: .2 });
@@ -69,7 +75,9 @@ buildPlane = function (type, opt = {}) {
     const pr = new THREE.Group(); pr.position.set(0, fy - .12, 4.12); body.add(pr); for (const s of [-1, 1]) { const b = new THREE.Mesh(GEO.box, VM.dark); b.scale.set(.16, .9, .03); b.position.y = s * .48; b.rotation.y = s * .35; pr.add(b); }
     const sp = new THREE.Mesh(new THREE.ConeGeometry(.17, .38, 14).rotateX(PI / 2), VM.chrome); sp.position.z = .14; pr.add(sp); P.prop = pr;
     for (const sx of [-1, 1]) { mb.k('inter').add(GEO.box, null, sx * .3, fy - .3, .6, 0, 0, 0, .45, .1, .45); mb.k('inter').add(GEO.box, null, sx * .3, fy + .05, .35, -.2, 0, 0, .45, .6, .1); }
-    mb.k('dark').add(GEO.box, null, 0, fy + .15, 1.55, -.3, 0, 0, 1, .28, .3); mb.k('head').add(GEO.sph, null, -1.6, fy + .86, 2.2, 0, 0, 0, .06, .04, .05);
+    mb.k('dark').add(GEO.box, null, 0, fy + .15, 1.55, -.3, 0, 0, 1, .28, .3);
+    for (const sx of [-1, 1]) { const rg = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .32), new THREE.MeshStandardMaterial({ map: regTex('EC-' + String.fromCharCode(65 + ri(26), 65 + ri(26), 65 + ri(26)), '#222'), transparent: true, polygonOffset: true, polygonOffsetFactor: -2 })); rg.position.set(sx * .42, fy + .15, -2.2); rg.rotation.y = sx * PI / 2; body.add(rg); }
+    { const bc = new THREE.Mesh(GEO.sph, PLANE_FX.beacon); bc.scale.set(.06, .05, .08); bc.position.set(0, fy + 1.86, -3.6); body.add(bc); } mb.k('head').add(GEO.sph, null, -1.6, fy + .86, 2.2, 0, 0, 0, .06, .04, .05);
     P.seatY = fy;
   } else if (type === 'jet') {
     // reactor privado: alas bajas con winglets, motores traseros y cola en T
@@ -88,6 +96,8 @@ buildPlane = function (type, opt = {}) {
       mb.k('stripe').add(GEO.box, null, sx * 1.2, fy + .42, -4.4, 0, 0, 0, .7, .14, 1.4); mb.k('dark').add(GEO.cyl, null, sx * 1.65, fy + .42, -5.72, PI / 2, 0, 0, .32, .06, .32); }
     gearLeg(-1.25, -.9, fy - r * .8, .3, .18); gearLeg(1.25, -.9, fy - r * .8, .3, .18); gearLeg(0, L / 2 - 2.6, fy - r * .85, .22, .12);
     mb.k('head').add(GEO.sph, null, 0, .8, L / 2 - 2.5, 0, 0, 0, .1, .08, .06);
+    for (const sx of [-1, 1]) { const rg = new THREE.Mesh(new THREE.PlaneGeometry(2.6, .5), new THREE.MeshStandardMaterial({ map: regTex('EC-' + String.fromCharCode(65 + ri(26), 65 + ri(26), 65 + ri(26)), '#222'), transparent: true, polygonOffset: true, polygonOffsetFactor: -2 })); rg.position.set(sx * r * 1.03, fy + .35, -L / 2 + 5.2); rg.rotation.y = sx * PI / 2; body.add(rg); }
+    { const bc = new THREE.Mesh(GEO.sph, PLANE_FX.beacon); bc.scale.set(.1, .07, .14); bc.position.set(0, fy + r * 1.06, 0); body.add(bc); for (const sx of [-1, 1]) { const sb = new THREE.Mesh(GEO.sph, PLANE_FX.strobe); sb.scale.setScalar(.07); sb.position.set(sx * 6.75, fy - r * .62 + .38, -1.7); body.add(sb); } }
     P.seatY = fy;
   } else {
     // avión de línea (y de transporte): fuselaje largo, alas en flecha, motores bajo ala
@@ -120,13 +130,18 @@ buildPlane = function (type, opt = {}) {
     const sy = cargo ? fy + r * .65 + r * .4 + 7.8 : fy + r * .45, stab = wingGeo(cargo ? 6.5 : 6.6, cargo ? 3.4 : 4, cargo ? 1.6 : 1.5, cargo ? 1.4 : 3.6, .09, cargo ? 0 : .6, .4);
     for (const gg of [stab, mirrorX(stab)]) mb.k('paint').add(gg, null, 0, sy, cargo ? tz - 3.6 : -L / 2 + 5.4);
     mb.k('tail').add(GEO.sph, null, 0, fy + r * .2, -L / 2 - .1, 0, 0, 0, .14, .14, .14);
+    { const hexc = '#' + stripe.color.getHexString(), lgM = new THREE.MeshStandardMaterial({ map: tailLogo(cargo ? '#4b5320' : hexc), transparent: true, polygonOffset: true, polygonOffsetFactor: -2, roughness: .4 });
+      for (const sx of [-1, 1]) { const lg = new THREE.Mesh(new THREE.PlaneGeometry(cargo ? 3.2 : 3.6, cargo ? 3.2 : 3.6), lgM); lg.position.set(sx * .4, fy + r * .65 + (cargo ? r * .4 + 4 : 3.6), tz - (cargo ? 3.6 : 3.4)); lg.rotation.y = sx * PI / 2; body.add(lg);
+        const rg = new THREE.Mesh(new THREE.PlaneGeometry(5, .95), new THREE.MeshStandardMaterial({ map: regTex(cargo ? 'T.21-04' : 'EC-' + 'MAD'.split('').map(() => String.fromCharCode(65 + ri(26))).join(''), '#333333'), transparent: true, polygonOffset: true, polygonOffsetFactor: -2 })); rg.position.set(sx * r * 1.02, fy + r * .25, -L / 2 + 10); rg.rotation.y = sx * PI / 2; body.add(rg); }
+      const bc = new THREE.Mesh(GEO.sph, PLANE_FX.beacon); bc.scale.set(.2, .14, .3); bc.position.set(0, fy + r * 1.04, wz - 2); body.add(bc); const bc2 = bc.clone(); bc2.position.y = fy - r * 1.03; body.add(bc2);
+      for (const sx of [-1, 1]) { const sb = new THREE.Mesh(GEO.sph, PLANE_FX.strobe); sb.scale.setScalar(.12); sb.position.set(sx * (span + 1.3), wy + (cargo ? -.5 : 1.3), wz - (cargo ? 3.1 : 8.3)); body.add(sb); } }
     // motores
     const engX = cargo ? [-11, -5.5, 5.5, 11] : [-6.2, 6.2];
     for (const ex of engX) { const ax = Math.abs(ex), le = wz - (cargo ? 2.2 : 7.6) * ((ax - (cargo ? .2 : 1.2)) / span), wyx = wy + (cargo ? -.5 : 1.25) * ((ax - (cargo ? .2 : 1.2)) / span);
       if (cargo) { // turbohélice
         mb.k('paint').add(nacelleGeo(.8, 5.2), null, ex, wyx - .45, le - 1.2); const pr = new THREE.Group(); pr.position.set(ex, wyx - .45, le + 1.55); body.add(pr); for (let k = 0; k < 6; k++) { const b = new THREE.Mesh(GEO.box, VM.dark); b.scale.set(.32, 2.1, .06); b.position.set(Math.sin(k * TAU / 6) * 1.05, Math.cos(k * TAU / 6) * 1.05, 0); b.rotation.z = -k * TAU / 6; pr.add(b); } const sp = new THREE.Mesh(new THREE.ConeGeometry(.35, .8, 14).rotateX(PI / 2), VM.chrome); sp.position.z = .3; pr.add(sp); (P.props = P.props || []).push(pr); continue; }
       const ny = wyx - 1.35, nz = le + .1; mb.k('paint').add(nacelleGeo(1.15, 4.8), null, ex, ny, nz); mb.k('stripe').add(planeTube([[nz + 1.7, 1.155, 0], [nz + 2.35, 1.085, 0]], 24), null, ex, ny, 0);
-      mb.k('dark').add(GEO.cyl, null, ex, ny, nz + 1.9, PI / 2, 0, 0, .98, .05, .98); mb.k('chrome').add(new THREE.ConeGeometry(.32, .7, 16).rotateX(PI / 2), null, ex, ny, nz + 2.1);
+      { const fan = new THREE.Mesh(new THREE.CircleGeometry(.98, 28), PLANE_FX.fan); fan.position.set(ex, ny, nz + 1.86); body.add(fan); (P.fans = P.fans || []).push(fan); } mb.k('chrome').add(new THREE.ConeGeometry(.32, .7, 16).rotateX(PI / 2), null, ex, ny, nz + 2.1);
       mb.k('metal').add(new THREE.ConeGeometry(.6, 1.6, 16).rotateX(-PI / 2), null, ex, ny, nz - 3.0); mb.k('paint').add(GEO.box, null, ex, wyx - .6, nz - .4, 0, 0, 0, .3, .9, 3.6); }
     // tren de aterrizaje
     if (cargo) { for (const sx of [-1, 1]) for (const z of [-2.6, .4]) gearLeg(sx * r * .9, z, r * .5, .55, .4, 2); gearLeg(0, L / 2 - 4.5, fy - r * .85, .45, .3, 2); }

@@ -10,7 +10,7 @@
 const REAL = { radars: [], flash: 0, fuelT: 0 };
 // ---------------- fachadas ----------------
 const _bbmR = buildBuildingMeshes;
-buildBuildingMeshes = function () { _bbmR(); try { facadeClutter(); } catch (e) { console.warn('fachadas', e); } };
+buildBuildingMeshes = function () { _bbmR(); try { facadeClutter(); } catch (e) { console.warn('fachadas', e); } try { balconies3D(); } catch (e) { console.warn('balcones', e); } };
 function facadeClutter() {
   const acTex = canvasTex(64, 48, (g, w, h) => { g.fillStyle = '#d9d9d4'; g.fillRect(0, 0, w, h); g.fillStyle = '#9a9a96'; g.beginPath(); g.arc(22, 24, 17, 0, TAU); g.fill(); g.strokeStyle = '#5a5a58'; g.lineWidth = 1.5; for (let r = 4; r < 17; r += 4) { g.beginPath(); g.arc(22, 24, r, 0, TAU); g.stroke(); } g.fillStyle = 'rgba(0,0,0,.25)'; for (let y = 8; y < 42; y += 4) g.fillRect(44, y, 16, 1.5); g.fillStyle = 'rgba(80,60,40,.25)'; g.fillRect(0, h - 6, w, 6); });
   const awTex = [['#2f6b3a', '#e8e2d0'], ['#c25a1a', '#efe4cc'], ['#1f3f7a', '#e8e8e8'], ['#7a1a1a', '#e8dcc0']].map(([a, b]) => canvasTex(64, 64, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? b : a; g.fillRect(i * 8, 0, 8, h); } g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, h - 8, w, 8); }));
@@ -38,6 +38,37 @@ function facadeClutter() {
       const im = new THREE.InstancedMesh(geo, mat, L.length); L.forEach(([x, y, z, ry, rx, sc], i) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.rotateX(rx); o.scale.setScalar(sc); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.castShadow = kind === 'aw0' || kind === 'ac'; im.receiveShadow = true; grp.add(im); any = 1; }
     if (!any) continue; scene.add(grp); CHUNKS.push({ m: grp, x: g.x / g.n, z: g.z / g.n, r: CH * .75, small: 1 });
   }
+}
+// ---------------- balcones, galerías y miradores en 3D ----------------
+function balconies3D() {
+  const railT = canvasTex(128, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillRect(0, 0, w, 5); g.fillRect(0, h - 5, w, 5); g.fillRect(0, h - 16, w, 2);
+    for (let x = 2; x < w; x += 7) g.fillRect(x, 0, 2.2, h); g.strokeStyle = '#fff'; g.lineWidth = 2; for (let x = 0; x < w; x += 21) { g.beginPath(); g.arc(x + 10.5, h - 26, 6, 0, TAU); g.stroke(); } }, null, true);
+  railT.wrapS = THREE.RepeatWrapping;
+  const M = { slab: new THREE.MeshStandardMaterial({ color: 0xd9d2c2, roughness: .8 }), rail: new THREE.MeshStandardMaterial({ color: 0x1c1c1e, map: railT, alphaTest: .5, side: THREE.DoubleSide, roughness: .5, metalness: .6 }),
+    mir: new THREE.MeshStandardMaterial({ color: 0x9fb6c8, roughness: .08, metalness: .6, envMapIntensity: 1.4 }), frame: new THREE.MeshStandardMaterial({ color: 0xf2f0ea, roughness: .6 }) };
+  const CH = 400, groups = new Map(), [cx0, cz0] = LL(40.4169, -3.7035), o = new THREE.Object3D(); let rs = 777; const R = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
+  const add = (k, kind, x, y, z, ry, sx, sy, sz) => { let g = groups.get(k); if (!g) groups.set(k, g = { slab: [], rail: [], mir: [], frame: [], x: 0, z: 0, n: 0 }); g[kind].push([x, y, z, ry, sx, sy, sz]); g.x += x; g.z += z; g.n++; };
+  for (const b of WORLD.bList) {
+    if (b.noRender || !b.front || b.h < 9 || hyp(b.x - cx0, b.z - cz0) > 3800) continue;
+    const st = b.st, kind = st === 0 ? 'bal' : st === 10 ? 'gal' : st === 6 ? 'mir' : (st === 1 || st === 8) && R() < .55 ? 'bal' : null; if (!kind) continue;
+    const fw = 4.1, floors = Math.round(b.h / b.fh), c = Math.cos(b.rot), s = Math.sin(b.rot), fz = b.front * (b.d / 2), k = Math.floor(b.x / CH) + ',' + Math.floor(b.z / CH), ry = b.rot;
+    const W = (lx, lz) => [b.x + lx * c + lz * s, b.z - lx * s + lz * c];
+    const k0 = Math.ceil(-b.w / 2 / fw), k1 = Math.floor(b.w / 2 / fw) - 1;
+    for (let f = 1; f < floors - (b.roof ? 0 : 0); f++) { const yb = b.y0 + f * b.fh + b.fh * .2; if (b.y0 + b.h - yb < 1.4) continue;
+      if (kind === 'gal') { const [x, z] = W(0, fz + b.front * .55); add(k, 'slab', x, yb - .07, z, ry, b.w - .4, .16, 1.1); const nS = Math.max(1, Math.round((b.w - .4) / 2.1)), sw = (b.w - .4) / nS; for (let q = 0; q < nS; q++) { const [rx, rz] = W(-(b.w - .4) / 2 + (q + .5) * sw, fz + b.front * 1.08); add(k, 'rail', rx, yb + .5, rz, ry, sw, 1, 1); } continue; }
+      for (let i = k0; i <= k1; i++) { const lx = (i + .5) * fw;
+        if (kind === 'mir') { if (f < 1 || R() < .25) continue; const [x, z] = W(lx, fz + b.front * .38); add(k, 'mir', x, yb + b.fh * .32, z, ry, 2.6, b.fh * .74, .72); add(k, 'frame', x, yb - .05, z, ry, 2.8, .12, .82); add(k, 'frame', x, yb + b.fh * .71, z, ry, 2.8, .12, .82); continue; }
+        if (f === 1 && st !== 0 && R() < .3) continue; const wide = st === 0 && f === 1 && R() < .35 ? 2 : 1, bw = wide > 1 ? fw * 2 - .5 : 2.15;
+        if (wide > 1 && i === k1) continue; const cx = wide > 1 ? lx + fw / 2 : lx; if (wide > 1) i++;
+        const [x, z] = W(cx, fz + b.front * .3); add(k, 'slab', x, yb - .07, z, ry, bw, .14, .62);
+        const [fx, fz2] = W(cx, fz + b.front * .58); add(k, 'rail', fx, yb + .48, fz2, ry, bw - .1, .96, 1);
+        for (const sd of [-1, 1]) { const [sx, sz] = W(cx + sd * (bw / 2 - .05), fz + b.front * .31); add(k, 'rail', sx, yb + .48, sz, ry + PI / 2, .52, .96, 1); } } } }
+  const geo = { slab: new THREE.BoxGeometry(1, 1, 1), rail: new THREE.PlaneGeometry(1, 1), mir: new THREE.BoxGeometry(1, 1, 1), frame: new THREE.BoxGeometry(1, 1, 1) };
+  for (const [k, g] of groups) { const grp = new THREE.Group();
+    for (const kind of ['slab', 'rail', 'mir', 'frame']) { const L = g[kind]; if (!L.length) continue; const im = new THREE.InstancedMesh(geo[kind], M[kind], L.length);
+      L.forEach(([x, y, z, ry, sx, sy, sz], i) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.set(sx, sy, sz); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
+      im.castShadow = kind !== 'rail' && kind !== 'mir'; im.receiveShadow = true; grp.add(im); }
+    scene.add(grp); CHUNKS.push({ m: grp, x: g.x / g.n, z: g.z / g.n, r: CH * .75, small: 1 }); }
 }
 // ---------------- persianas de tiendas ----------------
 function shutUpdate(dt) { const h = G.hour, closed = h < 8.5 || h > 21.5 ? 1 : (h < 9.2 ? (9.2 - h) / .7 : h > 20.8 ? (h - 20.8) / .7 : 0); SHUTU.value += (closed - SHUTU.value) * Math.min(1, dt * .5); }
@@ -92,7 +123,7 @@ function radarUpdate(dt) {
 (function () { const sp = document.getElementById('speedo'); if (sp) { const d = document.createElement('div'); d.id = 'fuelG'; sp.appendChild(d); }
   const f = document.createElement('div'); f.id = 'radarFlash'; document.body.appendChild(f);
   const st = document.createElement('style'); st.textContent = '#fuelG{display:none;position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);width:120px;font:700 12px Rajdhani,sans-serif;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}#fuelG i{display:inline-block;height:6px;max-width:90px;border-radius:3px;vertical-align:middle;margin-left:4px;box-shadow:0 0 0 1px rgba(255,255,255,.4)}#radarFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40}'; document.head.appendChild(st); })();
-function realUpdate(dt) { shutUpdate(dt); if (G.state !== 'play') return; fuelUpdate(dt); radarUpdate(dt); }
+function realUpdate(dt) { shutUpdate(dt); if (typeof planeFxUpdate === 'function') { planeFxUpdate(); for (const v of VEHS) if (v.P.fans) for (const f of v.P.fans) f.rotation.z += (v.eng ? 2 + (v.spdA || 0) * .3 : .1) * dt * 6; } if (G.state !== 'play') return; fuelUpdate(dt); radarUpdate(dt); }
 // ---------------- perros paseando con su dueño ----------------
 const DOGS = [], DOG_COLS = [0x3a2a1a, 0xc8a070, 0x1a1a1a, 0xe8e0d0, 0x8a5a30, 0x6a6a6a];
 function makeDog() {

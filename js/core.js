@@ -55,11 +55,11 @@ const store = {
 store.init();
 
 // ---------------- ajustes ----------------
-const CFG_DEF = { quality: 2, shadows: 1, draw: 1700, sens: 1, fov: 72, invY: 0, vol: .8, sfx: 1, music: .5, dayLen: 30, peds: 1, traffic: 1, fps: 0, post: 1, dynres: 0, subs: 1, bob: 1, mph: 0, touch: 0, touchSize: 1, touchAlpha: .75, real: 0, voices: 1, fiesta: 0, metroRide: 1, cb: 0, cine: 1 };
+const CFG_DEF = { quality: 2, shadows: 1, draw: 1700, sens: 1, fov: 72, invY: 0, vol: .8, sfx: 1, music: .5, dayLen: 30, peds: 1, traffic: 1, fps: 0, post: 1, dynres: 0, subs: 1, bob: 1, mph: 0, touch: 0, touchSize: 1, touchAlpha: .75, real: 0, voices: 1, fiesta: 0, metroRide: 1, cb: 0, cine: 1, ssao: 1 };
 const CFG = Object.assign({}, CFG_DEF, store.get('ms_cfg', {}));
 // Chromebook (o equipo modesto): se detecta la primera vez y se activa el modo ligero
 const IS_CROS = /CrOS/.test(navigator.userAgent) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4 && /Chrome/.test(navigator.userAgent) && !/Mobile/.test(navigator.userAgent) && (navigator.deviceMemory || 8) <= 4);
-if (!('cb' in store.get('ms_cfg', {})) && IS_CROS) Object.assign(CFG, { cb: 1, quality: 1, draw: 1100, peds: .8, traffic: .8 });
+// (el modo Chromebook ya no se activa solo: se elige en Ajustes → Gráficos)
 function saveCfg() { store.set('ms_cfg', CFG); }
 const QUAL = [
   { pr: 1, sh: 1024, lamps: 0, name: 'Baja' },
