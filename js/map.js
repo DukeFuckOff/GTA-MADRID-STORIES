@@ -827,7 +827,7 @@ function facadeMaterial() {
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vec3 isc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
         vec3 lp=position*isc; float fw=aInfo.x<3.5&&aInfo.x>2.5?3.2:(aInfo.x>3.5&&aInfo.x<4.5?2.6:(aInfo.x>8.5&&aInfo.x<9.5?5.5:4.1));
-        vFu=vec2((abs(normal.z)>.5?lp.x:lp.z)/fw,lp.y/aInfo.z); vRoof=step(.5,normal.y); vInfo=aInfo; vTopD=isc.y-lp.y; vH=lp.y; vWp=(abs(normal.z)>.5?lp.x:lp.z)+lp.y*.0; vSd=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5453); vWp+=vSd*97.;`);
+        vFu=vec2((abs(normal.z)>.5?lp.x:lp.z)/fw,lp.y/aInfo.z); vRoof=step(.5,normal.y); vInfo=aInfo; vTopD=isc.y-lp.y; vH=lp.y; vWp=(abs(normal.z)>.5?lp.x:lp.z)+lp.y*.0; vSd=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5453); vSd=floor(vSd*61.+.5)/61.; vWp+=vSd*97.;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tAt;uniform float uNight;uniform float uShut;varying vec3 vInfo;varying vec2 vFu;varying float vRoof;varying float vTopD;varying float vH;varying float vWp;varying float vSd;float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}')
       .replace('#include <map_fragment>', `
         float st=vInfo.x; vec2 cell=floor(vFu); vec2 f=fract(vFu);
@@ -837,6 +837,7 @@ function facadeMaterial() {
         vec3 wall=diffuseColor.rgb*vColor;
         vec3 c=mix(wall*tx.rgb, pow(tx.rgb,vec3(2.2))*1.2, glass);
         if(tile==4.)c=pow(tx.rgb,vec3(2.2))*1.3;
+        float sd=floor(vSd*61.+.5)/61.;
         float isWall=(1.-glass)*step(tile,3.5)+(1.-glass)*step(4.5,tile);
         // revoco con manchas, desconchones y variación de color
         float n1=vn(vec2(vWp,vH)*1.9),n2=vn(vec2(vWp,vH)*8.),n3=vn(vec2(vWp,vH)*.18);
@@ -856,11 +857,11 @@ function facadeMaterial() {
         // hueco de ventana: sombra del dintel y del lateral
         if(glass>.5&&tile!=4.){float ga=texture2D(tAt,vec2(fu,clamp(f.y+.05,.01,.99)*.5)).r,gl=texture2D(tAt,vec2(fu-.0035,fv)).r;c*=mix(1.,.45,1.-ga);c*=mix(1.,.72,1.-gl);
           // persianas enrollables a distintas alturas y cortinas
-          float hb=hh(cell*1.71+vSd*13.);float lvl=hb<.3?0.:(hb-.3)/.7;vec3 pc=hb>.82?vec3(.62,.52,.38):(vSd>.66?vec3(.22,.36,.27):(vSd>.33?vec3(.78,.74,.66):vec3(.45,.33,.22)));
+          float hb=hh(cell*1.71+sd*13.);float lvl=hb<.3?0.:(hb-.3)/.7;vec3 pc=hb>.82?vec3(.62,.52,.38):(sd>.66?vec3(.22,.36,.27):(sd>.33?vec3(.78,.74,.66):vec3(.45,.33,.22)));
           if(f.y>mix(.9,.18,lvl)&&lvl>.02){c=pc*(.82+.18*step(.5,fract(f.y*55.)))*(.85+.15*n1);glass=0.;}
-          else if(hh(cell+vSd*5.)>.6)c=mix(c,vec3(.55,.42,.3)*.35,.35);}
+          else if(hh(cell+sd*5.)>.6)c=mix(c,vec3(.55,.42,.3)*.35,.35);}
         // persianas metálicas de las tiendas cerradas (con algún grafiti)
-        float shut=0.;if(tile==5.&&hh(cell*.91+vSd)<uShut*.92&&f.y>.18){shut=1.;float gr=vn(vec2(vWp*.7,vH*1.3)+vSd*30.);vec3 gc=mix(vec3(.85,.2,.4),vec3(.2,.6,.9),hh(cell+vSd));c=vec3(.5,.51,.52)*(.8+.2*step(.5,fract(vH*14.)))*(.85+.2*n2);c=mix(c,gc*.7,smoothstep(.62,.7,gr)*.8);glass=0.;}
+        float shut=0.;if(tile==5.&&hh(cell*.91+sd)<uShut*.92&&f.y>.18){shut=1.;float gr=vn(vec2(vWp*.7,vH*1.3)+sd*30.);vec3 gc=mix(vec3(.85,.2,.4),vec3(.2,.6,.9),hh(cell+sd));c=vec3(.5,.51,.52)*(.8+.2*step(.5,fract(vH*14.)))*(.85+.2*n2);c=mix(c,gc*.7,smoothstep(.62,.7,gr)*.8);glass=0.;}
         float rnd=hh(cell+vInfo.zz*7.31);
         c*=mix(.92,1.06,hh(vec2(cell.y,vInfo.z)));
         c*=.8+.2*smoothstep(0.,1.6,vFu.y); c*=1.-.06*smoothstep(.3,1.,fract(vFu.y))*(1.-glass);

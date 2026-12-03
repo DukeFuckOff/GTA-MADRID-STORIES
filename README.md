@@ -201,6 +201,23 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
   - Electrónica MegaTech: detector de policía, móvil nuevo y auriculares para oír la radio a pie (tecla O).
 - Las tiendas que no encontraban hueco en la calle ahora prueban varios puntos cercanos.
 
+### Megarrealismo
+- **Fachadas de verdad**:
+  - Revoco con manchas y variación de color, churretes de lluvia bajo las ventanas y suciedad a pie de calle.
+  - Zócalo de granito en los portales, impostas entre plantas y cornisa con su sombra.
+  - Ventanas con hueco (sombra del dintel), persianas enrollables a distintas alturas y cortinas.
+  - Algunas ventanas con la luz azulada de la tele por la noche.
+- **Persianas metálicas**: las tiendas las bajan al cerrar por la noche, con algún grafiti, y las suben por la mañana.
+- **Fachadas con vida**: aires acondicionados, parabólicas, toldos de balcón de rayas y macetas.
+- **Noche más real**: resplandor naranja de las farolas y la ciudad en vez de negro total.
+- **Imagen más fotográfica**: menos sobreexposición de día y más contraste.
+- **Gasolina**:
+  - Los coches y las motos gastan, y cuando te quedas seco el coche se para.
+  - Para repostar, párate junto a una gasolinera ⛽ y se llena el depósito a 1,62 €/L.
+  - El nivel se ve debajo del velocímetro.
+- **Radares de la DGT**: 26 radares con su señal de límite en avenidas, la M-30 y autovías. Si pasas rápido te hacen foto (con flash), te multan de 100 a 600 € y te quitan puntos del carnet; empiezas con 12.
+- **Perros**: hay gente paseando perros con correa. Los perros mueven el rabo, ladran y su dueño te dice cosas.
+
 ## Controles
 
 | A pie | |
@@ -293,6 +310,7 @@ js/extra.js       trabajos de emergencia, apuestas, bares y minijuegos, modo rea
 js/fiestas.js     fiestas de Madrid, zonas nuevas, iconos del mapa y arte de carga
 js/planes.js      modelos de avión (avioneta, jet, avión de línea, transporte)
 js/ai.js          IA del tráfico, conductores cabreados, curiosos, SAMUR y cinemáticas
+js/real.js        fachadas con vida, persianas, gasolina, radares DGT, perros
 js/shops.js       tiendas de decoración, talleres, farmacias, lotería, concesionarios, logros
 js/touch.js       controles táctiles
 js/save.js        guardado (4 ranuras, importar y exportar)

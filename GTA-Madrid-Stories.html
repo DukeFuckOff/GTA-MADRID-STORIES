@@ -917,9 +917,9 @@ function skyUpdate(dt) {
   sun.target.position.set(P.x, PY, P.z); sun.target.updateMatrixWorld();
   if (up) { sun.color.setRGB(1, .93 - SKY.dusk * .35, .84 - SKY.dusk * .5); sun.intensity = SKY.interior ? 0 : 2.4 * smooth(-.05, .2, sh) * (1 - wv.ovc * .8); }
   else { sun.color.setRGB(.55, .65, 1); sun.intensity = SKY.interior ? 0 : .22 * smooth(-.05, .3, SKY.moonD.y); }
-  hemi.intensity = SKY.interior ? .32 : (.08 + .95 * SKY.day + .1 * SKY.dusk) * (1 - wv.ovc * .25) + wv.flash * 1.1;
+  hemi.intensity = SKY.interior ? .32 : (.08 + .95 * SKY.day + .1 * SKY.dusk + .17 * SKY.night) * (1 - wv.ovc * .25) + wv.flash * 1.1; // de noche: resplandor naranja de la ciudad
   hemi.color.setRGB(.7 + .2 * SKY.day, .72 + .2 * SKY.day, .8 + .14 * SKY.day);
-  hemi.groundColor.setRGB(.36 + .16 * SKY.day, .33 + .15 * SKY.day, .3 + .12 * SKY.day);
+  hemi.groundColor.setRGB(.36 + .16 * SKY.day + .3 * SKY.night, .33 + .15 * SKY.day + .12 * SKY.night, .3 + .12 * SKY.day - .08 * SKY.night);
   ren.toneMappingExposure = SKY.interior ? 1 : .86 + SKY.night * .3;
   if (!SKY.interior) { if (!skyCubeUpdate.init || Math.abs(G.hour - (skyCubeUpdate.h || 0)) > .5 || WX.flash > .3) { skyCubeUpdate(true); skyCubeUpdate.init = 1; skyCubeUpdate.h = G.hour; } else if ((skyCubeUpdate.k = (skyCubeUpdate.k || 0) + 1) % (CFG.cb ? 6 : 2) === 0) skyCubeUpdate(false); }
   scene.background = SKY.interior ? BLACKC : skyCubeRT.texture;
@@ -1017,8 +1017,8 @@ void main(){
     U.tint.value.set(1.02 + du * .1 - ni * .05, 1 - du * .02 - ni * .02, .97 - du * .12 + ni * .08);
     U.shad.value.set(.97, .985, 1.03); // sombras ligeramente frías
     U.sat.value = 1 + du * .08 - ni * .1;
-    U.con.value = 1.03 + dy * .03;
-    U.expo.value = ren.toneMappingExposure * (1 + ni * .25) * (1 + WX.flash * .45);
+    U.con.value = 1.06 + dy * .05;
+    U.expo.value = ren.toneMappingExposure * (1 - dy * .1) * (1 + ni * .25) * (1 + WX.flash * .45);
     U.sat.value -= WX.ovc * .2;
     U.bloom.value = .22 + ni * .5 + du * .2;
     this.mBright.uniforms.th.value = 1.4 - ni * .8;
@@ -2247,7 +2247,7 @@ function facadeMaterial() {
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vec3 isc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
         vec3 lp=position*isc; float fw=aInfo.x<3.5&&aInfo.x>2.5?3.2:(aInfo.x>3.5&&aInfo.x<4.5?2.6:(aInfo.x>8.5&&aInfo.x<9.5?5.5:4.1));
-        vFu=vec2((abs(normal.z)>.5?lp.x:lp.z)/fw,lp.y/aInfo.z); vRoof=step(.5,normal.y); vInfo=aInfo; vTopD=isc.y-lp.y; vH=lp.y; vWp=(abs(normal.z)>.5?lp.x:lp.z)+lp.y*.0; vSd=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5453); vWp+=vSd*97.;`);
+        vFu=vec2((abs(normal.z)>.5?lp.x:lp.z)/fw,lp.y/aInfo.z); vRoof=step(.5,normal.y); vInfo=aInfo; vTopD=isc.y-lp.y; vH=lp.y; vWp=(abs(normal.z)>.5?lp.x:lp.z)+lp.y*.0; vSd=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5453); vSd=floor(vSd*61.+.5)/61.; vWp+=vSd*97.;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tAt;uniform float uNight;uniform float uShut;varying vec3 vInfo;varying vec2 vFu;varying float vRoof;varying float vTopD;varying float vH;varying float vWp;varying float vSd;float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}')
       .replace('#include <map_fragment>', `
         float st=vInfo.x; vec2 cell=floor(vFu); vec2 f=fract(vFu);
@@ -2257,6 +2257,7 @@ function facadeMaterial() {
         vec3 wall=diffuseColor.rgb*vColor;
         vec3 c=mix(wall*tx.rgb, pow(tx.rgb,vec3(2.2))*1.2, glass);
         if(tile==4.)c=pow(tx.rgb,vec3(2.2))*1.3;
+        float sd=floor(vSd*61.+.5)/61.;
         float isWall=(1.-glass)*step(tile,3.5)+(1.-glass)*step(4.5,tile);
         // revoco con manchas, desconchones y variación de color
         float n1=vn(vec2(vWp,vH)*1.9),n2=vn(vec2(vWp,vH)*8.),n3=vn(vec2(vWp,vH)*.18);
@@ -2276,11 +2277,11 @@ function facadeMaterial() {
         // hueco de ventana: sombra del dintel y del lateral
         if(glass>.5&&tile!=4.){float ga=texture2D(tAt,vec2(fu,clamp(f.y+.05,.01,.99)*.5)).r,gl=texture2D(tAt,vec2(fu-.0035,fv)).r;c*=mix(1.,.45,1.-ga);c*=mix(1.,.72,1.-gl);
           // persianas enrollables a distintas alturas y cortinas
-          float hb=hh(cell*1.71+vSd*13.);float lvl=hb<.3?0.:(hb-.3)/.7;vec3 pc=hb>.82?vec3(.62,.52,.38):(vSd>.66?vec3(.22,.36,.27):(vSd>.33?vec3(.78,.74,.66):vec3(.45,.33,.22)));
+          float hb=hh(cell*1.71+sd*13.);float lvl=hb<.3?0.:(hb-.3)/.7;vec3 pc=hb>.82?vec3(.62,.52,.38):(sd>.66?vec3(.22,.36,.27):(sd>.33?vec3(.78,.74,.66):vec3(.45,.33,.22)));
           if(f.y>mix(.9,.18,lvl)&&lvl>.02){c=pc*(.82+.18*step(.5,fract(f.y*55.)))*(.85+.15*n1);glass=0.;}
-          else if(hh(cell+vSd*5.)>.6)c=mix(c,vec3(.55,.42,.3)*.35,.35);}
+          else if(hh(cell+sd*5.)>.6)c=mix(c,vec3(.55,.42,.3)*.35,.35);}
         // persianas metálicas de las tiendas cerradas (con algún grafiti)
-        float shut=0.;if(tile==5.&&hh(cell*.91+vSd)<uShut*.92&&f.y>.18){shut=1.;float gr=vn(vec2(vWp*.7,vH*1.3)+vSd*30.);vec3 gc=mix(vec3(.85,.2,.4),vec3(.2,.6,.9),hh(cell+vSd));c=vec3(.5,.51,.52)*(.8+.2*step(.5,fract(vH*14.)))*(.85+.2*n2);c=mix(c,gc*.7,smoothstep(.62,.7,gr)*.8);glass=0.;}
+        float shut=0.;if(tile==5.&&hh(cell*.91+sd)<uShut*.92&&f.y>.18){shut=1.;float gr=vn(vec2(vWp*.7,vH*1.3)+sd*30.);vec3 gc=mix(vec3(.85,.2,.4),vec3(.2,.6,.9),hh(cell+sd));c=vec3(.5,.51,.52)*(.8+.2*step(.5,fract(vH*14.)))*(.85+.2*n2);c=mix(c,gc*.7,smoothstep(.62,.7,gr)*.8);glass=0.;}
         float rnd=hh(cell+vInfo.zz*7.31);
         c*=mix(.92,1.06,hh(vec2(cell.y,vInfo.z)));
         c*=.8+.2*smoothstep(0.,1.6,vFu.y); c*=1.-.06*smoothstep(.3,1.,fract(vFu.y))*(1.-glass);
@@ -9875,6 +9876,41 @@ function radarUpdate(dt) {
   const f = document.createElement('div'); f.id = 'radarFlash'; document.body.appendChild(f);
   const st = document.createElement('style'); st.textContent = '#fuelG{display:none;position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);width:120px;font:700 12px Rajdhani,sans-serif;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}#fuelG i{display:inline-block;height:6px;max-width:90px;border-radius:3px;vertical-align:middle;margin-left:4px;box-shadow:0 0 0 1px rgba(255,255,255,.4)}#radarFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40}'; document.head.appendChild(st); })();
 function realUpdate(dt) { shutUpdate(dt); if (G.state !== 'play') return; fuelUpdate(dt); radarUpdate(dt); }
+// ---------------- perros paseando con su dueño ----------------
+const DOGS = [], DOG_COLS = [0x3a2a1a, 0xc8a070, 0x1a1a1a, 0xe8e0d0, 0x8a5a30, 0x6a6a6a];
+function makeDog() {
+  const col = DOG_COLS[ri(DOG_COLS.length)], sz = rnd(.7, 1.25), m = new THREE.MeshStandardMaterial({ color: col, roughness: .9 }), dark = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: .6 });
+  const g = new THREE.Group(), b = new THREE.Group(); g.add(b); b.scale.setScalar(sz);
+  const body = new THREE.Mesh(GEO.sph, m); body.scale.set(.16, .15, .32); body.position.y = .38; b.add(body);
+  const head = new THREE.Group(); head.position.set(0, .5, .3); b.add(head); const hd = new THREE.Mesh(GEO.sph, m); hd.scale.set(.11, .11, .13); head.add(hd);
+  const snout = new THREE.Mesh(GEO.sph, m); snout.scale.set(.06, .055, .09); snout.position.set(0, -.03, .11); head.add(snout); const nose = new THREE.Mesh(GEO.sph, dark); nose.scale.setScalar(.022); nose.position.set(0, -.01, .2); head.add(nose);
+  for (const s of [-1, 1]) { const ear = new THREE.Mesh(GEO.sph, m); ear.scale.set(.035, .07, .03); ear.position.set(s * .07, .08, -.02); ear.rotation.z = s * .4; head.add(ear); }
+  const legs = []; for (const [x, z] of [[-.08, .2], [.08, .2], [-.08, -.2], [.08, -.2]]) { const L = new THREE.Group(); L.position.set(x, .32, z); const l = new THREE.Mesh(GEO.cyl, m); l.scale.set(.035, .3, .035); l.position.y = -.15; L.add(l); b.add(L); legs.push(L); }
+  const tail = new THREE.Group(); tail.position.set(0, .45, -.3); const t = new THREE.Mesh(GEO.cyl, m); t.scale.set(.025, .2, .025); t.position.y = .09; tail.add(t); tail.rotation.x = -.7; b.add(tail);
+  const leash = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: 0xc02020 }));
+  leash.frustumCulled = false; g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return { g, head, legs, tail, leash, sz, ph: 0, x: 0, z: 0, h: 0, barkT: rnd(5, 20) };
+}
+function dogsUpdate(dt) {
+  if (DOGS.length < 7 && Math.random() < dt * .5) { const n = PEDS.find(p => p.role === 'civ' && !p.seated && !p.dead && !p.dog && !p.story && p.st === 'walk' && hyp(p.x - player.x, p.z - player.z) > 25 && hyp(p.x - player.x, p.z - player.z) < 90);
+    if (n) { const D = makeDog(); D.owner = n; n.dog = D; const f = fw(n.h); D.x = n.x - f[0] * 1.4; D.z = n.z - f[1] * 1.4; D.h = n.h; scene.add(D.g, D.leash); DOGS.push(D); } }
+  for (let i = DOGS.length - 1; i >= 0; i--) { const D = DOGS[i], n = D.owner;
+    const gone = !n || PEDS.indexOf(n) < 0 || hyp(D.x - player.x, D.z - player.z) > 160;
+    if (gone) { scene.remove(D.g, D.leash); D.g.traverse(o => o.material && o.material.dispose && o.material.dispose()); if (n) n.dog = null; DOGS.splice(i, 1); continue; }
+    let tx, tz, sp;
+    if (n.dead || n.st === 'flee') { // sin dueño o asustado: corre/se queda ladrando
+      if (n.dead) { tx = n.x + Math.sin(G.T) * 1.2; tz = n.z + Math.cos(G.T) * 1.2; } else { tx = n.x; tz = n.z; } D.leash.visible = !n.dead && false; }
+    else { const f = fw(n.h); tx = n.x - f[0] * 1.3 + f[1] * .6; tz = n.z - f[1] * 1.3 - f[0] * .6; D.leash.visible = true; }
+    const dx = tx - D.x, dz = tz - D.z, d = hyp(dx, dz); sp = d > .3 ? Math.min(d * 2.2, n.st === 'flee' ? 6 : 3) : 0;
+    if (d > .05) { D.h += ad(D.h, Math.atan2(dx, dz)) * Math.min(1, dt * 6); D.x += dx / d * sp * dt; D.z += dz / d * sp * dt; }
+    if (hyp(n.x - D.x, n.z - D.z) > 6) { D.x = tx; D.z = tz; }
+    D.ph += sp * dt * 9 / D.sz; const sw = Math.min(1, sp) * .6; D.legs.forEach((L, k) => L.rotation.x = Math.sin(D.ph + (k === 0 || k === 3 ? 0 : PI)) * sw);
+    D.tail.rotation.z = Math.sin(G.T * 12) * .5; D.head.rotation.x = sp < .1 ? Math.sin(G.T * .7) * .2 + .2 : 0;
+    const y = hAt(D.x, D.z); D.g.position.set(D.x, y + Math.abs(Math.sin(D.ph)) * .02 * sw, D.z); D.g.rotation.y = D.h;
+    if (D.leash.visible) { const p = D.leash.geometry.attributes.position; p.setXYZ(0, D.x + Math.sin(D.h) * .3 * D.sz, y + .42 * D.sz, D.z + Math.cos(D.h) * .3 * D.sz); const f = fw(n.h); p.setXYZ(1, n.x + f[1] * .25, y + .9, n.z - f[0] * .25); p.needsUpdate = true; }
+    D.barkT -= dt; if (D.barkT <= 0) { D.barkT = rnd(8, 25); const pd = hyp(D.x - player.x, D.z - player.z); if (pd < 25) { const a = AU.att ? AU.att(D.x, D.z) : .5; AU.tone(420 / D.sz, .08, .08 * a, 'sawtooth', 0, -.4); AU.tone(380 / D.sz, .09, .07 * a, 'sawtooth', .16, -.4); if (pd < 6 && Math.random() < .4) say3D(n, pick(['¡Toby, quieto!', 'No muerde, ¿eh?', '¡Lola, ven aquí!', 'Es muy bueno, solo quiere jugar.'])); } } }
+}
+const _realUpd = realUpdate; realUpdate = function (dt) { _realUpd(dt); if (G.state === 'play' && !G.inside) dogsUpdate(dt); };
 
 </script>
 <script>

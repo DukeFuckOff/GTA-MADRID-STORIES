@@ -86,8 +86,8 @@ void main(){
     U.tint.value.set(1.02 + du * .1 - ni * .05, 1 - du * .02 - ni * .02, .97 - du * .12 + ni * .08);
     U.shad.value.set(.97, .985, 1.03); // sombras ligeramente frías
     U.sat.value = 1 + du * .08 - ni * .1;
-    U.con.value = 1.03 + dy * .03;
-    U.expo.value = ren.toneMappingExposure * (1 + ni * .25) * (1 + WX.flash * .45);
+    U.con.value = 1.06 + dy * .05;
+    U.expo.value = ren.toneMappingExposure * (1 - dy * .1) * (1 + ni * .25) * (1 + WX.flash * .45);
     U.sat.value -= WX.ovc * .2;
     U.bloom.value = .22 + ni * .5 + du * .2;
     this.mBright.uniforms.th.value = 1.4 - ni * .8;
