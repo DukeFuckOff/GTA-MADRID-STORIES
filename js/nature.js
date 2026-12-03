@@ -59,6 +59,7 @@ const HEDGETEX = () => canvasTex(256, 128, (g, w, h) => { g.fillStyle = '#2c4a1e
 const BEDTEX = () => canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#3a2a1c'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { const x = rnd(0, w), y = rnd(0, h); g.fillStyle = ['#3e6a28', '#4a7a30'][ri(2)]; g.beginPath(); g.arc(x, y, rnd(2, 5), 0, TAU); g.fill(); } const pal = [['#d8263a', '#f04a5a'], ['#f2d23a', '#f8e870'], ['#e060a8', '#f498c8'], ['#f4f0ea', '#ffffff'], ['#8a50d0', '#b080f0']][ri(5)]; for (let i = 0; i < 1400; i++) { g.fillStyle = pal[ri(2)]; g.beginPath(); g.arc(rnd(0, w), rnd(0, h), rnd(1.5, 3.2), 0, TAU); g.fill(); } }, [1, 1]);
 function buildHedges() {
   if (!WORLD.hedges || !WORLD.hedges.length) return;
+  WORLD.hedges = WORLD.hedges.filter(h => { const c = Math.cos(h.rot), s = Math.sin(h.rot); for (const k of [-.5, 0, .5]) if (mGet(h.x + c * h.len * k, h.z - s * h.len * k) === M_ROAD) return false; return true; });
   const hm = new THREE.MeshStandardMaterial({ map: HEDGETEX(), roughness: .95 }), geo = new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0);
   instChunks(WORLD.hedges, geo, hm, (o, t) => { o.position.set(t.x, hAt(t.x, t.z) - .05, t.z); o.rotation.set(0, t.rot, 0); o.scale.set(t.len, t.h || 1.1, t.w || .9); });
   if (WORLD.beds && WORLD.beds.length) { const bm = [0, 1, 2, 3].map(() => new THREE.MeshStandardMaterial({ map: BEDTEX(), roughness: .95 })), bg = new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0);

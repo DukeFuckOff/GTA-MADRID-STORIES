@@ -377,6 +377,7 @@ function updatePlayer(dt) {
   player.hitCD -= dt; player.cd -= dt; player.recoil *= Math.exp(-dt * 14); player.swayX = (player.swayX || 0) * Math.exp(-dt * 6); player.swayY = (player.swayY || 0) * Math.exp(-dt * 6);
   if (keys.ArrowLeft) player.yaw += 2 * dt; if (keys.ArrowRight) player.yaw -= 2 * dt;
   if (keys.ArrowUp) player.pitch = cl(player.pitch + dt, -1.3, 1.3); if (keys.ArrowDown) player.pitch = cl(player.pitch - dt, -1.3, 1.3);
+  if (keys.ArrowLeft || keys.ArrowRight || keys.ArrowUp || keys.ArrowDown) player.lastMouse = G.T; // con las flechas la cámara del coche no se recoloca sola
   const H = player.H, R = H.root;
   if (player.dead) {
     player.deadT += dt;

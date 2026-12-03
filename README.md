@@ -219,7 +219,7 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
 - **Perros**: hay gente paseando perros con correa. Los perros mueven el rabo, ladran y su dueño te dice cosas.
 
 ### Controles de PC y mapa más fiel
-- **Flechas = WASD** para andar, conducir y volar. El móvil ya **no** se abre con ↑ (solo con **P**).
+- **Flechas = girar la cámara**, a pie y en el coche (para moverte, WASD). El móvil ya **no** se abre con ↑ (solo con **P**).
 - **E** interactúa o, si no hay nada cerca, te sube al coche. **Intro** también sube/baja. **Q** arma anterior. **H** chuleta en pantalla.
 - **Ajustes → Controles → Cambiar teclas** para reasignar cualquier tecla.
 - Las isletas de las **glorietas** se pueden pisar con el coche (pegas el bote con el bordillo).
@@ -353,7 +353,7 @@ js/real.js        fachadas con vida, persianas, gasolina, radares DGT, perros
 js/shops.js       tiendas de decoración, talleres, farmacias, lotería, concesionarios, logros
 js/ssao.js        oclusión ambiental (sombras de contacto) en calidad Alta/Ultra
 js/tacon.js       el tacón: chicas de noche, pitas, se suben, vida extra
-js/controls.js    flechas = WASD, Intro/E para subir al coche, Q arma anterior, H chuleta, teclas configurables
+js/controls.js    flechas = cámara, Intro/E para subir al coche, Q arma anterior, H chuleta, teclas configurables
 js/touch.js       controles táctiles
 js/save.js        guardado (4 ranuras, importar y exportar)
 js/ui.js          HUD, minimapa, menús, tiendas y mapa

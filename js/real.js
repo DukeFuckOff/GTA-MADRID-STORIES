@@ -103,6 +103,7 @@ function buildRadars() {
   const boxM = new THREE.MeshStandardMaterial({ color: 0x8a9096, roughness: .5, metalness: .6 }), poleM = new THREE.MeshStandardMaterial({ color: 0x5a5e62, roughness: .6, metalness: .5 }), lensM = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: .1, metalness: .8 });
   for (let i = 0; i < cand.length && n < 26; i++) { const e = cand[(i * 2654435761 >>> 0) % cand.length]; if (REAL.radars.some(r => hyp(r.x - RG.nodes[e.a].x, r.z - RG.nodes[e.a].z) < 500)) continue;
     const A = RG.nodes[e.a], t = e.len * .5, o = e.w / 2 + 1.2, x = A.x + e.ux * t - e.uz * o, z = A.z + e.uz * t + e.ux * o, y = hAt(x, z);
+    if (!sideOk(x, z, .4)) continue; // el radar va en la acera, nunca en otra calzada
     const lim = e.type === 'hw' ? 100 : e.type === 'ring' ? 70 : 50, g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = Math.atan2(-e.ux, -e.uz);
     const pole = new THREE.Mesh(GEO.cyl, poleM); pole.scale.set(.09, 3.6, .09); pole.position.y = 1.8; g.add(pole);
     const box = new THREE.Mesh(GEO.box, boxM); box.scale.set(.5, .62, .7); box.position.y = 3.7; g.add(box); const lens = new THREE.Mesh(GEO.cyl, lensM); lens.rotation.x = PI / 2; lens.scale.set(.12, .05, .12); lens.position.set(0, 3.75, .36); g.add(lens);

@@ -52,7 +52,7 @@ function trafficSignTex(kind) {
 function buildStreetDetail() {
   const DO = new THREE.Object3D();
   const near = (x, z, r) => bAt(x, z, r) >= 0 || roundHit(x, z, r);
-  const walkOk = (x, z) => mGet(x, z) === M_WALK;
+  const walkOk = (x, z) => sideOk(x, z, .45);
   // ---------------- placas de calle en las esquinas ----------------
   const cand = [];
   for (const n of RG.nodes) {

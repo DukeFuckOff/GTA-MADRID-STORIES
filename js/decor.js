@@ -100,8 +100,8 @@ function buildStreetProps() {
   // marquesinas EMT y contenedores
   const shel = [], bins = [];
   for (const e of RG.edges) { if (e.sw < 3 || e.type === 'hw' || e.type === 'ring') continue; const A = RG.nodes[e.a];
-    if (e.type === 'av') for (let t = 60; t < e.len - 40; t += 380) { const o = e.w / 2 + e.sw - 1, x = A.x + e.ux * t - e.uz * o, z = A.z + e.uz * t + e.ux * o; if (mGet(x, z) === M_WALK && bAt(x, z, 1.5) < 0) shel.push({ x, z, rot: Math.atan2(-e.uz, e.ux), name: e.name || 'Avenida' }); }
-    if (e.type === 'st' || e.type === 'mn') for (let t = 30 + (hash2(e.a, e.b) * 60 | 0); t < e.len - 15; t += 140) { const o = e.w / 2 + .9, x = A.x + e.ux * t + e.uz * o, z = A.z + e.uz * t - e.ux * o; if (mGet(x, z) === M_WALK && bAt(x, z, 1) < 0) bins.push({ x, z, rot: Math.atan2(-e.uz, e.ux), k: ri(4) }); } }
+    if (e.type === 'av') for (let t = 60; t < e.len - 40; t += 380) { const o = e.w / 2 + e.sw - 1, x = A.x + e.ux * t - e.uz * o, z = A.z + e.uz * t + e.ux * o; if (sideOk(x, z, .9) && bAt(x, z, 1.5) < 0) shel.push({ x, z, rot: Math.atan2(-e.uz, e.ux), name: e.name || 'Avenida' }); }
+    if (e.type === 'st' || e.type === 'mn') for (let t = 30 + (hash2(e.a, e.b) * 60 | 0); t < e.len - 15; t += 140) { const o = e.w / 2 + .9, x = A.x + e.ux * t + e.uz * o, z = A.z + e.uz * t - e.ux * o; if (sideOk(x, z, .9) && bAt(x, z, 1) < 0) bins.push({ x, z, rot: Math.atan2(-e.uz, e.ux), k: ri(4) }); } }
   const sb = new GB(); sb.add(GEO.box, 0x30343a, 0, 2.55, 0, 0, 0, 0, 3.4, .1, 1.5); for (const x of [-1.6, 1.6]) sb.add(GEO.box, 0x30343a, x, 1.25, -.55, 0, 0, 0, .08, 2.5, .08); sb.add(GEO.box, 0x30343a, 0, .45, -.45, 0, 0, 0, 2.6, .06, .4); sb.add(GEO.box, 0xe02020, 0, 2.62, .72, 0, 0, 0, 3.4, .2, .06); sb.add(GEO.box, 0xf4f4f0, 1.9, 1.3, -.55, 0, 0, 0, .9, 1.8, .12);
   const sg2 = new GB(); sg2.add(GEO.box, 0xffffff, 0, 1.4, -.6, 0, 0, 0, 3.2, 2.1, .02);
   instChunks(shel, sb.build(), VCMAT, (o, t) => { o.position.set(t.x, hAt(t.x, t.z), t.z); o.rotation.set(0, t.rot, 0); o.scale.setScalar(1); });
@@ -143,8 +143,8 @@ function buildMadrid2026() {
   // BiciMAD y patinetes eléctricos
   const bici = [], pat = [];
   for (const e of RG.edges) { if (e.sw < 3 || (e.type !== 'av' && e.type !== 'st')) continue; const A = RG.nodes[e.a];
-    for (let t = 80 + hash2(e.a, 7) * 200; t < e.len - 30; t += 520) { const o = e.w / 2 + e.sw - .9, x = A.x + e.ux * t + e.uz * o, z = A.z + e.uz * t - e.ux * o; if (mGet(x, z) === M_WALK && bAt(x, z, 2) < 0 && hyp(x, z) < 4500) bici.push({ x, z, rot: Math.atan2(-e.uz, e.ux) }); }
-    for (let t = 20 + hash2(e.b, 3) * 120; t < e.len - 10; t += 170) { const o = e.w / 2 + .5, x = A.x + e.ux * t - e.uz * o, z = A.z + e.uz * t + e.ux * o; if (mGet(x, z) === M_WALK && bAt(x, z, .5) < 0 && hyp(x, z) < 4500) pat.push({ x, z, rot: hash2(x | 0, z | 0) * TAU }); } }
+    for (let t = 80 + hash2(e.a, 7) * 200; t < e.len - 30; t += 520) { const o = e.w / 2 + e.sw - .9, x = A.x + e.ux * t + e.uz * o, z = A.z + e.uz * t - e.ux * o; if (sideOk(x, z, .7) && bAt(x, z, 2) < 0 && hyp(x, z) < 4500) bici.push({ x, z, rot: Math.atan2(-e.uz, e.ux) }); }
+    for (let t = 20 + hash2(e.b, 3) * 120; t < e.len - 10; t += 170) { const o = e.w / 2 + .5, x = A.x + e.ux * t - e.uz * o, z = A.z + e.uz * t + e.ux * o; if (sideOk(x, z, .7) && bAt(x, z, .5) < 0 && hyp(x, z) < 4500) pat.push({ x, z, rot: hash2(x | 0, z | 0) * TAU }); } }
   const bb = new GB(); bb.add(GEO.box, 0x30343a, 0, .9, -.1, 0, 0, 0, .12, 1.8, .3); bb.add(GEO.box, 0xffffff, 0, 1.55, .06, 0, 0, 0, .1, .5, .02);
   for (let k = 0; k < 7; k++) { const z = -3.6 + k * 1.2; bb.add(GEO.box, 0x8a9096, 0, .45, z, 0, 0, 0, .08, .9, .08); bb.add(GEO.torus, 0x1a1a1a, .9, .34, z, 0, PI / 2, 0, .34, .34, .34); bb.add(GEO.torus, 0x1a1a1a, -.2, .34, z, 0, PI / 2, 0, .34, .34, .34); bb.add(GEO.box, 0xf4f4f0, .35, .62, z, 0, 0, -.25, 1.1, .08, .08); bb.add(GEO.box, 0x1b6ab8, .35, .5, z, 0, 0, 0, .5, .12, .1); bb.add(GEO.box, 0x222222, -.05, .95, z, 0, 0, 0, .25, .05, .5); }
   instChunks(bici, bb.build(), VCMAT, (o, t) => { o.position.set(t.x, hAt(t.x, t.z), t.z); o.rotation.set(0, t.rot, 0); o.scale.setScalar(1); });
