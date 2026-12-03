@@ -36,7 +36,7 @@ const store = {
 };
 
 // ---------------- ajustes ----------------
-const CFG_DEF = { quality: 2, shadows: 1, draw: 1700, sens: 1, fov: 72, invY: 0, vol: .8, sfx: 1, music: .5, dayLen: 30, peds: 1, traffic: 1, fps: 0, post: 1, dynres: 0, subs: 1, bob: 1, mph: 0 };
+const CFG_DEF = { quality: 2, shadows: 1, draw: 1700, sens: 1, fov: 72, invY: 0, vol: .8, sfx: 1, music: .5, dayLen: 30, peds: 1, traffic: 1, fps: 0, post: 1, dynres: 0, subs: 1, bob: 1, mph: 0, touch: 0, touchSize: 1, touchAlpha: .75, real: 0, voices: 1, fiesta: 0, metroRide: 1 };
 const CFG = Object.assign({}, CFG_DEF, store.get('ms_cfg', {}));
 function saveCfg() { store.set('ms_cfg', CFG); }
 const QUAL = [

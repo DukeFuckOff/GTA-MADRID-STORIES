@@ -138,6 +138,32 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
 
 **Viaje en Metro:** al coger el Metro vas dentro del vagón: asientos azules, barras, pantallas LED con la próxima estación, plano de la línea con las paradas reales del trayecto, pasajeros sentados y de pie (algunos con el móvil), túnel con luces que pasan, traqueteo y frenazo, aviso de cierre de puertas y megafonía ("Próxima estación: …"). Sales del andén de origen y llegas al de destino con su nombre en los azulejos. Espacio salta el viaje.
 
+**Trabajos de emergencia:** SAMUR con ambulancia (recoges heridos y los llevas al hospital más cercano antes de que se acabe el tiempo), bombero con camión (apagas coches en llamas parándote cerca) y vigilante con coche de policía (persigues y detienes a sospechosos). Suben de nivel y pagan más. Hay una ambulancia en la base SAMUR, un camión en el parque de bomberos y un coche patrulla en la comisaría. Se empiezan desde la app Trabajos.
+
+**Carreras ilegales con apuestas:** desde la app Apuestas eliges carrera y cuánto te juegas (100, 500 o 2000 €). Si ganas, cobras el doble.
+
+**Actividades:** en los bares puedes comer (bocata de calamares, huevos rotos, cocido…), tomar café o vermut, jugar a los dardos y al billar con apuesta. Hay cines (Callao y Princesa) que hacen pasar 2 horas y gimnasios que suben el aguante.
+
+**Modo realista (opcional, en Ajustes):** hambre y cansancio con barras en el HUD. Si no comes, pierdes vida; si no duermes, te cansas antes. Se duerme en tu casa.
+
+**Horarios reales:** las tiendas cierran de noche (cada una con su horario), las terrazas se llenan a la hora del vermut, hay botellón en el Templo de Debod de 22:00 a 04:00, más tráfico en hora punta y calles vacías de madrugada.
+
+**Fiestas de Madrid** (según la fecha real o la que elijas en Ajustes): Navidad con luces en Preciados, Gran Vía, Mayor, Alcalá… y un árbol gigante en Sol; Nochevieja con campanadas, uvas y fuegos artificiales en Sol a las 00:00; San Isidro con verbena en la Pradera; y el Orgullo con banderas y guirnaldas en Chueca.
+
+**Zonas nuevas:** Estadio Metropolitano, IFEMA, Estadio de Vallecas, Ciudad Universitaria y el Rastro los domingos de 9:00 a 15:00 en la Ribera de Curtidores.
+
+**Policía:** si cambias de ropa o de peinado cuando no te ven, pierdes una estrella; puedes sobornar a un agente a pie con 1-2 estrellas (puede salir mal); y hay cámaras de vigilancia en Sol, Gran Vía, Callao, Plaza Mayor y Cibeles que suben una estrella si cometes un delito delante.
+
+**Bandas rivales:** cuatro bandas inventadas controlan Vallecas, Tetuán, Embajadores y Usera. Si sacas un arma en su barrio, van a por ti. Desde la app Bandas declaras la guerra: aguanta 3 oleadas y el barrio es tuyo (+300 € al día).
+
+**Más apps del móvil:** Contactos (llamar y quedar con Lucía, Toni el Mecánico, la Abuela Carmen y Manolo; con amistad alta dan ventajas), Wallapop (vende el coche en el que vas), Selfie y Repetición de los últimos 20 segundos con cámaras de cine (también con F8).
+
+**Voces:** la gente y la policía hablan con voz sintetizada en castellano («¡Alto, policía!»). Se puede quitar en Ajustes.
+
+**Pantalla de carga** con ilustraciones estilo póster: skyline de Madrid al atardecer, coches patrulla de noche, el protagonista y el Oso y el Madroño.
+
+**Controles táctiles** (Ajustes → Controles: Automático, Sí o No, con tamaño y opacidad): joystick que aparece donde pones el dedo (a tope = correr), arrastrar en la derecha para mirar y botones que cambian a pie, en coche, en helicóptero y en avión. El HUD se compacta para dejarles sitio.
+
 ## Controles
 
 | A pie | |
@@ -226,6 +252,9 @@ js/phone.js       móvil, transporte (Metro, bus, taxi, Uber) y apps
 js/radio.js       emisoras de radio y locutor
 js/life.js        tuning, garaje, propiedades, eventos, trabajos, habilidades, bolsa y modo foto
 js/metro.js       viaje dentro del vagón del Metro (túnel, andenes, megafonía)
+js/extra.js       trabajos de emergencia, apuestas, bares y minijuegos, modo realista, horarios, policía, bandas, apps, voces y repetición
+js/fiestas.js     fiestas de Madrid, zonas nuevas, iconos del mapa y arte de carga
+js/touch.js       controles táctiles
 js/save.js        guardado (4 ranuras, importar y exportar)
 js/ui.js          HUD, minimapa, menús, tiendas y mapa
 js/main.js        arranque y bucle principal

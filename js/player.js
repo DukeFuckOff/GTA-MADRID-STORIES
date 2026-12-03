@@ -140,7 +140,7 @@ function onKey(c) {
     if (c === 'KeyC') { v.ind = v.ind === 2 ? 0 : 2; v.hazard = 0; AU.click(); }
     if (c === 'KeyX') { v.hazard = v.hazard ? 0 : 1; v.ind = 0; AU.click(); }
     if (c === 'KeyU') { v.winT = v.winT ? 0 : 1; AU.click(); }
-    if (c === 'KeyN' && v.police) { v.siren = v.siren ? 0 : 1; }
+    if (c === 'KeyN' && (v.police || v.d.lbar)) { v.siren = v.siren ? 0 : 1; }
     if (c === 'KeyV') { player.camMode = player.camMode === 1 ? 3 : 1; }
     if (v.d.cls === 'plane') {
       if (c === 'KeyG') { v.ldg = v.ldg ? 0 : 1; notify(v.ldg ? 'Tren de aterrizaje: FUERA' : 'Tren de aterrizaje: DENTRO'); AU.tone(220, .6, .05, 'sawtooth', 0, 1.5); }

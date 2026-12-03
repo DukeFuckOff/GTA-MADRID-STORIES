@@ -20,6 +20,8 @@ const VDEF = {
   suv: { n: 'Todoterreno', cls: 'car', L: 4.65, W: 1.92, H: 1.75, wb: 2.8, wr: .37, mass: 1900, pow: 13, vmax: 54, brk: 22, grip: .95, seat: [.4, .62, -.2], prof: 'suv' },
   sport: { n: 'Deportivo', cls: 'car', L: 4.5, W: 1.98, H: 1.18, wb: 2.65, wr: .34, mass: 1350, pow: 24, vmax: 88, brk: 30, grip: 1.25, seat: [.42, .32, -.45], prof: 'sport' },
   muscle: { n: 'Coupé', cls: 'car', L: 4.8, W: 1.95, H: 1.3, wb: 2.8, wr: .35, mass: 1650, pow: 19, vmax: 76, brk: 24, grip: 1.05, seat: [.42, .38, -.45], prof: 'coupe' },
+  ambulance: { n: 'Ambulancia SAMUR', cls: 'car', L: 5.6, W: 2.05, H: 2.55, wb: 3.6, wr: .36, mass: 3000, pow: 10.5, vmax: 50, brk: 20, grip: .95, seat: [.45, .72, 1.35], prof: 'van', liv: 'samur', lbar: 1 },
+  firetruck: { n: 'Camión de bomberos', cls: 'car', L: 8.6, W: 2.5, H: 3.3, wb: 4.6, wr: .5, mass: 9000, pow: 7.5, vmax: 36, brk: 16, grip: .85, seat: [.55, 1.25, 2.9], prof: 'truck', liv: 'bomberos', lbar: 1 },
   van: { n: 'Furgoneta', cls: 'car', L: 5.3, W: 2.0, H: 2.35, wb: 3.4, wr: .36, mass: 2400, pow: 8, vmax: 42, brk: 18, grip: .9, seat: [.45, .72, 1.25], prof: 'van' },
   police: { n: 'Policía Nacional', cls: 'car', L: 4.75, W: 1.84, H: 1.45, wb: 2.85, wr: .33, mass: 1500, pow: 16, vmax: 66, brk: 26, grip: 1.1, seat: [.38, .46, -.3], prof: 'sedan', liv: 'police', police: 1 },
   policevan: { n: 'Furgón policial', cls: 'car', L: 5.3, W: 2.0, H: 2.35, wb: 3.4, wr: .36, mass: 2600, pow: 10, vmax: 48, brk: 20, grip: .95, seat: [.45, .72, 1.25], prof: 'van', liv: 'police', police: 1 },
@@ -67,6 +69,8 @@ function liveryTex(kind) {
   if (LIVERY[kind]) return LIVERY[kind];
   let t;
   if (kind === 'army') { t = canvasTex(256, 128, (g, w, h) => { g.fillStyle = '#4b5320'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(0,0,0,.25)'; for (let x = 0; x < w; x += 22) { g.beginPath(); g.moveTo(x, 0); g.quadraticCurveTo(x + 6, h / 2, x, h); g.stroke(); } g.fillStyle = 'rgba(255,255,255,.75)'; g.font = '900 22px Arial'; g.fillText('ET', 20, 110); }); return LIVERY[kind] = t; }
+  if (kind === 'samur') t = canvasTex(512, 128, (g, w, h) => { g.clearRect(0, 0, w, h); for (let x = 0; x < w; x += 32) { g.fillStyle = (x / 32) % 2 ? '#f2f2f0' : '#ff7a00'; g.fillRect(x, 70, 32, 26); g.fillStyle = (x / 32) % 2 ? '#1a4aa0' : '#f2f2f0'; g.fillRect(x, 96, 32, 26); } g.fillStyle = '#1a4aa0'; g.font = '900 46px Arial'; g.textAlign = 'center'; g.fillText('SAMUR · PC', w / 2, 52); });
+  if (kind === 'bomberos') t = canvasTex(512, 256, (g, w, h) => { g.fillStyle = '#c8141a'; g.fillRect(0, 0, w, h); g.fillStyle = '#f2f2f0'; g.fillRect(0, h * .62, w, 18); g.fillStyle = '#f2c200'; g.fillRect(0, h * .62 + 18, w, 10); g.fillStyle = '#fff'; g.font = '900 52px Arial'; g.textAlign = 'center'; g.fillText('BOMBEROS', w / 2, 90); g.font = '700 26px Arial'; g.fillText('AYUNTAMIENTO DE MADRID', w / 2, 132); g.fillStyle = 'rgba(0,0,0,.25)'; for (let x = 20; x < w; x += 70) g.fillRect(x, h * .7 + 20, 50, 40); });
   if (kind === 'police') t = canvasTex(512, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#123a9a'; g.fillRect(0, 50, w, 40); g.fillStyle = '#ffffff'; for (let x = 0; x < w; x += 32) g.fillRect(x, 60, 16, 20); g.fillStyle = '#123a9a'; g.font = '900 44px Arial'; g.textAlign = 'center'; g.fillText('POLICÍA', w / 2, 40); });
   if (kind === 'taxi') t = canvasTex(256, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#c8102e'; g.beginPath(); g.moveTo(40, h); g.lineTo(110, h); g.lineTo(220, 0); g.lineTo(150, 0); g.closePath(); g.fill(); g.fillStyle = '#c8102e'; g.font = 'bold 18px Arial'; g.fillText('MADRID', 20, 30); });
   if (kind === 'mercadona') t = canvasTex(1024, 256, (g, w, h) => { g.fillStyle = '#fbfbf8'; g.fillRect(0, 0, w, h); g.fillStyle = '#1d8a3c'; g.fillRect(0, h - 40, w, 40); g.fillStyle = '#f08a1c'; g.fillRect(0, h - 52, w, 12); g.fillStyle = '#1d8a3c'; g.font = '900 120px Arial'; g.textAlign = 'center'; g.fillText('MERCADONA', w / 2, 140); g.fillStyle = '#f08a1c'; g.beginPath(); g.arc(80, 90, 40, 0, TAU); g.fill(); g.fillStyle = '#1d8a3c'; g.beginPath(); g.arc(80, 90, 22, 0, TAU); g.fill(); });
@@ -166,7 +170,7 @@ function extrudeProfile(pts, W, mat, mb, key, taper = .06, plan = .12, H = 1.5) 
 }
 function buildCar(type, opt) {
   const d = VDEF[type], L = d.L, W = d.W, g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-  const paintC = opt.col != null ? opt.col : d.liv === 'police' || d.liv === 'taxi' || d.liv === 'mercadona' ? 0xf4f4f2 : d.liv === 'emt' ? 0x0b4ea2 : pick(CAR_COLS);
+  const paintC = opt.col != null ? opt.col : d.liv === 'police' || d.liv === 'taxi' || d.liv === 'mercadona' || d.liv === 'samur' ? 0xf4f4f2 : d.liv === 'bomberos' ? 0xc8141a : d.liv === 'emt' ? 0x0b4ea2 : pick(CAR_COLS);
   const paint = new THREE.MeshPhysicalMaterial({ color: paintC, metalness: .6, roughness: .28, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.3 });
   const M = { paint, glass: VM.glass, chrome: VM.chrome, rubber: VM.rubber, dark: VM.dark, inter: VM.inter, rim: VM.rim, well: VM.well, white: VM.white,
     head: new THREE.MeshStandardMaterial({ color: 0xe8eef2, emissive: 0xfff6dc, emissiveIntensity: 0, roughness: .1, metalness: .3 }),
@@ -192,7 +196,7 @@ function buildCar(type, opt) {
       mb.k('glass').add(GEO.box, null, 0, 2.3, L / 2 - .02, -.08, 0, 0, W - .3, .9, .04);
       for (const s of [-1, 1]) mb.k('glass').add(GEO.box, null, s * (hx + .005), 2.25, L / 2 - .9, 0, 0, 0, .02, .8, 1);
       mb.k('dark').add(GEO.box, null, 0, .75, 0, 0, 0, 0, W - .4, .4, L - .5);
-      const cargo = new THREE.Mesh(GEO.box, new THREE.MeshStandardMaterial({ map: liveryTex(d.liv === 'army' ? 'army' : d.liv === 'mercadona' && opt.liv !== 'plain' ? 'mercadona' : 'reformas'), roughness: .6 })); cargo.position.set(0, 2.15, -1.05); cargo.scale.set(W + .05, 2.9, 5.8); cargo.castShadow = true; body.add(cargo);
+      const cargo = new THREE.Mesh(GEO.box, new THREE.MeshStandardMaterial({ map: liveryTex(d.liv === 'army' ? 'army' : d.liv === 'bomberos' ? 'bomberos' : d.liv === 'mercadona' && opt.liv !== 'plain' ? 'mercadona' : 'reformas'), roughness: .6 })); cargo.position.set(0, 2.15, -1.05); cargo.scale.set(W + .05, 2.9, 5.8); cargo.castShadow = true; body.add(cargo);
       cabFront = L / 2 - .5; beltY = 1.9; frontY = .95; rearY = 1.0; roofY = 3.6;
     } else {
       const bt = new THREE.Mesh(GEO.box, new THREE.MeshStandardMaterial({ map: liveryTex('emt'), roughness: .5, metalness: .2 })); bt.position.set(0, 1.85, 0); bt.scale.set(W, 2.5, L); bt.castShadow = true; body.add(bt);
@@ -207,7 +211,7 @@ function buildCar(type, opt) {
     cabFront = SH.cabFront; beltY = SH.beltY; frontY = SH.frontY; rearY = SH.rearY; roofY = SH.roofY;
     mb.k('dark').add(GEO.box, null, 0, frontY - .1, SH.zFront(.3) - .02, 0, 0, 0, W * .42, .14, .05); // parrilla
     mb.k('dark').add(GEO.box, null, 0, SH.S.bot + .12, SH.zFront(.5) - .02, 0, 0, 0, W * .7, .1, .06); // toma inferior
-    if (d.liv === 'police') { for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(3.4, .85), new THREE.MeshStandardMaterial({ map: liveryTex('police'), transparent: true, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(s * (hx + .03), .62, -.15); m.rotation.y = s * PI / 2; body.add(m); } }
+    if (d.liv === 'police' || d.liv === 'samur') { for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(3.4, .85), new THREE.MeshStandardMaterial({ map: liveryTex(d.liv), transparent: true, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(s * (hx + .03), d.liv === 'samur' ? 1.0 : .62, -.15); m.rotation.y = s * PI / 2; body.add(m); } }
     if (d.liv === 'taxi') { for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .55), new THREE.MeshStandardMaterial({ map: liveryTex('taxi'), transparent: true, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(s * (hx + .03), .62, cabFront - .5); m.rotation.y = s * PI / 2; m.scale.x = s; body.add(m); }
       const sg = new THREE.Mesh(GEO.box, new THREE.MeshStandardMaterial({ map: textTex('TAXI', { bg: '#ffffff', col: '#111', size: 90, w: 256, h: 96 }), roughness: .4 })); sg.position.set(0, roofY + .12, -.3); sg.scale.set(.6, .18, .22); body.add(sg);
       M.taxiL = new THREE.MeshStandardMaterial({ color: 0x0a4a0a, emissive: 0x20ff40, emissiveIntensity: 1 }); const tl = new THREE.Mesh(GEO.box, M.taxiL); tl.position.set(.25, roofY + .24, -.3); tl.scale.set(.1, .06, .1); body.add(tl); }
@@ -294,8 +298,8 @@ function buildCar(type, opt) {
       P.doors.push({ pv, win, s, wy: beltY + wh / 2, wh, open: 0 });
     }
   }
-  // policía: puente de luces
-  if (d.liv === 'police') {
+  // policía, SAMUR y bomberos: puente de luces azules
+  if (d.liv === 'police' || d.lbar) {
     M.barB = new THREE.MeshStandardMaterial({ color: 0x0a1a60, emissive: 0x1a4aff, emissiveIntensity: 0, roughness: .2, transparent: true, opacity: .9 });
     M.barB2 = new THREE.MeshStandardMaterial({ color: 0x0a1a60, emissive: 0x1a4aff, emissiveIntensity: 0, roughness: .2, transparent: true, opacity: .9 });
     const by = roofY + .06, bz = d.prof === 'van' ? L / 2 - 1.3 : -.35;

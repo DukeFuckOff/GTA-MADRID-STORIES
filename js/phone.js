@@ -9,6 +9,7 @@
 // =====================================================================
 const PHONE = { open: false, app: 'home', ride: null };
 const FARE = { metro: 1.5, bus: 1.5 };
+const PHONE_EXTRA = [], PHONE_VIEWS = {}, PHONE_ACTIONS = [], PHONE_OPEN = {}; // apps añadidas desde otros archivos
 function phoneEl() {
   let el = $('phone'); if (el) return el;
   el = document.createElement('div'); el.id = 'phone'; el.className = 'hidden'; document.body.appendChild(el);
@@ -29,7 +30,7 @@ function phoneRender() {
   const bar = `<div class="ph-bar"><span>${hh}</span><span>📶 5G · 🔋 ${78 + ((G.T / 60) | 0) % 20}%</span></div>`;
   let body = '';
   if (PHONE.app === 'home') {
-    const apps = [['mision', '📋', 'Misión'], ['taxi', '🚕', 'Taxi'], ['uber', '🚘', 'Uber'], ['trabajos', '💼', 'Trabajos'], ['chirp', '🐦', 'Chirp'], ['bolsa', '📈', 'Bolsa'], ['props', '🏠', 'Propiedades'], ['skills', '💪', 'Habilidades'], ['abogado', '⚖️', 'Abogado'], ['foto', '📷', 'Cámara'], ['tiempo', W.ic, 'Tiempo'], ['banco', '🏦', 'Banco'], ['metro', '🚇', 'Metro'], ['mapa', '🗺️', 'Mapa'], ['carreras', '🏁', 'Carreras'], ['ajustes', '⚙️', 'Ajustes']];
+    const apps = [['mision', '📋', 'Misión'], ['taxi', '🚕', 'Taxi'], ['uber', '🚘', 'Uber'], ['trabajos', '💼', 'Trabajos'], ['chirp', '🐦', 'Chirp'], ['bolsa', '📈', 'Bolsa'], ['props', '🏠', 'Propiedades'], ['skills', '💪', 'Habilidades'], ['abogado', '⚖️', 'Abogado'], ['foto', '📷', 'Cámara'], ['tiempo', W.ic, 'Tiempo'], ['banco', '🏦', 'Banco'], ['metro', '🚇', 'Metro'], ['mapa', '🗺️', 'Mapa'], ['carreras', '🏁', 'Carreras'], ...PHONE_EXTRA, ['ajustes', '⚙️', 'Ajustes']];
     body = `<div class="ph-clock">${hh}</div><div class="ph-date">${W.ic} ${W.n} · Madrid</div><div class="ph-grid">${apps.map(([k, ic, n]) => `<div class="ph-app" data-a="${k}"><i>${ic}</i><span>${n}</span></div>`).join('')}</div>
       <div class="ph-note">${M ? '📋 ' + M.title : G.mode === 'story' ? '📋 Sin misión activa' : '🎮 Modo libre'}</div>`;
   } else if (PHONE.app === 'mision') {
@@ -40,8 +41,9 @@ function phoneRender() {
     body = `<h3>🏦 Banco Castizo</h3><p>Efectivo: <b>${player.cash.toLocaleString('es-ES')} €</b></p><p>Cuenta: <b>${player.bank.toLocaleString('es-ES')} €</b></p><p class="ph-dim">Ingresa o saca dinero en cualquier cajero (€ en el mapa).</p>`;
   } else if (PHONE.app === 'metro') {
     body = `<h3>🚇 Metro de Madrid</h3><p>Billete sencillo: <b>${FARE.metro.toFixed(2)} €</b></p><p class="ph-dim">Entra en cualquier boca de Metro (rombo rojo, «M» en el mapa) con E y elige la estación.</p><p>${METRO_EXITS.length} estaciones disponibles</p>`;
+  } else if (PHONE_VIEWS[PHONE.app]) { body = PHONE_VIEWS[PHONE.app]();
   } else if (PHONE.app === 'trabajos') {
-    const J = LIFE.job; body = `<h3>💼 Trabajos</h3>${J ? `<p class="ph-big">${J.kind === 'rider' ? '🛵 Rider' : '🚕 Taxista'}</p><p>${$('objective').textContent}</p><p>Servicios: ${J.n} · Ganado: <b>${J.earned.toFixed(2)} €</b></p><button class="btn dng" data-x="jobend">Terminar turno</button>` : `<p>Gana dinero honrado (más o menos).</p><button class="btn pri" data-x="rider">🛵 Rider · «Comida Ya»</button><button class="btn pri" data-x="taxi">🚕 Taxista (necesitas un taxi)</button>`}`;
+    const J = LIFE.job, JN = { rider: '🛵 Rider', taxi: '🚕 Taxista', samur: '🚑 SAMUR', fire: '🚒 Bombero', vigil: '🚓 Vigilante' }; body = `<h3>💼 Trabajos</h3>${J ? `<p class="ph-big">${JN[J.kind]}${J.lvl ? ' · nivel ' + J.lvl : ''}</p><p>${$('objective').textContent}</p><p>Servicios: ${J.n} · Ganado: <b>${J.earned.toFixed(2)} €</b></p><button class="btn dng" data-x="jobend">Terminar turno</button>` : `<p>Gana dinero honrado (más o menos).</p><button class="btn pri" data-x="rider">🛵 Rider · «Comida Ya»</button><button class="btn pri" data-x="taxi">🚕 Taxista (necesitas un taxi)</button><button class="btn pri" data-x="samur">🚑 SAMUR (necesitas una ambulancia)</button><button class="btn pri" data-x="fire">🚒 Bombero (camión de bomberos)</button><button class="btn pri" data-x="vigil">🚓 Vigilante (coche de policía)</button>`}`;
   } else if (PHONE.app === 'chirp') {
     body = `<h3>🐦 Chirp</h3>${LIFE.feed.slice(0, 12).map(f => `<p style="border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:6px"><b style="color:#7cc8ff">${f.who}</b><br>${f.txt}</p>`).join('') || '<p class="ph-dim">Nada nuevo… todavía.</p>'}`;
   } else if (PHONE.app === 'bolsa') {
@@ -61,6 +63,7 @@ function phoneRender() {
   el.innerHTML = `<div class="ph-frame"><div class="ph-notch"></div>${bar}<div class="ph-body">${body}</div><div class="ph-home" data-x="home"></div></div>`;
   el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => phoneApp(b.dataset.a));
   el.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const x = b.dataset.x; if (x === 'home') { if (PHONE.app === 'home') phoneToggle(false); else { PHONE.app = 'home'; phoneRender(); } } if (x === 'pick') pickRide(PHONE.app); if (x === 'cancel') { cancelRide(); phoneRender(); } if (x === 'rider' || x === 'taxi') { phoneToggle(false); startJob(x); } if (x === 'jobend') { endJob(); phoneRender(); } if (x === 'law') { lawyer(); phoneRender(); } });
+  for (const f of PHONE_ACTIONS) f(el);
   el.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const s = LIFE.stocks[+b.dataset.b], c = s.p * 10; if (player.cash < c) { UI.toast('No tienes efectivo'); return; } addMoney(-c); player.shares[s.s] = (player.shares[s.s] || 0) + 10; phoneRender(); });
   el.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const s = LIFE.stocks[+b.dataset.s]; if ((player.shares[s.s] || 0) < 10) return; player.shares[s.s] -= 10; addMoney(s.p * 10); AU.cash(); phoneRender(); });
 }
@@ -70,6 +73,7 @@ function phoneApp(a) {
   if (a === 'carreras') { phoneToggle(false); UI.pause(true); racesView(); return; }
   if (a === 'ajustes') { phoneToggle(false); UI.pause(true); return; }
   if (a === 'foto') { photoMode(true); return; }
+  if (PHONE_OPEN[a]) { PHONE_OPEN[a](); return; }
   PHONE.app = a; phoneRender();
 }
 // ---------------------------------------------------------------------
