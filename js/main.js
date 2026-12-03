@@ -49,8 +49,8 @@ function startGame(data, slot, mode) {
   // limpiar población del menú
   for (let i = PEDS.length - 1; i >= 0; i--) if (!PEDS[i].seated) removeNPC(PEDS[i]);
   for (let i = VEHS.length - 1; i >= 0; i--) if (!VEHS[i].keep) removeVehicle(VEHS[i]);
-  STORY.done = []; STORY.next = 1; setWeather("clear", true); player.skills = null; player.garage = []; player.props = {}; player.shares = {}; player.friends = {}; player.turf = {}; player.hunger = .2; player.fatigue = .1; if (LIFE.job) endJob(); lifeInit();
-  if (data && data.p) { if (data.p.skills) player.skills = Object.assign(player.skills, data.p.skills); player.garage = (data.p.garage || []).slice(); player.props = Object.assign({}, data.p.props || {}); player.shares = Object.assign({}, data.p.shares || {}); player.friends = Object.assign({}, data.p.friends || {}); player.turf = Object.assign({}, data.p.turf || {}); if (data.p.hunger != null) { player.hunger = data.p.hunger; player.fatigue = data.p.fatigue; } }
+  STORY.done = []; STORY.next = 1; setWeather("clear", true); player.skills = null; player.garage = []; player.props = {}; player.shares = {}; player.friends = {}; player.turf = {}; player.ach = {}; player.cnt = {}; player.decimos = []; player.hunger = .2; player.fatigue = .1; if (LIFE.job) endJob(); lifeInit();
+  if (data && data.p) { if (data.p.skills) player.skills = Object.assign(player.skills, data.p.skills); player.garage = (data.p.garage || []).slice(); player.props = Object.assign({}, data.p.props || {}); player.shares = Object.assign({}, data.p.shares || {}); player.friends = Object.assign({}, data.p.friends || {}); player.turf = Object.assign({}, data.p.turf || {}); player.ach = Object.assign({}, data.p.ach || {}); player.cnt = Object.assign({}, data.p.cnt || {}); player.decimos = (data.p.decimos || []).slice(); if (data.p.hunger != null) { player.hunger = data.p.hunger; player.fatigue = data.p.fatigue; } }
   Object.assign(player, { hp: 100, armor: 0, cash: 0, bank: 0, exp: 0, level: 1, owned: { fists: 1 }, ammo: {}, mag: {}, wid: 'fists', wcls: 0, dead: false, veh: null, enter: null, carry: null, bags: false, stats: { kills: 0, robberies: 0, driven: 0 }, pitch: -.1, camMode: 3, zoom: 1 });
   let look = DEFAULT_LOOK;
   if (data) {
@@ -117,7 +117,7 @@ function update(dt) {
     updateCamera(dt); updateViewModel(dt);
     if (G.forceWanted && G.wanted < G.forceWanted) setWanted(G.forceWanted);
   }
-  weatherUpdate(dt); grassUpdate(dt); if (G.state === 'play') { militaryUpdate(dt); raceUpdate(dt); dialogUpdate(dt); rideUpdate(dt); lifeUpdate(dt); radioUpdate(dt); extraUpdate(dt); fiestaUpdate(dt); } skyUpdate(dt); updateEnv(false); updateLampLights(dt); updateTrafficLights(dt); updateChunks(dt); updateWorldFX(dt);
+  weatherUpdate(dt); grassUpdate(dt); if (G.state === 'play') { militaryUpdate(dt); raceUpdate(dt); dialogUpdate(dt); rideUpdate(dt); lifeUpdate(dt); radioUpdate(dt); extraUpdate(dt); fiestaUpdate(dt); shopsUpdate(dt); } skyUpdate(dt); updateEnv(false); updateLampLights(dt); updateTrafficLights(dt); updateChunks(dt); updateWorldFX(dt);
   FX.update(dt);
   AU.ambient(SKY.day, !!G.inside, player.veh ? Math.abs(player.veh.spd || 0) : 0);
   if (G.state === 'play' || G.state === 'pause') UI.update(dt);

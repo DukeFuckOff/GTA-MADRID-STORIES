@@ -41,7 +41,7 @@ function grassUpdate(dt, force) {
   const cx = cam.position.x, cz = cam.position.z;
   if (!force && hyp(cx - NAT.lx, cz - NAT.lz) < 7) return;
   NAT.lx = cx; NAT.lz = cz;
-  const R = CFG.quality >= 2 ? NAT.R : NAT.R * .7, C = NAT.cell, i0 = Math.floor((cx - R) / C), i1 = Math.floor((cx + R) / C), j0 = Math.floor((cz - R) / C), j1 = Math.floor((cz + R) / C);
+  const R = CFG.quality >= 2 ? NAT.R : NAT.R * (CFG.cb ? .5 : .7), C = NAT.cell, i0 = Math.floor((cx - R) / C), i1 = Math.floor((cx + R) / C), j0 = Math.floor((cz - R) / C), j1 = Math.floor((cz + R) / C);
   let n = 0, f = 0; const NG = NAT.grass.instanceMatrix.count, NF = NAT.flowers.instanceMatrix.count;
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
     const h = hash2(i, j); if (h < .25) continue;

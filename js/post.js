@@ -99,8 +99,10 @@ void main(){
     if (CFG.dynres && this.adjT <= 0) { this.adjT = 1; const prev = this.scale;
       if (this.ft > 1 / 48) this.scale = Math.max(.85, this.scale - .05); else if (this.ft < 1 / 58) this.scale = Math.min(1, this.scale + .04);
       if (Math.abs(prev - this.scale) < .01) this.scale = prev; }
-    if (!CFG.dynres) this.scale = 1;
-    this.msWant = CFG.quality >= 3 ? 8 : CFG.quality >= 2 ? 4 : 0;
+    if (CFG.cb && this.adjT <= 0) { this.adjT = .8; // modo Chromebook: resolución interna adaptativa para ir a ~40 fps
+      if (this.ft > 1 / 36) this.scale = Math.max(.6, this.scale - .05); else if (this.ft < 1 / 52) this.scale = Math.min(.92, this.scale + .03); }
+    if (!CFG.dynres && !CFG.cb) this.scale = 1; if (CFG.cb && this.scale > .92) this.scale = .8;
+    this.msWant = CFG.cb ? 0 : CFG.quality >= 3 ? 8 : CFG.quality >= 2 ? 4 : 0;
     this.on = CFG.post && CFG.quality >= 1;
     this.resize(); this.grade();
     if (!this.on) { const U = this.U; U.bloom.value = 0; U.vig.value = 0; U.ca.value = 0; U.grain.value = 0; U.sat.value = 1; U.con.value = 1; U.tint.value.set(1, 1, 1); U.shad.value.set(1, 1, 1); ren.setRenderTarget(this.rt); ren.render(scene, cam); U.t.value = this.rt.texture; U.b1.value = this.bA.texture; U.b2.value = this.cA.texture; this.pass(this.mComp, this.ldr); this.fxaa(); return; }
@@ -110,11 +112,11 @@ void main(){
     U.grain.value = CFG.quality >= 2 ? .022 : 0;
     ren.setRenderTarget(this.rt); ren.render(scene, cam);
     this.mBright.uniforms.t.value = this.rt.texture; this.mBright.uniforms.px.value.set(2 / this.w, 2 / this.h);
-    this.pass(this.mBright, this.bA); this.blur(this.bA, this.bB); this.blur(this.bA, this.bB);
-    this.mCopy.uniforms.t.value = this.bA.texture; this.pass(this.mCopy, this.cA); this.blur(this.cA, this.cB); this.blur(this.cA, this.cB);
+    this.pass(this.mBright, this.bA); this.blur(this.bA, this.bB); if (!CFG.cb) this.blur(this.bA, this.bB);
+    this.mCopy.uniforms.t.value = this.bA.texture; this.pass(this.mCopy, this.cA); this.blur(this.cA, this.cB); if (!CFG.cb) this.blur(this.cA, this.cB);
     U.t.value = this.rt.texture; U.b1.value = this.bA.texture; U.b2.value = this.cA.texture;
     this.pass(this.mComp, this.ldr); this.fxaa();
   },
-  fxaa() { this.mFxaa.uniforms.t.value = this.ldr.texture; this.mFxaa.uniforms.rs.value.set(1 / this.w, 1 / this.h); this.mFxaa.uniforms.sh.value = CFG.quality >= 2 ? .3 : .2; this.pass(this.mFxaa, null); }
+  fxaa() { this.mFxaa.uniforms.t.value = this.ldr.texture; this.mFxaa.uniforms.rs.value.set(1 / this.w, 1 / this.h); this.mFxaa.uniforms.sh.value = this.scale < .95 ? .42 : CFG.quality >= 2 ? .3 : .2; this.pass(this.mFxaa, null); }
 };
 POST.init();

@@ -164,6 +164,19 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
 
 **Controles táctiles** (Ajustes → Controles: Automático, Sí o No, con tamaño y opacidad): joystick que aparece donde pones el dedo (a tope = correr), arrastrar en la derecha para mirar y botones que cambian a pie, en coche, en helicóptero y en avión. El HUD se compacta para dejarles sitio.
 
+### Chromebook y tiendas nuevas
+- **Modo Chromebook** (Ajustes → Gráficos, se activa solo si detecta ChromeOS). Resolución interna adaptable para ir a unos 40 fps, sombras de 1024, sin MSAA, bloom más ligero y nitidez extra, cielo y nubes más baratos, menos hierba y menos farolas con luz.
+- **La gente no esquiva tu coche**: los peatones ya no se dan cuenta cuando intentas atropellarlos. Al tráfico de la IA sí lo siguen esquivando.
+- **Unas 90 tiendas de decoración** en los bajos del centro, en las que no se puede entrar: panaderías, estancos, fruterías, ópticas, zapaterías, ferreterías, churrerías, joyerías, bazares, inmobiliarias…
+- **Talleres mecánicos** en Usera, Tetuán, Chamberí, Vallecas, Carabanchel y Ventas, con portón y neumáticos. Acércate con tu coche para repararlo y tunearlo.
+- **Tiendas con mostrador**:
+  - Farmacias con cruz verde de neón: vendas, botiquín e isotónica.
+  - Comida rápida: bocatas, kebab, pizza y burger.
+  - Loterías: rasca y gana, y décimos de Navidad que entran en sorteo al día siguiente (El Gordo, pedrea o reintegro).
+  - Concesionarios: compra coches nuevos y te los dejan en la puerta.
+- **Logros**: 20 logros con aviso al desbloquearlos y una app 🏆 en el móvil. Se guardan en la partida.
+- **Reacciones de la gente**: se asustan si llevas un arma a la vista y comentan tu ropa.
+
 ## Controles
 
 | A pie | |
@@ -254,6 +267,7 @@ js/life.js        tuning, garaje, propiedades, eventos, trabajos, habilidades, b
 js/metro.js       viaje dentro del vagón del Metro (túnel, andenes, megafonía)
 js/extra.js       trabajos de emergencia, apuestas, bares y minijuegos, modo realista, horarios, policía, bandas, apps, voces y repetición
 js/fiestas.js     fiestas de Madrid, zonas nuevas, iconos del mapa y arte de carga
+js/shops.js       tiendas de decoración, talleres, farmacias, lotería, concesionarios, logros
 js/touch.js       controles táctiles
 js/save.js        guardado (4 ranuras, importar y exportar)
 js/ui.js          HUD, minimapa, menús, tiendas y mapa

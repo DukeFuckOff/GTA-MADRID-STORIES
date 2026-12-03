@@ -242,7 +242,7 @@ const _sq1 = new THREE.Quaternion(), _sq2 = new THREE.Quaternion(), _sv = new TH
 function skinSync(H) {
   const S = H.skin; if (!S) return;
   // LOD: sombras solo cerca; lejos se anima uno de cada tres fotogramas
-  const d = H.root.parent ? cam.position.distanceTo(H.root.getWorldPosition(_sv)) : 0, sh = d < (CFG.quality >= 2 ? 40 : 22);
+  const d = H.root.parent ? cam.position.distanceTo(H.root.getWorldPosition(_sv)) : 0, sh = d < (CFG.quality >= 2 ? 40 : CFG.cb ? 12 : 22);
   if (H.skinMeshes && H.shOn !== sh) { H.shOn = sh; for (const o of H.skinMeshes) o.castShadow = sh; }
   if (d > 70) { H.lodK = ((H.lodK || 0) + 1) % 3; if (H.lodK) return; }
   H.root.updateMatrixWorld(true);

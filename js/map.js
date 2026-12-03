@@ -894,7 +894,7 @@ const CHUNKS = [];
 let chunkT = 0;
 function updateChunks(dt) {
   chunkT -= dt; if (chunkT > 0) return; chunkT = .4;
-  const px = cam.position.x, pz = cam.position.z, D = CFG.draw * 1.1, Ds = Math.min(D * .6, CFG.quality >= 2 ? 700 : 480);
+  const px = cam.position.x, pz = cam.position.z, D = CFG.draw * 1.1, Ds = Math.min(D * .6, CFG.quality >= 2 ? 700 : CFG.cb ? 360 : 480);
   for (const c of CHUNKS) { const d = hyp(c.x - px, c.z - pz) - c.r; c.m.visible = !G.inside && d < (c.small ? Ds : c.big ? D * 1.6 : D); }
 }
 let TL_MESH = null;
@@ -1039,7 +1039,7 @@ const LAMP_LIGHTS = [];
 function initLampLights() { for (let i = 0; i < 6; i++) { const l = new THREE.PointLight(0xffc07a, 0, 26, 2); scene.add(l); LAMP_LIGHTS.push(l); } }
 let lampT = 0;
 function updateLampLights(dt) {
-  const n = SKY.night, q = QUAL[CFG.quality].lamps;
+  const n = SKY.night, q = CFG.cb ? 1 : QUAL[CFG.quality].lamps;
   if (WORLD.bulbMat) WORLD.bulbMat.emissiveIntensity = n * 3;
   if (WORLD.poolMat) WORLD.poolMat.opacity = n * .5;
   lampT -= dt; if (lampT > 0) return; lampT = .5;
