@@ -1,5 +1,5 @@
 // =====================================================================
-//  phone.js — EL MÓVIL (tecla ↑ o P) y el TRANSPORTE:
+//  phone.js — EL MÓVIL (tecla P) y el TRANSPORTE:
 //  · Metro: en cualquier boca de Metro (E) eliges estación → 1,50 €
 //  · Autobús EMT: en una marquesina (E) eliges otra parada en el mapa → 1,50 €
 //  · Taxi y Uber (desde el móvil): eliges destino en el mapa, el coche viene
@@ -157,8 +157,8 @@ function boardRide() {
     setTimeout(() => { if (PHONE.ride === R) PHONE.ride = null; R.v.raceAI = 0; R.v.keep = 0; R.dr.keep = 0; R.v.parked = true; }, 4000);
   });
 }
-// teclas: ↑ / P abren el móvil
-addEventListener('keydown', e => { if (G.state !== 'play' && !PHONE.open) return; if (e.code === 'KeyP' || (e.code === 'ArrowUp' && !player.veh)) { if (UI.modal && UI.modal !== 'phone') return; e.preventDefault(); phoneToggle(); } else if (e.code === 'Escape' && PHONE.open) { phoneToggle(false); e.stopImmediatePropagation(); } }, true);
+// tecla P abre el móvil
+addEventListener('keydown', e => { if (G.state !== 'play' && !PHONE.open) return; if (e.code === 'KeyP') { if (UI.modal && UI.modal !== 'phone') return; e.preventDefault(); phoneToggle(); } else if (e.code === 'Escape' && PHONE.open) { phoneToggle(false); e.stopImmediatePropagation(); } }, true);
 setInterval(() => { if (PHONE.open) phoneRender(); }, 2000);
 
 // subirse como pasajero en vez de robar el coche

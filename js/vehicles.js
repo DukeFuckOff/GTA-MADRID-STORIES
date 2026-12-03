@@ -608,7 +608,7 @@ function carPhysics(v, dt, inp) {
 function integrateVehicle(v, dt) {
   // posición + colisiones con edificios, agua y obstáculos
   const d = v.d;
-  v.vy -= 9.8 * dt; v.y += v.vy * dt; if (v.y <= 0) { if (v.vy < -6) { vehDamage(v, -v.vy * 8); v.susp = -.12; } v.y = 0; v.vy = 0; v.onGround = true; } else v.onGround = v.y < .05;
+  const fl = islandH(v.x, v.z); if (fl > v.y + .02 && v.y < fl) { v.susp = -.14; if (hyp(v.vx, v.vz) > 14) { FX.shake = Math.max(FX.shake || 0, .3); vehDamage(v, 2); } } v.vy -= 9.8 * dt; v.y += v.vy * dt; if (v.y <= fl) { if (v.vy < -6) { vehDamage(v, -v.vy * 8); v.susp = -.12; } v.y = fl; v.vy = 0; v.onGround = true; } else v.onGround = v.y < fl + .05;
   let nx = v.x + v.vx * dt, nz = v.z + v.vz * dt;
   const f = fw(v.h), n = Math.max(2, Math.ceil(d.L / d.W)), r = d.W * .5;
   let hit = false, nnx = 0, nnz = 0;

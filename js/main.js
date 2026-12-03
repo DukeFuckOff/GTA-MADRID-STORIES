@@ -117,7 +117,7 @@ function update(dt) {
     updateCamera(dt); updateViewModel(dt);
     if (G.forceWanted && G.wanted < G.forceWanted) setWanted(G.forceWanted);
   }
-  weatherUpdate(dt); grassUpdate(dt); if (G.state === 'play') { militaryUpdate(dt); raceUpdate(dt); dialogUpdate(dt); rideUpdate(dt); lifeUpdate(dt); radioUpdate(dt); extraUpdate(dt); fiestaUpdate(dt); shopsUpdate(dt); aiUpdate(dt); realUpdate(dt); } skyUpdate(dt); updateEnv(false); updateLampLights(dt); updateTrafficLights(dt); updateChunks(dt); updateWorldFX(dt);
+  weatherUpdate(dt); grassUpdate(dt); if (G.state === 'play') { militaryUpdate(dt); raceUpdate(dt); dialogUpdate(dt); rideUpdate(dt); lifeUpdate(dt); radioUpdate(dt); extraUpdate(dt); fiestaUpdate(dt); shopsUpdate(dt); aiUpdate(dt); realUpdate(dt); controlsUpdate(); } skyUpdate(dt); updateEnv(false); updateLampLights(dt); updateTrafficLights(dt); updateChunks(dt); updateWorldFX(dt);
   FX.update(dt);
   AU.ambient(SKY.day, !!G.inside, player.veh ? Math.abs(player.veh.spd || 0) : 0);
   if (G.state === 'play' || G.state === 'pause') UI.update(dt);

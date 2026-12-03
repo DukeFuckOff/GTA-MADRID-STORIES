@@ -169,7 +169,8 @@ function bRay(ox, oy, oz, dx, dy, dz, maxT) {
 }
 // obstáculos circulares (islas de glorieta, fuentes, monumentos)
 const ROUND_OBS = [];
-function roundHit(x, z, r) { for (const o of ROUND_OBS) { const d = hyp(x - o.x, z - o.z); if (d < o.r + r) return o; } return null; }
+function roundHit(x, z, r) { for (const o of ROUND_OBS) { if (o.ring) continue; const d = hyp(x - o.x, z - o.z); if (d < o.r + r) return o; } return null; } // la plaza central de las glorietas se puede pisar (solo chocan fuentes y monumentos)
+function islandH(x, z) { if (G.inside || !WORLD.rings) return 0; for (const c of WORLD.rings) { const dx = x - c.x, dz = z - c.z, R = c.r - 8; if (Math.abs(dx) < R && Math.abs(dz) < R && dx * dx + dz * dz < R * R) return .45; } return 0; } // altura del bordillo de la isla
 
 // =====================================================================
 //  GRAFO DE CALLES

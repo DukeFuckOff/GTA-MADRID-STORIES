@@ -342,6 +342,7 @@ function groundAt(x, z, y) {
   if (G.inside) return 0;
   const t = bTop(x, z); if (t > 0 && y >= t - .4) return t;
   // vehículos (subirse al techo)
+  const ih = islandH(x, z); if (ih) return ih;
   return mGet(x, z) === M_WALK ? .14 : 0;
 }
 function resolvePlayer(nx, nz) {
