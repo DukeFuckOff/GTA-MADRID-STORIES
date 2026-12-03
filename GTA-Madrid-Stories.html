@@ -443,7 +443,7 @@ const store = {
 store.init();
 
 // ---------------- ajustes ----------------
-const CFG_DEF = { quality: 2, shadows: 1, draw: 1700, sens: 1, fov: 72, invY: 0, vol: .8, sfx: 1, music: .5, dayLen: 30, peds: 1, traffic: 1, fps: 0, post: 1, dynres: 0, subs: 1, bob: 1, mph: 0, touch: 0, touchSize: 1, touchAlpha: .75, real: 0, voices: 1, fiesta: 0, metroRide: 1, cb: 0 };
+const CFG_DEF = { quality: 2, shadows: 1, draw: 1700, sens: 1, fov: 72, invY: 0, vol: .8, sfx: 1, music: .5, dayLen: 30, peds: 1, traffic: 1, fps: 0, post: 1, dynres: 0, subs: 1, bob: 1, mph: 0, touch: 0, touchSize: 1, touchAlpha: .75, real: 0, voices: 1, fiesta: 0, metroRide: 1, cb: 0, cine: 1 };
 const CFG = Object.assign({}, CFG_DEF, store.get('ms_cfg', {}));
 // Chromebook (o equipo modesto): se detecta la primera vez y se activa el modo ligero
 const IS_CROS = /CrOS/.test(navigator.userAgent) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4 && /Chrome/.test(navigator.userAgent) && !/Mobile/.test(navigator.userAgent) && (navigator.deviceMemory || 8) <= 4);
@@ -5552,6 +5552,151 @@ function wheelGripsW(v, out) {
 
 </script>
 <script>
+// ===== js/planes.js =====
+// =====================================================================
+//  planes.js — modelos de avión nuevos: fuselaje con morro redondeado y
+//  cola levantada, alas en flecha con perfil aerodinámico, motores con
+//  góndola, winglets, cola en T del jet, ventanillas y librea.
+//  Sustituye a buildPlane de vehicles.js (military.js lo envuelve después).
+// =====================================================================
+// tubo a lo largo de z: prof = [[z, r, yc, ey]], opcionalmente solo un arco
+function planeTube(prof, seg = 24, th0 = 0, th1 = TAU, uv = 0) {
+  const pos = [], uvs = [], idx = [], full = th1 - th0 >= TAU - 1e-6, n = full ? seg : seg + 1, L = prof[prof.length - 1][0] - prof[0][0];
+  for (let i = 0; i < prof.length; i++) { const [z, r, yc = 0, ey = 1] = prof[i];
+    for (let j = 0; j < n; j++) { const a = th0 + (th1 - th0) * j / seg; pos.push(Math.sin(a) * r, yc + Math.cos(a) * r * ey, z); uvs.push(uv ? (z - prof[0][0]) / uv : (z - prof[0][0]) / L, j / seg); } }
+  for (let i = 0; i < prof.length - 1; i++) for (let j = 0; j < (full ? seg : seg); j++) { const a = i * n + j, b = i * n + (j + 1) % n, c = a + n, d = b + n; idx.push(a, c, b, b, c, d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+// perfil de fuselaje: morro elíptico, tramo recto y cola que se estrecha y sube
+function fuseProf(L, r, o = {}) {
+  const nose = o.nose || .14, tail = o.tail || .28, up = o.up == null ? .55 : o.up, tip = o.tip || .12, ey = o.ey || 1.04, N = 30, out = [];
+  for (let i = 0; i <= N; i++) { const t = i / N, z = -L / 2 + t * L; let rr = r, yc = 0;
+    if (t > 1 - nose) { const u = (t - (1 - nose)) / nose; rr = r * Math.pow(Math.max(0, 1 - u * u), .5 * (o.blunt || 1)); yc = -u * u * r * (o.droop || .18); if (i === N) rr = .001; }
+    else if (t < tail) { const u = 1 - t / tail; rr = r * (tip + (1 - tip) * Math.pow(1 - u, .75)); yc = up * r * Math.pow(u, 1.4); if (i === 0) rr = Math.max(.01, rr * .4); }
+    out.push([z, rr, yc, ey]); }
+  return out;
+}
+// ala con perfil, estrechamiento, flecha y diedro (lado +x; leading edge en z=0 hacia -z)
+const AIRFOIL = [[0, 0], [.03, .55], [.12, .9], [.3, 1], [.6, .72], [.9, .2], [1, .03], [1, -.03], [.9, -.08], [.6, -.25], [.3, -.42], [.12, -.4], [.03, -.25]];
+function wingGeo(span, cr, ct, sweep, th, dih = 0, x0 = 0) {
+  const pos = [], idx = [], P = AIRFOIL, n = P.length, sec = (x, c, z0, y0) => { for (const [u, v] of P) pos.push(x, y0 + v * th * c * .5, z0 - u * c); };
+  sec(x0, cr, 0, 0); sec(x0 + span, ct, -sweep, dih);
+  for (let j = 0; j < n; j++) { const a = j, b = (j + 1) % n, c = a + n, d = b + n; idx.push(a, c, b, b, c, d); }
+  for (let j = 1; j < n - 1; j++) { idx.push(n, n + j + 1, n + j); idx.push(0, j, j + 1); } // tapas
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); const ng = g.toNonIndexed(); ng.computeVertexNormals(); return ng;
+}
+function mirrorX(g) { const m = g.clone(); m.scale(-1, 1, 1); const a = m.attributes.position.array; for (let i = 0; i < a.length; i += 9) for (let k = 0; k < 3; k++) { const t = a[i + 3 + k]; a[i + 3 + k] = a[i + 6 + k]; a[i + 6 + k] = t; } m.attributes.position.needsUpdate = true; m.computeVertexNormals(); return m; }
+// góndola de motor a reacción (eje z, entrada hacia +z)
+function nacelleGeo(R, len) { return lathe([[R * .55, -len / 2], [R * .78, -len * .3], [R * .97, len * .1], [R, len * .35], [R * .93, len / 2], [R * .86, len / 2 - .02]], 20).rotateX(PI / 2); }
+function windowTex(rows, opt = {}) {
+  return canvasTex(1024, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#121a24';
+    for (let x = opt.start || 30; x < w - (opt.end || 30); x += opt.step || 13) { if (opt.doors && opt.doors.some(d => Math.abs(x - d * w) < 18)) continue; g.beginPath(); g.roundRect(x, h * .32, opt.ww || 7, h * .4, 3); g.fill(); }
+    if (opt.doors) { g.strokeStyle = 'rgba(40,50,60,.8)'; g.lineWidth = 2; for (const d of opt.doors) { g.beginPath(); g.roundRect(d * w - 9, h * .12, 18, h * .8, 4); g.stroke(); } } });
+}
+buildPlane = function (type, opt = {}) {
+  const d = VDEF[type], g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  const paint = new THREE.MeshPhysicalMaterial({ color: 0xf4f4f2, metalness: .35, roughness: .32, clearcoat: 1, clearcoatRoughness: .2 });
+  const stripe = new THREE.MeshStandardMaterial({ color: opt.col || pick([0xc8102e, 0x0b4ea2, 0xf2a900, 0x1d8a3c]), roughness: .4, metalness: .2 });
+  const metal = new THREE.MeshStandardMaterial({ color: 0xb8bcc2, metalness: .85, roughness: .3 });
+  const M = { paint, stripe, metal, glass: VM.glass, dark: VM.dark, rubber: VM.rubber, chrome: VM.chrome, inter: VM.inter,
+    head: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0 }), tail: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1 }), indL: new THREE.MeshStandardMaterial({ color: 0x6a0808, emissive: 0xff2020, emissiveIntensity: 1.4 }), indR: new THREE.MeshStandardMaterial({ color: 0x0a4a0a, emissive: 0x20ff40, emissiveIntensity: 1.4 }), rev: VM.dark };
+  const mb = new MB(), P = { wheels: [], mats: M, body, doors: [] }, L = d.L;
+  const win = (geo, tex) => { const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: .2, metalness: .3, polygonOffset: true, polygonOffsetFactor: -2 })); body.add(m); return m; };
+  const gearLeg = (x, z, yTop, rw, ww, n = 1) => { mb.k('metal').add(GEO.cylL, null, x, yTop / 2 + rw * .6, z, 0, 0, 0, rw * .22, yTop - rw * .6, rw * .22);
+    for (let k = 0; k < n; k++) { const off = n > 1 ? (k - (n - 1) / 2) * ww * 1.3 : 0; const w = new THREE.Mesh(GEO.cylX, VM.rubber); w.scale.set(ww, rw * 2, rw * 2); w.position.set(x + off, rw, z); body.add(w); mb.k('chrome').add(GEO.cylX, null, x + off, rw, z, 0, 0, 0, ww * 1.02, rw * .9, rw * .9); } };
+
+  if (type === 'cessna') {
+    // avioneta de ala alta: capó, cabina acristalada, cono de cola
+    const fy = 1.35, prof = [[-4.1, .08, .55, 1.2], [-3.4, .16, .48, 1.2], [-2.2, .3, .3, 1.25], [-1, .5, .12, 1.3], [-.2, .62, .05, 1.35], [.8, .66, .05, 1.35], [1.9, .64, 0, 1.25], [2.7, .58, -.06, 1.05], [3.4, .52, -.12, 1], [3.85, .44, -.12, 1], [4.05, .22, -.12, 1], [4.1, .02, -.12, 1]];
+    mb.k('paint').add(planeTube(prof, 20), null, 0, fy, 0);
+    mb.k('stripe').add(planeTube(prof.slice(1, 10).map(p => [p[0], p[1] * 1.012, p[2], p[3]]), 20, PI * .56, PI * .66), null, 0, fy, 0); mb.k('stripe').add(planeTube(prof.slice(1, 10).map(p => [p[0], p[1] * 1.012, p[2], p[3]]), 20, -PI * .66, -PI * .56), null, 0, fy, 0);
+    // cristales: parabrisas y ventanillas laterales
+    mb.k('glass').add(planeTube([[-.4, .6, .06, 1.34], [.3, .64, .05, 1.36], [1.2, .655, .04, 1.32], [1.75, .64, 0, 1.25]].map(p => [p[0], p[1] * 1.01, p[2], p[3]]), 20, -PI * .42, PI * .42), null, 0, fy, 0);
+    const wing = wingGeo(5.2, 1.55, 1.1, .12, .14, .18, .2);
+    for (const gg of [wing, mirrorX(wing)]) mb.k('paint').add(gg, null, 0, fy + .86, 1.65);
+    for (const sx of [-1, 1]) { mb.k('stripe').add(GEO.box, null, sx * 5.3, fy + 1.03, .9, 0, 0, 0, .3, .05, 1.1); mb.k('metal').add(GEO.cylL, null, sx * 1.55, fy + .25, .95, 0, 0, sx * -1.08, .03, 2.3, .05); mb.k(sx > 0 ? 'indL' : 'indR').add(GEO.sph, null, sx * 5.45, fy + 1.03, 1.0, 0, 0, 0, .07, .07, .1); }
+    const fin = wingGeo(1.35, 1.25, .62, .75, .1).rotateZ(PI / 2); mb.k('stripe').add(fin, null, 0, fy + .45, -2.95);
+    const stab = wingGeo(1.6, .85, .5, .25, .1, .05, .05); for (const gg of [stab, mirrorX(stab)]) mb.k('paint').add(gg, null, 0, fy + .5, -3.25);
+    mb.k('tail').add(GEO.sph, null, 0, fy + 1.82, -3.92, 0, 0, 0, .05, .05, .05);
+    // tren fijo con carenados
+    for (const [x, z, r] of [[-1.15, .55, .23], [1.15, .55, .23], [0, 3.15, .2]]) { gearLeg(x, z, fy - .45, r, .13); mb.k('paint').add(GEO.sph, null, x, r + .05, z - .05, 0, 0, 0, .14, .22, .42); if (x) mb.k('metal').add(GEO.box, null, x * .65, fy - .62, z, 0, 0, x * .55, .04, .9, .1); }
+    // hélice de dos palas torcidas y cono
+    const pr = new THREE.Group(); pr.position.set(0, fy - .12, 4.12); body.add(pr); for (const s of [-1, 1]) { const b = new THREE.Mesh(GEO.box, VM.dark); b.scale.set(.16, .9, .03); b.position.y = s * .48; b.rotation.y = s * .35; pr.add(b); }
+    const sp = new THREE.Mesh(new THREE.ConeGeometry(.17, .38, 14).rotateX(PI / 2), VM.chrome); sp.position.z = .14; pr.add(sp); P.prop = pr;
+    for (const sx of [-1, 1]) { mb.k('inter').add(GEO.box, null, sx * .3, fy - .3, .6, 0, 0, 0, .45, .1, .45); mb.k('inter').add(GEO.box, null, sx * .3, fy + .05, .35, -.2, 0, 0, .45, .6, .1); }
+    mb.k('dark').add(GEO.box, null, 0, fy + .15, 1.55, -.3, 0, 0, 1, .28, .3); mb.k('head').add(GEO.sph, null, -1.6, fy + .86, 2.2, 0, 0, 0, .06, .04, .05);
+    P.seatY = fy;
+  } else if (type === 'jet') {
+    // reactor privado: alas bajas con winglets, motores traseros y cola en T
+    const r = 1.0, fy = 1.95, prof = fuseProf(L, r, { nose: .2, tail: .3, up: .45, tip: .14, blunt: .8, droop: .35, ey: 1.06 });
+    mb.k('paint').add(planeTube(prof, 24), null, 0, fy, 0);
+    const band = (a0, a1, k = 1.008) => planeTube(prof.slice(3, 26).map(p => [p[0], p[1] * k, p[2], p[3]]), 24, a0, a1);
+    mb.k('stripe').add(band(PI * .6, PI * .67), null, 0, fy, 0); mb.k('stripe').add(band(-PI * .67, -PI * .6), null, 0, fy, 0);
+    const wt = windowTex(1, { start: 300, end: 330, step: 54, ww: 26, doors: [.69] }); for (const s of [1, -1]) win(planeTube(prof.slice(8, 24).map(p => [p[0], p[1] * 1.012, p[2], p[3]]), 8, s * PI * .38, s * PI * .52, 0), wt);
+    mb.k('glass').add(planeTube(prof.slice(26, 29).map(p => [p[0], p[1] * 1.01, p[2], p[3]]), 16, -PI * .32, PI * .32), null, 0, fy, 0);
+    const wing = wingGeo(6.1, 3.3, 1.15, 2.9, .13, .45, .55); for (const gg of [wing, mirrorX(wing)]) mb.k('paint').add(gg, null, 0, fy - r * .62, 1.6);
+    const wl = wingGeo(1.0, 1.0, .45, .55, .1).rotateZ(PI / 2 - .2); for (const sx of [-1, 1]) { mb.k('stripe').add(sx > 0 ? wl : mirrorX(wl), null, sx * 6.62, fy - r * .62 + .45, -1.25); mb.k(sx > 0 ? 'indL' : 'indR').add(GEO.sph, null, sx * 6.7, fy - r * .62 + .5, -1.4, 0, 0, 0, .08, .08, .1); }
+    const fin = wingGeo(2.7, 3.1, 1.7, 2.6, .1).rotateZ(PI / 2); mb.k('stripe').add(fin, null, 0, fy + r * .55, -L / 2 + 3.3);
+    const stab = wingGeo(2.6, 1.6, .8, 1.25, .09, .1, .05); for (const gg of [stab, mirrorX(stab)]) mb.k('paint').add(gg, null, 0, fy + r * .55 + 2.62, -L / 2 + .75);
+    mb.k('tail').add(GEO.sph, null, 0, fy + r * .55 + 2.75, -L / 2 - .9, 0, 0, 0, .07, .07, .07);
+    for (const sx of [-1, 1]) { mb.k('paint').add(nacelleGeo(.5, 2.6), null, sx * 1.65, fy + .42, -4.4); mb.k('dark').add(GEO.cyl, null, sx * 1.65, fy + .42, -3.12, PI / 2, 0, 0, .4, .04, .4); mb.k('chrome').add(new THREE.ConeGeometry(.14, .3, 12).rotateX(PI / 2), null, sx * 1.65, fy + .42, -3.05);
+      mb.k('stripe').add(GEO.box, null, sx * 1.2, fy + .42, -4.4, 0, 0, 0, .7, .14, 1.4); mb.k('dark').add(GEO.cyl, null, sx * 1.65, fy + .42, -5.72, PI / 2, 0, 0, .32, .06, .32); }
+    gearLeg(-1.25, -.9, fy - r * .8, .3, .18); gearLeg(1.25, -.9, fy - r * .8, .3, .18); gearLeg(0, L / 2 - 2.6, fy - r * .85, .22, .12);
+    mb.k('head').add(GEO.sph, null, 0, .8, L / 2 - 2.5, 0, 0, 0, .1, .08, .06);
+    P.seatY = fy;
+  } else {
+    // avión de línea (y de transporte): fuselaje largo, alas en flecha, motores bajo ala
+    const cargo = type === 'cargoplane', r = cargo ? 2.3 : 2.0, fy = cargo ? 3.9 : 4.2;
+    const prof = fuseProf(L, r, { nose: cargo ? .12 : .13, tail: cargo ? .3 : .27, up: cargo ? .7 : .52, tip: .1, blunt: cargo ? .7 : .85, droop: .22, ey: 1.04 });
+    mb.k('paint').add(planeTube(prof, 28), null, 0, fy, 0);
+    const sub = (a, b, k) => prof.slice(a, b).map(p => [p[0], p[1] * k, p[2], p[3]]);
+    if (!cargo) {
+      // ventanillas, línea de librea y vientre
+      const wt = windowTex(1, { step: 12, ww: 6, doors: [.05, .22, .93] }); for (const s of [1, -1]) win(planeTube(sub(8, 27, 1.006), 6, s * PI * .41, s * PI * .47, 0), wt);
+      mb.k('stripe').add(planeTube(sub(4, 28, 1.004), 28, PI * .56, PI * .62), null, 0, fy, 0); mb.k('stripe').add(planeTube(sub(4, 28, 1.004), 28, -PI * .62, -PI * .56), null, 0, fy, 0);
+      mb.k('metal').add(planeTube(sub(6, 26, 1.002), 28, PI * .8, PI * 1.2), null, 0, fy, 0);
+      const lg = new THREE.Mesh(new THREE.PlaneGeometry(12, 2), new THREE.MeshStandardMaterial({ map: textTex('AIR MADRID', { col: '#' + stripe.color.getHexString(), size: 90, w: 512, h: 96 }), transparent: true, polygonOffset: true, polygonOffsetFactor: -2 }));
+      for (const sx of [-1, 1]) { const c = lg.clone(); c.position.set(sx * (r * 1.02), fy + r * .62, 2); c.rotation.y = sx * PI / 2; c.rotation.x = 0; body.add(c); }
+    }
+    // cabina: cristales del morro
+    mb.k('dark').add(planeTube(sub(27, 30, 1.008), 24, -PI * .36, PI * .36), null, 0, fy - .05, 0);
+    // alas: alta en el de transporte, baja en el de línea
+    const span = d.W / 2 - (cargo ? .3 : 1.4), wy = cargo ? fy + r * .85 : fy - r * .55, wz = cargo ? L * .13 : L * .12;
+    const wing = wingGeo(span, cargo ? 5.6 : 7.2, cargo ? 2.4 : 1.9, cargo ? 2.2 : 7.6, .13, cargo ? -.5 : 1.25, cargo ? .2 : 1.2);
+    for (const gg of [wing, mirrorX(wing)]) mb.k('paint').add(gg, null, 0, wy, wz);
+    if (!cargo) { const wl = wingGeo(2.2, 1.6, .7, 1.1, .1).rotateZ(PI / 2 - .15); for (const sx of [-1, 1]) mb.k('stripe').add(sx > 0 ? wl : mirrorX(wl), null, sx * (span + 1.15), wy + 1.2, wz - 7.4); }
+    for (const sx of [-1, 1]) mb.k(sx > 0 ? 'indL' : 'indR').add(GEO.sph, null, sx * (span + 1.3), wy + (cargo ? -.5 : 1.3), wz - (cargo ? 2.6 : 7.8), 0, 0, 0, .14, .14, .2);
+    // carenado ala-fuselaje
+    if (!cargo) mb.k('paint').add(GEO.sph, null, 0, fy - r * .55, wz - 3.6, 0, 0, 0, r * 1.05, r * .55, 7);
+    else for (const sx of [-1, 1]) mb.k('paint').add(GEO.sph, null, sx * r * .9, r * .75, -1, 0, 0, 0, .9, .9, 5.5);
+    // cola
+    const tz = -L / 2 + (cargo ? 6.8 : 7.6), fin = wingGeo(cargo ? 8 : 7, cargo ? 7 : 6.6, cargo ? 3 : 2.4, cargo ? 4 : 5.2, .1).rotateZ(PI / 2);
+    mb.k('stripe').add(fin, null, 0, fy + r * .65 + (cargo ? r * .4 : 0), tz);
+    const sy = cargo ? fy + r * .65 + r * .4 + 7.8 : fy + r * .45, stab = wingGeo(cargo ? 6.5 : 6.6, cargo ? 3.4 : 4, cargo ? 1.6 : 1.5, cargo ? 1.4 : 3.6, .09, cargo ? 0 : .6, .4);
+    for (const gg of [stab, mirrorX(stab)]) mb.k('paint').add(gg, null, 0, sy, cargo ? tz - 3.6 : -L / 2 + 5.4);
+    mb.k('tail').add(GEO.sph, null, 0, fy + r * .2, -L / 2 - .1, 0, 0, 0, .14, .14, .14);
+    // motores
+    const engX = cargo ? [-11, -5.5, 5.5, 11] : [-6.2, 6.2];
+    for (const ex of engX) { const ax = Math.abs(ex), le = wz - (cargo ? 2.2 : 7.6) * ((ax - (cargo ? .2 : 1.2)) / span), wyx = wy + (cargo ? -.5 : 1.25) * ((ax - (cargo ? .2 : 1.2)) / span);
+      if (cargo) { // turbohélice
+        mb.k('paint').add(nacelleGeo(.8, 5.2), null, ex, wyx - .45, le - 1.2); const pr = new THREE.Group(); pr.position.set(ex, wyx - .45, le + 1.55); body.add(pr); for (let k = 0; k < 6; k++) { const b = new THREE.Mesh(GEO.box, VM.dark); b.scale.set(.32, 2.1, .06); b.position.set(Math.sin(k * TAU / 6) * 1.05, Math.cos(k * TAU / 6) * 1.05, 0); b.rotation.z = -k * TAU / 6; pr.add(b); } const sp = new THREE.Mesh(new THREE.ConeGeometry(.35, .8, 14).rotateX(PI / 2), VM.chrome); sp.position.z = .3; pr.add(sp); (P.props = P.props || []).push(pr); continue; }
+      const ny = wyx - 1.35, nz = le + .1; mb.k('paint').add(nacelleGeo(1.15, 4.8), null, ex, ny, nz); mb.k('stripe').add(planeTube([[nz + 1.7, 1.155, 0], [nz + 2.35, 1.085, 0]], 24), null, ex, ny, 0);
+      mb.k('dark').add(GEO.cyl, null, ex, ny, nz + 1.9, PI / 2, 0, 0, .98, .05, .98); mb.k('chrome').add(new THREE.ConeGeometry(.32, .7, 16).rotateX(PI / 2), null, ex, ny, nz + 2.1);
+      mb.k('metal').add(new THREE.ConeGeometry(.6, 1.6, 16).rotateX(-PI / 2), null, ex, ny, nz - 3.0); mb.k('paint').add(GEO.box, null, ex, wyx - .6, nz - .4, 0, 0, 0, .3, .9, 3.6); }
+    // tren de aterrizaje
+    if (cargo) { for (const sx of [-1, 1]) for (const z of [-2.6, .4]) gearLeg(sx * r * .9, z, r * .5, .55, .4, 2); gearLeg(0, L / 2 - 4.5, fy - r * .85, .45, .3, 2); }
+    else { for (const sx of [-1, 1]) gearLeg(sx * 2.9, wz - 4.6, fy - r * .55, .62, .42, 2); gearLeg(0, L / 2 - 4.4, fy - r * .9, .42, .26, 2); }
+    mb.k('head').add(GEO.sph, null, 0, 1.4, L / 2 - 4.2, 0, 0, 0, .2, .15, .1);
+    P.seatY = fy;
+  }
+  mb.meshes(M, body, true);
+  if (P.props) { const pp = P.props; P.prop = { rotation: { get z() { return pp[0].rotation.z; }, set z(v) { for (const q of pp) q.rotation.z = v; } } }; }
+  P.seat = new THREE.Vector3(...d.seat);
+  return { g, P };
+};
+
+</script>
+<script>
 // ===== js/military.js =====
 // =====================================================================
 //  military.js — Base Aérea militar (junto a Barajas): pista, hangares
@@ -8897,7 +9042,7 @@ function snapshot() {
   return { v: 3, game: 'GTA Madrid Stories', date: Date.now(), mode: G.mode, diff: G.diff == null ? 1 : G.diff, story: { next: STORY.next, done: STORY.done.slice() }, unlocked: G.unlocked, hour: G.hour, wx: WX.cur, playTime: G.playTime,
     p: { x: p.x, z: p.z, h: p.h, cash: p.cash, bank: p.bank, exp: p.exp, level: p.level, hp: p.hp, armor: p.armor, owned: Object.assign({}, p.owned), ammo: Object.assign({}, p.ammo), mag: Object.assign({}, p.mag), wid: p.wid, look: Object.assign({}, p.look), stats: Object.assign({}, p.stats) } };
 }
-function snapshotLife(d) { d.p.skills = Object.assign({}, player.skills || {}); d.p.garage = (player.garage || []).slice(); d.p.props = Object.assign({}, player.props || {}); d.p.shares = Object.assign({}, player.shares || {}); d.p.friends = Object.assign({}, player.friends || {}); d.p.turf = Object.assign({}, player.turf || {}); d.p.hunger = player.hunger; d.p.fatigue = player.fatigue; d.p.ach = Object.assign({}, player.ach || {}); d.p.cnt = Object.assign({}, player.cnt || {}); d.p.decimos = (player.decimos || []).slice(); return d; }
+function snapshotLife(d) { d.p.skills = Object.assign({}, player.skills || {}); d.p.garage = (player.garage || []).slice(); d.p.props = Object.assign({}, player.props || {}); d.p.shares = Object.assign({}, player.shares || {}); d.p.friends = Object.assign({}, player.friends || {}); d.p.turf = Object.assign({}, player.turf || {}); d.p.hunger = player.hunger; d.p.fatigue = player.fatigue; d.p.ach = Object.assign({}, player.ach || {}); d.p.cnt = Object.assign({}, player.cnt || {}); d.p.decimos = (player.decimos || []).slice(); d.p.radar = player.radar || 0; d.p.phoneSkin = player.phoneSkin || 0; d.p.buds = player.buds || 0; return d; }
 function validSave(d) { return d && typeof d === 'object' && d.p && typeof d.p.x === 'number' && (d.mode === 'story' || d.mode === 'sandbox'); }
 function canSave() { if (MISSION.active) return 'No puedes guardar durante una misión.'; if (G.wanted) return 'No puedes guardar con la policía buscándote.'; if (player.veh && player.veh.d.air && player.veh.y > 2) return 'No puedes guardar volando.'; if (player.dead) return 'No puedes guardar ahora.'; return null; }
 function saveSlot(n) { const why = canSave(); if (why) { notify(why); return false; } const ok = store.set(SAVE_KEY(n), snapshotLife(snapshot())); G.slot = n; if (store.persistent()) notify('Partida guardada en la ranura ' + n + '.'); else { notify('💾 Guardada en la ranura ' + n + '. Tu navegador bloquea el almacenamiento, así que te descargo una copia (.json). Para seguir otro día: Cargar → Importar.', 8); exportSlot(n); } return ok; }
@@ -9310,7 +9455,7 @@ function confirmView(msg, yes, no) { const c = card(`<h2>¿SEGURO?</h2><p style=
 function settingsView() {
   const S = [
     ['Gráficos', [['Modo Chromebook (ligero, ~40 fps)', 'cb', 'sel', [[0, 'No'], [1, 'Sí']]], ['Calidad', 'quality', 'sel', QUAL.map((q, i) => [i, q.name])], ['Sombras', 'shadows', 'sel', [[0, 'No'], [1, 'Sí']]], ['Postprocesado (bloom, color)', 'post', 'sel', [[0, 'No'], [1, 'Sí']]], ['Resolución dinámica (más fps, menos nitidez)', 'dynres', 'sel', [[0, 'No'], [1, 'Sí']]], ['Distancia de dibujado', 'draw', 'range', 700, 3000, 100], ['Campo de visión (FOV)', 'fov', 'range', 55, 100, 1], ['Mostrar FPS', 'fps', 'sel', [[0, 'No'], [1, 'Sí']]]]],
-    ['Juego', [['Densidad de peatones', 'peds', 'range', .2, 1.6, .1], ['Densidad de tráfico', 'traffic', 'range', .2, 1.6, .1], ['Duración del día (min reales)', 'dayLen', 'range', 6, 96, 2], ['Subtítulos', 'subs', 'sel', [[1, 'Sí'], [0, 'No']]], ['Velocímetro', 'mph', 'sel', [[0, 'km/h'], [1, 'mph']]], ['Modo realista (hambre y cansancio)', 'real', 'sel', [[0, 'No'], [1, 'Sí']]], ['Voces de la gente y la policía', 'voices', 'sel', [[1, 'Sí'], [0, 'No']]], ['Fiestas de Madrid', 'fiesta', 'sel', [[0, 'Según la fecha real'], [1, 'Navidad'], [2, 'Nochevieja'], [3, 'San Isidro'], [4, 'Orgullo'], [5, 'Ninguna']]], ['Viaje en Metro', 'metroRide', 'sel', [[1, 'Dentro del vagón'], [0, 'Directo']]]]],
+    ['Juego', [['Densidad de peatones', 'peds', 'range', .2, 1.6, .1], ['Densidad de tráfico', 'traffic', 'range', .2, 1.6, .1], ['Duración del día (min reales)', 'dayLen', 'range', 6, 96, 2], ['Subtítulos', 'subs', 'sel', [[1, 'Sí'], [0, 'No']]], ['Velocímetro', 'mph', 'sel', [[0, 'km/h'], [1, 'mph']]], ['Modo realista (hambre y cansancio)', 'real', 'sel', [[0, 'No'], [1, 'Sí']]], ['Voces de la gente y la policía', 'voices', 'sel', [[1, 'Sí'], [0, 'No']]], ['Fiestas de Madrid', 'fiesta', 'sel', [[0, 'Según la fecha real'], [1, 'Navidad'], [2, 'Nochevieja'], [3, 'San Isidro'], [4, 'Orgullo'], [5, 'Ninguna']]], ['Viaje en Metro', 'metroRide', 'sel', [[1, 'Dentro del vagón'], [0, 'Directo']]], ['Cinemáticas (barrios, compras…)', 'cine', 'sel', [[1, 'Sí'], [0, 'No']]]]],
     ['Controles', [['Sensibilidad del ratón', 'sens', 'range', .2, 3, .05], ['Invertir eje Y', 'invY', 'sel', [[0, 'No'], [1, 'Sí']]], ['Balanceo de cámara', 'bob', 'sel', [[1, 'Sí'], [0, 'No']]], ['Controles táctiles (móvil/tablet)', 'touch', 'sel', [[0, 'Automático'], [1, 'Sí'], [2, 'No']]], ['Tamaño de los botones táctiles', 'touchSize', 'range', .6, 1.6, .05], ['Opacidad de los botones táctiles', 'touchAlpha', 'range', .2, 1, .05]]],
     ['Audio', [['Volumen general', 'vol', 'range', 0, 1, .05], ['Efectos', 'sfx', 'range', 0, 1, .05], ['Música', 'music', 'range', 0, 1, .05]]],
   ];
@@ -9335,6 +9480,126 @@ function creditsView() { card(`<h2>CRÉDITOS</h2><p style="font:600 17px Rajdhan
 
 </script>
 <script>
+// ===== js/ai.js =====
+// =====================================================================
+//  ai.js — IA más viva:
+//  · Tráfico: cambia de carril y adelanta a los lentos, se aparta y frena
+//    cuando oye una sirena detrás, huye si oye disparos
+//  · Conductores cabreados: si les das un golpe, algunos se bajan a por ti
+//  · Peatones curiosos: se acercan a mirar (y grabar con el móvil) cuando
+//    hay un herido o un accidente
+//  · SAMUR: si hay heridos en la calle llega una ambulancia con sanitarios
+// =====================================================================
+const AIX = { amb: null, ambT: 0, bodies: [], rageT: 0 };
+// ---------------- tráfico: carriles, adelantar, sirenas ----------------
+function laneBlocked(v, lane, back, front) {
+  const a = v.ai, e = a.e;
+  for (const o of VEHS) { if (o === v || !o.ai || o.ai.e !== e || o.ai.dir !== a.dir || o.ai.mode !== 'edge') continue; if (Math.abs(o.ai.lane - lane) > .7) continue; const ds = o.ai.s - a.s; if (ds > -back && ds < front) return true; }
+  if (player.veh && !player.veh.ai) { const p = lanePt(e, a.dir, lane, a.s), dx = player.veh.x - p[0], dz = player.veh.z - p[1]; if (hyp(dx, dz) < Math.max(back, front)) return true; }
+  return false;
+}
+function sirenBehind(v) {
+  const f = fw(v.h), chk = o => { if (!o || o === v || !o.siren) return false; const dx = o.x - v.x, dz = o.z - v.z, fwd = dx * f[0] + dz * f[1], lat = dx * -f[1] + dz * f[0]; return fwd < -3 && fwd > -45 && Math.abs(lat) < 6; };
+  if (player.veh && chk(player.veh)) return true;
+  for (const o of VEHS) if (o.siren && o !== v && chk(o)) return true; return false;
+}
+const _trafficAI = trafficAI;
+trafficAI = function (v, dt) {
+  const a = v.ai; if (!a || !a.e) return _trafficAI(v, dt);
+  // carril objetivo y transición suave (lane fraccionario → laneOffset es lineal)
+  if (a.laneT != null && a.mode === 'edge') { const st = dt * .9; a.lane += cl(a.laneT - a.lane, -st, st); if (Math.abs(a.lane - a.laneT) < .01) { a.lane = a.laneT; a.laneT = null; } }
+  a.think = (a.think || 0) - dt;
+  if (a.think <= 0 && a.mode === 'edge') { a.think = .6 + Math.random() * .5; const e = a.e, rem = e.len - trimB(e, a.dir) - a.s, lanes = e.ow ? e.lanes : e.lanes;
+    a.yield = !v.siren && !v.police && sirenBehind(v);
+    if (a.yield && lanes > 1 && a.laneT == null && Math.round(a.lane) !== lanes - 1 && !laneBlocked(v, lanes - 1, 8, 10)) a.laneT = lanes - 1;
+    else if (!a.yield && lanes > 1 && a.laneT == null && rem > 35 && !v.d.cls.includes('bike')) {
+      const gap = aheadGap(v, fw(v.h), 22, 1.4), want = e.sp * a.pers;
+      if (gap < 14 && v.spd < want * .75) { const L0 = Math.round(a.lane), opts = [L0 - 1, L0 + 1].filter(l => l >= 0 && l < lanes); for (const l of opts.sort(() => Math.random() - .5)) if (!laneBlocked(v, l, 10, 16)) { a.laneT = l; v.ind = l > L0 ? 2 : 1; v.indT = 2.5; break; } }
+      else if (Math.round(a.lane) < lanes - 1 && Math.random() < .15 && !laneBlocked(v, Math.round(a.lane) + 1, 10, 14)) a.laneT = Math.round(a.lane) + 1; // volver a la derecha
+    } }
+  _trafficAI(v, dt);
+  if (a.mode === 'turn' && a.curve && a.curve.lane % 1) { a.curve.lane = Math.round(a.curve.lane); a.laneT = null; }
+  if (a.mode === 'edge' && a.laneT == null && a.lane % 1) a.laneT = Math.round(a.lane);
+  if (a.yield) { v.spd = Math.min(v.spd, Math.max(2, v.spd - dt * 6)); v.brake = 1; v.ind = 2; }
+  if (v.indT) { v.indT -= dt; if (v.indT > 0 && a.laneT != null) v.ind = a.laneT > a.lane ? 2 : 1; else v.indT = 0; }
+};
+// disparos cerca: los conductores pisan el acelerador
+const _panicAI = panicNPC;
+panicNPC = function (n, sx, sz) { if (n.seated && n.veh && n.veh.ai && !n.veh.police && !n.story) { n.veh.ai.flee = Math.max(n.veh.ai.flee || 0, 6); return; } return _panicAI(n, sx, sz); };
+// ---------------- conductores cabreados ----------------
+const RAGE_LINES = ['¡Pero tú qué haces, animal!', '¡Que me has dado, chaval!', '¡Bájate del coche si tienes huevos!', '¡Te vas a enterar!', '¿Tú sabes lo que vale este coche?', '¡Me cago en tu…!'];
+const _vehDamageAI = vehDamage;
+vehDamage = function (v, dmg, by) {
+  _vehDamageAI(v, dmg, by);
+  if (by !== player || !player.veh || !v.npcDriver || v.police || v.raged || v.dead || MISSION.active || G.T - AIX.rageT < 20) return;
+  const dr = v.npcDriver; if (dr.story || dr.role !== 'civ' || dmg < 6) return; v.raged = 1;
+  if (Math.random() > .35) return; AIX.rageT = G.T;
+  setTimeout(() => { if (dr.dead || !dr.seated || v.dead) return; v.spd = 0; if (v.ai) v.ai.flee = 0; unseatNPC(dr, v); v.ai = null; v.parked = true; dr.hostile = true; dr.rage = 1; giveNPCWeapon(dr, Math.random() < .4 ? 'bat' : 'fists'); say3D(dr, pick(RAGE_LINES)); xSay && xSay(pick(RAGE_LINES), 1.1, 1); }, 1200);
+};
+// ---------------- heridos: curiosos y ambulancia ----------------
+const _killAI = killNPC;
+killNPC = function (n, by, fling) { _killAI(n, by, fling); if (n.role === 'civ' && !n.story && !G.inside) AIX.bodies.push({ n, t: 0, x: n.x, z: n.z, crowd: 0 }); if (AIX.bodies.length > 8) AIX.bodies.shift(); };
+function curiousUpdate(B) {
+  if (B.crowd >= 4 || B.t < 3 || G.wanted >= 3) return;
+  for (const n of PEDS) { if (B.crowd >= 4) break; if (n.dead || n.seated || n.role !== 'civ' || n.story || n.curious || n.st === 'flee' || n.hostile) continue; const d = hyp(n.x - B.x, n.z - B.z); if (d < 6 || d > 30) continue;
+    const a = Math.random() * TAU, r = 2.6 + Math.random() * 1.4; n.curious = B; n.st = 'cross'; n.tx = B.x + Math.sin(a) * r; n.tz = B.z + Math.cos(a) * r; n.path = null; B.crowd++;
+    setTimeout(() => { if (n.dead || n.st === 'flee') return; n.st = 'idle'; n.t = 14; n.act = Math.random() < .55 ? 'phone' : 'talk'; n.h = Math.atan2(B.x - n.x, B.z - n.z); if (Math.random() < .5) say3D(n, pick(['¡Llamad a una ambulancia!', 'Madre mía…', '¿Está bien? ¿Respira?', 'Lo estoy grabando todo.', 'Ya he llamado al 112.'])); }, 2600 + Math.random() * 1500); }
+}
+function ambSpawn(B) {
+  const r = roadPoint(B.x, B.z); if (hyp(r.x - B.x, r.z - B.z) > 30) return false;
+  const v = spawnVehicle('ambulance', r.x, r.z, r.h || 0, { eng: 1 }); v.keep = 1; v.siren = 1; v.parked = true; v.lights = 1;
+  const crew = [0, 1].map(k => { const f = fw(v.h), n = spawnNPC(randomLook(k, 'civ'), v.x + f[1] * 2 * (k ? 1 : -1), v.z - f[0] * 2 * (k ? 1 : -1), v.h, 'civ', { name: 'Sanitario SAMUR' }); n.keep = 1; n.medic = 1; n.st = 'cross'; n.tx = B.x + (k ? .9 : -.9); n.tz = B.z + .6; n.walkSp = 2.2; n.path = null; return n; });
+  AIX.amb = { v, crew, B, t: 0, st: 'go' }; AU.tone(960, .4, .04); notify('🚑 Ha llegado una ambulancia del SAMUR.', 3); return true;
+}
+function ambUpdate(dt) {
+  const A = AIX.amb; if (!A) return; A.t += dt; const { v, crew, B } = A;
+  const far = hyp(v.x - player.x, v.z - player.z) > 260, gone = v.dead || crew.some(n => n.dead);
+  if (far || gone) { if (!v.dead && far) { for (const n of crew) if (!n.dead) removeNPC(n); removeVehicle(v); } else for (const n of crew) n.keep = 0; v.keep = 0; AIX.amb = null; return; }
+  if (A.st === 'go' && A.t > 5) { for (const n of crew) { n.st = 'idle'; n.t = 99; n.act = 'stand'; n.crouch = 1; n.h = Math.atan2(B.x - n.x, B.z - n.z); } A.st = 'work'; A.t = 0; }
+  else if (A.st === 'work' && A.t > 10) { if (B.n && !B.n.removed) { removeNPC(B.n); B.n.removed = 1; } for (const n of crew) { n.crouch = 0; n.st = 'cross'; n.tx = v.x; n.tz = v.z; } A.st = 'back'; A.t = 0; }
+  else if (A.st === 'back' && A.t > 5) { for (const n of crew) if (!n.dead) removeNPC(n); v.parked = false; v.siren = 1; const dr = spawnNPC(randomLook(0, 'civ'), v.x, v.z, v.h, 'civ'); seatNPC(dr, v); aiResnap(v); if (v.ai) v.ai.flee = 12; v.keep = 0; AIX.amb = null; }
+}
+// ---------------- bucle ----------------
+function aiUpdate(dt) {
+  if (G.state !== 'play') return;
+  for (let i = AIX.bodies.length - 1; i >= 0; i--) { const B = AIX.bodies[i]; B.t += dt; if (B.n.removed || B.t > 90 || PEDS.indexOf(B.n) < 0) { AIX.bodies.splice(i, 1); continue; } curiousUpdate(B);
+    if (!AIX.amb && B.t > 18 && B.t < 60 && !G.wanted && !MISSION.active && hyp(B.x - player.x, B.z - player.z) < 120 && !B.tried) { B.tried = 1; ambSpawn(B); } }
+  ambUpdate(dt);
+  // conductores cabreados que pierden de vista al jugador se calman
+  for (const n of PEDS) if (n.rage && !n.dead && hyp(n.x - player.x, n.z - player.z) > 45) { n.rage = 0; n.hostile = false; n.st = 'idle'; giveNPCWeapon(n, null); }
+  for (const n of PEDS) if (n.curious && (n.st === 'walk' || n.dead || n.st === 'flee')) n.curious = null;
+}
+// =====================================================================
+//  CINEMÁTICAS NUEVAS
+//  · Presentación de cada barrio la primera vez que entras a pie
+//  · Entrega del coche nuevo del concesionario
+//  · Primera vista de una propiedad recién comprada
+//  · Premio gordo de la lotería
+//  · Inicio de una guerra de bandas
+// =====================================================================
+const CINE = { props: -1, lastZone: '', zt: 0 };
+function cineOK() { return !G.cut && !MISSION.active && !G.wanted && !player.veh && !G.inside && !player.dead && !UI.modal && G.state === 'play' && CFG.cine !== 0; }
+function orbitShots(x, z, R, H, dur, look = 1.2, a0 = Math.random() * TAU) { const n = 3, out = []; for (let i = 0; i < n; i++) { const a = a0 + i * 1.6, b = a + .9, r1 = R * (1 - i * .12); out.push({ dur: dur / n, fov: 46 + i * 4, from: [x + Math.sin(a) * r1, H - i * .4, z + Math.cos(a) * r1], to: [x + Math.sin(b) * r1 * .92, H - i * .4 + .2, z + Math.cos(b) * r1 * .92], look: [x, look, z] }); } return out; }
+function zoneCine(name) {
+  player.cnt = player.cnt || {}; const k = 'z:' + name; if (player.cnt[k] || !name || /autov|ronda|m-30/i.test(name)) return; player.cnt[k] = 1; if (!cineOK() || G.playTime < 60) return;
+  const x = player.x, z = player.z, a = player.h + PI, h = 70;
+  UI.banner(name.toUpperCase(), 'Madrid', '#ffffff', 4);
+  cutscene([{ dur: 4.2, fov: 52, from: [x + Math.sin(a) * 150, h, z + Math.cos(a) * 150], to: [x + Math.sin(a + .5) * 120, h * .7, z + Math.cos(a + .5) * 120], look: [x, 10, z], lookTo: [x, 4, z] }, { dur: 2, fov: 60, from: [x + Math.sin(player.h + PI) * 5, 2.2, z + Math.cos(player.h + PI) * 5], to: [x + Math.sin(player.h + PI) * 3.5, 1.9, z + Math.cos(player.h + PI) * 3.5], look: [x, 1.4, z] }]);
+}
+const _buyCarC = buyCar; buyCar = function (s, t) { _buyCarC(s, t); const v = player.lastVeh; if (!v || G.cut) return; setTimeout(() => { if (!v.dead && !G.cut) { UI.banner(v.d.n.toUpperCase(), 'Recién salido del concesionario', '#ffd23a', 4); cutscene(orbitShots(v.x, v.z, v.d.L * 1.3 + 2, 1.6, 6.5, .7)); } }, 300); };
+const _checkDecC = checkDecimos; checkDecimos = function () { const b0 = player.bank; _checkDecC(); if (player.bank - b0 >= 100000 && !G.cut) setTimeout(() => cutscene(orbitShots(player.x, player.z, 3.2, 1.7, 6, 1.5)), 400); };
+function propCine() { const n = Object.keys(player.props || {}).length; if (CINE.props < 0) { CINE.props = n; return; } if (n > CINE.props) { const id = Object.keys(player.props).find(k => !CINE.seen || !CINE.seen.includes(k)); const P = PROPS.find(p => player.props[p.id] && p.x != null && (!CINE.seen || !CINE.seen.includes(p.id))) || null; CINE.seen = Object.keys(player.props);
+    if (P && !G.cut) { const x = P.x, z = P.z, a = Math.random() * TAU; cutscene([{ dur: 4, fov: 50, from: [x + Math.sin(a) * 40, 25, z + Math.cos(a) * 40], to: [x + Math.sin(a + .4) * 26, 10, z + Math.cos(a + .4) * 26], look: [x, 8, z], lookTo: [x, 5, z] }, { dur: 2.5, fov: 55, from: [x + Math.sin(a + .4) * 12, 2, z + Math.cos(a + .4) * 12], to: [x + Math.sin(a + .6) * 9, 1.8, z + Math.cos(a + .6) * 9], look: [x, 4, z] }]); } }
+  CINE.props = n; }
+if (typeof startWar === 'function') { const _sw = startWar; startWar = function () { const was = XTRA.war; _sw(); if (!was && XTRA.war && !G.cut) { const x = player.x, z = player.z, a = player.h; UI.banner('GUERRA DE BANDAS', 'Aguanta las oleadas', '#ff3a3a', 3.5); cutscene([{ dur: 2.6, fov: 40, from: [x + Math.sin(a) * 2.5, .6, z + Math.cos(a) * 2.5], to: [x + Math.sin(a) * 3.5, .9, z + Math.cos(a) * 3.5], look: [x, 1.7, z] }, { dur: 2.2, fov: 60, from: [x, 30, z - 20], to: [x, 22, z - 10], look: [x, 0, z] }]); } }; }
+function cineUpdate(dt) {
+  if (G.state !== 'play') return; propCine(); CINE.zt -= dt; if (CINE.zt > 0) return; CINE.zt = 1.5;
+  const zn = UI.lastZone; if (zn && zn !== CINE.lastZone) { CINE.lastZone = zn; zoneCine(zn); }
+}
+const _aiUpd = aiUpdate; aiUpdate = function (dt) { _aiUpd(dt); cineUpdate(dt); };
+
+</script>
+<script>
 // ===== js/shops.js =====
 // =====================================================================
 //  shops.js — más comercio en las calles de Madrid:
@@ -9353,6 +9618,8 @@ Object.assign(BRANDS, {
   comida: { t: 'BOCATAS EL CHULAPO', bg: '#c8102e', fg: '#ffe08a', acc: '#ffe08a', glow: '#ff7a3a' },
   kebab: { t: 'KEBAB LAVAPIÉS', bg: '#1a1a1a', fg: '#ff9a1a', acc: '#ff9a1a', glow: '#ff9a1a' },
   pizza: { t: 'PIZZERÍA MAMMA MADRID', bg: '#1f6a3a', fg: '#ffffff', acc: '#c8102e', glow: '#ffffff' },
+  kiosco: { t: 'PRENSA · REVISTAS', bg: '#1a3a6a', fg: '#ffffff', acc: '#ffd400', glow: '#9fd0ff' },
+  electronica: { t: 'MEGATECH', bg: '#101820', fg: '#00e0ff', acc: '#00e0ff', glow: '#00e0ff' },
   burger: { t: 'BURGER CASTIZO', bg: '#2a1a10', fg: '#ffb21a', acc: '#ffb21a', glow: '#ffb21a' },
 });
 const DECO_SHOPS = [
@@ -9367,20 +9634,23 @@ const COUNTER_SHOPS = [
   ['farmacia', 'Farmacia Gran Vía', 'farmacia', 40.4196, -3.7022, 9, 12, 6], ['farmacia', 'Farmacia de Lavapiés', 'farmacia', 40.4089, -3.7012, 9, 12, 5], ['farmacia', 'Farmacia Chamberí', 'farmacia', 40.4342, -3.7012, 9, 12, 6], ['farmacia', 'Farmacia Salamanca', 'farmacia', 40.4260, -3.6800, 9, 12, 6], ['farmacia', 'Farmacia de Atocha', 'farmacia', 40.4092, -3.6930, 9, 12, 5],
   ['comida', 'Bocatas El Chulapo', 'comida', 40.4157, -3.7066, 9, 12, 5], ['kebab', 'Kebab Lavapiés', 'comida', 40.4083, -3.7025, 8, 12, 5], ['pizza', 'Pizzería Mamma Madrid', 'comida', 40.4268, -3.7048, 10, 12, 6], ['burger', 'Burger Castizo', 'comida', 40.4232, -3.6990, 10, 12, 6], ['comida', 'Bocatas El Chulapo Moncloa', 'comida', 40.4345, -3.7180, 9, 12, 5],
   ['loteria', 'Lotería La Castiza', 'loteria', 40.4189, -3.7046, 8, 12, 6], ['loteria', 'Lotería El Gato Negro', 'loteria', 40.4255, -3.6925, 8, 12, 6], ['loteria', 'Lotería de Vallecas', 'loteria', 40.3955, -3.6640, 8, 12, 5],
+  ['kiosco', 'Quiosco de Sol', 'kiosco', 40.4172, -3.7040, 6, 8, 4], ['kiosco', 'Quiosco de Argüelles', 'kiosco', 40.4300, -3.7150, 6, 8, 4], ['kiosco', 'Quiosco de Goya', 'kiosco', 40.4245, -3.6760, 6, 8, 4],
+  ['electronica', 'MegaTech Preciados', 'electronica', 40.4185, -3.7060, 12, 14, 5], ['electronica', 'MegaTech Princesa', 'electronica', 40.4290, -3.7140, 12, 14, 5],
   ['concesionario', 'Concesionario Castellana', 'concesionario', 40.4485, -3.6912, 30, 18, 3], ['concesionario', 'Motor Madrid Sur', 'concesionario', 40.3905, -3.6955, 30, 18, 2],
 ];
 const MECHANICS = [['Taller Mecánico Paco', 40.3962, -3.7092], ['Talleres El Castizo', 40.4572, -3.6992], ['Taller Rayo', 40.4385, -3.7052], ['Neumáticos Vallekas', 40.3932, -3.6652], ['Chapa y Pintura Carabanchel', 40.3905, -3.7240], ['Taller Ventas', 40.4300, -3.6650]];
 const _bsp = buildShopsAndPlaces;
 buildShopsAndPlaces = function () { _bsp(); try { buildMoreShops(); } catch (e) { console.warn('tiendas', e); } };
+function placeTry(la, lo, w, d) { let p = placeAlongRoad(la, lo, w, d); for (let k = 1; !p && k < 14; k++) { const a = k * 2.4, r = .0006 * Math.ceil(k / 3); p = placeAlongRoad(la + Math.sin(a) * r, lo + Math.cos(a) * r * 1.3, w, d); } return p; }
 function buildMoreShops() {
   // tiendas con mostrador
-  for (const [brand, name, type, la, lo, w, d, fl] of COUNTER_SHOPS) { const p = placeAlongRoad(la, lo, w, d); if (!p) continue; const id = SHOPS.length;
+  for (const [brand, name, type, la, lo, w, d, fl] of COUNTER_SHOPS) { const p = placeTry(la, lo, w, d); if (!p) { console.warn('sin sitio', name); continue; } const id = SHOPS.length;
     addBuilding(p.x, p.z, p.w, p.d, p.rot, fl, { shop: 1, info: { shop: id } }); storefront(p, brand, p.w); placeSign(p, brand, Math.min(p.w * .85, 12), Math.min(p.w * .85, 12) / 4.2, 4.1);
     const s = { id, brand, name, type, x: p.door[0], z: p.door[1], p, robbedT: -1e9, hp: 0, counter: 1 }; SHOPS.push(s); DOORS.push({ kind: 'counter', shop: s, x: s.x, z: s.z });
     if (type === 'farmacia') { const [cx, cz] = frontPt(p, p.w / 2 - .6, .5), g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: 0x0a3a1a, emissive: 0x3cff7a, emissiveIntensity: 1.6 }); for (const [a, b] of [[1, .32], [.32, 1]]) { const q = new THREE.Mesh(GEO.box, m); q.scale.set(a, b, .12); g.add(q); } g.position.set(cx, 4.6, cz); g.rotation.y = Math.atan2(p.fx, p.fz) + PI / 2; g.userData.abs = 1; scene.add(g); WFX.neons.push(m); SHOPX.cross.push(g); }
   }
   // talleres mecánicos: portón y foso; se entra con el coche cerca
-  for (const [name, la, lo] of MECHANICS) { const p = placeAlongRoad(la, lo, 18, 16); if (!p) continue; const id = SHOPS.length;
+  for (const [name, la, lo] of MECHANICS) { const p = placeTry(la, lo, 18, 16); if (!p) continue; const id = SHOPS.length;
     addBuilding(p.x, p.z, p.w, p.d, p.rot, 2, { shop: 1, col: 0xb8b2a6, info: { shop: id } }); placeSign(p, 'mecanico', 12, 2.2, 5.2);
     const f = FR(p.x, p.z, p.rot), sgn = p.side > 0 ? -1 : 1, fz = sgn * (p.d / 2 + .06);
     const door = new THREE.Mesh(GEO.box, new THREE.MeshStandardMaterial({ map: canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#6a6e74'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.35)'; for (let y = 0; y < h; y += 8) g.fillRect(0, y, w, 2); }), roughness: .5, metalness: .6 }));
@@ -9400,7 +9670,7 @@ function buildMoreShops() {
     addBuilding(p.x, p.z, p.w, p.d, p.rot, 4 + Math.floor(srnd(0, 3)), { shop: 1 }); storefront(p, key, p.w); placeSign(p, key, Math.min(p.w * .85, 10), Math.min(p.w * .85, 10) / 4.6, 4); SHOPX.deco.push({ n: t, x: p.door[0], z: p.door[1] }); n++; }
 }
 const SHOPX = { cross: [], deco: [] };
-Object.assign(BLIPS.shop, { mecanico: ['🔧', '#ffcc00'], farmacia: ['✚', '#3cff7a'], concesionario: ['🚗', '#7ab0ff'], loteria: ['🍀', '#f6c400'], comida: ['🍔', '#ff9a1a'] });
+Object.assign(BLIPS.shop, { mecanico: ['🔧', '#ffcc00'], farmacia: ['✚', '#3cff7a'], concesionario: ['🚗', '#7ab0ff'], kiosco: ['📰', '#9fd0ff'], electronica: ['📱', '#00e0ff'], loteria: ['🍀', '#f6c400'], comida: ['🍔', '#ff9a1a'] });
 // ---------------- mostradores ----------------
 function payAny(c) { if (player.cash >= c) { addMoney(-c); return true; } if (player.cash + player.bank >= c) { player.bank -= c - player.cash; addMoney(-player.cash); return true; } UI.toast('No tienes suficiente dinero'); return false; }
 function counterMenu(s) {
@@ -9410,6 +9680,8 @@ function counterMenu(s) {
   else if (s.type === 'comida') { const M = { comida: [['🥪 Bocata de calamares', 4.5, 35], ['🥓 Bocata de panceta', 4, 30], ['🍺 Caña', 2.5, 5]], kebab: [['🌯 Durum mixto', 6, 45], ['🍟 Patatas kebab', 4, 25], ['🥤 Refresco', 2, 5]], pizza: [['🍕 Porción margarita', 3.5, 25], ['🍕 Pizza familiar', 14, 80], ['🥤 Refresco', 2, 5]], burger: [['🍔 Burger castiza', 9, 55], ['🍔 Doble con bacon', 12, 70], ['🍟 Patatas', 3, 20]] }[s.brand] || [];
     items = M.map(([n, pr, hp]) => [n, pr, () => eat(n.slice(3), 0, hp, hp / 80), '+' + hp + ' salud']); }
   else if (s.type === 'loteria') items = [['🎟️ Rasca y gana', 2, () => scratch(), 'Premio al momento'], ['🎄 Décimo de Navidad', 20, () => buyDecimo(), 'El Gordo: 400.000 €'], ['🔍 Comprobar mis décimos', 0, () => checkDecimos(), (player.decimos || []).length + ' décimos']];
+  else if (s.type === 'kiosco') items = [['📰 Periódico del día', 1.5, () => newspaper(), 'Qué se cuenta de ti en Madrid'], ['🎫 Cupón de la ONCE', 2, () => scratch(), 'Sorteo al momento'], ['🍬 Bolsa de chuches', 1, () => { player.hp = Math.min(100, player.hp + 5); }, '+5 salud'], ['🗺️ Plano de Madrid', 3, () => { UI.waypoint = null; notify('🗺️ Todas las tiendas ya salen en tu mapa (M).'); }, 'Para no perderte']];
+  else if (s.type === 'electronica') items = [['📡 Detector de policía', 450, () => { player.radar = 1; notify('📡 Te avisaré cuando haya policía cerca.'); }, player.radar ? 'Ya lo tienes' : 'Avisa si hay patrullas cerca'], ['📱 Móvil nuevo', 699, () => { player.phoneSkin = ((player.phoneSkin || 0) + 1) % 4; phoneSkin(); notify('📱 Móvil nuevo. Ahora sí que eres alguien.'); }, 'Cambia el color de tu móvil'], ['🎧 Auriculares', 59, () => { player.buds = 1; notify('🎧 Ahora oyes la radio también andando: pulsa O para encenderla o cambiar de emisora.'); }, 'Radio también andando'], ['🔋 Batería externa', 25, () => notify('🔋 Cargada. No sirve de mucho, pero mola.'), 'Por si acaso']];
   else if (s.type === 'concesionario') items = CAR_SALE.map(([t, pr]) => [VDEF[t] ? VDEF[t].n : t, pr, () => buyCar(s, t), 'Nuevo, con matrícula']);
   const p = UI.openPanel('counter', `<header><h3>${title}</h3><span>${player.cash.toLocaleString('es-ES')} € · 🏦 ${player.bank.toLocaleString('es-ES')} €</span></header><div class="list">${items.map((it, i) => `<div class="row" data-i="${i}"><span class="nm">${it[0]}<small>${it[3] || ''}</small></span><span class="pr">${it[1] ? it[1].toLocaleString('es-ES', { minimumFractionDigits: it[1] % 1 ? 2 : 0 }) + ' €' : ''}</span></div>`).join('')}</div>`);
   p.querySelectorAll('[data-i]').forEach(r => r.onclick = () => { const it = items[+r.dataset.i]; if (it[1] && !payAny(it[1])) return; AU.cash && it[1] && AU.click(); it[2](); UI.close(); });
@@ -9424,8 +9696,16 @@ function checkDecimos() { const L = player.decimos || []; if (!L.length) { notif
   player.decimos = keep; if (!out.length) { notify('⏳ Tus décimos aún no han entrado en sorteo. Vuelve mañana.'); return; }
   if (won) { player.bank += won; AU.cash(); if (won >= 100000) { UI.banner('¡TE HA TOCADO!', won.toLocaleString('es-ES') + ' € en el banco', '#ffd23a', 5); xSay && xSay(won.toLocaleString('es-ES') + ' euros', 1.6, .9); bump('lotto'); chirp('¡Ha caído el Gordo en Madrid! 🎄💰', '@LoteriaNacional_fan'); } }
   notify('🎄 Resultados:<br>' + out.join('<br>') + (won ? `<br><b>Total: ${won.toLocaleString('es-ES')} € (al banco)</b>` : ''), 8); }
+function newspaper() { const st = player.stats, h = [];
+  h.push(st.robberies ? `«Ola de atracos en Madrid: ya van ${st.robberies}»` : '«Madrid, una ciudad tranquila… de momento»');
+  if (st.kills) h.push(`«La policía busca al responsable de ${st.kills} muertes»`); if (Object.keys(player.turf || {}).length) h.push(`«Una nueva banda controla ${Object.keys(player.turf).length} barrios del sur»`);
+  h.push(pick(['«Atasco histórico en la M-30»', '«El Real Madrid y el Atleti, empatados en el derbi»', '«Sube otra vez el precio del alquiler»', '«Récord de turistas en la Puerta del Sol»', '«Obras en la Castellana hasta 2030»']));
+  if (cnt('lotto')) h.push('«Un vecino de Madrid gana un buen pellizco en la lotería»');
+  UI.openPanel('news', `<header><h3>📰 EL DIARIO DE MADRID</h3><span>${new Date().toLocaleDateString('es-ES')}</span></header><div class="list">${h.map(t => `<div class="row"><span class="nm">${t}</span></div>`).join('')}</div><footer><span>Esc cerrar</span></footer>`); }
+function phoneSkin() { const el = $('phone'); if (!el) return; el.style.filter = ['', 'hue-rotate(140deg)', 'hue-rotate(260deg) saturate(1.4)', 'grayscale(.8) brightness(1.2)'][player.phoneSkin || 0]; }
+function radarUpdate() { if (!player.radar || G.wanted) return; let d = 1e9; for (const v of VEHS) if (v.police && !v.dead) d = Math.min(d, hyp(v.x - player.x, v.z - player.z)); for (const n of PEDS) if (n.role === 'cop' && !n.dead) d = Math.min(d, hyp(n.x - player.x, n.z - player.z)); if (d < 90 && G.T - (player.radarT || -99) > 20) { player.radarT = G.T; UI.toast('📡 Policía cerca (' + Math.round(d) + ' m)'); AU.tone(1200, .08, .05); AU.tone(1200, .08, .05, 'sine', .15); } }
 const _ni2 = nearInteract;
-nearInteract = function () { const r = _ni2(); if (r) return r; if (player.veh || G.inside) return null; let best = null, bd = 2.4; for (const d of DOORS) if (d.kind === 'counter') { const dd = hyp(d.x - player.x, d.z - player.z); if (dd < bd) { bd = dd; best = d; } } return best ? { label: { farmacia: '💊 ', comida: '🍔 ', loteria: '🍀 ', concesionario: '🚗 ' }[best.shop.type] + best.shop.name, fn: () => counterMenu(best.shop) } : null; };
+nearInteract = function () { const r = _ni2(); if (r) return r; if (player.veh || G.inside) return null; let best = null, bd = 2.4; for (const d of DOORS) if (d.kind === 'counter') { const dd = hyp(d.x - player.x, d.z - player.z); if (dd < bd) { bd = dd; best = d; } } return best ? { label: { farmacia: '💊 ', comida: '🍔 ', loteria: '🍀 ', concesionario: '🚗 ', kiosco: '📰 ', electronica: '📱 ' }[best.shop.type] + best.shop.name, fn: () => counterMenu(best.shop) } : null; };
 // =====================================================================
 //  LOGROS
 // =====================================================================
@@ -9464,8 +9744,15 @@ function reactUpdate() {
 const SHOPS_TICK = { t: 0 };
 function shopsUpdate(dt) {
   for (const g of SHOPX.cross) g.rotation.y += dt * 1.2;
-  if ((SHOPS_TICK.t -= dt) > 0 || G.state !== 'play') return; SHOPS_TICK.t = 1; achUpdate(); if (Math.random() < .3) reactUpdate();
+  if ((SHOPS_TICK.t -= dt) > 0 || G.state !== 'play') return; SHOPS_TICK.t = 1; achUpdate(); radarUpdate(); if (Math.random() < .3) reactUpdate();
 }
+// auriculares: radio también a pie (O enciende / cambia de emisora / apaga)
+const _radioUpdS = radioUpdate;
+radioUpdate = function (dt) { if (RADIO.foot && (player.veh || G.inside || !player.buds || G.state !== 'play')) { RADIO.foot = 0; if (!player.veh && RADIO.on) radioSet(false); }
+  if (RADIO.foot) { if (!RADIO.on) radioSet(true, RADIO.st || 0); return; } _radioUpdS(dt); };
+addEventListener('keydown', e => { if (e.code !== 'KeyO' || G.state !== 'play' || player.veh || UI.modal || !player.buds || G.inside) return;
+  if (!RADIO.foot) { RADIO.foot = 1; radioSet(true, RADIO.lastSt != null ? RADIO.lastSt : 0); UI.toast('🎧 ' + RADIO_ST[RADIO.st].n); }
+  else if (RADIO.st < RADIO_ST.length - 1) { radioSet(true, RADIO.st + 1); UI.toast('🎧 ' + RADIO_ST[RADIO.st].n); } else { RADIO.foot = 0; RADIO.lastSt = 0; radioSet(false); UI.toast('🎧 Radio apagada'); } });
 
 </script>
 <script>
@@ -9521,8 +9808,8 @@ function startGame(data, slot, mode) {
   // limpiar población del menú
   for (let i = PEDS.length - 1; i >= 0; i--) if (!PEDS[i].seated) removeNPC(PEDS[i]);
   for (let i = VEHS.length - 1; i >= 0; i--) if (!VEHS[i].keep) removeVehicle(VEHS[i]);
-  STORY.done = []; STORY.next = 1; setWeather("clear", true); player.skills = null; player.garage = []; player.props = {}; player.shares = {}; player.friends = {}; player.turf = {}; player.ach = {}; player.cnt = {}; player.decimos = []; player.hunger = .2; player.fatigue = .1; if (LIFE.job) endJob(); lifeInit();
-  if (data && data.p) { if (data.p.skills) player.skills = Object.assign(player.skills, data.p.skills); player.garage = (data.p.garage || []).slice(); player.props = Object.assign({}, data.p.props || {}); player.shares = Object.assign({}, data.p.shares || {}); player.friends = Object.assign({}, data.p.friends || {}); player.turf = Object.assign({}, data.p.turf || {}); player.ach = Object.assign({}, data.p.ach || {}); player.cnt = Object.assign({}, data.p.cnt || {}); player.decimos = (data.p.decimos || []).slice(); if (data.p.hunger != null) { player.hunger = data.p.hunger; player.fatigue = data.p.fatigue; } }
+  STORY.done = []; STORY.next = 1; setWeather("clear", true); player.skills = null; player.garage = []; player.props = {}; player.shares = {}; player.friends = {}; player.turf = {}; player.ach = {}; player.cnt = {}; player.decimos = []; player.radar = 0; player.phoneSkin = 0; player.buds = 0; player.hunger = .2; player.fatigue = .1; if (LIFE.job) endJob(); lifeInit();
+  if (data && data.p) { if (data.p.skills) player.skills = Object.assign(player.skills, data.p.skills); player.garage = (data.p.garage || []).slice(); player.props = Object.assign({}, data.p.props || {}); player.shares = Object.assign({}, data.p.shares || {}); player.friends = Object.assign({}, data.p.friends || {}); player.turf = Object.assign({}, data.p.turf || {}); player.ach = Object.assign({}, data.p.ach || {}); player.cnt = Object.assign({}, data.p.cnt || {}); player.decimos = (data.p.decimos || []).slice(); player.radar = data.p.radar || 0; player.phoneSkin = data.p.phoneSkin || 0; player.buds = data.p.buds || 0; setTimeout(() => typeof phoneSkin === 'function' && phoneSkin(), 0); if (data.p.hunger != null) { player.hunger = data.p.hunger; player.fatigue = data.p.fatigue; } }
   Object.assign(player, { hp: 100, armor: 0, cash: 0, bank: 0, exp: 0, level: 1, owned: { fists: 1 }, ammo: {}, mag: {}, wid: 'fists', wcls: 0, dead: false, veh: null, enter: null, carry: null, bags: false, stats: { kills: 0, robberies: 0, driven: 0 }, pitch: -.1, camMode: 3, zoom: 1 });
   let look = DEFAULT_LOOK;
   if (data) {
@@ -9589,7 +9876,7 @@ function update(dt) {
     updateCamera(dt); updateViewModel(dt);
     if (G.forceWanted && G.wanted < G.forceWanted) setWanted(G.forceWanted);
   }
-  weatherUpdate(dt); grassUpdate(dt); if (G.state === 'play') { militaryUpdate(dt); raceUpdate(dt); dialogUpdate(dt); rideUpdate(dt); lifeUpdate(dt); radioUpdate(dt); extraUpdate(dt); fiestaUpdate(dt); shopsUpdate(dt); } skyUpdate(dt); updateEnv(false); updateLampLights(dt); updateTrafficLights(dt); updateChunks(dt); updateWorldFX(dt);
+  weatherUpdate(dt); grassUpdate(dt); if (G.state === 'play') { militaryUpdate(dt); raceUpdate(dt); dialogUpdate(dt); rideUpdate(dt); lifeUpdate(dt); radioUpdate(dt); extraUpdate(dt); fiestaUpdate(dt); shopsUpdate(dt); aiUpdate(dt); } skyUpdate(dt); updateEnv(false); updateLampLights(dt); updateTrafficLights(dt); updateChunks(dt); updateWorldFX(dt);
   FX.update(dt);
   AU.ambient(SKY.day, !!G.inside, player.veh ? Math.abs(player.veh.spd || 0) : 0);
   if (G.state === 'play' || G.state === 'pause') UI.update(dt);

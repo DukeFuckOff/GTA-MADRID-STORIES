@@ -178,6 +178,29 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
 - **Logros**: 20 logros con aviso al desbloquearlos y una app 🏆 en el móvil. Se guardan en la partida.
 - **Reacciones de la gente**: se asustan si llevas un arma a la vista y comentan tu ropa.
 
+### Aviones nuevos, IA y cinemáticas
+- **Aviones rehechos**:
+  - Avioneta de ala alta con cabina acristalada, riostras, carenados y hélice de dos palas.
+  - Jet privado con alas en flecha y winglets, motores traseros y cola en T.
+  - Avión de línea con morro redondeado, cola levantada, alas en flecha con perfil, winglets, motores con góndola, ventanillas, puertas, librea y tren doble.
+  - Avión de transporte militar de ala alta con 4 turbohélices.
+- **IA del tráfico**:
+  - Los coches cambian de carril con intermitente para adelantar a los lentos y luego vuelven a la derecha.
+  - Se apartan y frenan cuando llevas la sirena detrás (patrulla, ambulancia o bomberos).
+  - Pisan el acelerador si oyen disparos.
+- **Conductores cabreados**: si le das un golpe a un coche, a veces el conductor se baja a por ti, a puñetazos o con un bate. Se calma si te alejas.
+- **Curiosos y SAMUR**: cuando hay un herido en la calle, la gente se acerca a mirar, a grabar con el móvil y a llamar al 112. Al rato llega una ambulancia con dos sanitarios que atienden al herido y se van.
+- **Cinemáticas nuevas** (se pueden quitar en Ajustes → Juego):
+  - Presentación de cada barrio la primera vez que entras a pie.
+  - Entrega del coche nuevo en el concesionario.
+  - Vista de una propiedad recién comprada.
+  - Premio gordo de la lotería.
+  - Inicio de una guerra de bandas.
+- **Tiendas nuevas**:
+  - Quioscos: periódico con noticias sobre lo que haces, cupón de la ONCE y chuches.
+  - Electrónica MegaTech: detector de policía, móvil nuevo y auriculares para oír la radio a pie (tecla O).
+- Las tiendas que no encontraban hueco en la calle ahora prueban varios puntos cercanos.
+
 ## Controles
 
 | A pie | |
@@ -268,6 +291,8 @@ js/life.js        tuning, garaje, propiedades, eventos, trabajos, habilidades, b
 js/metro.js       viaje dentro del vagón del Metro (túnel, andenes, megafonía)
 js/extra.js       trabajos de emergencia, apuestas, bares y minijuegos, modo realista, horarios, policía, bandas, apps, voces y repetición
 js/fiestas.js     fiestas de Madrid, zonas nuevas, iconos del mapa y arte de carga
+js/planes.js      modelos de avión (avioneta, jet, avión de línea, transporte)
+js/ai.js          IA del tráfico, conductores cabreados, curiosos, SAMUR y cinemáticas
 js/shops.js       tiendas de decoración, talleres, farmacias, lotería, concesionarios, logros
 js/touch.js       controles táctiles
 js/save.js        guardado (4 ranuras, importar y exportar)

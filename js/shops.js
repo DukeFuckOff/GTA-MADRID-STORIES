@@ -15,6 +15,8 @@ Object.assign(BRANDS, {
   comida: { t: 'BOCATAS EL CHULAPO', bg: '#c8102e', fg: '#ffe08a', acc: '#ffe08a', glow: '#ff7a3a' },
   kebab: { t: 'KEBAB LAVAPIÉS', bg: '#1a1a1a', fg: '#ff9a1a', acc: '#ff9a1a', glow: '#ff9a1a' },
   pizza: { t: 'PIZZERÍA MAMMA MADRID', bg: '#1f6a3a', fg: '#ffffff', acc: '#c8102e', glow: '#ffffff' },
+  kiosco: { t: 'PRENSA · REVISTAS', bg: '#1a3a6a', fg: '#ffffff', acc: '#ffd400', glow: '#9fd0ff' },
+  electronica: { t: 'MEGATECH', bg: '#101820', fg: '#00e0ff', acc: '#00e0ff', glow: '#00e0ff' },
   burger: { t: 'BURGER CASTIZO', bg: '#2a1a10', fg: '#ffb21a', acc: '#ffb21a', glow: '#ffb21a' },
 });
 const DECO_SHOPS = [
@@ -29,20 +31,23 @@ const COUNTER_SHOPS = [
   ['farmacia', 'Farmacia Gran Vía', 'farmacia', 40.4196, -3.7022, 9, 12, 6], ['farmacia', 'Farmacia de Lavapiés', 'farmacia', 40.4089, -3.7012, 9, 12, 5], ['farmacia', 'Farmacia Chamberí', 'farmacia', 40.4342, -3.7012, 9, 12, 6], ['farmacia', 'Farmacia Salamanca', 'farmacia', 40.4260, -3.6800, 9, 12, 6], ['farmacia', 'Farmacia de Atocha', 'farmacia', 40.4092, -3.6930, 9, 12, 5],
   ['comida', 'Bocatas El Chulapo', 'comida', 40.4157, -3.7066, 9, 12, 5], ['kebab', 'Kebab Lavapiés', 'comida', 40.4083, -3.7025, 8, 12, 5], ['pizza', 'Pizzería Mamma Madrid', 'comida', 40.4268, -3.7048, 10, 12, 6], ['burger', 'Burger Castizo', 'comida', 40.4232, -3.6990, 10, 12, 6], ['comida', 'Bocatas El Chulapo Moncloa', 'comida', 40.4345, -3.7180, 9, 12, 5],
   ['loteria', 'Lotería La Castiza', 'loteria', 40.4189, -3.7046, 8, 12, 6], ['loteria', 'Lotería El Gato Negro', 'loteria', 40.4255, -3.6925, 8, 12, 6], ['loteria', 'Lotería de Vallecas', 'loteria', 40.3955, -3.6640, 8, 12, 5],
+  ['kiosco', 'Quiosco de Sol', 'kiosco', 40.4172, -3.7040, 6, 8, 4], ['kiosco', 'Quiosco de Argüelles', 'kiosco', 40.4300, -3.7150, 6, 8, 4], ['kiosco', 'Quiosco de Goya', 'kiosco', 40.4245, -3.6760, 6, 8, 4],
+  ['electronica', 'MegaTech Preciados', 'electronica', 40.4185, -3.7060, 12, 14, 5], ['electronica', 'MegaTech Princesa', 'electronica', 40.4290, -3.7140, 12, 14, 5],
   ['concesionario', 'Concesionario Castellana', 'concesionario', 40.4485, -3.6912, 30, 18, 3], ['concesionario', 'Motor Madrid Sur', 'concesionario', 40.3905, -3.6955, 30, 18, 2],
 ];
 const MECHANICS = [['Taller Mecánico Paco', 40.3962, -3.7092], ['Talleres El Castizo', 40.4572, -3.6992], ['Taller Rayo', 40.4385, -3.7052], ['Neumáticos Vallekas', 40.3932, -3.6652], ['Chapa y Pintura Carabanchel', 40.3905, -3.7240], ['Taller Ventas', 40.4300, -3.6650]];
 const _bsp = buildShopsAndPlaces;
 buildShopsAndPlaces = function () { _bsp(); try { buildMoreShops(); } catch (e) { console.warn('tiendas', e); } };
+function placeTry(la, lo, w, d) { let p = placeAlongRoad(la, lo, w, d); for (let k = 1; !p && k < 14; k++) { const a = k * 2.4, r = .0006 * Math.ceil(k / 3); p = placeAlongRoad(la + Math.sin(a) * r, lo + Math.cos(a) * r * 1.3, w, d); } return p; }
 function buildMoreShops() {
   // tiendas con mostrador
-  for (const [brand, name, type, la, lo, w, d, fl] of COUNTER_SHOPS) { const p = placeAlongRoad(la, lo, w, d); if (!p) continue; const id = SHOPS.length;
+  for (const [brand, name, type, la, lo, w, d, fl] of COUNTER_SHOPS) { const p = placeTry(la, lo, w, d); if (!p) { console.warn('sin sitio', name); continue; } const id = SHOPS.length;
     addBuilding(p.x, p.z, p.w, p.d, p.rot, fl, { shop: 1, info: { shop: id } }); storefront(p, brand, p.w); placeSign(p, brand, Math.min(p.w * .85, 12), Math.min(p.w * .85, 12) / 4.2, 4.1);
     const s = { id, brand, name, type, x: p.door[0], z: p.door[1], p, robbedT: -1e9, hp: 0, counter: 1 }; SHOPS.push(s); DOORS.push({ kind: 'counter', shop: s, x: s.x, z: s.z });
     if (type === 'farmacia') { const [cx, cz] = frontPt(p, p.w / 2 - .6, .5), g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: 0x0a3a1a, emissive: 0x3cff7a, emissiveIntensity: 1.6 }); for (const [a, b] of [[1, .32], [.32, 1]]) { const q = new THREE.Mesh(GEO.box, m); q.scale.set(a, b, .12); g.add(q); } g.position.set(cx, 4.6, cz); g.rotation.y = Math.atan2(p.fx, p.fz) + PI / 2; g.userData.abs = 1; scene.add(g); WFX.neons.push(m); SHOPX.cross.push(g); }
   }
   // talleres mecánicos: portón y foso; se entra con el coche cerca
-  for (const [name, la, lo] of MECHANICS) { const p = placeAlongRoad(la, lo, 18, 16); if (!p) continue; const id = SHOPS.length;
+  for (const [name, la, lo] of MECHANICS) { const p = placeTry(la, lo, 18, 16); if (!p) continue; const id = SHOPS.length;
     addBuilding(p.x, p.z, p.w, p.d, p.rot, 2, { shop: 1, col: 0xb8b2a6, info: { shop: id } }); placeSign(p, 'mecanico', 12, 2.2, 5.2);
     const f = FR(p.x, p.z, p.rot), sgn = p.side > 0 ? -1 : 1, fz = sgn * (p.d / 2 + .06);
     const door = new THREE.Mesh(GEO.box, new THREE.MeshStandardMaterial({ map: canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#6a6e74'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.35)'; for (let y = 0; y < h; y += 8) g.fillRect(0, y, w, 2); }), roughness: .5, metalness: .6 }));
@@ -62,7 +67,7 @@ function buildMoreShops() {
     addBuilding(p.x, p.z, p.w, p.d, p.rot, 4 + Math.floor(srnd(0, 3)), { shop: 1 }); storefront(p, key, p.w); placeSign(p, key, Math.min(p.w * .85, 10), Math.min(p.w * .85, 10) / 4.6, 4); SHOPX.deco.push({ n: t, x: p.door[0], z: p.door[1] }); n++; }
 }
 const SHOPX = { cross: [], deco: [] };
-Object.assign(BLIPS.shop, { mecanico: ['🔧', '#ffcc00'], farmacia: ['✚', '#3cff7a'], concesionario: ['🚗', '#7ab0ff'], loteria: ['🍀', '#f6c400'], comida: ['🍔', '#ff9a1a'] });
+Object.assign(BLIPS.shop, { mecanico: ['🔧', '#ffcc00'], farmacia: ['✚', '#3cff7a'], concesionario: ['🚗', '#7ab0ff'], kiosco: ['📰', '#9fd0ff'], electronica: ['📱', '#00e0ff'], loteria: ['🍀', '#f6c400'], comida: ['🍔', '#ff9a1a'] });
 // ---------------- mostradores ----------------
 function payAny(c) { if (player.cash >= c) { addMoney(-c); return true; } if (player.cash + player.bank >= c) { player.bank -= c - player.cash; addMoney(-player.cash); return true; } UI.toast('No tienes suficiente dinero'); return false; }
 function counterMenu(s) {
@@ -72,6 +77,8 @@ function counterMenu(s) {
   else if (s.type === 'comida') { const M = { comida: [['🥪 Bocata de calamares', 4.5, 35], ['🥓 Bocata de panceta', 4, 30], ['🍺 Caña', 2.5, 5]], kebab: [['🌯 Durum mixto', 6, 45], ['🍟 Patatas kebab', 4, 25], ['🥤 Refresco', 2, 5]], pizza: [['🍕 Porción margarita', 3.5, 25], ['🍕 Pizza familiar', 14, 80], ['🥤 Refresco', 2, 5]], burger: [['🍔 Burger castiza', 9, 55], ['🍔 Doble con bacon', 12, 70], ['🍟 Patatas', 3, 20]] }[s.brand] || [];
     items = M.map(([n, pr, hp]) => [n, pr, () => eat(n.slice(3), 0, hp, hp / 80), '+' + hp + ' salud']); }
   else if (s.type === 'loteria') items = [['🎟️ Rasca y gana', 2, () => scratch(), 'Premio al momento'], ['🎄 Décimo de Navidad', 20, () => buyDecimo(), 'El Gordo: 400.000 €'], ['🔍 Comprobar mis décimos', 0, () => checkDecimos(), (player.decimos || []).length + ' décimos']];
+  else if (s.type === 'kiosco') items = [['📰 Periódico del día', 1.5, () => newspaper(), 'Qué se cuenta de ti en Madrid'], ['🎫 Cupón de la ONCE', 2, () => scratch(), 'Sorteo al momento'], ['🍬 Bolsa de chuches', 1, () => { player.hp = Math.min(100, player.hp + 5); }, '+5 salud'], ['🗺️ Plano de Madrid', 3, () => { UI.waypoint = null; notify('🗺️ Todas las tiendas ya salen en tu mapa (M).'); }, 'Para no perderte']];
+  else if (s.type === 'electronica') items = [['📡 Detector de policía', 450, () => { player.radar = 1; notify('📡 Te avisaré cuando haya policía cerca.'); }, player.radar ? 'Ya lo tienes' : 'Avisa si hay patrullas cerca'], ['📱 Móvil nuevo', 699, () => { player.phoneSkin = ((player.phoneSkin || 0) + 1) % 4; phoneSkin(); notify('📱 Móvil nuevo. Ahora sí que eres alguien.'); }, 'Cambia el color de tu móvil'], ['🎧 Auriculares', 59, () => { player.buds = 1; notify('🎧 Ahora oyes la radio también andando: pulsa O para encenderla o cambiar de emisora.'); }, 'Radio también andando'], ['🔋 Batería externa', 25, () => notify('🔋 Cargada. No sirve de mucho, pero mola.'), 'Por si acaso']];
   else if (s.type === 'concesionario') items = CAR_SALE.map(([t, pr]) => [VDEF[t] ? VDEF[t].n : t, pr, () => buyCar(s, t), 'Nuevo, con matrícula']);
   const p = UI.openPanel('counter', `<header><h3>${title}</h3><span>${player.cash.toLocaleString('es-ES')} € · 🏦 ${player.bank.toLocaleString('es-ES')} €</span></header><div class="list">${items.map((it, i) => `<div class="row" data-i="${i}"><span class="nm">${it[0]}<small>${it[3] || ''}</small></span><span class="pr">${it[1] ? it[1].toLocaleString('es-ES', { minimumFractionDigits: it[1] % 1 ? 2 : 0 }) + ' €' : ''}</span></div>`).join('')}</div>`);
   p.querySelectorAll('[data-i]').forEach(r => r.onclick = () => { const it = items[+r.dataset.i]; if (it[1] && !payAny(it[1])) return; AU.cash && it[1] && AU.click(); it[2](); UI.close(); });
@@ -86,8 +93,16 @@ function checkDecimos() { const L = player.decimos || []; if (!L.length) { notif
   player.decimos = keep; if (!out.length) { notify('⏳ Tus décimos aún no han entrado en sorteo. Vuelve mañana.'); return; }
   if (won) { player.bank += won; AU.cash(); if (won >= 100000) { UI.banner('¡TE HA TOCADO!', won.toLocaleString('es-ES') + ' € en el banco', '#ffd23a', 5); xSay && xSay(won.toLocaleString('es-ES') + ' euros', 1.6, .9); bump('lotto'); chirp('¡Ha caído el Gordo en Madrid! 🎄💰', '@LoteriaNacional_fan'); } }
   notify('🎄 Resultados:<br>' + out.join('<br>') + (won ? `<br><b>Total: ${won.toLocaleString('es-ES')} € (al banco)</b>` : ''), 8); }
+function newspaper() { const st = player.stats, h = [];
+  h.push(st.robberies ? `«Ola de atracos en Madrid: ya van ${st.robberies}»` : '«Madrid, una ciudad tranquila… de momento»');
+  if (st.kills) h.push(`«La policía busca al responsable de ${st.kills} muertes»`); if (Object.keys(player.turf || {}).length) h.push(`«Una nueva banda controla ${Object.keys(player.turf).length} barrios del sur»`);
+  h.push(pick(['«Atasco histórico en la M-30»', '«El Real Madrid y el Atleti, empatados en el derbi»', '«Sube otra vez el precio del alquiler»', '«Récord de turistas en la Puerta del Sol»', '«Obras en la Castellana hasta 2030»']));
+  if (cnt('lotto')) h.push('«Un vecino de Madrid gana un buen pellizco en la lotería»');
+  UI.openPanel('news', `<header><h3>📰 EL DIARIO DE MADRID</h3><span>${new Date().toLocaleDateString('es-ES')}</span></header><div class="list">${h.map(t => `<div class="row"><span class="nm">${t}</span></div>`).join('')}</div><footer><span>Esc cerrar</span></footer>`); }
+function phoneSkin() { const el = $('phone'); if (!el) return; el.style.filter = ['', 'hue-rotate(140deg)', 'hue-rotate(260deg) saturate(1.4)', 'grayscale(.8) brightness(1.2)'][player.phoneSkin || 0]; }
+function radarUpdate() { if (!player.radar || G.wanted) return; let d = 1e9; for (const v of VEHS) if (v.police && !v.dead) d = Math.min(d, hyp(v.x - player.x, v.z - player.z)); for (const n of PEDS) if (n.role === 'cop' && !n.dead) d = Math.min(d, hyp(n.x - player.x, n.z - player.z)); if (d < 90 && G.T - (player.radarT || -99) > 20) { player.radarT = G.T; UI.toast('📡 Policía cerca (' + Math.round(d) + ' m)'); AU.tone(1200, .08, .05); AU.tone(1200, .08, .05, 'sine', .15); } }
 const _ni2 = nearInteract;
-nearInteract = function () { const r = _ni2(); if (r) return r; if (player.veh || G.inside) return null; let best = null, bd = 2.4; for (const d of DOORS) if (d.kind === 'counter') { const dd = hyp(d.x - player.x, d.z - player.z); if (dd < bd) { bd = dd; best = d; } } return best ? { label: { farmacia: '💊 ', comida: '🍔 ', loteria: '🍀 ', concesionario: '🚗 ' }[best.shop.type] + best.shop.name, fn: () => counterMenu(best.shop) } : null; };
+nearInteract = function () { const r = _ni2(); if (r) return r; if (player.veh || G.inside) return null; let best = null, bd = 2.4; for (const d of DOORS) if (d.kind === 'counter') { const dd = hyp(d.x - player.x, d.z - player.z); if (dd < bd) { bd = dd; best = d; } } return best ? { label: { farmacia: '💊 ', comida: '🍔 ', loteria: '🍀 ', concesionario: '🚗 ', kiosco: '📰 ', electronica: '📱 ' }[best.shop.type] + best.shop.name, fn: () => counterMenu(best.shop) } : null; };
 // =====================================================================
 //  LOGROS
 // =====================================================================
@@ -126,5 +141,12 @@ function reactUpdate() {
 const SHOPS_TICK = { t: 0 };
 function shopsUpdate(dt) {
   for (const g of SHOPX.cross) g.rotation.y += dt * 1.2;
-  if ((SHOPS_TICK.t -= dt) > 0 || G.state !== 'play') return; SHOPS_TICK.t = 1; achUpdate(); if (Math.random() < .3) reactUpdate();
+  if ((SHOPS_TICK.t -= dt) > 0 || G.state !== 'play') return; SHOPS_TICK.t = 1; achUpdate(); radarUpdate(); if (Math.random() < .3) reactUpdate();
 }
+// auriculares: radio también a pie (O enciende / cambia de emisora / apaga)
+const _radioUpdS = radioUpdate;
+radioUpdate = function (dt) { if (RADIO.foot && (player.veh || G.inside || !player.buds || G.state !== 'play')) { RADIO.foot = 0; if (!player.veh && RADIO.on) radioSet(false); }
+  if (RADIO.foot) { if (!RADIO.on) radioSet(true, RADIO.st || 0); return; } _radioUpdS(dt); };
+addEventListener('keydown', e => { if (e.code !== 'KeyO' || G.state !== 'play' || player.veh || UI.modal || !player.buds || G.inside) return;
+  if (!RADIO.foot) { RADIO.foot = 1; radioSet(true, RADIO.lastSt != null ? RADIO.lastSt : 0); UI.toast('🎧 ' + RADIO_ST[RADIO.st].n); }
+  else if (RADIO.st < RADIO_ST.length - 1) { radioSet(true, RADIO.st + 1); UI.toast('🎧 ' + RADIO_ST[RADIO.st].n); } else { RADIO.foot = 0; RADIO.lastSt = 0; radioSet(false); UI.toast('🎧 Radio apagada'); } });
