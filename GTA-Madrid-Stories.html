@@ -1989,7 +1989,7 @@ function genStreetProps() {
 // =====================================================================
 //  TERRENO + CALLES (mallas)
 // =====================================================================
-const NIGHTU = { value: 0 };
+const NIGHTU = { value: 0 }, SHUTU = { value: 0 };
 const TEX = {};
 function makeTextures() {
   TEX.asph = canvasTex(256, 256, (g, w, h) => {
@@ -2242,13 +2242,13 @@ function facadeMaterial() {
   makeAtlas();
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .85, metalness: 0 });
   m.onBeforeCompile = s => {
-    s.uniforms.tAt = { value: FACADE_ATLAS }; s.uniforms.uNight = NIGHTU;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aInfo;varying vec3 vInfo;varying vec2 vFu;varying float vRoof;varying float vTopD;')
+    s.uniforms.tAt = { value: FACADE_ATLAS }; s.uniforms.uNight = NIGHTU; s.uniforms.uShut = SHUTU;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aInfo;varying vec3 vInfo;varying vec2 vFu;varying float vRoof;varying float vTopD;varying float vH;varying float vWp;varying float vSd;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vec3 isc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
         vec3 lp=position*isc; float fw=aInfo.x<3.5&&aInfo.x>2.5?3.2:(aInfo.x>3.5&&aInfo.x<4.5?2.6:(aInfo.x>8.5&&aInfo.x<9.5?5.5:4.1));
-        vFu=vec2((abs(normal.z)>.5?lp.x:lp.z)/fw,lp.y/aInfo.z); vRoof=step(.5,normal.y); vInfo=aInfo; vTopD=isc.y-lp.y;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tAt;uniform float uNight;varying vec3 vInfo;varying vec2 vFu;varying float vRoof;varying float vTopD;float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}')
+        vFu=vec2((abs(normal.z)>.5?lp.x:lp.z)/fw,lp.y/aInfo.z); vRoof=step(.5,normal.y); vInfo=aInfo; vTopD=isc.y-lp.y; vH=lp.y; vWp=(abs(normal.z)>.5?lp.x:lp.z)+lp.y*.0; vSd=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5453); vWp+=vSd*97.;`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tAt;uniform float uNight;uniform float uShut;varying vec3 vInfo;varying vec2 vFu;varying float vRoof;varying float vTopD;varying float vH;varying float vWp;varying float vSd;float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}')
       .replace('#include <map_fragment>', `
         float st=vInfo.x; vec2 cell=floor(vFu); vec2 f=fract(vFu);
         float shop=vInfo.y; float tile=st; if(vFu.y<1.&&shop>.5)tile=5.; if(vFu.y<1.&&shop<.5&&st<2.5)tile=1.;
@@ -2257,7 +2257,30 @@ function facadeMaterial() {
         vec3 wall=diffuseColor.rgb*vColor;
         vec3 c=mix(wall*tx.rgb, pow(tx.rgb,vec3(2.2))*1.2, glass);
         if(tile==4.)c=pow(tx.rgb,vec3(2.2))*1.3;
-        if(vTopD<.55)c=wall*.62;
+        float isWall=(1.-glass)*step(tile,3.5)+(1.-glass)*step(4.5,tile);
+        // revoco con manchas, desconchones y variación de color
+        float n1=vn(vec2(vWp,vH)*1.9),n2=vn(vec2(vWp,vH)*8.),n3=vn(vec2(vWp,vH)*.18);
+        c*=mix(1.,(.9+.1*n1+.06*n2)*mix(.88,1.05,n3),isWall);
+        // churretes de lluvia y suciedad bajo los alféizares
+        float stk=vn(vec2(vWp*3.1,vH*.22))*vn(vec2(vWp*11.,vH*.6));
+        c*=1.-isWall*.22*smoothstep(.3,.62,stk)*smoothstep(0.,6.,vTopD);
+        c*=1.-isWall*.16*smoothstep(.22,.0,f.y)*step(.5,1.-step(4.5,tile)*step(tile,5.5));
+        // suciedad a pie de calle
+        c*=1.-.28*(1.-smoothstep(0.,2.4,vH))*(1.-glass);
+        // zócalo de granito en portales
+        if(vH<.85&&tile!=5.&&vRoof<.5){c=vec3(.36,.35,.33)*(.75+.35*n2)*(.85+.15*vn(vec2(vWp*20.,vH*20.)));glass=0.;}
+        // impostas entre plantas
+        if((st<2.5||st==6.||st==8.||st==10.||st==11.)&&vFu.y>1.){float fy=fract(vFu.y);if(fy<.035)c=wall*1.08;else if(fy<.07)c*=.78;}
+        // cornisa y su sombra
+        if(vTopD<.35)c=wall*.55; else if(vTopD<.85)c=wall*1.1*(.9+.1*n2); else if(vTopD<1.25)c*=.66;
+        // hueco de ventana: sombra del dintel y del lateral
+        if(glass>.5&&tile!=4.){float ga=texture2D(tAt,vec2(fu,clamp(f.y+.05,.01,.99)*.5)).r,gl=texture2D(tAt,vec2(fu-.0035,fv)).r;c*=mix(1.,.45,1.-ga);c*=mix(1.,.72,1.-gl);
+          // persianas enrollables a distintas alturas y cortinas
+          float hb=hh(cell*1.71+vSd*13.);float lvl=hb<.3?0.:(hb-.3)/.7;vec3 pc=hb>.82?vec3(.62,.52,.38):(vSd>.66?vec3(.22,.36,.27):(vSd>.33?vec3(.78,.74,.66):vec3(.45,.33,.22)));
+          if(f.y>mix(.9,.18,lvl)&&lvl>.02){c=pc*(.82+.18*step(.5,fract(f.y*55.)))*(.85+.15*n1);glass=0.;}
+          else if(hh(cell+vSd*5.)>.6)c=mix(c,vec3(.55,.42,.3)*.35,.35);}
+        // persianas metálicas de las tiendas cerradas (con algún grafiti)
+        float shut=0.;if(tile==5.&&hh(cell*.91+vSd)<uShut*.92&&f.y>.18){shut=1.;float gr=vn(vec2(vWp*.7,vH*1.3)+vSd*30.);vec3 gc=mix(vec3(.85,.2,.4),vec3(.2,.6,.9),hh(cell+vSd));c=vec3(.5,.51,.52)*(.8+.2*step(.5,fract(vH*14.)))*(.85+.2*n2);c=mix(c,gc*.7,smoothstep(.62,.7,gr)*.8);glass=0.;}
         float rnd=hh(cell+vInfo.zz*7.31);
         c*=mix(.92,1.06,hh(vec2(cell.y,vInfo.z)));
         c*=.8+.2*smoothstep(0.,1.6,vFu.y); c*=1.-.06*smoothstep(.3,1.,fract(vFu.y))*(1.-glass);
@@ -2268,7 +2291,7 @@ function facadeMaterial() {
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.55,gW.x);')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float lit=step(.58,hh(cell*1.37+vInfo.zz))*gW.x; vec3 lc=mix(vec3(1.,.78,.45),vec3(.8,.9,1.),step(.8,hh(cell+3.1)));
-        if(tile==5.)lit=gW.x;
+        if(tile==5.)lit=gW.x*(1.-uShut*.85); if(hh(cell+7.7)>.93)lc=vec3(.45,.55,1.);
         totalEmissiveRadiance+=lc*lit*uNight*(.9+.6*hh(cell+.5));`);
   };
   return m;
@@ -9042,7 +9065,7 @@ function snapshot() {
   return { v: 3, game: 'GTA Madrid Stories', date: Date.now(), mode: G.mode, diff: G.diff == null ? 1 : G.diff, story: { next: STORY.next, done: STORY.done.slice() }, unlocked: G.unlocked, hour: G.hour, wx: WX.cur, playTime: G.playTime,
     p: { x: p.x, z: p.z, h: p.h, cash: p.cash, bank: p.bank, exp: p.exp, level: p.level, hp: p.hp, armor: p.armor, owned: Object.assign({}, p.owned), ammo: Object.assign({}, p.ammo), mag: Object.assign({}, p.mag), wid: p.wid, look: Object.assign({}, p.look), stats: Object.assign({}, p.stats) } };
 }
-function snapshotLife(d) { d.p.skills = Object.assign({}, player.skills || {}); d.p.garage = (player.garage || []).slice(); d.p.props = Object.assign({}, player.props || {}); d.p.shares = Object.assign({}, player.shares || {}); d.p.friends = Object.assign({}, player.friends || {}); d.p.turf = Object.assign({}, player.turf || {}); d.p.hunger = player.hunger; d.p.fatigue = player.fatigue; d.p.ach = Object.assign({}, player.ach || {}); d.p.cnt = Object.assign({}, player.cnt || {}); d.p.decimos = (player.decimos || []).slice(); d.p.radar = player.radar || 0; d.p.phoneSkin = player.phoneSkin || 0; d.p.buds = player.buds || 0; return d; }
+function snapshotLife(d) { d.p.skills = Object.assign({}, player.skills || {}); d.p.garage = (player.garage || []).slice(); d.p.props = Object.assign({}, player.props || {}); d.p.shares = Object.assign({}, player.shares || {}); d.p.friends = Object.assign({}, player.friends || {}); d.p.turf = Object.assign({}, player.turf || {}); d.p.hunger = player.hunger; d.p.fatigue = player.fatigue; d.p.ach = Object.assign({}, player.ach || {}); d.p.cnt = Object.assign({}, player.cnt || {}); d.p.decimos = (player.decimos || []).slice(); d.p.radar = player.radar || 0; d.p.puntos = player.puntos == null ? 12 : player.puntos; d.p.phoneSkin = player.phoneSkin || 0; d.p.buds = player.buds || 0; return d; }
 function validSave(d) { return d && typeof d === 'object' && d.p && typeof d.p.x === 'number' && (d.mode === 'story' || d.mode === 'sandbox'); }
 function canSave() { if (MISSION.active) return 'No puedes guardar durante una misión.'; if (G.wanted) return 'No puedes guardar con la policía buscándote.'; if (player.veh && player.veh.d.air && player.veh.y > 2) return 'No puedes guardar volando.'; if (player.dead) return 'No puedes guardar ahora.'; return null; }
 function saveSlot(n) { const why = canSave(); if (why) { notify(why); return false; } const ok = store.set(SAVE_KEY(n), snapshotLife(snapshot())); G.slot = n; if (store.persistent()) notify('Partida guardada en la ranura ' + n + '.'); else { notify('💾 Guardada en la ranura ' + n + '. Tu navegador bloquea el almacenamiento, así que te descargo una copia (.json). Para seguir otro día: Cargar → Importar.', 8); exportSlot(n); } return ok; }
@@ -9756,6 +9779,105 @@ const _aiUpd = aiUpdate; aiUpdate = function (dt) { _aiUpd(dt); cineUpdate(dt); 
 
 </script>
 <script>
+// ===== js/real.js =====
+// =====================================================================
+//  real.js — vida real:
+//  · Fachadas con aparatos de aire acondicionado, parabólicas, toldos de
+//    balcón y macetas (instancias por zonas, solo se ven de cerca)
+//  · Persianas metálicas de las tiendas bajadas por la noche
+//  · Gasolina: el coche gasta, se para si te quedas seco y repostas
+//    parándote en una gasolinera
+//  · Radares de la DGT en avenidas y autovías: foto y multa
+// =====================================================================
+const REAL = { radars: [], flash: 0, fuelT: 0 };
+// ---------------- fachadas ----------------
+const _bbmR = buildBuildingMeshes;
+buildBuildingMeshes = function () { _bbmR(); try { facadeClutter(); } catch (e) { console.warn('fachadas', e); } };
+function facadeClutter() {
+  const acTex = canvasTex(64, 48, (g, w, h) => { g.fillStyle = '#d9d9d4'; g.fillRect(0, 0, w, h); g.fillStyle = '#9a9a96'; g.beginPath(); g.arc(22, 24, 17, 0, TAU); g.fill(); g.strokeStyle = '#5a5a58'; g.lineWidth = 1.5; for (let r = 4; r < 17; r += 4) { g.beginPath(); g.arc(22, 24, r, 0, TAU); g.stroke(); } g.fillStyle = 'rgba(0,0,0,.25)'; for (let y = 8; y < 42; y += 4) g.fillRect(44, y, 16, 1.5); g.fillStyle = 'rgba(80,60,40,.25)'; g.fillRect(0, h - 6, w, 6); });
+  const awTex = [['#2f6b3a', '#e8e2d0'], ['#c25a1a', '#efe4cc'], ['#1f3f7a', '#e8e8e8'], ['#7a1a1a', '#e8dcc0']].map(([a, b]) => canvasTex(64, 64, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? b : a; g.fillRect(i * 8, 0, 8, h); } g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, h - 8, w, 8); }));
+  const M = { ac: new THREE.MeshStandardMaterial({ map: acTex, roughness: .55, metalness: .2 }), dish: new THREE.MeshStandardMaterial({ color: 0xe6e6e2, roughness: .4, metalness: .3, side: THREE.DoubleSide }), pot: new THREE.MeshStandardMaterial({ color: 0xa4502c, roughness: .9 }), leaf: new THREE.MeshStandardMaterial({ color: 0x3f7a2e, roughness: .9 }), aw: awTex.map(t => new THREE.MeshStandardMaterial({ map: t, roughness: .9, side: THREE.DoubleSide })) };
+  const G = { ac: new THREE.BoxGeometry(.85, .58, .32), dish: new THREE.SphereGeometry(.42, 12, 6, 0, TAU, 0, .9).rotateX(-PI / 2).scale(1, 1, .45), pot: new THREE.BoxGeometry(.7, .22, .22), leaf: new THREE.IcosahedronGeometry(.2, 0), aw: new THREE.PlaneGeometry(1.7, 1.25) };
+  const CH = 400, groups = new Map(), [cx0, cz0] = LL(40.4169, -3.7035);
+  const put = (k, kind, x, y, z, ry, rx = 0, sc = 1) => { let g = groups.get(k); if (!g) groups.set(k, g = { ac: [], dish: [], pot: [], leaf: [], aw0: [], aw1: [], aw2: [], aw3: [], x: 0, z: 0, n: 0 }); g[kind].push([x, y, z, ry, rx, sc]); g.x += x; g.z += z; g.n++; };
+  let rs = 12345; const R = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
+  for (const b of WORLD.bList) {
+    if (b.noRender || !b.front || b.st === 3 || b.st === 4 || b.h < 7 || hyp(b.x - cx0, b.z - cz0) > 5200) continue;
+    const fw = b.st === 9 ? 5.5 : 4.1, floors = Math.round(b.h / b.fh), cols = Math.max(1, Math.floor(b.w / fw)), c = Math.cos(b.rot), s = Math.sin(b.rot), fz = b.front * (b.d / 2), k = Math.floor(b.x / CH) + ',' + Math.floor(b.z / CH);
+    const W = (lx, y, lz) => [b.x + lx * c + lz * s, b.y0 + y, b.z - lx * s + lz * c], ry = b.rot + (b.front > 0 ? 0 : PI);
+    for (let f = 1; f < floors; f++) for (let i = 0; i < cols; i++) { const lx = -b.w / 2 + (i + .5) * (b.w / cols), r = R();
+      if (r < .16) { const p = W(lx + (R() < .5 ? -1.25 : 1.25), f * b.fh + .45, fz + b.front * .17); put(k, 'ac', ...p, ry); }
+      else if (r < .2 && b.st !== 2) { const p = W(lx, f * b.fh + b.fh * .82, fz + b.front * .55); put(k, 'aw' + Math.floor(R() * 4), ...p, ry, b.front * -.75); }
+      else if (r < .26 && (b.st === 0 || b.st === 10)) { const p = W(lx, f * b.fh + .25, fz + b.front * .3); put(k, 'pot', ...p, ry); for (let q = 0; q < 3; q++) { const pl = W(lx - .22 + q * .22, f * b.fh + .42, fz + b.front * .3); put(k, 'leaf', ...pl, R() * TAU, 0, .8 + R() * .6); } }
+      else if (r < .275) { const p = W(lx + 1.3, f * b.fh + 1.6, fz + b.front * .3); put(k, 'dish', ...p, ry + (R() - .5) * .8, -.3); } }
+    // parabólicas en la azotea
+    if (!b.roof && R() < .35) for (let q = 0; q < 1 + Math.floor(R() * 3); q++) { const p = W((R() - .5) * b.w * .7, b.h + .5, (R() - .5) * b.d * .7); put(k, 'dish', ...p, R() * TAU, -.5, 1.4); }
+  }
+  const o = new THREE.Object3D();
+  for (const [k, g] of groups) {
+    const grp = new THREE.Group(); let any = 0;
+    for (const kind of ['ac', 'dish', 'pot', 'leaf', 'aw0', 'aw1', 'aw2', 'aw3']) { const L = g[kind]; if (!L.length) continue; const geo = kind.startsWith('aw') ? G.aw : G[kind], mat = kind.startsWith('aw') ? M.aw[+kind[2]] : M[kind];
+      const im = new THREE.InstancedMesh(geo, mat, L.length); L.forEach(([x, y, z, ry, rx, sc], i) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.rotateX(rx); o.scale.setScalar(sc); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.castShadow = kind === 'aw0' || kind === 'ac'; im.receiveShadow = true; grp.add(im); any = 1; }
+    if (!any) continue; scene.add(grp); CHUNKS.push({ m: grp, x: g.x / g.n, z: g.z / g.n, r: CH * .75, small: 1 });
+  }
+}
+// ---------------- persianas de tiendas ----------------
+function shutUpdate(dt) { const h = G.hour, closed = h < 8.5 || h > 21.5 ? 1 : (h < 9.2 ? (9.2 - h) / .7 : h > 20.8 ? (h - 20.8) / .7 : 0); SHUTU.value += (closed - SHUTU.value) * Math.min(1, dt * .5); }
+// ---------------- gasolina ----------------
+const GAS_PRICE = 1.62, TANK = 50;
+function usesFuel(v) { return v && (v.d.cls === 'car' || v.d.cls === 'moto') && !v.d.air; }
+const _carPhysR = carPhysics;
+carPhysics = function (v, dt, inp) {
+  if (v === player.veh && usesFuel(v)) { if (v.fuel == null) v.fuel = v.owned || v.keep ? 1 : .25 + Math.random() * .7;
+    const sp = hyp(v.vx, v.vz); v.fuel = Math.max(0, v.fuel - sp * dt / 26000 * (1 + Math.max(0, inp.t) * .8) * (v.d.cls === 'moto' ? .5 : 1) * (CFG.real ? 1.4 : 1));
+    if (v.fuel <= 0) { if (!v.dryT) { v.dryT = 1; notify('⛽ Te has quedado sin gasolina. Empuja… o roba otro coche. En las gasolineras ⛽ del mapa puedes repostar.', 6); } inp = Object.assign({}, inp, { t: Math.min(0, inp.t) * 0 }); } else v.dryT = 0;
+    if (v.fuel < .12 && !v.lowT) { v.lowT = 1; UI.toast('⛽ Reserva: busca una gasolinera'); } if (v.fuel > .2) v.lowT = 0; }
+  return _carPhysR(v, dt, inp);
+};
+function fuelUpdate(dt) {
+  const v = player.veh, el = $('fuelG'); if (!el) return; if (!usesFuel(v)) { el.style.display = 'none'; return; }
+  const f = v.fuel == null ? 1 : v.fuel; el.style.display = 'block'; el.innerHTML = `⛽ <i style="width:${Math.round(f * 100)}%;background:${f < .12 ? '#ff4a3a' : f < .3 ? '#ffb13a' : '#6fd35f'}"></i>`;
+  // repostar parado junto a una gasolinera
+  REAL.fuelT -= dt; if (REAL.fuelT > 0) return; REAL.fuelT = .5;
+  if (hyp(v.vx, v.vz) > .8 || f > .97) { REAL.pump = 0; return; }
+  const g = SHOPS.find(s => s.type === 'gas' && hyp(s.x - v.x, s.z - v.z) < 22); if (!g) { REAL.pump = 0; return; }
+  REAL.pump = (REAL.pump || 0) + .5; if (REAL.pump < 1.5) { UI.toast('⛽ Repostando en ' + g.name + '…'); return; }
+  const litres = (1 - f) * TANK * (v.d.cls === 'moto' ? .3 : 1), cost = Math.round(litres * GAS_PRICE * 100) / 100;
+  if (player.cash + player.bank < cost) { UI.toast('⛽ No te llega para llenar el depósito'); REAL.pump = -20; return; }
+  const c = Math.min(player.cash, cost); addMoney(-c); player.bank -= cost - c; v.fuel = 1; REAL.pump = 0; AU.cash(); notify(`⛽ Depósito lleno: ${litres.toFixed(1)} L × ${GAS_PRICE.toFixed(2)} € = <b>${cost.toFixed(2)} €</b>`, 4);
+}
+// ---------------- radares de la DGT ----------------
+const _bspR = buildShopsAndPlaces;
+buildShopsAndPlaces = function () { _bspR(); try { buildRadars(); } catch (e) { console.warn('radares', e); } };
+function buildRadars() {
+  const cand = RG.edges.filter(e => !e.dead && (e.type === 'av' || e.type === 'hw' || e.type === 'ring') && e.len > 160); let n = 0;
+  const boxM = new THREE.MeshStandardMaterial({ color: 0x8a9096, roughness: .5, metalness: .6 }), poleM = new THREE.MeshStandardMaterial({ color: 0x5a5e62, roughness: .6, metalness: .5 }), lensM = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: .1, metalness: .8 });
+  for (let i = 0; i < cand.length && n < 26; i++) { const e = cand[(i * 2654435761 >>> 0) % cand.length]; if (REAL.radars.some(r => hyp(r.x - RG.nodes[e.a].x, r.z - RG.nodes[e.a].z) < 500)) continue;
+    const A = RG.nodes[e.a], t = e.len * .5, o = e.w / 2 + 1.2, x = A.x + e.ux * t - e.uz * o, z = A.z + e.uz * t + e.ux * o, y = hAt(x, z);
+    const lim = e.type === 'hw' ? 100 : e.type === 'ring' ? 70 : 50, g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = Math.atan2(-e.ux, -e.uz);
+    const pole = new THREE.Mesh(GEO.cyl, poleM); pole.scale.set(.09, 3.6, .09); pole.position.y = 1.8; g.add(pole);
+    const box = new THREE.Mesh(GEO.box, boxM); box.scale.set(.5, .62, .7); box.position.y = 3.7; g.add(box); const lens = new THREE.Mesh(GEO.cyl, lensM); lens.rotation.x = PI / 2; lens.scale.set(.12, .05, .12); lens.position.set(0, 3.75, .36); g.add(lens);
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(.75, .75), new THREE.MeshStandardMaterial({ map: textTex(String(lim), { bg: '#ffffff', col: '#111111', size: 64, w: 128, h: 128, draw: (c) => { c.strokeStyle = '#d4161c'; c.lineWidth = 14; c.beginPath(); c.arc(64, 64, 55, 0, TAU); c.stroke(); } }), roughness: .5 })); sg.position.set(0, 2.6, .1); g.add(sg);
+    g.userData.abs = 1; scene.add(g); REAL.radars.push({ x, z, e, lim, cd: 0 }); n++; }
+}
+function radarUpdate(dt) {
+  REAL.flash = Math.max(0, REAL.flash - dt * 4); const fl = $('radarFlash'); if (fl) fl.style.opacity = REAL.flash;
+  const v = player.veh; if (!v || v.d.air) return; const kmh = hyp(v.vx, v.vz) * 3.6;
+  for (const r of REAL.radars) { r.cd -= dt; if (r.cd > 0) continue; const d = hyp(r.x - v.x, r.z - v.z); if (d > 16) continue;
+    if (kmh > r.lim * 1.1 + 3) { r.cd = 15; const over = kmh - r.lim, fine = over > 60 ? 600 : over > 40 ? 500 : over > 20 ? 300 : 100, pts = over > 60 ? 6 : over > 40 ? 4 : over > 20 ? 2 : 0;
+      REAL.flash = 1; AU.tone(2400, .05, .06); player.bank -= fine; player.cnt = player.cnt || {}; player.cnt.multas = (player.cnt.multas || 0) + 1; player.puntos = Math.max(0, (player.puntos == null ? 12 : player.puntos) - pts);
+      setTimeout(() => notify(`📸 <b>Multa de la DGT</b><br>${Math.round(kmh)} km/h en un tramo de ${r.lim}. Sanción: <b>${fine} €</b>${pts ? ' y ' + pts + ' puntos' : ''}.<br>Te quedan ${player.puntos} puntos del carnet.`, 7), 900);
+      if (player.puntos <= 0 && !player.sinCarnet) { player.sinCarnet = 1; setTimeout(() => notify('🪪 Te has quedado sin puntos: conduces sin carnet. Como te pare la policía…', 6), 4000); }
+      if (fine >= 500) chirp(`Pillado a ${Math.round(kmh)} km/h por un radar de Madrid 😳📸`, '@DGTes_fan'); } else r.cd = 2; }
+}
+// ---------------- HUD ----------------
+(function () { const sp = document.getElementById('speedo'); if (sp) { const d = document.createElement('div'); d.id = 'fuelG'; sp.appendChild(d); }
+  const f = document.createElement('div'); f.id = 'radarFlash'; document.body.appendChild(f);
+  const st = document.createElement('style'); st.textContent = '#fuelG{display:none;position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);width:120px;font:700 12px Rajdhani,sans-serif;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}#fuelG i{display:inline-block;height:6px;max-width:90px;border-radius:3px;vertical-align:middle;margin-left:4px;box-shadow:0 0 0 1px rgba(255,255,255,.4)}#radarFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40}'; document.head.appendChild(st); })();
+function realUpdate(dt) { shutUpdate(dt); if (G.state !== 'play') return; fuelUpdate(dt); radarUpdate(dt); }
+
+</script>
+<script>
 // ===== js/main.js =====
 // =====================================================================
 //  main.js — arranque, carga, menú con ciudad viva de fondo,
@@ -9808,8 +9930,8 @@ function startGame(data, slot, mode) {
   // limpiar población del menú
   for (let i = PEDS.length - 1; i >= 0; i--) if (!PEDS[i].seated) removeNPC(PEDS[i]);
   for (let i = VEHS.length - 1; i >= 0; i--) if (!VEHS[i].keep) removeVehicle(VEHS[i]);
-  STORY.done = []; STORY.next = 1; setWeather("clear", true); player.skills = null; player.garage = []; player.props = {}; player.shares = {}; player.friends = {}; player.turf = {}; player.ach = {}; player.cnt = {}; player.decimos = []; player.radar = 0; player.phoneSkin = 0; player.buds = 0; player.hunger = .2; player.fatigue = .1; if (LIFE.job) endJob(); lifeInit();
-  if (data && data.p) { if (data.p.skills) player.skills = Object.assign(player.skills, data.p.skills); player.garage = (data.p.garage || []).slice(); player.props = Object.assign({}, data.p.props || {}); player.shares = Object.assign({}, data.p.shares || {}); player.friends = Object.assign({}, data.p.friends || {}); player.turf = Object.assign({}, data.p.turf || {}); player.ach = Object.assign({}, data.p.ach || {}); player.cnt = Object.assign({}, data.p.cnt || {}); player.decimos = (data.p.decimos || []).slice(); player.radar = data.p.radar || 0; player.phoneSkin = data.p.phoneSkin || 0; player.buds = data.p.buds || 0; setTimeout(() => typeof phoneSkin === 'function' && phoneSkin(), 0); if (data.p.hunger != null) { player.hunger = data.p.hunger; player.fatigue = data.p.fatigue; } }
+  STORY.done = []; STORY.next = 1; setWeather("clear", true); player.skills = null; player.garage = []; player.props = {}; player.shares = {}; player.friends = {}; player.turf = {}; player.ach = {}; player.cnt = {}; player.decimos = []; player.radar = 0; player.puntos = 12; player.sinCarnet = 0; player.phoneSkin = 0; player.buds = 0; player.hunger = .2; player.fatigue = .1; if (LIFE.job) endJob(); lifeInit();
+  if (data && data.p) { if (data.p.skills) player.skills = Object.assign(player.skills, data.p.skills); player.garage = (data.p.garage || []).slice(); player.props = Object.assign({}, data.p.props || {}); player.shares = Object.assign({}, data.p.shares || {}); player.friends = Object.assign({}, data.p.friends || {}); player.turf = Object.assign({}, data.p.turf || {}); player.ach = Object.assign({}, data.p.ach || {}); player.cnt = Object.assign({}, data.p.cnt || {}); player.decimos = (data.p.decimos || []).slice(); player.radar = data.p.radar || 0; player.puntos = data.p.puntos == null ? 12 : data.p.puntos; player.sinCarnet = player.puntos <= 0 ? 1 : 0; player.phoneSkin = data.p.phoneSkin || 0; player.buds = data.p.buds || 0; setTimeout(() => typeof phoneSkin === 'function' && phoneSkin(), 0); if (data.p.hunger != null) { player.hunger = data.p.hunger; player.fatigue = data.p.fatigue; } }
   Object.assign(player, { hp: 100, armor: 0, cash: 0, bank: 0, exp: 0, level: 1, owned: { fists: 1 }, ammo: {}, mag: {}, wid: 'fists', wcls: 0, dead: false, veh: null, enter: null, carry: null, bags: false, stats: { kills: 0, robberies: 0, driven: 0 }, pitch: -.1, camMode: 3, zoom: 1 });
   let look = DEFAULT_LOOK;
   if (data) {
@@ -9876,7 +9998,7 @@ function update(dt) {
     updateCamera(dt); updateViewModel(dt);
     if (G.forceWanted && G.wanted < G.forceWanted) setWanted(G.forceWanted);
   }
-  weatherUpdate(dt); grassUpdate(dt); if (G.state === 'play') { militaryUpdate(dt); raceUpdate(dt); dialogUpdate(dt); rideUpdate(dt); lifeUpdate(dt); radioUpdate(dt); extraUpdate(dt); fiestaUpdate(dt); shopsUpdate(dt); aiUpdate(dt); } skyUpdate(dt); updateEnv(false); updateLampLights(dt); updateTrafficLights(dt); updateChunks(dt); updateWorldFX(dt);
+  weatherUpdate(dt); grassUpdate(dt); if (G.state === 'play') { militaryUpdate(dt); raceUpdate(dt); dialogUpdate(dt); rideUpdate(dt); lifeUpdate(dt); radioUpdate(dt); extraUpdate(dt); fiestaUpdate(dt); shopsUpdate(dt); aiUpdate(dt); realUpdate(dt); } skyUpdate(dt); updateEnv(false); updateLampLights(dt); updateTrafficLights(dt); updateChunks(dt); updateWorldFX(dt);
   FX.update(dt);
   AU.ambient(SKY.day, !!G.inside, player.veh ? Math.abs(player.veh.spd || 0) : 0);
   if (G.state === 'play' || G.state === 'pause') UI.update(dt);
