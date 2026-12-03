@@ -719,25 +719,41 @@ function buildGround() {
 function buildRoadMeshes() {
   const asph = new CB(), walk = new CB(), curb = new CB(), mark = new CB(), markS = new CB(), zeb = new CB();
   const N = RG.nodes;
-  for (const e of RG.edges) {
+  // ---- rejilla de tramos: para no pintar aceras, bordillos ni líneas encima de OTRA calzada ----
+  const GC = 40, grid = new Map(), gk = (i, j) => i * 100003 + j;
+  RG.edges.forEach((e, ei) => { const A = N[e.a], B = N[e.b], m = e.w / 2 + 2;
+    const x0 = Math.floor((Math.min(A.x, B.x) - m) / GC), x1 = Math.floor((Math.max(A.x, B.x) + m) / GC), z0 = Math.floor((Math.min(A.z, B.z) - m) / GC), z1 = Math.floor((Math.max(A.z, B.z) + m) / GC);
+    for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const k = gk(i, j); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(ei); } });
+  const hubs = N.filter(n => n.e.length > 2);
+  const hubGrid = new Map(); for (const n of hubs) { const k = gk(Math.floor(n.x / GC), Math.floor(n.z / GC)); if (!hubGrid.has(k)) hubGrid.set(k, []); hubGrid.get(k).push(n); }
+  const onOther = (x, z, self, pad) => { const i = Math.floor(x / GC), j = Math.floor(z / GC);
+    for (const ei of grid.get(gk(i, j)) || []) { if (ei === self) continue; const o = RG.edges[ei], A = N[o.a], dx = x - A.x, dz = z - A.z, t = dx * o.ux + dz * o.uz;
+      if (t < -.5 || t > o.len + .5) continue; if (Math.abs(-dx * o.uz + dz * o.ux) < o.w / 2 + pad) return true; }
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const n of hubGrid.get(gk(i + a, j + b)) || []) { const se = RG.edges[self]; if (se && (n === N[se.a] || n === N[se.b])) continue; if (hyp(x - n.x, z - n.z) < n.r + .6 + pad) return true; }
+    return false; };
+  // trocea una tira (de t0 a t1 a lo largo del tramo, desplazada 'off') en los trozos que no pisan otra calzada
+  const strip = (e, ei, A, t0, t1, off, pad, emit) => { const st = 2, n = Math.max(1, Math.ceil((t1 - t0) / st)), d = (t1 - t0) / n, rx = -e.uz, rz = e.ux; let run = -1;
+    for (let k = 0; k <= n; k++) { let free = false; if (k < n) { const t = t0 + (k + .5) * d; free = !onOther(A.x + e.ux * t + rx * off, A.z + e.uz * t + rz * off, ei, pad); }
+      if (free && run < 0) run = k; else if (!free && run >= 0) { const a = t0 + run * d, b = t0 + k * d, L = b - a; if (L > .6) emit(A.x + e.ux * (a + L / 2) + rx * off, A.z + e.uz * (a + L / 2) + rz * off, L); run = -1; } } };
+  RG.edges.forEach((e, ei) => {
     const A = N[e.a], B = N[e.b], ang = -Math.atan2(e.uz, e.ux), rot = Math.atan2(-e.uz, e.ux);
     const t0 = A.e.length > 2 ? A.r : 0, t1 = e.len - (B.e.length > 2 ? B.r : 0), L = t1 - t0;
-    if (L <= .5) continue;
+    if (L <= .5) return;
     const cx = A.x + e.ux * (t0 + L / 2), cz = A.z + e.uz * (t0 + L / 2);
     quadS(asph, cx, cz, L + 1, e.w, ang, .04);
     if (e.sw > 0) for (const s of [-1, 1]) {
-      const rx = -e.uz * s, rz = e.ux * s, o = e.w / 2 + e.sw / 2;
-      quadS(walk, cx + rx * o, cz + rz * o, L, e.sw, ang, .15);
-      boxS(curb, cx + rx * (e.w / 2 + .12), cz + rz * (e.w / 2 + .12), L, .16, .26, rot, .08);
+      const o = (e.w / 2 + e.sw / 2) * s, oc = (e.w / 2 + .12) * s;
+      strip(e, ei, A, t0, t1, o, e.sw / 2, (x, z, l) => quadS(walk, x, z, l, e.sw, ang, .15));
+      strip(e, ei, A, t0, t1, oc, .25, (x, z, l) => boxS(curb, x, z, l, .16, .26, rot, .08));
     }
     if (L > 8) {
-      const ml = L - 4;
-      if (e.ow) { for (let k = 1; k < e.lanes; k++) { const o = (k - e.lanes / 2) * 3.4; quadS(mark, cx - e.uz * o, cz + e.ux * o, ml, .14, ang, .055); } }
-      else if (e.type === 'mn') quadS(mark, cx, cz, ml, .12, ang, .055);
+      const m0 = t0 + 2, m1 = t1 - 2, mk = (cb, o, w) => strip(e, ei, A, m0, m1, o, .3, (x, z, l) => quadS(cb, x, z, l, w, ang, .055));
+      if (e.ow) { for (let k = 1; k < e.lanes; k++) mk(mark, (k - e.lanes / 2) * 3.4, .14); }
+      else if (e.type === 'mn') mk(mark, 0, .12);
       else {
-        for (const s of [-.12, .12]) quadS(markS, cx - e.uz * s, cz + e.ux * s, ml, .12, ang, .055);
-        for (let k = 1; k < e.lanes; k++) for (const s of [-1, 1]) { const o = k * 3.3 * s; quadS(mark, cx - e.uz * o, cz + e.ux * o, ml, .13, ang, .055); }
-        for (const s of [-1, 1]) { const o = (e.w / 2 - .45) * s; quadS(markS, cx - e.uz * o, cz + e.ux * o, ml, .12, ang, .055); }
+        for (const s of [-.12, .12]) mk(markS, s, .12);
+        for (let k = 1; k < e.lanes; k++) for (const s of [-1, 1]) mk(mark, k * 3.3 * s, .13);
+        for (const s of [-1, 1]) mk(markS, (e.w / 2 - .45) * s, .12);
       }
       for (const [nd, sgn, t] of [[A, 1, t0], [B, -1, t1]]) {
         if (nd.e.length < 3) continue;
@@ -746,7 +762,7 @@ function buildRoadMeshes() {
         if (!e.ow) { const sx = A.x + e.ux * (t + sgn * 4.3) + (-e.uz) * (-sgn) * e.w / 4, sz = A.z + e.uz * (t + sgn * 4.3) + e.ux * (-sgn) * e.w / 4; markS.k(sx, sz).add(GEO.plane, 0xffffff, sx, .056, sz, -PI / 2, 0, ang, .4, e.w / 2 - .6, 1); }
       }
     }
-  }
+  });
   for (const n of N) if (n.e.length > 2) asph.k(n.x, n.z).add(new THREE.CircleGeometry(n.r + .6, 16).rotateX(-PI / 2), 0xffffff, n.x, .045, n.z);
   const wuv = sc => geo => { const P = geo.attributes.position, U = geo.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, P.getX(i) * sc, P.getZ(i) * sc); };
   asph.meshes(MAT.asph, { uv: wuv(.07) });

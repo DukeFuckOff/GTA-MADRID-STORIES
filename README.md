@@ -218,6 +218,14 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
 - **Radares de la DGT**: 26 radares con su señal de límite en avenidas, la M-30 y autovías. Si pasas rápido te hacen foto (con flash), te multan de 100 a 600 € y te quitan puntos del carnet; empiezas con 12.
 - **Perros**: hay gente paseando perros con correa. Los perros mueven el rabo, ladran y su dueño te dice cosas.
 
+### Controles de PC y mapa más fiel
+- **Flechas = WASD** para andar, conducir y volar. El móvil ya **no** se abre con ↑ (solo con **P**).
+- **E** interactúa o, si no hay nada cerca, te sube al coche. **Intro** también sube/baja. **Q** arma anterior. **H** chuleta en pantalla.
+- **Ajustes → Controles → Cambiar teclas** para reasignar cualquier tecla.
+- Las isletas de las **glorietas** se pueden pisar con el coche (pegas el bote con el bordillo).
+- Se acabó el solapamiento: las aceras, bordillos y líneas de una calle ya no se pintan encima de la calzada de otra.
+- Unas 45 calles reales más: Argüelles completo (Martín de los Heros, Marqués de Urquijo, Gaztambide…), Almagro, Luchana, Orense, Capitán Haya, López de Hoyos, Paseo de la Habana, Pío XII, Ronda de Segovia, Acacias, Yeserías, A-6… y Santa Engracia corregida.
+
 ## Controles
 
 | A pie | |
@@ -312,6 +320,8 @@ js/planes.js      modelos de avión (avioneta, jet, avión de línea, transporte
 js/ai.js          IA del tráfico, conductores cabreados, curiosos, SAMUR y cinemáticas
 js/real.js        fachadas con vida, persianas, gasolina, radares DGT, perros
 js/shops.js       tiendas de decoración, talleres, farmacias, lotería, concesionarios, logros
+js/ssao.js        oclusión ambiental (sombras de contacto) en calidad Alta/Ultra
+js/controls.js    flechas = WASD, Intro/E para subir al coche, Q arma anterior, H chuleta, teclas configurables
 js/touch.js       controles táctiles
 js/save.js        guardado (4 ranuras, importar y exportar)
 js/ui.js          HUD, minimapa, menús, tiendas y mapa

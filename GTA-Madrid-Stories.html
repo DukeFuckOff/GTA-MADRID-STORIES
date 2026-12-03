@@ -1269,6 +1269,7 @@ const ROADS = [
   ['Paseo de la Virgen del Puerto', 'av', 16, [[40.4235, -3.7212], [40.4200, -3.7215], [40.4144, -3.7196], [40.4080, -3.7179], [40.4033, -3.7161]]],
   ['Carrera de San Jerónimo', 'st', 10, [[40.4166, -3.7020], [40.4163, -3.6990], [40.4157, -3.6960], [40.4152, -3.6941]]],
   ['Calle del Pintor Rosales', 'st', 12, [[40.4248, -3.7172], [40.4290, -3.7210], [40.4330, -3.7240]]],
+  ['Autovía A-6 · Arco de la Victoria', 'hw', 28, [[40.4365, -3.7203], [40.4385, -3.7225], [40.4420, -3.7270], [40.4460, -3.7330]]],
   ['M-30', 'hw', 32, [[40.3960, -3.6710], [40.4080, -3.6660], [40.4200, -3.6620], [40.4300, -3.6592], [40.4400, -3.6600], [40.4500, -3.6645], [40.4620, -3.6700]]],
   ['Paseo de las Delicias', 'av', 20, [[40.4087, -3.6928], [40.4030, -3.6935], [40.3970, -3.6940]]],
   ['Calle de Méndez Álvaro', 'av', 18, [[40.4076, -3.6877], [40.4050, -3.6866], [40.4020, -3.6845], [40.3970, -3.6790]]],
@@ -1288,7 +1289,7 @@ const ROADS = [
   ['Avenida de la Reina Victoria', 'av', 24, [[40.4470, -3.7035], [40.4474, -3.7100], [40.4478, -3.7170], [40.4470, -3.7215]]],
   ['Calle de Ibiza', 'st', 12, [[40.4184, -3.6779], [40.4184, -3.6750], [40.4185, -3.6720]]],
   ['Calle de Narváez', 'st', 12, [[40.4222, -3.6752], [40.4165, -3.6754], [40.4110, -3.6757]]],
-  ['Calle de Santa Engracia', 'st', 14, [[40.4285, -3.7020], [40.4340, -3.6995], [40.4400, -3.6985], [40.4470, -3.6990]]],
+  ['Calle de Santa Engracia', 'st', 14, [[40.4277, -3.6953], [40.4328, -3.6995], [40.4400, -3.7015], [40.4470, -3.7035]]],
 ];
 // carreteras en metros (x,z) — exteriores
 const ROADS_M = [
@@ -1360,7 +1361,7 @@ const DISTRICTS = [
   ['Lavapiés', [40.4052, -3.7085, 40.4112, -3.6960], -18, 72, [4, 6], 7, 1],
   ['Salamanca', [40.4218, -3.6878, 40.4383, -3.6722], 0, 128, [6, 8], 11, 1],
   ['Chamberí', [40.4292, -3.7120, 40.4465, -3.6925], 2, 118, [6, 9], 10, 1],
-  ['Argüelles', [40.4252, -3.7238, 40.4362, -3.7128], -35, 105, [6, 9], 9],
+  ['Argüelles', [40.4252, -3.7238, 40.4362, -3.7128], -35, 105, [6, 9], 9, 1],
   ['Ibiza', [40.4062, -3.6772, 40.4214, -3.6668], 0, 120, [6, 8], 10],
   ['Arganzuela', [40.3945, -3.7150, 40.4042, -3.6800], -5, 135, [6, 10], 11],
   ['Tetuán', [40.4472, -3.7080, 40.4720, -3.6932], 3, 110, [4, 8], 9],
@@ -1453,6 +1454,51 @@ const REAL_STREETS = [
   ['Calle de Galileo', 'mn', 9, [[40.4300, -3.7112], [40.4425, -3.7112]]],
   ['Calle de Guzmán el Bueno', 'st', 11, [[40.4302, -3.7137], [40.4435, -3.7142]]],
   ['Calle de Cristóbal Bordiú', 'mn', 9, [[40.4428, -3.7036], [40.4426, -3.6994]]],
+  // Argüelles (cuadrícula real paralela a Princesa)
+  ['Calle de Martín de los Heros', 'mn', 9, [[40.4245, -3.7143], [40.4275, -3.7160], [40.4320, -3.7188]]],
+  ['Calle del Tutor', 'mn', 8, [[40.4255, -3.7160], [40.4300, -3.7185], [40.4330, -3.7203]]],
+  ['Calle de Ventura Rodríguez', 'mn', 8, [[40.4250, -3.7135], [40.4245, -3.7168]]],
+  ['Calle de Luisa Fernanda', 'mn', 8, [[40.4268, -3.7148], [40.4258, -3.7190]]],
+  ['Calle del Marqués de Urquijo', 'st', 11, [[40.4296, -3.7140], [40.4290, -3.7165], [40.4280, -3.7215]]],
+  ['Calle de Quintana', 'mn', 8, [[40.4312, -3.7172], [40.4300, -3.7220]]],
+  ['Calle de Altamirano', 'mn', 8, [[40.4322, -3.7182], [40.4313, -3.7230]]],
+  ['Calle de Romero Robledo', 'mn', 8, [[40.4335, -3.7192], [40.4325, -3.7240]]],
+  ['Calle de Rodríguez San Pedro', 'mn', 9, [[40.4318, -3.7172], [40.4320, -3.7120], [40.4322, -3.7080]]],
+  ['Calle de Meléndez Valdés', 'mn', 9, [[40.4335, -3.7186], [40.4337, -3.7130], [40.4338, -3.7085]]],
+  ['Calle de Fernando el Católico', 'mn', 9, [[40.4352, -3.7196], [40.4353, -3.7130], [40.4355, -3.7085]]],
+  ['Calle de Hilarión Eslava', 'mn', 8, [[40.4318, -3.7168], [40.4380, -3.7172]]],
+  ['Calle de Gaztambide', 'mn', 8, [[40.4312, -3.7158], [40.4390, -3.7160]]],
+  ['Calle de Andrés Mellado', 'mn', 9, [[40.4305, -3.7148], [40.4395, -3.7150]]],
+  ['Calle de Isaac Peral', 'st', 11, [[40.4365, -3.7185], [40.4400, -3.7145], [40.4430, -3.7110]]],
+  // Chamberí · Almagro
+  ['Calle de Luchana', 'mn', 9, [[40.4285, -3.7020], [40.4310, -3.7008], [40.4328, -3.6995]]],
+  ['Calle de Almagro', 'st', 11, [[40.4277, -3.6953], [40.4290, -3.6925], [40.4297, -3.6909]]],
+  ['Calle de Fortuny', 'mn', 8, [[40.4300, -3.6938], [40.4340, -3.6930]]],
+  ['Calle de García de Paredes', 'mn', 9, [[40.4345, -3.7030], [40.4345, -3.6990], [40.4343, -3.6930]]],
+  ['Calle de Trafalgar', 'mn', 8, [[40.4310, -3.7008], [40.4370, -3.7030]]],
+  ['Calle de Olid', 'mn', 8, [[40.4305, -3.7025], [40.4325, -3.7032]]],
+  // Tetuán · Azca · Chamartín
+  ['Calle de Orense', 'st', 13, [[40.4467, -3.6960], [40.4530, -3.6950], [40.4590, -3.6940], [40.4630, -3.6935]]],
+  ['Calle del Capitán Haya', 'st', 13, [[40.4466, -3.6935], [40.4530, -3.6925], [40.4600, -3.6915], [40.4645, -3.6908]]],
+  ['Calle de Pablo Iglesias', 'st', 14, [[40.4470, -3.7035], [40.4505, -3.7085], [40.4545, -3.7130]]],
+  ['Calle de López de Hoyos', 'st', 13, [[40.4338, -3.6898], [40.4365, -3.6840], [40.4395, -3.6780], [40.4430, -3.6720], [40.4460, -3.6680]]],
+  ['Paseo de la Habana', 'st', 13, [[40.4468, -3.6870], [40.4520, -3.6832], [40.4580, -3.6800], [40.4620, -3.6780]]],
+  ['Avenida de Pío XII', 'av', 18, [[40.4605, -3.6725], [40.4660, -3.6692], [40.4720, -3.6680]]],
+  ['Calle de Costa Rica', 'mn', 9, [[40.4588, -3.6812], [40.4600, -3.6725]]],
+  ['Calle de Cartagena', 'st', 12, [[40.4300, -3.6650], [40.4370, -3.6660], [40.4440, -3.6690]]],
+  ['Calle de Clara del Rey', 'mn', 9, [[40.4410, -3.6700], [40.4470, -3.6688]]],
+  // Retiro · Ibiza
+  ['Calle de Lope de Rueda', 'mn', 8, [[40.4222, -3.6765], [40.4130, -3.6768]]],
+  ['Calle de Fernán González', 'mn', 8, [[40.4222, -3.6741], [40.4130, -3.6745]]],
+  ['Calle del Doctor Castelo', 'mn', 9, [[40.4200, -3.6778], [40.4198, -3.6722]]],
+  // Arganzuela · Imperial · Acacias
+  ['Gran Vía de San Francisco', 'av', 20, [[40.4065, -3.7115], [40.4088, -3.7141]]],
+  ['Ronda de Segovia', 'av', 20, [[40.4065, -3.7115], [40.4095, -3.7155], [40.4128, -3.7192]]],
+  ['Paseo de las Acacias', 'av', 18, [[40.4046, -3.7025], [40.4037, -3.7070], [40.4030, -3.7112]]],
+  ['Paseo de los Pontones', 'st', 12, [[40.4065, -3.7115], [40.4035, -3.7135], [40.4000, -3.7150]]],
+  ['Paseo de Yeserías', 'st', 13, [[40.4030, -3.7112], [40.3990, -3.7122], [40.3950, -3.7140]]],
+  ['Paseo de la Chopera', 'st', 12, [[40.4020, -3.6965], [40.3970, -3.6975], [40.3925, -3.6965]]],
+  ['Calle de Bustamante', 'mn', 9, [[40.4035, -3.6918], [40.3995, -3.6925]]],
   // acceso a la prisión (Misión 5)
   ['Carretera de la Prisión', 'st', 11, [[40.4033, -3.7161], [40.4012, -3.7230], [40.3990, -3.7290], [40.3982, -3.7310]]],
 ];
@@ -1646,7 +1692,8 @@ function bRay(ox, oy, oz, dx, dy, dz, maxT) {
 }
 // obstáculos circulares (islas de glorieta, fuentes, monumentos)
 const ROUND_OBS = [];
-function roundHit(x, z, r) { for (const o of ROUND_OBS) { const d = hyp(x - o.x, z - o.z); if (d < o.r + r) return o; } return null; }
+function roundHit(x, z, r) { for (const o of ROUND_OBS) { if (o.ring) continue; const d = hyp(x - o.x, z - o.z); if (d < o.r + r) return o; } return null; } // la plaza central de las glorietas se puede pisar (solo chocan fuentes y monumentos)
+function islandH(x, z) { if (G.inside || !WORLD.rings) return 0; for (const c of WORLD.rings) { const dx = x - c.x, dz = z - c.z, R = c.r - 8; if (Math.abs(dx) < R && Math.abs(dz) < R && dx * dx + dz * dz < R * R) return .45; } return 0; } // altura del bordillo de la isla
 
 // =====================================================================
 //  GRAFO DE CALLES
@@ -2195,25 +2242,41 @@ function buildGround() {
 function buildRoadMeshes() {
   const asph = new CB(), walk = new CB(), curb = new CB(), mark = new CB(), markS = new CB(), zeb = new CB();
   const N = RG.nodes;
-  for (const e of RG.edges) {
+  // ---- rejilla de tramos: para no pintar aceras, bordillos ni líneas encima de OTRA calzada ----
+  const GC = 40, grid = new Map(), gk = (i, j) => i * 100003 + j;
+  RG.edges.forEach((e, ei) => { const A = N[e.a], B = N[e.b], m = e.w / 2 + 2;
+    const x0 = Math.floor((Math.min(A.x, B.x) - m) / GC), x1 = Math.floor((Math.max(A.x, B.x) + m) / GC), z0 = Math.floor((Math.min(A.z, B.z) - m) / GC), z1 = Math.floor((Math.max(A.z, B.z) + m) / GC);
+    for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const k = gk(i, j); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(ei); } });
+  const hubs = N.filter(n => n.e.length > 2);
+  const hubGrid = new Map(); for (const n of hubs) { const k = gk(Math.floor(n.x / GC), Math.floor(n.z / GC)); if (!hubGrid.has(k)) hubGrid.set(k, []); hubGrid.get(k).push(n); }
+  const onOther = (x, z, self, pad) => { const i = Math.floor(x / GC), j = Math.floor(z / GC);
+    for (const ei of grid.get(gk(i, j)) || []) { if (ei === self) continue; const o = RG.edges[ei], A = N[o.a], dx = x - A.x, dz = z - A.z, t = dx * o.ux + dz * o.uz;
+      if (t < -.5 || t > o.len + .5) continue; if (Math.abs(-dx * o.uz + dz * o.ux) < o.w / 2 + pad) return true; }
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const n of hubGrid.get(gk(i + a, j + b)) || []) { const se = RG.edges[self]; if (se && (n === N[se.a] || n === N[se.b])) continue; if (hyp(x - n.x, z - n.z) < n.r + .6 + pad) return true; }
+    return false; };
+  // trocea una tira (de t0 a t1 a lo largo del tramo, desplazada 'off') en los trozos que no pisan otra calzada
+  const strip = (e, ei, A, t0, t1, off, pad, emit) => { const st = 2, n = Math.max(1, Math.ceil((t1 - t0) / st)), d = (t1 - t0) / n, rx = -e.uz, rz = e.ux; let run = -1;
+    for (let k = 0; k <= n; k++) { let free = false; if (k < n) { const t = t0 + (k + .5) * d; free = !onOther(A.x + e.ux * t + rx * off, A.z + e.uz * t + rz * off, ei, pad); }
+      if (free && run < 0) run = k; else if (!free && run >= 0) { const a = t0 + run * d, b = t0 + k * d, L = b - a; if (L > .6) emit(A.x + e.ux * (a + L / 2) + rx * off, A.z + e.uz * (a + L / 2) + rz * off, L); run = -1; } } };
+  RG.edges.forEach((e, ei) => {
     const A = N[e.a], B = N[e.b], ang = -Math.atan2(e.uz, e.ux), rot = Math.atan2(-e.uz, e.ux);
     const t0 = A.e.length > 2 ? A.r : 0, t1 = e.len - (B.e.length > 2 ? B.r : 0), L = t1 - t0;
-    if (L <= .5) continue;
+    if (L <= .5) return;
     const cx = A.x + e.ux * (t0 + L / 2), cz = A.z + e.uz * (t0 + L / 2);
     quadS(asph, cx, cz, L + 1, e.w, ang, .04);
     if (e.sw > 0) for (const s of [-1, 1]) {
-      const rx = -e.uz * s, rz = e.ux * s, o = e.w / 2 + e.sw / 2;
-      quadS(walk, cx + rx * o, cz + rz * o, L, e.sw, ang, .15);
-      boxS(curb, cx + rx * (e.w / 2 + .12), cz + rz * (e.w / 2 + .12), L, .16, .26, rot, .08);
+      const o = (e.w / 2 + e.sw / 2) * s, oc = (e.w / 2 + .12) * s;
+      strip(e, ei, A, t0, t1, o, e.sw / 2, (x, z, l) => quadS(walk, x, z, l, e.sw, ang, .15));
+      strip(e, ei, A, t0, t1, oc, .25, (x, z, l) => boxS(curb, x, z, l, .16, .26, rot, .08));
     }
     if (L > 8) {
-      const ml = L - 4;
-      if (e.ow) { for (let k = 1; k < e.lanes; k++) { const o = (k - e.lanes / 2) * 3.4; quadS(mark, cx - e.uz * o, cz + e.ux * o, ml, .14, ang, .055); } }
-      else if (e.type === 'mn') quadS(mark, cx, cz, ml, .12, ang, .055);
+      const m0 = t0 + 2, m1 = t1 - 2, mk = (cb, o, w) => strip(e, ei, A, m0, m1, o, .3, (x, z, l) => quadS(cb, x, z, l, w, ang, .055));
+      if (e.ow) { for (let k = 1; k < e.lanes; k++) mk(mark, (k - e.lanes / 2) * 3.4, .14); }
+      else if (e.type === 'mn') mk(mark, 0, .12);
       else {
-        for (const s of [-.12, .12]) quadS(markS, cx - e.uz * s, cz + e.ux * s, ml, .12, ang, .055);
-        for (let k = 1; k < e.lanes; k++) for (const s of [-1, 1]) { const o = k * 3.3 * s; quadS(mark, cx - e.uz * o, cz + e.ux * o, ml, .13, ang, .055); }
-        for (const s of [-1, 1]) { const o = (e.w / 2 - .45) * s; quadS(markS, cx - e.uz * o, cz + e.ux * o, ml, .12, ang, .055); }
+        for (const s of [-.12, .12]) mk(markS, s, .12);
+        for (let k = 1; k < e.lanes; k++) for (const s of [-1, 1]) mk(mark, k * 3.3 * s, .13);
+        for (const s of [-1, 1]) mk(markS, (e.w / 2 - .45) * s, .12);
       }
       for (const [nd, sgn, t] of [[A, 1, t0], [B, -1, t1]]) {
         if (nd.e.length < 3) continue;
@@ -2222,7 +2285,7 @@ function buildRoadMeshes() {
         if (!e.ow) { const sx = A.x + e.ux * (t + sgn * 4.3) + (-e.uz) * (-sgn) * e.w / 4, sz = A.z + e.uz * (t + sgn * 4.3) + e.ux * (-sgn) * e.w / 4; markS.k(sx, sz).add(GEO.plane, 0xffffff, sx, .056, sz, -PI / 2, 0, ang, .4, e.w / 2 - .6, 1); }
       }
     }
-  }
+  });
   for (const n of N) if (n.e.length > 2) asph.k(n.x, n.z).add(new THREE.CircleGeometry(n.r + .6, 16).rotateX(-PI / 2), 0xffffff, n.x, .045, n.z);
   const wuv = sc => geo => { const P = geo.attributes.position, U = geo.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, P.getX(i) * sc, P.getZ(i) * sc); };
   asph.meshes(MAT.asph, { uv: wuv(.07) });
@@ -5380,7 +5443,7 @@ function carPhysics(v, dt, inp) {
 function integrateVehicle(v, dt) {
   // posición + colisiones con edificios, agua y obstáculos
   const d = v.d;
-  v.vy -= 9.8 * dt; v.y += v.vy * dt; if (v.y <= 0) { if (v.vy < -6) { vehDamage(v, -v.vy * 8); v.susp = -.12; } v.y = 0; v.vy = 0; v.onGround = true; } else v.onGround = v.y < .05;
+  const fl = islandH(v.x, v.z); if (fl > v.y + .02 && v.y < fl) { v.susp = -.14; if (hyp(v.vx, v.vz) > 14) { FX.shake = Math.max(FX.shake || 0, .3); vehDamage(v, 2); } } v.vy -= 9.8 * dt; v.y += v.vy * dt; if (v.y <= fl) { if (v.vy < -6) { vehDamage(v, -v.vy * 8); v.susp = -.12; } v.y = fl; v.vy = 0; v.onGround = true; } else v.onGround = v.y < fl + .05;
   let nx = v.x + v.vx * dt, nz = v.z + v.vz * dt;
   const f = fw(v.h), n = Math.max(2, Math.ceil(d.L / d.W)), r = d.W * .5;
   let hit = false, nnx = 0, nnz = 0;
@@ -5674,6 +5737,12 @@ function windowTex(rows, opt = {}) {
     for (let x = opt.start || 30; x < w - (opt.end || 30); x += opt.step || 13) { if (opt.doors && opt.doors.some(d => Math.abs(x - d * w) < 18)) continue; g.beginPath(); g.roundRect(x, h * .32, opt.ww || 7, h * .4, 3); g.fill(); }
     if (opt.doors) { g.strokeStyle = 'rgba(40,50,60,.8)'; g.lineWidth = 2; for (const d of opt.doors) { g.beginPath(); g.roundRect(d * w - 9, h * .12, 18, h * .8, 4); g.stroke(); } } });
 }
+const PLANE_FX = { beacon: new THREE.MeshStandardMaterial({ color: 0x400000, emissive: 0xff1a1a, emissiveIntensity: 0 }), strobe: new THREE.MeshStandardMaterial({ color: 0xdddddd, emissive: 0xffffff, emissiveIntensity: 0 }),
+  fan: new THREE.MeshStandardMaterial({ map: canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#1a1c1f'; g.fillRect(0, 0, w, h); g.translate(64, 64); for (let i = 0; i < 22; i++) { g.rotate(TAU / 22); g.fillStyle = i % 2 ? '#5a5f66' : '#3a3e44'; g.beginPath(); g.moveTo(8, -2); g.quadraticCurveTo(40, -12, 62, -4); g.lineTo(62, 4); g.quadraticCurveTo(40, -2, 8, 4); g.fill(); } }), metalness: .8, roughness: .35 }) };
+function planeFxUpdate() { const t = G.T % 1.2; PLANE_FX.beacon.emissiveIntensity = t < .12 ? 7 : 0; const t2 = (G.T + .5) % 1.4; PLANE_FX.strobe.emissiveIntensity = t2 < .05 || (t2 > .15 && t2 < .2) ? 12 : 0; }
+function regTex(reg, col) { return textTex(reg, { col: col || '#222222', size: 80, w: 512, h: 96 }); }
+function tailLogo(col) { return canvasTex(256, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(128, 128, 92, 0, TAU); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(128, 128, 80, 0, TAU); g.fill();
+  g.fillStyle = '#ffffff'; g.font = '900 120px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('M', 128, 136); g.fillStyle = '#ffd23a'; g.beginPath(); g.arc(128, 60, 12, 0, TAU); g.fill(); }, null, true); }
 buildPlane = function (type, opt = {}) {
   const d = VDEF[type], g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   const paint = new THREE.MeshPhysicalMaterial({ color: 0xf4f4f2, metalness: .35, roughness: .32, clearcoat: 1, clearcoatRoughness: .2 });
@@ -5705,7 +5774,9 @@ buildPlane = function (type, opt = {}) {
     const pr = new THREE.Group(); pr.position.set(0, fy - .12, 4.12); body.add(pr); for (const s of [-1, 1]) { const b = new THREE.Mesh(GEO.box, VM.dark); b.scale.set(.16, .9, .03); b.position.y = s * .48; b.rotation.y = s * .35; pr.add(b); }
     const sp = new THREE.Mesh(new THREE.ConeGeometry(.17, .38, 14).rotateX(PI / 2), VM.chrome); sp.position.z = .14; pr.add(sp); P.prop = pr;
     for (const sx of [-1, 1]) { mb.k('inter').add(GEO.box, null, sx * .3, fy - .3, .6, 0, 0, 0, .45, .1, .45); mb.k('inter').add(GEO.box, null, sx * .3, fy + .05, .35, -.2, 0, 0, .45, .6, .1); }
-    mb.k('dark').add(GEO.box, null, 0, fy + .15, 1.55, -.3, 0, 0, 1, .28, .3); mb.k('head').add(GEO.sph, null, -1.6, fy + .86, 2.2, 0, 0, 0, .06, .04, .05);
+    mb.k('dark').add(GEO.box, null, 0, fy + .15, 1.55, -.3, 0, 0, 1, .28, .3);
+    for (const sx of [-1, 1]) { const rg = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .32), new THREE.MeshStandardMaterial({ map: regTex('EC-' + String.fromCharCode(65 + ri(26), 65 + ri(26), 65 + ri(26)), '#222'), transparent: true, polygonOffset: true, polygonOffsetFactor: -2 })); rg.position.set(sx * .42, fy + .15, -2.2); rg.rotation.y = sx * PI / 2; body.add(rg); }
+    { const bc = new THREE.Mesh(GEO.sph, PLANE_FX.beacon); bc.scale.set(.06, .05, .08); bc.position.set(0, fy + 1.86, -3.6); body.add(bc); } mb.k('head').add(GEO.sph, null, -1.6, fy + .86, 2.2, 0, 0, 0, .06, .04, .05);
     P.seatY = fy;
   } else if (type === 'jet') {
     // reactor privado: alas bajas con winglets, motores traseros y cola en T
@@ -5724,6 +5795,8 @@ buildPlane = function (type, opt = {}) {
       mb.k('stripe').add(GEO.box, null, sx * 1.2, fy + .42, -4.4, 0, 0, 0, .7, .14, 1.4); mb.k('dark').add(GEO.cyl, null, sx * 1.65, fy + .42, -5.72, PI / 2, 0, 0, .32, .06, .32); }
     gearLeg(-1.25, -.9, fy - r * .8, .3, .18); gearLeg(1.25, -.9, fy - r * .8, .3, .18); gearLeg(0, L / 2 - 2.6, fy - r * .85, .22, .12);
     mb.k('head').add(GEO.sph, null, 0, .8, L / 2 - 2.5, 0, 0, 0, .1, .08, .06);
+    for (const sx of [-1, 1]) { const rg = new THREE.Mesh(new THREE.PlaneGeometry(2.6, .5), new THREE.MeshStandardMaterial({ map: regTex('EC-' + String.fromCharCode(65 + ri(26), 65 + ri(26), 65 + ri(26)), '#222'), transparent: true, polygonOffset: true, polygonOffsetFactor: -2 })); rg.position.set(sx * r * 1.03, fy + .35, -L / 2 + 5.2); rg.rotation.y = sx * PI / 2; body.add(rg); }
+    { const bc = new THREE.Mesh(GEO.sph, PLANE_FX.beacon); bc.scale.set(.1, .07, .14); bc.position.set(0, fy + r * 1.06, 0); body.add(bc); for (const sx of [-1, 1]) { const sb = new THREE.Mesh(GEO.sph, PLANE_FX.strobe); sb.scale.setScalar(.07); sb.position.set(sx * 6.75, fy - r * .62 + .38, -1.7); body.add(sb); } }
     P.seatY = fy;
   } else {
     // avión de línea (y de transporte): fuselaje largo, alas en flecha, motores bajo ala
@@ -5756,13 +5829,18 @@ buildPlane = function (type, opt = {}) {
     const sy = cargo ? fy + r * .65 + r * .4 + 7.8 : fy + r * .45, stab = wingGeo(cargo ? 6.5 : 6.6, cargo ? 3.4 : 4, cargo ? 1.6 : 1.5, cargo ? 1.4 : 3.6, .09, cargo ? 0 : .6, .4);
     for (const gg of [stab, mirrorX(stab)]) mb.k('paint').add(gg, null, 0, sy, cargo ? tz - 3.6 : -L / 2 + 5.4);
     mb.k('tail').add(GEO.sph, null, 0, fy + r * .2, -L / 2 - .1, 0, 0, 0, .14, .14, .14);
+    { const hexc = '#' + stripe.color.getHexString(), lgM = new THREE.MeshStandardMaterial({ map: tailLogo(cargo ? '#4b5320' : hexc), transparent: true, polygonOffset: true, polygonOffsetFactor: -2, roughness: .4 });
+      for (const sx of [-1, 1]) { const lg = new THREE.Mesh(new THREE.PlaneGeometry(cargo ? 3.2 : 3.6, cargo ? 3.2 : 3.6), lgM); lg.position.set(sx * .4, fy + r * .65 + (cargo ? r * .4 + 4 : 3.6), tz - (cargo ? 3.6 : 3.4)); lg.rotation.y = sx * PI / 2; body.add(lg);
+        const rg = new THREE.Mesh(new THREE.PlaneGeometry(5, .95), new THREE.MeshStandardMaterial({ map: regTex(cargo ? 'T.21-04' : 'EC-' + 'MAD'.split('').map(() => String.fromCharCode(65 + ri(26))).join(''), '#333333'), transparent: true, polygonOffset: true, polygonOffsetFactor: -2 })); rg.position.set(sx * r * 1.02, fy + r * .25, -L / 2 + 10); rg.rotation.y = sx * PI / 2; body.add(rg); }
+      const bc = new THREE.Mesh(GEO.sph, PLANE_FX.beacon); bc.scale.set(.2, .14, .3); bc.position.set(0, fy + r * 1.04, wz - 2); body.add(bc); const bc2 = bc.clone(); bc2.position.y = fy - r * 1.03; body.add(bc2);
+      for (const sx of [-1, 1]) { const sb = new THREE.Mesh(GEO.sph, PLANE_FX.strobe); sb.scale.setScalar(.12); sb.position.set(sx * (span + 1.3), wy + (cargo ? -.5 : 1.3), wz - (cargo ? 3.1 : 8.3)); body.add(sb); } }
     // motores
     const engX = cargo ? [-11, -5.5, 5.5, 11] : [-6.2, 6.2];
     for (const ex of engX) { const ax = Math.abs(ex), le = wz - (cargo ? 2.2 : 7.6) * ((ax - (cargo ? .2 : 1.2)) / span), wyx = wy + (cargo ? -.5 : 1.25) * ((ax - (cargo ? .2 : 1.2)) / span);
       if (cargo) { // turbohélice
         mb.k('paint').add(nacelleGeo(.8, 5.2), null, ex, wyx - .45, le - 1.2); const pr = new THREE.Group(); pr.position.set(ex, wyx - .45, le + 1.55); body.add(pr); for (let k = 0; k < 6; k++) { const b = new THREE.Mesh(GEO.box, VM.dark); b.scale.set(.32, 2.1, .06); b.position.set(Math.sin(k * TAU / 6) * 1.05, Math.cos(k * TAU / 6) * 1.05, 0); b.rotation.z = -k * TAU / 6; pr.add(b); } const sp = new THREE.Mesh(new THREE.ConeGeometry(.35, .8, 14).rotateX(PI / 2), VM.chrome); sp.position.z = .3; pr.add(sp); (P.props = P.props || []).push(pr); continue; }
       const ny = wyx - 1.35, nz = le + .1; mb.k('paint').add(nacelleGeo(1.15, 4.8), null, ex, ny, nz); mb.k('stripe').add(planeTube([[nz + 1.7, 1.155, 0], [nz + 2.35, 1.085, 0]], 24), null, ex, ny, 0);
-      mb.k('dark').add(GEO.cyl, null, ex, ny, nz + 1.9, PI / 2, 0, 0, .98, .05, .98); mb.k('chrome').add(new THREE.ConeGeometry(.32, .7, 16).rotateX(PI / 2), null, ex, ny, nz + 2.1);
+      { const fan = new THREE.Mesh(new THREE.CircleGeometry(.98, 28), PLANE_FX.fan); fan.position.set(ex, ny, nz + 1.86); body.add(fan); (P.fans = P.fans || []).push(fan); } mb.k('chrome').add(new THREE.ConeGeometry(.32, .7, 16).rotateX(PI / 2), null, ex, ny, nz + 2.1);
       mb.k('metal').add(new THREE.ConeGeometry(.6, 1.6, 16).rotateX(-PI / 2), null, ex, ny, nz - 3.0); mb.k('paint').add(GEO.box, null, ex, wyx - .6, nz - .4, 0, 0, 0, .3, .9, 3.6); }
     // tren de aterrizaje
     if (cargo) { for (const sx of [-1, 1]) for (const z of [-2.6, .4]) gearLeg(sx * r * .9, z, r * .5, .55, .4, 2); gearLeg(0, L / 2 - 4.5, fy - r * .85, .45, .3, 2); }
@@ -6972,6 +7050,7 @@ function groundAt(x, z, y) {
   if (G.inside) return 0;
   const t = bTop(x, z); if (t > 0 && y >= t - .4) return t;
   // vehículos (subirse al techo)
+  const ih = islandH(x, z); if (ih) return ih;
   return mGet(x, z) === M_WALK ? .14 : 0;
 }
 function resolvePlayer(nx, nz) {
@@ -7780,7 +7859,7 @@ dialogUpdate = function (dt) { _dialogUpdateBase(dt); umbrellaUpdate(dt); };
 <script>
 // ===== js/phone.js =====
 // =====================================================================
-//  phone.js — EL MÓVIL (tecla ↑ o P) y el TRANSPORTE:
+//  phone.js — EL MÓVIL (tecla P) y el TRANSPORTE:
 //  · Metro: en cualquier boca de Metro (E) eliges estación → 1,50 €
 //  · Autobús EMT: en una marquesina (E) eliges otra parada en el mapa → 1,50 €
 //  · Taxi y Uber (desde el móvil): eliges destino en el mapa, el coche viene
@@ -7938,8 +8017,8 @@ function boardRide() {
     setTimeout(() => { if (PHONE.ride === R) PHONE.ride = null; R.v.raceAI = 0; R.v.keep = 0; R.dr.keep = 0; R.v.parked = true; }, 4000);
   });
 }
-// teclas: ↑ / P abren el móvil
-addEventListener('keydown', e => { if (G.state !== 'play' && !PHONE.open) return; if (e.code === 'KeyP' || (e.code === 'ArrowUp' && !player.veh)) { if (UI.modal && UI.modal !== 'phone') return; e.preventDefault(); phoneToggle(); } else if (e.code === 'Escape' && PHONE.open) { phoneToggle(false); e.stopImmediatePropagation(); } }, true);
+// tecla P abre el móvil
+addEventListener('keydown', e => { if (G.state !== 'play' && !PHONE.open) return; if (e.code === 'KeyP') { if (UI.modal && UI.modal !== 'phone') return; e.preventDefault(); phoneToggle(); } else if (e.code === 'Escape' && PHONE.open) { phoneToggle(false); e.stopImmediatePropagation(); } }, true);
 setInterval(() => { if (PHONE.open) phoneRender(); }, 2000);
 
 // subirse como pasajero en vez de robar el coche
@@ -9561,6 +9640,80 @@ function creditsView() { card(`<h2>CRÉDITOS</h2><p style="font:600 17px Rajdhan
 
 </script>
 <script>
+// ===== js/controls.js =====
+// =====================================================================
+//  controls.js — controles de PC más cómodos
+//  · Flechas = WASD (andar, conducir y volar con las flechas)
+//  · El móvil ya NO se abre con la flecha arriba (solo con P o la tecla que elijas)
+//  · E sirve para todo: si no hay nada con lo que interactuar, te subes al coche
+//  · Intro también entra/sale del vehículo
+//  · Q cambia rápido al arma anterior
+//  · H muestra/oculta la chuleta de controles en pantalla
+//  · Teclas configurables (Ajustes → Controles → Cambiar teclas)
+// =====================================================================
+const KEY_ACTIONS = [
+  ['KeyW', 'Avanzar / acelerar'], ['KeyS', 'Retroceder / frenar'], ['KeyA', 'Izquierda'], ['KeyD', 'Derecha'],
+  ['ShiftLeft', 'Correr / nitro'], ['Space', 'Saltar / freno de mano'], ['KeyF', 'Subir / bajar del vehículo'], ['KeyE', 'Interactuar'],
+  ['KeyR', 'Recargar'], ['KeyC', 'Agacharse / intermitente dcho.'], ['Tab', 'Rueda de armas'], ['KeyG', 'Granada / tren de aterrizaje'],
+  ['KeyP', 'Móvil'], ['KeyM', 'Mapa'], ['KeyI', 'Motor'], ['KeyL', 'Luces'], ['KeyN', 'Sirena'], ['KeyV', 'Cámara del vehículo'], ['KeyQ', 'Arma anterior'], ['KeyH', 'Ayuda de controles'],
+];
+const KEYNAME = c => ({ Space: 'Espacio', ShiftLeft: 'Shift', ShiftRight: 'Shift dcho.', ControlLeft: 'Ctrl', AltLeft: 'Alt', Tab: 'Tab', Enter: 'Intro', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Backquote: 'º', Minus: "'", Equal: '¡' }[c] || c.replace(/^Key|^Digit|^Numpad/, ''));
+const ARROWS = { ArrowUp: 'KeyW', ArrowDown: 'KeyS', ArrowLeft: 'KeyA', ArrowRight: 'KeyD' };
+function keyMap() { return CFG.keymap || {}; } // { físico: canónico }
+function physFor(canon) { const m = keyMap(); for (const p in m) if (m[p] === canon) return p; return canon; }
+let _ctlFwd = false;
+function ctlForward(type, code, src) { _ctlFwd = true; try { const e = new KeyboardEvent(type, { code, key: src.key, bubbles: true, cancelable: true, repeat: src.repeat }); (document.activeElement && document.activeElement !== document.body ? document.activeElement : document.body).dispatchEvent(e); } finally { _ctlFwd = false; } }
+function ctlTranslate(e) {
+  const c = e.code, m = keyMap(), typing = /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '');
+  if (typing || CTL.binding) return null;
+  if (m[c]) return m[c];
+  if (Object.values(m).includes(c)) return 'Unidentified'; // la tecla original quedó reasignada a otra acción
+  if (ARROWS[c] && G.state === 'play' && !UI.modal && !(typeof PHONE !== 'undefined' && PHONE.open)) return ARROWS[c];
+  if (c === 'Enter' && G.state === 'play' && !G.cut && !(typeof DLG !== 'undefined' && DLG.cur) && !UI.modal && !(typeof PHONE !== 'undefined' && PHONE.open)) return 'KeyF';
+  if (c === 'KeyE' && e.type === 'keydown' && G.state === 'play' && !player.veh && !G.inside && !UI.modal && !player.dead && typeof nearInteract === 'function' && !nearInteract() && typeof nearVehicle === 'function' && nearVehicle()) return 'KeyF';
+  return null;
+}
+const CTL = { binding: null, help: false, lastW: null, curW: null };
+for (const type of ['keydown', 'keyup']) addEventListener(type, e => {
+  if (_ctlFwd) return; const t = ctlTranslate(e); if (!t || t === e.code) return;
+  e.stopImmediatePropagation(); e.preventDefault(); if (t !== 'Unidentified') ctlForward(type, t, e);
+}, true);
+// al soltar una flecha soltamos también su tecla equivalente (evita que el coche se quede acelerando)
+addEventListener('keyup', e => { if (!_ctlFwd && ARROWS[e.code] && typeof keys !== 'undefined') keys[ARROWS[e.code]] = false; }, true);
+// Q: arma anterior · H: ayuda en pantalla
+addEventListener('keydown', e => { if (G.state !== 'play' || UI.modal || e.repeat) return;
+  if (e.code === 'KeyQ' && !player.veh && CTL.lastW && player.owned[CTL.lastW] && CTL.lastW !== player.wid) selectWeapon(CTL.lastW);
+  if (e.code === 'KeyH') ctlHelp(!CTL.help); });
+function ctlTrackWeapon() { if (player.wid !== CTL.curW) { CTL.lastW = CTL.curW; CTL.curW = player.wid; } }
+function ctlHelp(on) { CTL.help = on; let el = document.getElementById('ctlHelp'); if (!el) { el = document.createElement('div'); el.id = 'ctlHelp'; document.body.appendChild(el); } el.style.display = on ? 'block' : 'none'; if (on) ctlHelpRender(); }
+function ctlHelpRender() { const el = document.getElementById('ctlHelp'); if (!el || !CTL.help) return; const v = player.veh, k = c => `<kbd>${KEYNAME(physFor(c))}</kbd>`;
+  const rows = !v ? [[k('KeyW') + k('KeyA') + k('KeyS') + k('KeyD') + ' / flechas', 'Moverse'], [k('ShiftLeft'), 'Correr'], [k('Space'), 'Saltar'], ['Clic dcho. + izq.', 'Apuntar y disparar'], [k('KeyE'), 'Interactuar / subir al coche'], [k('KeyF') + ' / Intro', 'Subir al vehículo'], [k('KeyR'), 'Recargar'], [k('KeyQ'), 'Arma anterior'], [k('Tab'), 'Rueda de armas'], [k('KeyP'), 'Móvil'], [k('KeyM'), 'Mapa']]
+    : v.d.cls === 'plane' ? [[k('KeyW') + k('KeyS'), 'Potencia'], ['Ratón / ' + k('KeyA') + k('KeyD'), 'Alabear y cabeceo'], [k('KeyG'), 'Tren'], ['K', 'Flaps'], ['T', 'Asistente'], [k('KeyF'), 'Salir']]
+    : v.d.cls === 'heli' ? [[k('Space') + ' / ' + k('ShiftLeft'), 'Subir / bajar'], [k('KeyW') + k('KeyS'), 'Avanzar'], [k('KeyA') + k('KeyD'), 'Girar'], [k('KeyF'), 'Salir']]
+    : [[k('KeyW') + ' / ↑', 'Acelerar'], [k('KeyS') + ' / ↓', 'Frenar / marcha atrás'], [k('KeyA') + k('KeyD') + ' / ←→', 'Girar'], [k('Space'), 'Freno de mano'], [k('ShiftLeft'), 'Nitro'], [k('KeyL'), 'Luces'], ['Z / C', 'Intermitentes'], [k('KeyN'), 'Sirena'], [k('KeyV'), 'Cámara'], [k('KeyF') + ' / Intro', 'Bajar']];
+  el.innerHTML = `<b>CONTROLES</b> <small>(H para ocultar)</small>` + rows.map(r => `<div><span>${r[0]}</span>${r[1]}</div>`).join(''); }
+// ---------------- pantalla de reasignar teclas ----------------
+function keysView() {
+  const m = keyMap(), render = () => { const c = card(`<h2>CAMBIAR TECLAS</h2><p class="lbl">Pulsa una acción y luego la tecla nueva. Las flechas siempre sirven para moverte y conducir.</p><div class="keysEd">${KEY_ACTIONS.map(([canon, n]) => `<div class="set" data-c="${canon}"><span>${n}</span><button class="btn ${CTL.binding === canon ? 'sel' : ''}">${CTL.binding === canon ? 'Pulsa una tecla…' : KEYNAME(physFor(canon))}</button></div>`).join('')}</div><div class="tabs"><button class="btn" id="kReset">Restablecer</button><button class="btn pri" id="kBack">Volver</button></div>`);
+    c.querySelectorAll('[data-c]').forEach(r => r.querySelector('button').onclick = () => { CTL.binding = r.dataset.c; render(); });
+    $('kReset').onclick = () => { CFG.keymap = {}; saveCfg(); render(); }; $('kBack').onclick = () => { CTL.binding = null; settingsView(); }; };
+  render();
+  const onK = e => { if (!CTL.binding) return; if (!document.querySelector('.keysEd')) { CTL.binding = null; removeEventListener('keydown', onK, true); return; } e.preventDefault(); e.stopImmediatePropagation(); if (e.code === 'Escape') { CTL.binding = null; render(); return; }
+    const canon = CTL.binding, nm = Object.assign({}, keyMap()); for (const p in nm) if (nm[p] === canon || p === e.code) delete nm[p]; if (e.code !== canon) nm[e.code] = canon; CFG.keymap = nm; saveCfg(); CTL.binding = null; render(); };
+  addEventListener('keydown', onK, true);
+}
+// botón en Ajustes → Controles
+const _settingsViewC = settingsView;
+settingsView = function () { _settingsViewC(); const c = $('mRight'); if (!c) return; const tabs = c.querySelectorAll('[data-t]');
+  const add = () => { const sel = c.querySelector('[data-t].sel'); if (!sel || sel.textContent !== 'Controles' || c.querySelector('#kEdit')) return; const b = document.createElement('div'); b.className = 'set'; b.innerHTML = '<span>Teclas del teclado</span><button class="btn pri" id="kEdit">Cambiar teclas</button>'; const last = c.querySelectorAll('.set'); (last[last.length - 1] || c).after(b); $('kEdit').onclick = keysView; };
+  add(); if (!CTL.obs) { CTL.obs = new MutationObserver(add); CTL.obs.observe(c, { childList: true, subtree: true }); } };
+(function () { const st = document.createElement('style'); st.textContent = '#ctlHelp{display:none;position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:30;background:rgba(10,12,16,.72);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 14px;font:600 14px Rajdhani,sans-serif;color:#eee;pointer-events:none;min-width:230px}#ctlHelp div{display:flex;justify-content:space-between;gap:14px;margin-top:4px}#ctlHelp kbd{background:#222;border:1px solid #555;border-radius:4px;padding:0 5px;margin-right:2px;font:700 12px monospace}.keysEd{max-height:52vh;overflow:auto}'; document.head.appendChild(st); })();
+function controlsUpdate() { ctlTrackWeapon(); if (CTL.help) { CTL.hT = (CTL.hT || 0) + 1; if (CTL.hT % 30 === 0) ctlHelpRender(); } }
+const _controlsViewC = controlsView;
+controlsView = function () { _controlsViewC(); const k = document.querySelector('#mRight .keys'); if (k) k.insertAdjacentHTML('afterbegin', '<h4>Atajos nuevos</h4><kbd>Flechas</kbd>Moverse, conducir y volar (igual que WASD)<br><kbd>E</kbd>Interactuar… o subirte al coche si no hay nada más cerca<br><kbd>Intro</kbd>Subir / bajar del vehículo<br><kbd>Q</kbd>Arma anterior<br><kbd>H</kbd>Chuleta de controles en pantalla<br><kbd>P</kbd>Móvil (ya no se abre con la flecha ↑)<br>Puedes cambiar cualquier tecla en <b>Ajustes → Controles → Cambiar teclas</b><br>'); };
+
+</script>
+<script>
 // ===== js/shops.js =====
 // =====================================================================
 //  shops.js — más comercio en las calles de Madrid:
@@ -9963,7 +10116,7 @@ function radarUpdate(dt) {
 (function () { const sp = document.getElementById('speedo'); if (sp) { const d = document.createElement('div'); d.id = 'fuelG'; sp.appendChild(d); }
   const f = document.createElement('div'); f.id = 'radarFlash'; document.body.appendChild(f);
   const st = document.createElement('style'); st.textContent = '#fuelG{display:none;position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);width:120px;font:700 12px Rajdhani,sans-serif;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}#fuelG i{display:inline-block;height:6px;max-width:90px;border-radius:3px;vertical-align:middle;margin-left:4px;box-shadow:0 0 0 1px rgba(255,255,255,.4)}#radarFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40}'; document.head.appendChild(st); })();
-function realUpdate(dt) { shutUpdate(dt); if (G.state !== 'play') return; fuelUpdate(dt); radarUpdate(dt); }
+function realUpdate(dt) { shutUpdate(dt); if (typeof planeFxUpdate === 'function') { planeFxUpdate(); for (const v of VEHS) if (v.P.fans) for (const f of v.P.fans) f.rotation.z += (v.eng ? 2 + (v.spdA || 0) * .3 : .1) * dt * 6; } if (G.state !== 'play') return; fuelUpdate(dt); radarUpdate(dt); }
 // ---------------- perros paseando con su dueño ----------------
 const DOGS = [], DOG_COLS = [0x3a2a1a, 0xc8a070, 0x1a1a1a, 0xe8e0d0, 0x8a5a30, 0x6a6a6a];
 function makeDog() {
@@ -10122,7 +10275,7 @@ function update(dt) {
     updateCamera(dt); updateViewModel(dt);
     if (G.forceWanted && G.wanted < G.forceWanted) setWanted(G.forceWanted);
   }
-  weatherUpdate(dt); grassUpdate(dt); if (G.state === 'play') { militaryUpdate(dt); raceUpdate(dt); dialogUpdate(dt); rideUpdate(dt); lifeUpdate(dt); radioUpdate(dt); extraUpdate(dt); fiestaUpdate(dt); shopsUpdate(dt); aiUpdate(dt); realUpdate(dt); } skyUpdate(dt); updateEnv(false); updateLampLights(dt); updateTrafficLights(dt); updateChunks(dt); updateWorldFX(dt);
+  weatherUpdate(dt); grassUpdate(dt); if (G.state === 'play') { militaryUpdate(dt); raceUpdate(dt); dialogUpdate(dt); rideUpdate(dt); lifeUpdate(dt); radioUpdate(dt); extraUpdate(dt); fiestaUpdate(dt); shopsUpdate(dt); aiUpdate(dt); realUpdate(dt); controlsUpdate(); } skyUpdate(dt); updateEnv(false); updateLampLights(dt); updateTrafficLights(dt); updateChunks(dt); updateWorldFX(dt);
   FX.update(dt);
   AU.ambient(SKY.day, !!G.inside, player.veh ? Math.abs(player.veh.spd || 0) : 0);
   if (G.state === 'play' || G.state === 'pause') UI.update(dt);
