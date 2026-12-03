@@ -80,7 +80,7 @@ function ambUpdate(dt) {
 function aiUpdate(dt) {
   if (G.state !== 'play') return;
   for (let i = AIX.bodies.length - 1; i >= 0; i--) { const B = AIX.bodies[i]; B.t += dt; if (B.n.removed || B.t > 90 || PEDS.indexOf(B.n) < 0) { AIX.bodies.splice(i, 1); continue; } curiousUpdate(B);
-    if (!AIX.amb && B.t > 18 && B.t < 60 && !G.wanted && !MISSION.active && hyp(B.x - player.x, B.z - player.z) < 120 && !B.tried) { B.tried = 1; ambSpawn(B); } }
+    if (!AIX.amb && B.t > 18 && B.t < 60 && G.wanted < 3 && !MISSION.active && hyp(B.x - player.x, B.z - player.z) < 120 && !B.tried) { B.tried = 1; ambSpawn(B); } }
   ambUpdate(dt);
   // conductores cabreados que pierden de vista al jugador se calman
   for (const n of PEDS) if (n.rage && !n.dead && hyp(n.x - player.x, n.z - player.z) > 45) { n.rage = 0; n.hostile = false; n.st = 'idle'; giveNPCWeapon(n, null); }

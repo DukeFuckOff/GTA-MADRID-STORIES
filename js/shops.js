@@ -38,7 +38,7 @@ const COUNTER_SHOPS = [
 const MECHANICS = [['Taller Mecánico Paco', 40.3962, -3.7092], ['Talleres El Castizo', 40.4572, -3.6992], ['Taller Rayo', 40.4385, -3.7052], ['Neumáticos Vallekas', 40.3932, -3.6652], ['Chapa y Pintura Carabanchel', 40.3905, -3.7240], ['Taller Ventas', 40.4300, -3.6650]];
 const _bsp = buildShopsAndPlaces;
 buildShopsAndPlaces = function () { _bsp(); try { buildMoreShops(); } catch (e) { console.warn('tiendas', e); } };
-function placeTry(la, lo, w, d) { let p = placeAlongRoad(la, lo, w, d); for (let k = 1; !p && k < 14; k++) { const a = k * 2.4, r = .0006 * Math.ceil(k / 3); p = placeAlongRoad(la + Math.sin(a) * r, lo + Math.cos(a) * r * 1.3, w, d); } return p; }
+function placeTry(la, lo, w, d) { let p = placeAlongRoad(la, lo, w, d); for (let k = 1; !p && k < 30; k++) { const a = k * 2.4, r = .0005 * Math.ceil(k / 3); p = placeAlongRoad(la + Math.sin(a) * r, lo + Math.cos(a) * r * 1.3, w, d); } return p; }
 function buildMoreShops() {
   // tiendas con mostrador
   for (const [brand, name, type, la, lo, w, d, fl] of COUNTER_SHOPS) { const p = placeTry(la, lo, w, d); if (!p) { console.warn('sin sitio', name); continue; } const id = SHOPS.length;
