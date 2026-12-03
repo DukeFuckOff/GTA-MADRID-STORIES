@@ -419,6 +419,7 @@ async function generateMap(progress) {
   genBuildings();
   await tick(.6, 'Plantando árboles y farolas…');
   genStreetProps();
+  buildMadrid2026();         // decor.js (necesita los edificios ya generados)
   await tick(.7, 'Asfaltando calles…');
   buildGround();
   buildRoadMeshes();

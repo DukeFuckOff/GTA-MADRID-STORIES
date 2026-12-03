@@ -334,7 +334,7 @@ function buildLandmarks() {
         t0 = -1; } } }
   // ===== TIENDAS, CASA, GARAJE, ETC. =====
   buildShopsAndPlaces();
-  buildAirport(); buildMilitaryBase(); buildStreetProps(); buildMadrid2026();
+  buildAirport(); buildMilitaryBase(); buildStreetProps();
   // asentar en el relieve todo lo colocado suelto (lo combinado ya lleva la cota)
   for (let i = n0; i < scene.children.length; i++) { const o = scene.children[i]; if (o.position.x === 0 && o.position.y === 0 && o.position.z === 0) continue; if (o.userData.abs) continue; o.position.y += hAt(o.position.x, o.position.z); }
   LMB.meshes(L, scene, true);

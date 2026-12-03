@@ -136,7 +136,7 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
 
 **Madrid 2026:** pantallas LED con anuncios en Callao, terrazas de bar en las aceras, estaciones de BiciMAD, patinetes eléctricos aparcados y las obras de Madrid Nuevo Norte con grúas y estructuras de hormigón.
 
-**Pendiente:** viajar dentro del vagón del Metro (de momento el Metro te lleva directo a la parada elegida).
+**Viaje en Metro:** al coger el Metro vas dentro del vagón: asientos azules, barras, pantallas LED con la próxima estación, plano de la línea con las paradas reales del trayecto, pasajeros sentados y de pie (algunos con el móvil), túnel con luces que pasan, traqueteo y frenazo, aviso de cierre de puertas y megafonía ("Próxima estación: …"). Sales del andén de origen y llegas al de destino con su nombre en los azulejos. Espacio salta el viaje.
 
 ## Controles
 
@@ -225,6 +225,7 @@ js/story.js       misiones, diálogos y cinemáticas
 js/phone.js       móvil, transporte (Metro, bus, taxi, Uber) y apps
 js/radio.js       emisoras de radio y locutor
 js/life.js        tuning, garaje, propiedades, eventos, trabajos, habilidades, bolsa y modo foto
+js/metro.js       viaje dentro del vagón del Metro (túnel, andenes, megafonía)
 js/save.js        guardado (4 ranuras, importar y exportar)
 js/ui.js          HUD, minimapa, menús, tiendas y mapa
 js/main.js        arranque y bucle principal

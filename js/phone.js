@@ -85,14 +85,15 @@ function walkPoint(x, z) { for (let r = 0; r < 40; r += 1.5) for (let a = 0; a <
 // ---------------------------------------------------------------------
 //  viajes (fundido + paso del tiempo + cobro)
 // ---------------------------------------------------------------------
-function travel(x, z, mins, label, after) {
-  UI.fade(.5, () => {
+function travel(x, z, mins, label, after) { UI.fade(.5, () => travelNow(x, z, mins, label, after)); }
+function travelNow(x, z, mins, label, after) {
+  {
     if (player.veh) exitVehicle(true);
     player.x = x; player.z = z; player.y = 0; player.vx = player.vz = 0;
     G.hour = (G.hour + mins / 60) % 24;
     popT = 0; for (let i = PEDS.length - 1; i >= 0; i--) { const n = PEDS[i]; if (!n.keep && !n.story && hyp(n.x - x, n.z - z) > 300) removeNPC(n); }
-    UI.toast(label); after && after();
-  });
+    UI.toast(label); after && after(); chunkT = 0;
+  }
 }
 function canTravel() { if (G.wanted) { notify('¡No puedes viajar con la policía detrás!'); return false; } if (MISSION.active && MISSION.active.noTravel) { notify('Ahora no puedes.'); return false; } return true; }
 function transitMenu(kind, door) {
@@ -101,7 +102,9 @@ function transitMenu(kind, door) {
     const list = METRO_EXITS.filter(m => m.n !== door.st).sort((a, b) => a.n.localeCompare(b.n, 'es'));
     const p = UI.openPanel('metro', `<header><h3>🚇 METRO · ${door.st}</h3><span>${FARE.metro.toFixed(2)} €</span></header><div class="list">${list.map((m, i) => { const km = hyp(m.x - door.x, m.z - door.z) / 1000; return `<div class="row" data-i="${i}"><span class="ic">🚇</span><span class="nm">${m.n}<small>${km.toFixed(1)} km · ~${Math.round(3 + km * 2.2)} min</small></span><span class="pr">${FARE.metro.toFixed(2)} €</span></div>`; }).join('')}</div><footer><span>Clic en la estación · Esc cerrar</span></footer>`);
     p.querySelectorAll('[data-i]').forEach(r => r.onclick = () => { const m = list[+r.dataset.i]; if (player.cash < FARE.metro) { UI.toast('No tienes dinero para el billete'); return; } addMoney(-FARE.metro); UI.close(); G.state = 'play'; AU.tone(660, .2, .06, 'sine'); AU.tone(880, .3, .06, 'sine', .25);
-      const km = hyp(m.x - door.x, m.z - door.z) / 1000; travel(m.x, m.z, 3 + km * 2.2, '🚇 Estación de ' + m.n, () => { player.h = player.yaw = m.rot + PI; UI.zone(m.n); }); });
+      const km = hyp(m.x - door.x, m.z - door.z) / 1000, arrive = () => { player.h = player.yaw = m.rot + PI; UI.zone(m.n); };
+      if (CFG.metroRide === 0) travel(m.x, m.z, 3 + km * 2.2, '🚇 Estación de ' + m.n, arrive);
+      else metroRide(door.st, m, km, () => travelNow(m.x, m.z, 3 + km * 2.2, '🚇 Estación de ' + m.n, arrive)); });
   } else {
     mapPick('bus', '🚌 Haz clic en la parada de autobús (B roja) a la que quieres ir · ' + FARE.bus.toFixed(2) + ' € · Esc cancelar', (x, z) => {
       let best = null, bd = 400; for (const s of BUS_STOPS) { const d = hyp(s.x - x, s.z - z); if (d < bd && s !== door.stop) { bd = d; best = s; } }

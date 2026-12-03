@@ -125,7 +125,11 @@ function buildMadrid2026() {
   const L = lmMats(); WFX.screens = [];
   // pantallas LED de Callao
   const [cx, cz] = LL(40.4202, -3.7058), cy = hAt(cx, cz);
-  let nScr = 0; for (let q = 0; q < 16 && nScr < 4; q++) { const ang = q / 16 * TAU + .2, dx = Math.sin(ang), dz = Math.cos(ang), r = bRay(cx, cy + 14, cz, dx, 0, dz, 160); if (r.t > 150 || r.t < 8) continue; if (q % 2 && nScr >= 2) continue; nScr++;
+  // edificios altos alrededor de la plaza, en direcciones distintas; la pantalla va en la fachada que da a la plaza
+  const cand = []; for (let id = 0; id < BLD.x.length; id++) { const d = hyp(BLD.x[id] - cx, BLD.z[id] - cz); if (d > 15 && d < 170 && BLD.h[id] > 18) cand.push([d, id]); } cand.sort((a, b) => a[0] - b[0]);
+  const used = []; let nScr = 0;
+  for (const [, id] of cand) { if (nScr >= 4) break; const ang0 = Math.atan2(BLD.x[id] - cx, BLD.z[id] - cz); if (used.some(a => Math.abs(Math.atan2(Math.sin(a - ang0), Math.cos(a - ang0))) < .75)) continue;
+    const dx = Math.sin(ang0), dz = Math.cos(ang0), r = bRay(cx, cy + 14, cz, dx, 0, dz, 180); if (r.id < 0 || BLD.h[r.id] < 12 || r.t < 6 || r.t > 175) continue; used.push(ang0); nScr++;
     const c = document.createElement('canvas'); c.width = 512; c.height = 256; const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(14, 7), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); m.position.set(cx + dx * (r.t - .35), cy + 14 + rnd(-2, 4), cz + dz * (r.t - .35)); m.lookAt(cx, m.position.y, cz); scene.add(m); m.userData.abs = 1;
     const fr = new THREE.Mesh(new THREE.BoxGeometry(14.6, 7.6, .3), stdMat(0x111111, .5, .5)); fr.position.copy(m.position).addScaledVector(new THREE.Vector3(dx, 0, dz), .2); fr.lookAt(cx, fr.position.y, cz); scene.add(fr); fr.userData.abs = 1;
