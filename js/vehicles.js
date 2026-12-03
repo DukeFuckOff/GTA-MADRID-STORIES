@@ -691,10 +691,10 @@ function heliPhysics(v, dt, inp) {
   const top = bTop(nx, nz), rh = roundHit(nx, nz, 3);
   if (ny < top && top > 0) {
     if (v.y >= top - 1.2 && v.vy > -7 && hyp(v.vx, v.vz) < 12) { ny = top; v.vy = Math.max(0, v.vy); v.vx *= .9; v.vz *= .9; }
-    else { const sp = hyp(v.vx, v.vz); if (sp > 22 || v.vy < -12) { airCrash(v, '💥 ¡El helicóptero se ha estrellado!'); return; } vehDamage(v, 50 + sp * 8); v.vx *= -.4; v.vz *= -.4; AU.crash(20); FX.sparks(v.x, v.y + 2 + GY(v.x, v.z), v.z); ny = v.y; return; }
+    else { const sp = hyp(v.vx, v.vz); if (sp > 22 || v.vy < -12) { airCrash(v, '💥 ¡El helicóptero se ha estrellado!'); return; } vehDamage(v, 50 + sp * 8); vehDeform(v, v.x + v.vx / (sp || 1) * 2.5, v.z + v.vz / (sp || 1) * 2.5, 6 + sp * 1.2, GY(v.x, v.z) + v.y + 1.5); v.vx *= -.4; v.vz *= -.4; AU.crash(20); FX.sparks(v.x, v.y + 2 + GY(v.x, v.z), v.z); ny = v.y; return; }
   }
   v.groundY = top;
-  if (ny <= 0) { if (v.vy < -14 || (v.vy < -6 && Math.abs(v.bank) > .5)) { v.y = 0; airCrash(v, '💥 ¡El helicóptero se ha estrellado!'); return; } if (v.vy < -8) vehDamage(v, -v.vy * 25); ny = 0; v.vy = Math.max(0, v.vy); }
+  if (ny <= 0) { if (v.vy < -14 || (v.vy < -6 && Math.abs(v.bank) > .5)) { v.y = 0; airCrash(v, '💥 ¡El helicóptero se ha estrellado!'); return; } if (v.vy < -8) { vehDamage(v, -v.vy * 25); vehDeform(v, v.x, v.z, -v.vy * 1.6, GY(v.x, v.z) + .2); } ny = 0; v.vy = Math.max(0, v.vy); }
   v.x = nx; v.z = nz; v.y = Math.min(ny, 900);
   v.spd = vf; v.rpm = v.rot * 4000;
 }
@@ -774,8 +774,8 @@ function planePhysics(v, dt, inp) {
   if (ny <= 0) {
     if (air) {
       const okAtt = Math.abs(v.bank) < .3 && v.pitchA > -.14;
-      if (v.ldg && okAtt && v.vy > -5) { if (v.driver === player && v.vy < -3) { FX.shake = .5; UI.toast('Aterrizaje duro'); vehDamage(v, -v.vy * 20); } AU.crash(6); FX.tire(v.x, v.z); }
-      else if (!v.ldg && okAtt && v.vy > -4) { v.belly = 1; vehDamage(v, v.maxHp * .35); AU.crash(15); if (v.driver === player) notify('¡Aterrizaje de panza! (sin tren, pulsa G)'); }
+      if (v.ldg && okAtt && v.vy > -5) { if (v.driver === player && v.vy < -3) { FX.shake = .5; UI.toast('Aterrizaje duro'); vehDamage(v, -v.vy * 20); vehDeform(v, v.x, v.z, -v.vy * 3, GY(v.x, v.z) + .3); } AU.crash(6); FX.tire(v.x, v.z); }
+      else if (!v.ldg && okAtt && v.vy > -4) { v.belly = 1; vehDamage(v, v.maxHp * .35); { const f = fw(v.h); for (const k of [.3, 0, -.3]) vehDeform(v, v.x + f[0] * v.d.L * k, v.z + f[1] * v.d.L * k, 14, GY(v.x, v.z) + .2); } AU.crash(15); if (v.driver === player) notify('¡Aterrizaje de panza! (sin tren, pulsa G)'); }
       else { v.x = nx; v.z = nz; v.y = 0; airCrash(v, v.vy < -12 ? '💥 Caída en picado.' : '💥 Aterrizaje fallido.'); return; }
     }
     ny = 0; v.vy = 0;

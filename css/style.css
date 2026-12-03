@@ -316,3 +316,8 @@ button { font-family: var(--font); }
 .ph-app i { width: 46px; height: 46px; font-size: 22px; }
 .ph-app span { font-size: 11px; }
 .ph-clock { font-size: 54px; margin-top: 10px; }
+/* ------------------------------ LOGO v4: imagen oficial ------------------------------ */
+.logoImg { display: block; width: clamp(200px, 30vh, 330px); height: auto; filter: drop-shadow(0 8px 18px rgba(0,0,0,.6)); margin: 0 0 6px; user-select: none; -webkit-user-drag: none; }
+.logoImg.big { width: min(78vw, 46vh, 460px); margin: 0 auto 6px; animation: logoIn .9s cubic-bezier(.2,1.3,.4,1) both; }
+.logoImg.small { width: clamp(120px, 16vh, 200px); }
+@keyframes logoIn { from { transform: scale(.85) rotate(-3deg); opacity: 0; } }

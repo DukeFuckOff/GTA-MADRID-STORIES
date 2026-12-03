@@ -34,22 +34,39 @@ vec3 atmos(vec3 d,vec3 sd,out vec3 sunT){
  sunT=exp(-(bR*8.4E3+bM*1.25E3)*invs)*sunE*smoothstep(-.06,.02,sd.y);
  vec3 tex=Lin*.04+vec3(0.,.0003,.00075);
  vec3 r=pow(tex,vec3(1./(1.2+1.2*fade)))*.4;float l=dot(r,vec3(.3,.55,.15));
- return max(mix(vec3(l),r,1.55-ovc*.6),0.);
+ return max(mix(vec3(l),r,mix(1.3,1.8,smoothstep(.02,.3,sd.y))-ovc*.75),0.);
 }
 // ruido 3D para las nubes
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fbm3(vec3 p,int o){float v=0.,a=.5;for(int i=0;i<5;i++){if(i>=o)break;v+=a*n3(p);p=p*2.03+vec3(13.1,7.7,3.3);a*=.5;}return v;}
-// densidad de nube (p en km): cúmulos entre 1,4 y 2,9 km
+// densidad de nube (p en km): cúmulos de base plana entre 1,4 y 3,2 km, agrupados en
+// bancos (cobertura a gran escala), con bordes de coliflor (ruido «billowy» que erosiona)
 float cden(vec3 p,int o){
- float hg=(p.y-1.4)/1.5;if(hg<0.||hg>1.)return 0.;
- float prof=smoothstep(0.,.18,hg)*smoothstep(1.,.5-cloud*.3,hg);
- vec3 q=p*vec3(.32,.55,.32)+vec3(time*.01,0.,time*.004);
+ float hg=(p.y-1.4)/1.8;if(hg<0.||hg>1.)return 0.;
+ vec3 w=p+vec3(time*.012,0.,time*.005);
+ // bancos de nubes: zonas despejadas y zonas nubladas, como el cielo de verdad
+ float big=n3(w*vec3(.06,0.,.06)+vec3(3.1,0.,7.7));
+ float cov=mix(.72,.22,cloud)-(big-.5)*.5;
+ // perfil vertical: base plana, cuerpo ancho y cima redondeada (más alta con más nubes)
+ float top=.45+cloud*.55;
+ float prof=smoothstep(0.,.07,hg)*smoothstep(top,top*.55,hg);
+ vec3 q=w*vec3(.36,.5,.36);
+ q.xz+=vec2(n3(q*.7+vec3(5.2,1.3,0.)),n3(q*.7+vec3(1.7,9.2,0.)))*.8; // deformación: formas menos «de ruido»
  float b=fbm3(q,o);
- if(o>3)b-=.16*fbm3(q*5.3+vec3(0.,time*.02,0.),2)*(1.-b);
- float cov=.6-cloud*.4;
- return clamp((b-cov)*5.5,0.,1.)*prof;
+ b=b*prof;
+ if(o>3){float e=n3(q*4.1+vec3(0.,-time*.03,0.));e=1.-abs(2.*e-1.);b-=.13*e*(1.-b)*(1.-hg*.5);}
+ return clamp((b-cov*prof*.6-cov*.42)*6.,0.,1.);
+}
+// cirros: capa fina de hielo a ~8 km, en vetas alargadas por el viento
+float cirrus(vec3 d){
+ if(d.y<.02)return 0.;
+ vec2 uv=d.xz/d.y*8.+vec2(time*.03,time*.01);
+ vec2 st=vec2(uv.x*.18+uv.y*.05,uv.y*.9-uv.x*.12);
+ float c=fbm3(vec3(st*.6,1.7),4);
+ c+=.35*fbm3(vec3(st.x*.3,st.y*3.,4.2),3);
+ return smoothstep(.62-cloud*.12,.95,c)*smoothstep(.02,.2,d.y)*(1.-ovc*.7);
 }
 float hg(float c,float g){float g2=g*g;return (1.-g2)/(4.*PI*pow(1.+g2-2.*g*c,1.5));}
 void main(){
@@ -57,37 +74,49 @@ void main(){
  vec3 sunT;vec3 col=atmos(d,sunDir,sunT);
  vec3 dummy;vec3 amb=atmos(UP,sunDir,dummy)*.9+vec3(.0015,.002,.004)*night;
  // noche: fondo, luna y estrellas
- col+=vec3(.0012,.0022,.005)*night*(1.-.5*max(d.y,0.));
+ col+=vec3(.0024,.004,.0095)*night*(1.-.5*max(d.y,0.));
  if(night>.01&&d.y>0.){vec3 q=d*260.;vec3 iq=floor(q);vec3 fq=fract(q)-.5;float st=fract(sin(dot(iq,vec3(12.9898,78.233,37.719)))*43758.5453);
   float tw=.55+.45*sin(time*2.7+st*80.);col+=vec3(.85,.92,1.)*step(.9966,st)*smoothstep(.45,0.,length(fq))*night*tw*smoothstep(0.,.25,d.y)*(1.-ovc)*.08;}
  float m=max(dot(d,moonDir),0.);
  col+=(vec3(.9,.92,1.)*smoothstep(.99935,.9997,m)*.25+vec3(.02,.025,.04)*pow(m,60.)*.6)*night*(1.-ovc*.9);
  // disco solar
  float ct=dot(d,sunDir);col+=sunT*smoothstep(.99994,.99997,ct)*.02*(1.-ovc);
+ // resplandor de la ciudad en el horizonte por la noche (contaminación lumínica de Madrid)
+ col+=vec3(.016,.01,.005)*night*pow(1.-clamp(d.y,0.,1.),4.)*(1.+ovc*1.5);
+ // cirros iluminados por el sol (o la luna)
+ {float ci=cirrus(d);vec3 lcC=sunDir.y>-.08?sunT*.0012+vec3(.8,.35,.25)*exp(-pow(sunDir.y/.14,2.))*.12:vec3(.008,.01,.016)+vec3(.006,.004,.002);
+  col=mix(col,lcC*(1.2+hg(dot(d,sunDir),.6)*3.)+amb*.6,ci*.55);}
  // nubes volumétricas
  if(d.y>.005&&cq>0.){
   vec3 ld=sunDir.y>-.08?sunDir:moonDir;
   float dk=exp(-pow(sunDir.y/.14,2.));
-  vec3 lc=sunDir.y>-.08?sunT*.0011*(1.+dk*14.)+vec3(.9,.35,.2)*dk*.18*smoothstep(-.12,.0,sunDir.y):vec3(.012,.016,.028);
-  float t0=1.4/d.y,t1=min(2.9/d.y,t0+30.);
+  vec3 lc=sunDir.y>-.08?sunT*.0011*(1.+dk*7.)+vec3(.9,.42,.25)*dk*.1*smoothstep(-.12,.0,sunDir.y):vec3(.012,.016,.028);
+  float t0=1.4/d.y,t1=min(3.2/d.y,t0+30.);
   int N=int(cq);float dt=(t1-t0)/cq;
   float t=t0+dt*fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);
-  float T=1.;vec3 acc=vec3(0.);
-  float ph=mix(hg(dot(d,ld),.65),hg(dot(d,ld),-.2),.45)*4.*PI;
+  float T=1.;vec3 acc=vec3(0.);float tw=0.,ws=0.;
+  float cth=dot(d,ld);
+  float ph=mix(hg(cth,.7),hg(cth,-.25),.4)*4.*PI;
+  vec3 city=vec3(.05,.03,.016)*night; // las nubes reflejan el naranja de las farolas por abajo
   for(int i=0;i<16;i++){
    if(i>=N||T<.03)break;
    vec3 p=d*t;float dn=cden(p,4);
    if(dn>.004){
     float lt=0.;for(int j=1;j<=3;j++)lt+=cden(p+ld*(.12*float(j*j)),3)*(.12*float(2*j-1));
-    float lT=exp(-lt*2.),pw=1.-exp(-dn*5.);
-    float hgt=clamp((p.y-1.4)/1.5,0.,1.);
-    vec3 c=lc*lT*ph*pw*3.2+amb*(.38+.55*hgt)+lc*.05;
+    // Beer + «powder» + dispersión múltiple aproximada (bordes plateados y núcleos no negros)
+    float beer=exp(-lt*2.2)+.35*exp(-lt*.6)+.12*exp(-lt*.2);
+    float powder=1.-exp(-dn*6.)*.7;
+    float hgt=clamp((p.y-1.4)/1.8,0.,1.);
+    vec3 c=lc*beer*powder*ph*2.4+amb*(.32+.62*hgt)*(1.-.25*dn)+city*(1.-hgt)*1.6;
     c*=1.-ovc*.55;
     float dT=exp(-dn*dt*2.6);
-    acc+=T*(1.-dT)*c;T*=dT;
+    acc+=T*(1.-dT)*c;tw+=T*(1.-dT)*t;ws+=T*(1.-dT);T*=dT;
    }
    t+=dt;
   }
+  // perspectiva aérea: las nubes lejanas se funden con el color del cielo
+  float dist=ws>0.?tw/ws:t1;float air=exp(-dist*.035);
+  acc=mix(col*(1.-T),acc,air);
   float hz=smoothstep(.005,.12,d.y);
   col=mix(col,col*T+acc,hz);
  }
@@ -164,8 +193,8 @@ function skyUpdate(dt) {
   sun.position.set(P.x + ld.x * 400, Math.max(40, ld.y * 400) + PY, P.z + ld.z * 400);
   sun.target.position.set(P.x, PY, P.z); sun.target.updateMatrixWorld();
   if (up) { sun.color.setRGB(1, .93 - SKY.dusk * .35, .84 - SKY.dusk * .5); sun.intensity = SKY.interior ? 0 : 2.4 * smooth(-.05, .2, sh) * (1 - wv.ovc * .8); }
-  else { sun.color.setRGB(.55, .65, 1); sun.intensity = SKY.interior ? 0 : .22 * smooth(-.05, .3, SKY.moonD.y); }
-  hemi.intensity = SKY.interior ? .32 : (.08 + .95 * SKY.day + .1 * SKY.dusk + .17 * SKY.night) * (1 - wv.ovc * .25) + wv.flash * 1.1; // de noche: resplandor naranja de la ciudad
+  else { sun.color.setRGB(.55, .65, 1); sun.intensity = SKY.interior ? 0 : .3 * smooth(-.05, .3, SKY.moonD.y); }
+  hemi.intensity = SKY.interior ? .32 : (.08 + .95 * SKY.day + .1 * SKY.dusk + .19 * SKY.night) * (1 - wv.ovc * .25) + wv.flash * 1.1; // de noche: resplandor naranja de la ciudad
   hemi.color.setRGB(.7 + .2 * SKY.day, .72 + .2 * SKY.day, .8 + .14 * SKY.day);
   hemi.groundColor.setRGB(.36 + .16 * SKY.day + .3 * SKY.night, .33 + .15 * SKY.day + .12 * SKY.night, .3 + .12 * SKY.day - .08 * SKY.night);
   ren.toneMappingExposure = SKY.interior ? 1 : .86 + SKY.night * .3;

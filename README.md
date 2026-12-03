@@ -255,6 +255,14 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
 - **Señales de tráfico:** dirección prohibida a la salida de cada calle de sentido único, ceda el paso donde una calle pequeña sale a una grande y pasos de peatones antes de los semáforos.
 - **Mobiliario urbano:** papeleras verdes madrileñas, alcorques de fundición bajo los árboles de la acera, buzones amarillos de Correos y mupis con anuncios que se iluminan de noche.
 
+### Logos nuevos, cielo de verdad y vida de calle castiza
+- **Logos oficiales** nuevos en el menú, la pantalla de carga, los créditos y el icono de la pestaña (`js/logos.js`).
+- **Nubes más realistas**: cúmulos de base plana agrupados en bancos con huecos de cielo azul, bordes «de coliflor», bordes plateados a contraluz, perspectiva aérea y una capa de cirros en vetas a 8 km. Atardeceres menos saturados y cielo de Madrid más azul.
+- **Noche un poco mejor**: resplandor naranja de la ciudad en el horizonte y en la panza de las nubes, cielo nocturno azul marino en vez de negro, algo más de luz de luna.
+- **Helicópteros, caza y blindados nuevos** (`js/aircraft.js`): helicóptero ligero bimotor con rotor de cola carenado (civil y de Policía con foco y cámara), helicóptero de ataque tipo Tigre (cabina en tándem, alas cortas con cohetes y misiles, cañón en barbilla), caza tipo Eurofighter (ala en delta, canards, toma ventral, dos toberas, escarapelas) y carro tipo Leopard 2E / 8x8 tipo Dragón con camuflaje boscoso.
+- **Se abollan**: aviones, helicópteros y blindados se deforman donde reciben el golpe (choques, aterrizajes duros, de panza y explosiones).
+- **Más gente** por la calle, **personas sin hogar** en las aceras con sus cartones, manta, carro del súper y cartel (pulsa **E** para darles 1 €) y **colonias de gatos callejeros** junto a parques y zonas verdes, con caseta, comedero y cartel municipal; los gatos huyen si corres, pasas en coche o hay tiros (`js/madrid.js`).
+
 ## Controles
 
 | A pie | |
