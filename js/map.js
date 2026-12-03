@@ -449,7 +449,7 @@ async function generateMap(progress) {
   buildRoadMeshes();
   await tick(.8, 'Renderizando edificios…');
   buildBuildingMeshes();
-  buildPropMeshes(); buildHedges();
+  buildPropMeshes(); buildHedges(); buildStreetDetail(); // street.js
   await tick(.9, 'Dibujando el mapa…');
   buildMinimapCanvas();
 }
@@ -536,13 +536,18 @@ function genStreetProps() {
     for (const side of [-1, 1]) {
       const rx = -e.uz * side, rz = e.ux * side;
       // farolas
-      const lampSp = e.type === 'hw' ? 55 : e.type === 'mn' ? 60 : e.type === 'st' ? 42 : 32;
+      // farolas: a ambos lados, enfrentadas en avenidas y al tresbolillo en calles (como en Madrid)
+      const lampSp = e.type === 'hw' ? 55 : e.type === 'mn' ? 46 : e.type === 'st' ? 40 : 32;
       if (e.len < 25 && SR() < .6) continue;
-      if (e.type !== 'av' && e.type !== 'hw' && side > 0) continue;
-      for (let t = t0 + srnd(0, 6) + (side > 0 ? lampSp / 2 : 0); t < t1; t += lampSp) {
+      if (e.type === 'hw' && side > 0) continue;
+      if (e.type === 'mn' && e.w < 7 && side > 0) continue; // callejones: un solo lado
+      const stag = e.type === 'av' ? 0 : lampSp / 2;
+      for (let t = t0 + srnd(0, 6) + (side > 0 ? stag : 0); t < t1; t += lampSp) {
         const o = e.type === 'hw' ? e.w / 2 + 1.5 : e.w / 2 + .8;
         const x = A.x + e.ux * t + rx * o, z = A.z + e.uz * t + rz * o;
-        WORLD.lamps.push({ x, z, rot: Math.atan2(-rx, -rz), type: e.type === 'hw' ? 1 : (hyp(x, z) < 1700 ? 0 : 2) });
+        if (mGet(x, z) !== M_WALK && mGet(x, z) !== M_FREE) continue; // nunca encima de otra calzada
+        const centro = hyp(x, z) < 1700 || (hyp(x + 100, z + 300) < 2400 && e.type !== 'av' && hash2(x | 0, z | 0) < .5);
+        WORLD.lamps.push({ x, z, rot: Math.atan2(-rx, -rz), type: e.type === 'hw' ? 1 : centro ? (e.type === 'av' ? 3 : 0) : 2 });
       }
       // árboles (plátanos de sombra en avenidas)
       if ((e.type === 'av' || (e.type === 'st' && SR() < .5)) && !inPark) {
@@ -1044,27 +1049,73 @@ function buildPropMeshes() {
   const tm = VCMAT.clone(); tm.roughness = .9;
   for (const k of [0, 1, 2]) { const TP = treeParts(k), list = WORLD.trees.filter(t => t.k === k), place = (o, t) => { o.position.set(t.x, hAt(t.x, t.z) - .1, t.z); o.rotation.set(0, hash2(t.x * 7, t.z * 3) * TAU, 0); o.scale.setScalar(t.s); };
     instChunks(list, TP.bark, tm, place); instChunks(list, TP.leaves, leafMat(k), place); }
-  // farolas: fernandina (centro), moderna y de autovía
-  const lb = new GB();
-  lb.add(new THREE.CylinderGeometry(.09, .16, 4.2, 6, 1, true), 0x1d1f22, 0, 2.1, 0); lb.add(new THREE.CylinderGeometry(.22, .26, .5, 6, 1, true), 0x1d1f22, 0, .25, 0);
-  lb.add(new THREE.TorusGeometry(.5, .04, 4, 6, PI), 0x1d1f22, 0, 4.2, .5, 0, PI / 2, 0); lb.add(new THREE.CylinderGeometry(.16, .26, .5, 6), 0x1d1f22, 0, 4.35, 1, 0);
-  const lamp0 = lb.build();
+  // ===== FAROLAS =====
+  // 0 fernandina «Villa de Madrid» (centro), 3 fernandina de dos brazos (avenidas del centro),
+  // 2 moderna con luminaria LED (barrios), 1 báculo de autovía con lámpara de sodio
+  const IRON = 0x1c2420, GREY = 0x7b8086;
+  const lantern = (g, lx, y) => { // farol: base, montantes, tejadillo con corona y remate
+    g.add(new THREE.CylinderGeometry(.15, .19, .07, 4), IRON, lx, y, 0, 0, PI / 4, 0);
+    for (const [cx, cz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) g.add(GEO.box, IRON, lx + cx * .16, y + .3, cz * .16, cz * .14, 0, -cx * .14, .025, .58, .025);
+    g.add(new THREE.CylinderGeometry(.33, .3, .05, 4), IRON, lx, y + .6, 0, 0, PI / 4, 0);
+    g.add(new THREE.CylinderGeometry(.05, .3, .2, 4), IRON, lx, y + .72, 0, 0, PI / 4, 0);
+    g.add(new THREE.CylinderGeometry(.035, .055, .14, 8), IRON, lx, y + .88, 0);
+    g.add(new THREE.SphereGeometry(.05, 8, 6), IRON, lx, y + .98, 0);
+  };
+  const column = (g, h) => { // pedestal, fuste estriado con anillos y capitel
+    g.add(new THREE.CylinderGeometry(.27, .31, .5, 8), IRON, 0, .25, 0);
+    g.add(new THREE.CylinderGeometry(.2, .25, .16, 12), IRON, 0, .58, 0);
+    g.add(new THREE.CylinderGeometry(.12, .16, h * .35, 12), IRON, 0, .66 + h * .175, 0);
+    g.add(new THREE.TorusGeometry(.14, .03, 6, 14), IRON, 0, .66 + h * .35, 0, PI / 2, 0, 0);
+    g.add(new THREE.CylinderGeometry(.075, .105, h * .55, 10), IRON, 0, .7 + h * .35 + h * .275, 0);
+    g.add(new THREE.TorusGeometry(.09, .025, 6, 12), IRON, 0, .7 + h * .9 - .05, 0, PI / 2, 0, 0);
+    g.add(new THREE.CylinderGeometry(.17, .09, .2, 12), IRON, 0, .7 + h * .9 + .08, 0);
+  };
+  const lf = new GB(); column(lf, 3.2); lantern(lf, 0, 3.78); const lampF = lf.build();
+  const ld = new GB(); column(ld, 3.6); // dos brazos con volutas
+  ld.add(GEO.box, IRON, 0, 4.3, 0, 0, 0, 0, 1.9, .07, .07);
+  for (const sx of [-1, 1]) { ld.add(new THREE.TorusGeometry(.22, .025, 5, 10, PI), IRON, sx * .45, 4.08, 0, 0, 0, sx > 0 ? PI : 0); lantern(ld, sx * .95, 4.34); }
+  ld.add(new THREE.SphereGeometry(.07, 8, 6), IRON, 0, 4.45, 0);
+  const lampD = ld.build();
+  const lm2 = new GB(); // moderna: báculo cónico, brazo curvo y luminaria plana
+  lm2.add(new THREE.CylinderGeometry(.2, .24, .35, 10), GREY, 0, .17, 0); lm2.add(new THREE.CylinderGeometry(.055, .1, 7.2, 10), GREY, 0, 3.8, 0);
+  for (let k = 0; k < 6; k++) { const a0 = k / 6 * PI / 2, a1 = (k + 1) / 6 * PI / 2, r = .7, y0 = 7.4 + Math.sin(a0) * r * .4, z0 = (1 - Math.cos(a0)) * r, y1 = 7.4 + Math.sin(a1) * r * .4, z1 = (1 - Math.cos(a1)) * r;
+    lm2.add(GEO.box, GREY, 0, (y0 + y1) / 2, (z0 + z1) / 2, -Math.atan2(y1 - y0, z1 - z0), 0, 0, .07, .07, hyp(y1 - y0, z1 - z0) + .02); }
+  lm2.add(GEO.box, GREY, 0, 7.68, 1.15, 0, 0, 0, .07, .07, .9);
+  lm2.add(GEO.box, 0x50555b, 0, 7.66, 1.75, .05, 0, 0, .34, .1, .72);
+  const lampM = lm2.build();
   const lb2 = new GB(); lb2.add(new THREE.CylinderGeometry(.08, .13, 9, 8), 0x8c9096, 0, 4.5, 0); lb2.add(GEO.box, 0x8c9096, 0, 9, .9, 0, 0, 0, .12, .12, 1.9); lb2.add(GEO.box, 0x5a5e64, 0, 8.9, 1.8, 0, 0, 0, .3, .15, .6);
-  const lamp1 = lb2.build();
-  const lm = VCMAT_M.clone(); lm.roughness = .5;
-  const L0 = WORLD.lamps.filter(l => l.type !== 1), L1 = WORLD.lamps.filter(l => l.type === 1);
-  instChunks(L0, lamp0, lm, (o, l) => { o.position.set(l.x, hAt(l.x, l.z) + .1, l.z); o.rotation.set(0, l.rot, 0); o.scale.setScalar(1); }, 600, false);
-  instChunks(L1, lamp1, lm, (o, l) => { o.position.set(l.x, hAt(l.x, l.z) + .1, l.z); o.rotation.set(0, l.rot, 0); o.scale.setScalar(1); }, 600, false);
-  // bombillas emisivas
-  const bulbM = new THREE.MeshStandardMaterial({ color: 0xfff1c8, emissive: 0xffc870, emissiveIntensity: 0 });
-  WORLD.bulbMat = bulbM;
-  const bulbs = WORLD.lamps.map(l => { const f = l.type === 1 ? 1.8 : 1; const bx = l.x + Math.sin(l.rot) * f, bz = l.z + Math.cos(l.rot) * f; return { x: bx, z: bz, y: (l.type === 1 ? 8.8 : 4.1) + hAt(l.x, l.z) + .1, g: hAt(bx, bz) }; });
-  instChunks(bulbs, new THREE.SphereGeometry(.2, 6, 4), bulbM, (o, b) => { o.position.set(b.x, b.y, b.z); o.rotation.set(0, 0, 0); o.scale.setScalar(1); }, 600, false);
+  const lampH = lb2.build();
+  const lm = VCMAT_M.clone(); lm.roughness = .45; lm.metalness = .6;
+  const placeL = (o, l) => { o.position.set(l.x, hAt(l.x, l.z) + .1, l.z); o.rotation.set(0, l.rot, 0); o.scale.setScalar(1); };
+  for (const [ty, geo] of [[0, lampF], [3, lampD], [2, lampM], [1, lampH]]) instChunks(WORLD.lamps.filter(l => l.type === ty), geo, lm, placeL, 600, ty !== 1);
+  // fuentes de luz de cada farola (posición, color y alcance según el tipo)
+  const LT = { 0: { col: 0xffb75e, y: 4.1, f: [[0, 0]], pool: 9, glass: 'fern' }, 3: { col: 0xffb75e, y: 4.66, f: [[0, -.95], [0, .95]], pool: 10, glass: 'fern' },
+    2: { col: 0xf3eee4, y: 7.58, f: [[1.75, 0]], pool: 12, glass: 'led' }, 1: { col: 0xffa347, y: 8.8, f: [[1.8, 0]], pool: 16, glass: 'sod' } };
+  WORLD.LT = LT;
+  const bulbs = [];
+  for (const l of WORLD.lamps) { const T = LT[l.type], fx = Math.sin(l.rot), fz = Math.cos(l.rot), g0 = hAt(l.x, l.z) + .1;
+    for (const [fw, lat] of T.f) { const bx = l.x + fx * fw + fz * lat, bz = l.z + fz * fw - fx * lat; bulbs.push({ x: bx, z: bz, y: T.y + g0, g: hAt(bx, bz), t: l.type, rot: l.rot, col: T.col }); } }
   WORLD.bulbs = bulbs;
-  // charcos de luz falsos bajo las farolas (de noche)
-  const poolM = new THREE.MeshBasicMaterial({ map: GLOWTEX, color: 0xffb565, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -8 });
+  // cristales y luminarias emisivos (se encienden de noche)
+  const glassM = { fern: new THREE.MeshStandardMaterial({ color: 0xfff0d0, emissive: 0xffb058, emissiveIntensity: 0, roughness: .15, transparent: true, opacity: .92 }),
+    led: new THREE.MeshStandardMaterial({ color: 0xe8ecf0, emissive: 0xfff4e6, emissiveIntensity: 0, roughness: .3 }),
+    sod: new THREE.MeshStandardMaterial({ color: 0xfff1c8, emissive: 0xff9a3a, emissiveIntensity: 0 }) };
+  WORLD.bulbMats = glassM;
+  const gF = new THREE.CylinderGeometry(.27, .17, .52, 4, 1).rotateY(PI / 4), gL = new THREE.BoxGeometry(.3, .03, .64), gS = new THREE.SphereGeometry(.2, 6, 4);
+  instChunks(bulbs.filter(b => LT[b.t].glass === 'fern'), gF, glassM.fern, (o, b) => { o.position.set(b.x, b.y - .27, b.z); o.rotation.set(0, b.rot, 0); o.scale.setScalar(1); }, 600, false);
+  instChunks(bulbs.filter(b => b.t === 2), gL, glassM.led, (o, b) => { o.position.set(b.x, b.y + .02, b.z); o.rotation.set(.05, b.rot, 0); o.scale.setScalar(1); }, 600, false);
+  instChunks(bulbs.filter(b => b.t === 1), gS, glassM.sod, (o, b) => { o.position.set(b.x, b.y, b.z); o.rotation.set(0, 0, 0); o.scale.setScalar(1); }, 600, false);
+  // charcos de luz en el suelo, del color de cada lámpara
+  const poolM = new THREE.MeshBasicMaterial({ map: GLOWTEX, color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -8 });
   WORLD.poolMat = poolM;
-  instChunks(bulbs, new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), poolM, (o, b) => { o.position.set(b.x, b.g + .25, b.z); o.rotation.set(0, 0, 0); o.scale.set(14, 1, 14); }, 600, false);
+  const pc = new THREE.Color();
+  instChunks(bulbs, new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), poolM, (o, b, i, im) => { const r = LT[b.t].pool; o.position.set(b.x, b.g + .25, b.z); o.rotation.set(0, b.rot, 0); o.scale.set(r, 1, r * (b.t === 2 || b.t === 1 ? 1.3 : 1)); im.setColorAt(i, pc.set(b.col).multiplyScalar(b.t === 2 ? .6 : .85)); }, 600, false);
+  // halos alrededor de cada farol (se ven de lejos: calles enteras iluminadas)
+  { const P = new Float32Array(bulbs.length * 3), C = new Float32Array(bulbs.length * 3);
+    bulbs.forEach((b, i) => { P[i * 3] = b.x; P[i * 3 + 1] = b.y - (b.t === 0 || b.t === 3 ? .3 : .05); P[i * 3 + 2] = b.z; pc.set(b.col); C[i * 3] = pc.r; C[i * 3 + 1] = pc.g; C[i * 3 + 2] = pc.b; });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3));
+    const hm = new THREE.PointsMaterial({ size: 1.5, map: GLOWTEX, vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, toneMapped: false });
+    const pts = new THREE.Points(g, hm); pts.frustumCulled = false; pts.visible = false; pts.renderOrder = 2; scene.add(pts); WORLD.halo = pts; }
   // semáforos
   const tb = new GB(); tb.add(new THREE.CylinderGeometry(.07, .09, 3.4, 8), 0x2a2c2e, 0, 1.7, 0); tb.add(GEO.box, 0x1c1d1f, 0, 3.05, .1, 0, 0, 0, .32, .95, .25); tb.add(GEO.box, 0x1c1d1f, 0, 3.05, .24, 0, 0, 0, .4, 1.05, .04);
   instChunks(WORLD.tlights, tb.build(), VCMAT, (o, t) => { o.position.set(t.x, hAt(t.x, t.z) + .1, t.z); o.rotation.set(0, t.rot, 0); o.scale.setScalar(1); }, 600, false);
@@ -1100,18 +1151,21 @@ function updateTrafficLights(dt) {
 }
 // luces dinámicas de farola cerca del jugador (noche)
 const LAMP_LIGHTS = [];
-function initLampLights() { for (let i = 0; i < 6; i++) { const l = new THREE.PointLight(0xffc07a, 0, 26, 2); scene.add(l); LAMP_LIGHTS.push(l); } }
+function initLampLights() { for (let i = 0; i < 10; i++) { const l = new THREE.PointLight(0xffc07a, 0, 30, 2); scene.add(l); LAMP_LIGHTS.push(l); } }
 let lampT = 0;
 function updateLampLights(dt) {
   const n = SKY.night, q = CFG.cb ? 1 : QUAL[CFG.quality].lamps;
-  if (WORLD.bulbMat) WORLD.bulbMat.emissiveIntensity = n * 3;
-  if (WORLD.poolMat) WORLD.poolMat.opacity = n * .5;
+  if (WORLD.bulbMats) { WORLD.bulbMats.fern.emissiveIntensity = n * 4; WORLD.bulbMats.led.emissiveIntensity = n * 5; WORLD.bulbMats.sod.emissiveIntensity = n * 3.5; }
+  if (WORLD.poolMat) WORLD.poolMat.opacity = n * .3;
+  if (WORLD.halo) { WORLD.halo.visible = n > .05 && !G.inside; WORLD.halo.material.opacity = Math.min(1, n * .55 * (1 + (WX.fog + WX.rain) * .5)); }
   lampT -= dt; if (lampT > 0) return; lampT = .5;
   if (n < .05 || G.inside) { LAMP_LIGHTS.forEach(l => l.intensity = 0); return; }
   const px = cam.position.x, pz = cam.position.z, near = [];
-  for (const b of WORLD.bulbs) { const d = Math.abs(b.x - px) + Math.abs(b.z - pz); if (d < 90) near.push([d, b]); }
+  for (const b of WORLD.bulbs) { const d = Math.abs(b.x - px) + Math.abs(b.z - pz); if (d < 110) near.push([d, b]); }
   near.sort((a, b) => a[0] - b[0]);
-  LAMP_LIGHTS.forEach((l, i) => { if (i < q && near[i]) { l.position.set(near[i][1].x, near[i][1].y - .3, near[i][1].z); l.intensity = n * 2.2; } else l.intensity = 0; });
+  // las luces siempre existen (así no se recompilan los sombreadores): solo se mueven y se apagan
+  LAMP_LIGHTS.forEach((l, i) => { const b = i < q && near[i] && near[i][1];
+    if (b) { l.position.set(b.x, b.y - .45, b.z); l.color.setHex(b.col); l.distance = b.t === 0 ? 20 : b.t === 3 ? 23 : 26; l.intensity = n * (b.t === 2 ? 1.6 : 1.5); } else l.intensity = 0; });
 }
 
 // =====================================================================

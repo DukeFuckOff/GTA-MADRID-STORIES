@@ -62,10 +62,10 @@ const IS_CROS = /CrOS/.test(navigator.userAgent) || (navigator.hardwareConcurren
 // (el modo Chromebook ya no se activa solo: se elige en Ajustes → Gráficos)
 function saveCfg() { store.set('ms_cfg', CFG); }
 const QUAL = [
-  { pr: 1, sh: 1024, lamps: 0, name: 'Baja' },
-  { pr: 1.1, sh: 2048, lamps: 2, name: 'Media' },
-  { pr: 1.5, sh: 4096, lamps: 4, name: 'Alta' },
-  { pr: 2, sh: 4096, lamps: 6, name: 'Ultra' }];
+  { pr: 1, sh: 1024, lamps: 1, name: 'Baja' },
+  { pr: 1.1, sh: 2048, lamps: 3, name: 'Media' },
+  { pr: 1.5, sh: 4096, lamps: 5, name: 'Alta' },
+  { pr: 2, sh: 4096, lamps: 8, name: 'Ultra' }];
 
 // ---------------- renderer ----------------
 const ren = new THREE.WebGLRenderer({ antialias: !CFG.cb, powerPreference: 'high-performance' });

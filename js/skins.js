@@ -9,7 +9,9 @@
 //  del juego por transferencia de pose. Sin conexión → procedurales.
 // =====================================================================
 const SKIN = { ok: false, base: null, joints: null, hair: {}, cloth: {}, catalog: null, presets: [] };
-const SKIN_URLS = ['https://cdn.jsdelivr.net/gh/kblood/CharacterCreator@852e48f316b90a0937234886630e4fb4cdfd1f78/output/', 'https://raw.githubusercontent.com/kblood/CharacterCreator/852e48f316b90a0937234886630e4fb4cdfd1f78/output/'];
+const SKIN_REV = 'kblood/CharacterCreator@852e48f316b90a0937234886630e4fb4cdfd1f78/output/';
+// varios espejos: si uno falla o va lento se prueba el siguiente
+const SKIN_URLS = ['https://cdn.jsdelivr.net/gh/' + SKIN_REV, 'https://fastly.jsdelivr.net/gh/' + SKIN_REV, 'https://raw.githubusercontent.com/' + SKIN_REV.replace('@', '/'), 'https://gcore.jsdelivr.net/gh/' + SKIN_REV];
 const SKIN_HAIRS = ['short02', 'short04', 'bob02', 'long01', 'ponytail01', 'afro01'];
 const SKIN_CLOTHES = ['tshirt', 'shirt', 'hoodie', 'jacket', 'trenchcoat', 'dress', 'jeans', 'shorts', 'skirt', 'shoes', 'boots'];
 // hueso procedural → hueso del esqueleto MakeHuman "game_engine" (+ hijo que marca la dirección)
@@ -25,17 +27,29 @@ const SKIN_MAP = [
 // ---------------------------------------------------------------------
 //  carga
 // ---------------------------------------------------------------------
+let SKIN_URL0 = 0; // primer espejo que ha funcionado (los siguientes archivos empiezan por él)
 function skinFetch(file, json) {
   return new Promise(res => {
-    let i = 0; const next = () => {
-      if (i >= SKIN_URLS.length) return res(null); const u = SKIN_URLS[i++] + file;
-      if (json) fetch(u).then(r => r.ok ? r.json() : Promise.reject()).then(res, next);
-      else new THREE.GLTFLoader().load(u, res, undefined, next);
+    let k = 0; const next = () => {
+      if (k >= SKIN_URLS.length) return res(null); const i = (SKIN_URL0 + k++) % SKIN_URLS.length, u = SKIN_URLS[i] + file;
+      const ok = v => { SKIN_URL0 = i; res(v); };
+      // cada intento con su tiempo límite: un espejo colgado no bloquea la carga
+      let done = false; const to = setTimeout(() => { if (!done) { done = true; next(); } }, json ? 12000 : 30000);
+      const win = v => { if (!done) { done = true; clearTimeout(to); ok(v); } }, fail = () => { if (!done) { done = true; clearTimeout(to); next(); } };
+      if (json) fetch(u).then(r => r.ok ? r.json() : Promise.reject()).then(win, fail);
+      else fetch(u).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(buf => new THREE.GLTFLoader().parse(buf, '', win, fail), fail);
     }; next();
   });
 }
-function loadSkins() {
-  if (!THREE.GLTFLoader || !THREE.SkeletonUtils) return Promise.resolve(false);
+// si el CDN de los cargadores de three.js ha fallado, se cargan desde otro
+function skinLoaders() {
+  if (THREE.GLTFLoader && THREE.SkeletonUtils) return Promise.resolve(true);
+  const add = src => new Promise(r => { const sc = document.createElement('script'); sc.src = src; sc.onload = () => r(true); sc.onerror = () => r(false); document.head.appendChild(sc); });
+  const tryAll = async (file, ok) => { for (const h of ['https://fastly.jsdelivr.net/npm/three@0.147.0/', 'https://unpkg.com/three@0.147.0/', 'https://cdn.jsdelivr.net/npm/three@0.147.0/']) { if (ok()) return; await add(h + file); } };
+  return Promise.all([tryAll('examples/js/loaders/GLTFLoader.js', () => THREE.GLTFLoader), tryAll('examples/js/utils/SkeletonUtils.js', () => THREE.SkeletonUtils)]).then(() => !!(THREE.GLTFLoader && THREE.SkeletonUtils));
+}
+function loadSkins() { return skinLoaders().then(ok => ok ? loadSkins2() : false); }
+function loadSkins2() {
   const firstMesh = g => { let m = null; g && g.scene.traverse(o => { if (!m && o.isSkinnedMesh) m = o; }); return m; };
   const jobs = [
     skinFetch('base_body.glb').then(g => { SKIN.base = g; }),
@@ -110,9 +124,19 @@ function skinZoneGeo(geo, mask) {
 const SKIN_MATS = {};
 function skinMat(m, hex, key) {
   const kk = m.uuid + '|' + key; if (SKIN_MATS[kk]) return SKIN_MATS[kk];
-  const c = m.clone(), gain = +(m.userData && m.userData.tint && m.userData.tint.gain) || 1;
+  const gain = +(m.userData && m.userData.tint && m.userData.tint.gain) || 1;
+  // material físico: piel con brillo aterciopelado rojizo (imita la luz que atraviesa la piel),
+  // ojos húmedos con barniz, tela con pelusa y pelo con reflejo
+  const c = new THREE.MeshPhysicalMaterial();
+  THREE.MeshStandardMaterial.prototype.copy.call(c, m); c.defines = { STANDARD: '', PHYSICAL: '' }; c.name = m.name; c.userData = m.userData;
   if (hex != null) { c.color.set(hex); c.color.multiplyScalar(gain); }
   c.envMapIntensity = .55;
+  const n = (m.name || '') + ' ' + key;
+  if (/Skin/i.test(m.name)) { c.roughness = .52; c.metalness = 0; c.sheen = .35; c.sheenRoughness = .45; c.sheenColor = new THREE.Color(0xff7a5c); c.envMapIntensity = .45; }
+  else if (/Iris|Cornea|Eye(?!brow|lash)/i.test(m.name)) { c.roughness = .15; c.clearcoat = 1; c.clearcoatRoughness = .05; c.envMapIntensity = .9; }
+  else if (/Teeth/i.test(m.name)) { c.roughness = .3; c.clearcoat = .4; }
+  else if (/^h_|Eyebrow|Eyelash/.test(key) || /^h/.test(key)) { c.roughness = .42; c.sheen = .6; c.sheenRoughness = .3; c.sheenColor = c.color.clone().lerp(new THREE.Color(0xffffff), .35); }
+  else if (/^c_/.test(key)) { const leather = /shoes|boots/.test(key), denim = /jeans/.test(key); c.roughness = leather ? .45 : .88; c.metalness = 0; if (!leather) { c.sheen = denim ? .35 : .6; c.sheenRoughness = .8; c.sheenColor = c.color.clone().lerp(new THREE.Color(0xffffff), .25); } else c.clearcoat = .3; }
   return SKIN_MATS[kk] = c;
 }
 const SKIN_TONES = ['#f1c7a8', '#e3b08c', '#d29b76', '#c08a64', '#a5714f', '#8a5c3e', '#6e4630'];
@@ -260,5 +284,18 @@ function skinSync(H) {
   for (const [side, c] of [['r', st.wheel && !hold ? 1 : cr], ['l', cl2]]) {
     if (Math.abs(S.curl[side] - c) < .01) continue; S.curl[side] = c;
     for (const f of S.fingers[side]) { _sq1.setFromAxisAngle(f.axis, c * f.k * .55); f.b.quaternion.copy(f.rest).multiply(_sq1); }
+  }
+}
+// los personajes 3D han llegado tarde (red lenta): se cambian en caliente el jugador y la gente de la calle
+function skinsArrived() {
+  try { if (player && player.H) rebuildPlayerLook(); } catch (e) { console.warn('skins jugador', e); }
+  for (const n of PEDS) {
+    if (n.dead || n.rag || !n.H || !n.H.root.parent) continue;
+    try {
+      const H0 = n.H, par = H0.root.parent, H = makeHuman(H0.look);
+      par.add(H.root); H.root.position.copy(H0.root.position); H.root.rotation.copy(H0.root.rotation);
+      if (n.wid) H.setWeapon(n.wid);
+      n.H = H; disposeHuman(H0);
+    } catch (e) { console.warn('skins npc', e); }
   }
 }

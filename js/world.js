@@ -96,24 +96,52 @@ const BRANDS = {
   capitol: { t: 'CAPITOL', bg: null, fg: '#ff3d6e', acc: '#ff3d6e', glow: '#ff3d6e' },
   tiopepe: { t: 'TÍO PEPE', bg: null, fg: '#ff2a2a', acc: '#ffcc00', glow: '#ff2a2a' },
 };
-function signMesh(b, w, h) {
-  const tx = canvasTex(512, 128, (g, W, H) => {
-    if (b.bg) { g.fillStyle = b.bg; g.fillRect(0, 0, W, H); g.fillStyle = b.acc; g.fillRect(0, H - 10, W, 10); } else g.clearRect(0, 0, W, H);
-    g.fillStyle = b.fg; g.textAlign = 'center'; g.textBaseline = 'middle';
-    let fs = 86; g.font = `${b.font || '900'} ${fs}px Arial, Helvetica, sans-serif`;
-    while (g.measureText(b.t).width > W - 30 && fs > 20) { fs -= 4; g.font = `${b.font || '900'} ${fs}px Arial, Helvetica, sans-serif`; }
-    if (!b.bg) { g.shadowColor = b.glow; g.shadowBlur = 22; }
-    g.fillText(b.t, W / 2, H / 2 - 2);
-    if (b.pct) { g.font = '900 50px Arial'; g.fillText('%', W - 60, 40); }
+// rótulo: caja de luz con carcasa metálica (o letras sueltas de neón si no tiene fondo)
+const SIGN_TEX = {};
+function signTexture(b) {
+  const key = b.t + '|' + b.bg + '|' + b.fg; if (SIGN_TEX[key]) return SIGN_TEX[key];
+  return SIGN_TEX[key] = canvasTex(1024, 256, (g, W, H) => {
+    const font = f => `${b.font || '900'} ${f}px ${b.ff || '"Oswald", "Arial Narrow", Arial, sans-serif'}`;
+    if (b.bg) {
+      // fondo con la luz algo más fuerte en el centro (tubos fluorescentes detrás del metacrilato)
+      const bg = new THREE.Color(b.bg), gr = g.createLinearGradient(0, 0, 0, H);
+      gr.addColorStop(0, '#' + bg.clone().multiplyScalar(.86).getHexString()); gr.addColorStop(.5, b.bg); gr.addColorStop(1, '#' + bg.clone().multiplyScalar(.8).getHexString());
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      g.fillStyle = b.acc; g.fillRect(0, H - 22, W, 22); g.fillRect(0, 0, W, 8);
+      const rg = g.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W * .55); rg.addColorStop(0, 'rgba(255,255,255,.14)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    } else g.clearRect(0, 0, W, H);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    let fs = 132; g.font = font(fs);
+    while (g.measureText(b.t).width > W - 70 && fs > 40) { fs -= 6; g.font = font(fs); }
+    const y = H / 2 - (b.bg ? 4 : 0);
+    if (!b.bg) { // neón: tubo brillante con halo y borde blanco por dentro
+      g.shadowColor = b.glow; g.shadowBlur = 40; g.lineWidth = 10; g.strokeStyle = b.fg; g.strokeText(b.t, W / 2, y);
+      g.shadowBlur = 18; g.fillStyle = b.fg; g.fillText(b.t, W / 2, y); g.shadowBlur = 0; g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.75)'; g.strokeText(b.t, W / 2, y);
+    } else { // letras corpóreas: sombra y canto
+      g.fillStyle = 'rgba(0,0,0,.28)'; g.fillText(b.t, W / 2 + 5, y + 6);
+      g.fillStyle = b.fg; g.fillText(b.t, W / 2, y);
+      g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.18)'; g.strokeText(b.t, W / 2, y - 1);
+    }
+    if (b.pct) { g.font = '900 100px Arial'; g.fillStyle = b.fg; g.fillText('%', W - 90, 70); }
   });
+}
+const SIGN_CASE = new THREE.MeshStandardMaterial({ color: 0x2b2e33, roughness: .4, metalness: .7 });
+function signMesh(b, w, h) {
+  const tx = signTexture(b);
   // dos caras de verdad (la trasera girada 180°) para que el texto no salga en espejo por detrás
-  const a = w / 2, c = h / 2, sg = new THREE.BufferGeometry();
-  sg.setAttribute('position', new THREE.Float32BufferAttribute([-a, -c, .01, a, -c, .01, a, c, .01, -a, c, .01, a, -c, -.01, -a, -c, -.01, -a, c, -.01, a, c, -.01], 3));
+  const a = w / 2, c = h / 2, dz = b.bg ? .1 : .01, sg = new THREE.BufferGeometry();
+  sg.setAttribute('position', new THREE.Float32BufferAttribute([-a, -c, dz, a, -c, dz, a, c, dz, -a, c, dz, a, -c, -dz, -a, -c, -dz, -a, c, -dz, a, c, -dz], 3));
   sg.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1], 3));
   sg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1], 2));
   sg.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
-  const m = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ map: tx, emissiveMap: tx, emissive: 0xffffff, emissiveIntensity: .15, transparent: !b.bg, roughness: .5 }));
+  const m = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ map: tx, emissiveMap: tx, emissive: 0xffffff, emissiveIntensity: .18, transparent: !b.bg, roughness: b.bg ? .25 : .5, metalness: 0 }));
   WFX.neons.push(m.material);
+  if (b.bg) { // carcasa: marco de aluminio y laterales
+    const cs = new THREE.Mesh(GEO.box, SIGN_CASE); cs.scale.set(w + .12, h + .12, .18); cs.castShadow = true; m.add(cs);
+    const lip = new THREE.Mesh(GEO.box, SIGN_CASE); lip.scale.set(w + .16, .05, .24); lip.position.y = c + .07; m.add(lip);
+  } else { // letras de neón: soportes al muro
+    for (const sx of [-.42, 0, .42]) { const st = new THREE.Mesh(GEO.box, SIGN_CASE); st.scale.set(.04, h * .9, .12); st.position.set(sx * w, 0, -.08); m.add(st); }
+  }
   return m;
 }
 function placeSign(p, brand, w, h, y, lx = 0, off = .35) { const [x, z] = frontPt(p, lx, off); const m = signMesh(BRANDS[brand], w, h); m.position.set(x, y, z); m.rotation.y = Math.atan2(p.fx, p.fz); scene.add(m); return m; }

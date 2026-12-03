@@ -10,7 +10,9 @@ async function boot() {
     const skinP = loadSkins().catch(() => false);
     await generateMap(prog);
     prog(.94, 'Preparando interiores, tiendas y personajes…'); await new Promise(r => setTimeout(r, 0));
-    prog(.96, 'Cargando personajes 3D…'); await Promise.race([skinP, new Promise(r => setTimeout(r, 25000))]);
+    prog(.96, 'Cargando personajes 3D…'); await Promise.race([skinP, new Promise(r => setTimeout(r, 45000))]);
+    // si los personajes 3D llegan tarde, se ponen igualmente al jugador y a la gente que ya está en la calle
+    if (!SKIN.ok) skinP.then(ok => { if (ok) skinsArrived(); });
     buildInteriors(); initInteriorLights(); initLampLights(); FX.init(); weatherInit(); natureInit(); propsBuild();
     applyQuality();
     initPlayer(DEFAULT_LOOK);

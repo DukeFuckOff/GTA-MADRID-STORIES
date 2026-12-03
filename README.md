@@ -241,6 +241,20 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
 - Para regenerar los datos: descarga las vías con Overpass (`way[highway](bbox);out tags geom;`) y ejecuta `python3 tools/osm2game.py trozo1.json trozo2.json … --river rio.json`. Para rehacer el HTML único: `python3 tools/build.py`.
 - Datos © colaboradores de OpenStreetMap, licencia ODbL.
 
+### Farolas, carteles y calles de verdad
+- **Personajes 3D más fiables:** los modelos se descargan de 4 espejos distintos (si uno falla o va lento se pasa al siguiente) y, si llegan tarde, se cambian en caliente al jugador y a la gente de la calle. Ya no te quedas con los muñecos procedurales toda la partida.
+- **Personajes más realistas:** piel con brillo aterciopelado que imita la luz que la atraviesa, ojos húmedos con reflejo, pelo con brillo y ropa con textura de tela (vaqueros, cuero en zapatos y botas).
+- **Farolas como las de Madrid:**
+  - Centro: la **fernandina** de hierro (pedestal, fuste estriado y farol de cristal con corona). En las avenidas del centro va la de **dos brazos**.
+  - Barrios: farolas **LED** modernas, de luz blanca.
+  - Autovías: báculos con **luz naranja de sodio**.
+  - Hay farolas a los dos lados de la calle: enfrentadas en las avenidas y al tresbolillo en las calles.
+- **Alumbrado nocturno:** cada farol tiene su halo y su charco de luz del color de su lámpara. Con niebla o lluvia el halo se nota más. También hay más luces reales cerca de la cámara según la calidad (de 1 a 8).
+- **Rótulos de tienda** como cajas de luz de verdad: carcasa de aluminio, metacrilato iluminado y letras con relieve. Los de neón tienen tubo brillante y soportes al muro.
+- **Placas de calle de azulejo** con el nombre real (de OpenStreetMap) en las esquinas del centro. Lejos del centro son las placas azules modernas.
+- **Señales de tráfico:** dirección prohibida a la salida de cada calle de sentido único, ceda el paso donde una calle pequeña sale a una grande y pasos de peatones antes de los semáforos.
+- **Mobiliario urbano:** papeleras verdes madrileñas, alcorques de fundición bajo los árboles de la acera, buzones amarillos de Correos y mupis con anuncios que se iluminan de noche.
+
 ## Controles
 
 | A pie | |
@@ -316,6 +330,7 @@ js/sky.js         cielo, sol, luna, ciclo de día y noche, mapa de entorno
 js/post.js        postprocesado HDR (bloom, ACES, gradación de color)
 js/weather.js     tiempo atmosférico, lluvia, niebla, tormentas y rayos
 js/mapdata.js     datos reales de Madrid (calles, glorietas, parques, río, distritos)
+js/street.js      placas de azulejo, señales de tráfico, papeleras, alcorques, buzones y mupis
 js/osmdata.js     calles reales de OpenStreetMap ya pasadas a metros (generado con tools/osm2game.py)
 js/map.js         generación del mapa: grafo de calles, edificios, aceras, árboles, minimapa
 js/world.js       monumentos, tiendas, cajeros, interiores, garaje y aeropuerto
