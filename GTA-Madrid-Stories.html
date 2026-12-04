@@ -20317,7 +20317,7 @@ function tunInit() {
   for (const [name, w, ow, f, pa, pb] of TUNNELS) {
     const P = []; for (let i = 0; i < f.length; i += 2) P.push([f[i], f[i + 1]]);
     const S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i - 1] + hyp(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
-    const L = S[S.length - 1], lanes = Math.max(1, Math.min(6, Math.round((w - (w > 12 ? 1.6 : .8)) / 3.4))), T = { name: name || 'Túnel', lanes, w: lanes * 3.6 + 3.2, ow, P, S, L, pa, pb, D: 8, id: TUN.list.length };
+    const L = S[S.length - 1], lanes = Math.round((w - (w > 12 ? 1.6 : .8)) / 3.4) <= 2 ? 2 : 4, T = { name: name || 'Túnel', lanes, w: lanes * 3.6 + 3.2, ow, P, S, L, pa, pb, D: 8, id: TUN.list.length };
     T.rA = cl(L * (pa && pb ? .3 : .45), 35, 95); T.rB = T.rA;
     // tramo cubierto: donde el techo queda bajo tierra
     const cov = Math.min(.97, (TUN.CEIL + 1.1) / T.D);
@@ -20386,7 +20386,7 @@ function tunBuildMeshes() {
   const byLanes = new Map();
   const mkB = () => ({ p: [], n: [], u: [] });
   const quad = (B, a, b, c, d, n, ua, ub, uc, ud) => { for (const [p, q] of [[a, ua], [b, ub], [c, uc], [a, ua], [c, uc], [d, ud]]) { B.p.push(p[0], p[1], p[2]); B.n.push(n[0], n[1], n[2]); B.u.push(q[0], q[1]); } };
-  const W = mkB(), C = mkB(), PP = mkB(), LI = mkB(), SG = mkB();
+  const W = mkB(), C = mkB(), PP = mkB(), LI = mkB(), SG = mkB(), FANS = [], VMS = [], EXITS = [];
   for (const T of TUN.list) {
     const lanes = T.lanes, key = lanes + '_' + T.ow;
     const R0 = byLanes.get(key) || byLanes.set(key, mkB()).get(key), R1 = byLanes.get(key + '_c') || byLanes.set(key + '_c', mkB()).get(key + '_c');
@@ -20425,6 +20425,12 @@ function tunBuildMeshes() {
           for (const sd of [-1, 1]) { const o = (hw - .07) * sd, y0a = a.y + TUN.CEIL - 1.15, y0b = b.y + TUN.CEIL - 1.15, t0 = .03, t1 = .97;
             const A = [a.x + (b.x - a.x) * t0, 0, a.z + (b.z - a.z) * t0], B = [a.x + (b.x - a.x) * t1, 0, a.z + (b.z - a.z) * t1], ya = y0a + (y0b - y0a) * t0, yb = y0a + (y0b - y0a) * t1;
             quad(LI, [A[0] + a.rx * o, ya, A[2] + a.rz * o], [B[0] + a.rx * o, yb, B[2] + a.rz * o], [B[0] + a.rx * o, yb + .3, B[2] + a.rz * o], [A[0] + a.rx * o, ya + .3, A[2] + a.rz * o], [-a.rx * sd, 0, -a.rz * sd], [0, 0], [1, 0], [1, 1], [0, 1]); }
+          // equipamiento: ventiladores de chorro por parejas, paneles de mensaje variable y salidas de emergencia
+          { const ux = (b.x - a.x) / L, uz = (b.z - a.z) / L, mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, my = (a.y + b.y) / 2;
+            if (Math.floor(a.s / 130) !== Math.floor(b.s / 130) && a.s > T.cA + 30 && b.s < T.cB - 30) for (const o of [-hw * .32, hw * .32]) FANS.push([mx + a.rx * o, my + TUN.CEIL - .85, mz + a.rz * o, Math.atan2(ux, uz)]);
+            if (Math.floor((a.s + 190) / 380) !== Math.floor((b.s + 190) / 380) && a.s > T.cA + 15 && b.s < T.cB - 15) VMS.push([mx, my + TUN.CEIL - 1.05, mz, Math.atan2(-ux, -uz), T.w * .62, T.id + Math.floor(a.s), T.ow]);
+            if (Math.floor((a.s + 100) / 200) !== Math.floor((b.s + 100) / 200) && a.s > T.cA + 20 && b.s < T.cB - 20) { const sd = Math.floor(a.s / 200) % 2 ? 1 : -1, o = (hw - .03) * sd; EXITS.push([mx + a.rx * o, my, mz + a.rz * o, Math.atan2(-a.rx * sd, -a.rz * sd)]); }
+          }
           if (Math.floor(a.s / 50) !== Math.floor(b.s / 50)) { const yy = a.y + 1, sd = 1, o = hw * sd - .03;
             quad(SG, pL(a, o, yy), pL(a, o, yy + .35), [a.x + a.rx * o + (b.x - a.x) / L * .7, yy + .35, a.z + a.rz * o + (b.z - a.z) / L * .7], [a.x + a.rx * o + (b.x - a.x) / L * .7, yy, a.z + a.rz * o + (b.z - a.z) / L * .7], [-a.rx, 0, -a.rz], [0, 0], [0, 1], [1, 1], [1, 0]); }
         }
@@ -20447,6 +20453,27 @@ function tunBuildMeshes() {
   for (const [k, B] of byLanes) { const [l, ow] = k.split('_').map(Number); { const tx = tunRoadTex(l, ow), cov = k.endsWith('_c'), mt = new THREE.MeshStandardMaterial({ map: tx, roughness: cov ? .75 : .8, envMapIntensity: cov ? .04 : 1, emissive: cov ? 0xfff0dc : 0, emissiveMap: cov ? tx : null, emissiveIntensity: cov ? 2.6 : 0 }); mt.userData.noRecv = cov; mk(B, mt); } }
   MW.userData.noRecv = MC.userData.noRecv = true; // dentro no entran las sombras de lo que hay encima
   mk(W, MW, true); mk(C, MC, true); mk(PP, MP, true); mk(LI, ML); mk(SG, MLs);
+  const o3 = new THREE.Object3D();
+  const inst = (geo, mat, list, set) => { if (!list.length) return; const im = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((q, i) => { set(q); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); }); im.computeBoundingSphere && im.computeBoundingSphere(); im.frustumCulled = false; scene.add(im); return im; };
+  // ventiladores de chorro (carcasa, silenciadores y soporte)
+  { const b = new GB(); b.add(new THREE.CylinderGeometry(.62, .62, 2.2, 16, 1, true), 0x9ea3a6, 0, 0, 0, PI / 2, 0, 0, 1, 1, 1, .45, .5);
+    for (const zz of [-1.65, 1.65]) b.add(new THREE.CylinderGeometry(.56, .62, 1.1, 16, 1, true), 0x8a8f92, 0, 0, zz, PI / 2, 0, 0, 1, 1, 1, .4, .5);
+    for (const zz of [-2.18, 2.18]) b.add(new THREE.CircleGeometry(.56, 16), 0x1a1b1d, 0, 0, zz, 0, zz > 0 ? 0 : PI, 0);
+    b.add(new THREE.BoxGeometry(.12, .5, 1.6), 0x55585a, 0, .75, 0);
+    const g = b.build ? b.build() : b.geo(); inst(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45, metalness: .6, side: THREE.DoubleSide }), FANS, q => { o3.position.set(q[0], q[1], q[2]); o3.rotation.set(0, q[3], 0); o3.scale.set(1, 1, 1); }); }
+  // paneles de mensaje variable (LED ámbar)
+  { const MSG = [['CALLE 30', 'TRÁFICO FLUIDO'], ['PRECAUCIÓN', 'MANTENGA DISTANCIA'], ['VELOCIDAD', 'MÁX. 70 km/h'], ['NO CAMBIE', 'DE CARRIL'], ['EN CASO DE AVERÍA', 'USE EL ARCÉN'], ['SINTONICE', 'RADIO 98.1 FM']];
+    MSG.forEach((m, k) => { const list = VMS.filter(q => q[5] % MSG.length === k); if (!list.length) return;
+      const tx = canvasTex(512, 128, (g, W, H) => { g.fillStyle = '#0b0b0c'; g.fillRect(0, 0, W, H); g.fillStyle = '#ffb21e'; g.font = 'bold 44px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(m[0], W / 2, 36); g.fillText(m[1], W / 2, 92);
+        g.fillStyle = 'rgba(0,0,0,.55)'; for (let x = 0; x < W; x += 4) g.fillRect(x, 0, 1.5, H); for (let y = 0; y < H; y += 4) g.fillRect(0, y, W, 1.5); }, null, true);
+      const front = new THREE.MeshBasicMaterial({ map: tx, toneMapped: false }), body = new THREE.MeshStandardMaterial({ color: 0x2a2c2e, roughness: .6, metalness: .4 });
+      inst(new THREE.BoxGeometry(1, 1.25, .45), [body, body, body, body, front, front], list, q => { o3.position.set(q[0], q[1], q[2]); o3.rotation.set(0, q[3], 0); o3.scale.set(Math.min(q[4], 9), 1, 1); }); }); }
+  // salidas de emergencia: puerta verde con cartel luminoso
+  { const tx = canvasTex(256, 320, (g, W, H) => { g.fillStyle = '#d9dcd8'; g.fillRect(0, 0, W, H); g.fillStyle = '#1f8a4c'; g.fillRect(28, 70, 200, 250); g.fillStyle = '#167040'; g.fillRect(44, 86, 168, 234);
+      g.fillStyle = '#d8d8d0'; g.fillRect(180, 190, 22, 8); g.fillStyle = '#18a85a'; g.fillRect(8, 6, 240, 54); g.fillStyle = '#fff'; g.font = 'bold 21px sans-serif'; g.textAlign = 'center'; g.fillText('SALIDA DE', 150, 28); g.fillText('EMERGENCIA', 150, 52);
+      g.beginPath(); g.arc(34, 18, 6, 0, TAU); g.fill(); g.fillRect(29, 25, 9, 16); g.fillRect(22, 40, 8, 14); g.fillRect(37, 40, 8, 14); g.fillStyle = '#ffffff'; g.fillRect(70, 250, 116, 26); g.fillStyle = '#167040'; g.font = 'bold 18px sans-serif'; g.fillText('SOS', 128, 270); }, null, true);
+    inst(new THREE.PlaneGeometry(2.4, 3), new THREE.MeshStandardMaterial({ map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: .45, roughness: .5 }), EXITS, q => { o3.position.set(q[0], q[1] + 1.5, q[2]); o3.rotation.set(0, q[3], 0); o3.scale.set(1, 1, 1); }); }
+  console.log('Túneles: ventiladores', FANS.length, 'paneles', VMS.length, 'salidas', EXITS.length);
   console.log('Túneles:', TUN.list.length, 'bocas', TUN.portals.length);
 }
 // agujero del terreno sobre las rampas (alpha de la textura de usos del suelo)
