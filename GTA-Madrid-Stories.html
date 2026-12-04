@@ -20288,7 +20288,7 @@ function catsUpdate(dt) {
 //  · Se conducen: el coche baja de capa (no choca con lo de arriba), las
 //    paredes lo contienen y en los nudos subterráneos pasa al ramal que toca
 // =====================================================================
-const TUN = { list: [], portals: [], ends: [], hole: new Set(), CEIL: 5.4 };
+const TUN = { list: [], portals: [], ends: [], hole: new Set(), CEIL: 6.0 };
 const tunSmooth = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
 function tunDepth(T, s) {
   let k = 1;
@@ -20317,7 +20317,7 @@ function tunInit() {
   for (const [name, w, ow, f, pa, pb] of TUNNELS) {
     const P = []; for (let i = 0; i < f.length; i += 2) P.push([f[i], f[i + 1]]);
     const S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i - 1] + hyp(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
-    const L = S[S.length - 1], T = { name: name || 'Túnel', w: Math.max(6.5, w), ow, P, S, L, pa, pb, D: 8, id: TUN.list.length };
+    const L = S[S.length - 1], lanes = Math.max(1, Math.min(6, Math.round((w - (w > 12 ? 1.6 : .8)) / 3.4))), T = { name: name || 'Túnel', lanes, w: lanes * 3.6 + 3.2, ow, P, S, L, pa, pb, D: 8, id: TUN.list.length };
     T.rA = cl(L * (pa && pb ? .3 : .45), 35, 95); T.rB = T.rA;
     // tramo cubierto: donde el techo queda bajo tierra
     const cov = Math.min(.97, (TUN.CEIL + 1.1) / T.D);
@@ -20372,7 +20372,7 @@ function tunBuildMeshes() {
     g.fillStyle = '#d9dcd8'; g.fillRect(0, 0, W, H);
     g.strokeStyle = 'rgba(80,90,90,.35)'; g.lineWidth = 2; for (let x = 0; x <= W; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H * .62); g.stroke(); } for (let y = 0; y <= H * .62; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
     g.fillStyle = '#7d8079'; g.fillRect(0, H * .62, W, H * .38); g.fillStyle = '#e2b11a'; g.fillRect(0, H * .58, W, H * .04);
-    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(30,30,30,${Math.random() * .08})`; g.fillRect(Math.random() * W, H * .62 + Math.random() * H * .38, 3, 3); }
+    for (let i = 0; i < 1400; i++) { const v = 105 + Math.random() * 40; g.fillStyle = `rgba(${v},${v},${v - 4},.25)`; g.fillRect(Math.random() * W, H * .62 + Math.random() * H * .38, 1.5, 1.5); }
     g.fillStyle = 'rgba(20,20,20,.25)'; g.fillRect(0, H * .55, W, H * .03);
   }, null, true);
   tile.wrapS = THREE.RepeatWrapping;
@@ -20388,7 +20388,7 @@ function tunBuildMeshes() {
   const quad = (B, a, b, c, d, n, ua, ub, uc, ud) => { for (const [p, q] of [[a, ua], [b, ub], [c, uc], [a, ua], [c, uc], [d, ud]]) { B.p.push(p[0], p[1], p[2]); B.n.push(n[0], n[1], n[2]); B.u.push(q[0], q[1]); } };
   const W = mkB(), C = mkB(), PP = mkB(), LI = mkB(), SG = mkB();
   for (const T of TUN.list) {
-    const lanes = Math.max(1, Math.min(6, Math.round((T.w - (T.w > 12 ? 1.6 : .8)) / 3.4))), key = lanes + '_' + T.ow;
+    const lanes = T.lanes, key = lanes + '_' + T.ow;
     const R0 = byLanes.get(key) || byLanes.set(key, mkB()).get(key), R1 = byLanes.get(key + '_c') || byLanes.set(key + '_c', mkB()).get(key + '_c');
     const hw = T.w / 2, step = 4, n = Math.max(2, Math.ceil(T.L / step));
     const yAt = (x, z, s) => hAt(x, z) + tunDepth(T, s);
@@ -20421,10 +20421,10 @@ function tunBuildMeshes() {
         }
         if (a.cov && b.cov) {
           quad(C, pL(a, -hw, a.y + TUN.CEIL), pL(a, hw, a.y + TUN.CEIL), pL(b, hw, b.y + TUN.CEIL), pL(b, -hw, b.y + TUN.CEIL), [0, -1, 0], [0, 0], [1, 0], [1, 1], [0, 1]);
-          // luminarias corridas (dos filas) y balizas verdes de evacuación
-          if (Math.floor(a.s / 8) !== Math.floor(b.s / 8)) for (const o of [-hw * .45, hw * .45]) { const m = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, rx: a.rx, rz: a.rz }, yy = (a.y + b.y) / 2 + TUN.CEIL - .03, ux = (b.x - a.x) / L, uz = (b.z - a.z) / L;
-            const P0 = [m.x + m.rx * (o - .18) - ux * 1.3, yy, m.z + m.rz * (o - .18) - uz * 1.3], P1 = [m.x + m.rx * (o + .18) - ux * 1.3, yy, m.z + m.rz * (o + .18) - uz * 1.3], P2 = [m.x + m.rx * (o + .18) + ux * 1.3, yy, m.z + m.rz * (o + .18) + uz * 1.3], P3 = [m.x + m.rx * (o - .18) + ux * 1.3, yy, m.z + m.rz * (o - .18) + uz * 1.3];
-            quad(LI, P0, P1, P2, P3, [0, -1, 0], [0, 0], [1, 0], [1, 1], [0, 1]); }
+          // luminarias en línea corrida en lo alto de los dos hastiales (como en Calle 30)
+          for (const sd of [-1, 1]) { const o = (hw - .07) * sd, y0a = a.y + TUN.CEIL - 1.15, y0b = b.y + TUN.CEIL - 1.15, t0 = .03, t1 = .97;
+            const A = [a.x + (b.x - a.x) * t0, 0, a.z + (b.z - a.z) * t0], B = [a.x + (b.x - a.x) * t1, 0, a.z + (b.z - a.z) * t1], ya = y0a + (y0b - y0a) * t0, yb = y0a + (y0b - y0a) * t1;
+            quad(LI, [A[0] + a.rx * o, ya, A[2] + a.rz * o], [B[0] + a.rx * o, yb, B[2] + a.rz * o], [B[0] + a.rx * o, yb + .3, B[2] + a.rz * o], [A[0] + a.rx * o, ya + .3, A[2] + a.rz * o], [-a.rx * sd, 0, -a.rz * sd], [0, 0], [1, 0], [1, 1], [0, 1]); }
           if (Math.floor(a.s / 50) !== Math.floor(b.s / 50)) { const yy = a.y + 1, sd = 1, o = hw * sd - .03;
             quad(SG, pL(a, o, yy), pL(a, o, yy + .35), [a.x + a.rx * o + (b.x - a.x) / L * .7, yy + .35, a.z + a.rz * o + (b.z - a.z) / L * .7], [a.x + a.rx * o + (b.x - a.x) / L * .7, yy, a.z + a.rz * o + (b.z - a.z) / L * .7], [-a.rx, 0, -a.rz], [0, 0], [0, 1], [1, 1], [1, 0]); }
         }
@@ -20443,8 +20443,9 @@ function tunBuildMeshes() {
       prev = cur;
     }
   }
-  const mk = (B, m, shadow) => { if (!B.p.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2)); g.computeBoundingSphere(); const ms = new THREE.Mesh(g, m); ms.receiveShadow = true; ms.castShadow = !!shadow; ms.frustumCulled = true; scene.add(ms); return ms; };
-  for (const [k, B] of byLanes) { const [l, ow] = k.split('_').map(Number); { const tx = tunRoadTex(l, ow), cov = k.endsWith('_c'); mk(B, new THREE.MeshStandardMaterial({ map: tx, roughness: cov ? .75 : .8, envMapIntensity: cov ? .04 : 1, emissive: cov ? 0xfff0dc : 0, emissiveMap: cov ? tx : null, emissiveIntensity: cov ? 2.6 : 0 })); } }
+  const mk = (B, m, shadow) => { if (!B.p.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2)); g.computeBoundingSphere(); const ms = new THREE.Mesh(g, m); ms.receiveShadow = !m.userData.noRecv; ms.castShadow = !!shadow; ms.frustumCulled = true; scene.add(ms); return ms; };
+  for (const [k, B] of byLanes) { const [l, ow] = k.split('_').map(Number); { const tx = tunRoadTex(l, ow), cov = k.endsWith('_c'), mt = new THREE.MeshStandardMaterial({ map: tx, roughness: cov ? .75 : .8, envMapIntensity: cov ? .04 : 1, emissive: cov ? 0xfff0dc : 0, emissiveMap: cov ? tx : null, emissiveIntensity: cov ? 2.6 : 0 }); mt.userData.noRecv = cov; mk(B, mt); } }
+  MW.userData.noRecv = MC.userData.noRecv = true; // dentro no entran las sombras de lo que hay encima
   mk(W, MW, true); mk(C, MC, true); mk(PP, MP, true); mk(LI, ML); mk(SG, MLs);
   console.log('Túneles:', TUN.list.length, 'bocas', TUN.portals.length);
 }
