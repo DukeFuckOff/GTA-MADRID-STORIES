@@ -263,6 +263,21 @@ Si el juego va lento, baja la **Calidad** o la **Distancia de dibujado** en *Aju
 - **Se abollan**: aviones, helicópteros y blindados se deforman donde reciben el golpe (choques, aterrizajes duros, de panza y explosiones).
 - **Más gente** por la calle, **personas sin hogar** en las aceras con sus cartones, manta, carro del súper y cartel (pulsa **E** para darles 1 €) y **colonias de gatos callejeros** junto a parques y zonas verdes, con caseta, comedero y cartel municipal; los gatos huyen si corres, pasas en coche o hay tiros (`js/madrid.js`).
 
+### Madrid de verdad: edificios reales y túneles (modo «Google Earth»)
+- **Todos los edificios reales** de la ciudad (OpenStreetMap + Catastro, `js/osmbuildings.js`): huella exacta, altura por número de plantas, patios de manzana, medianeras (las paredes compartidas no se dibujan), cúpulas y tejados a cuatro aguas. Si OSM no indica la altura se estima según el tipo de edificio y la zona.
+- Cada edificio tiene **colisión con su forma real**: se descompone en rectángulos, con hueco para los soportales y pasadizos.
+- **Las calles miden lo que miden**: la calzada y la acera se estrechan hasta donde empiezan las fachadas reales, así ningún edificio corta la carretera.
+- Los **monumentos hechos a mano** (Palacio Real, Edificio España / hotel RIU, Torre de Madrid, Cibeles, Metrópolis, Bernabéu, KIO, Cuatro Torres…) mantienen su modelo detallado, y el resto de la ciudad los rodea con su forma real.
+- Las fachadas reales tienen bajos comerciales con persianas, toldos, aires acondicionados, balcones y miradores (en las que dan a la calle), y por la noche se iluminan ventanas al azar. Las azoteas son de teja, de grava o de tela asfáltica.
+- **168 túneles reales que se conducen** (`js/tunnels.js`, `js/tunnel.js`): Calle 30 bajo Madrid Río, Pío XII, Sor Ángela de la Cruz, O'Donnell, Bailén–Plaza de España, Atocha, Plaza Mayor, Santa María de la Cabeza, Sinesio Delgado…
+  - Las bocas tienen la rampa en trinchera (el suelo se abre), pretiles y frente de hormigón.
+  - Por dentro: hastiales alicatados, bóveda, dos filas de luminarias, balizas de evacuación y marcas viales.
+  - Al entrar se apaga el sol y manda la luz cálida del túnel.
+  - En los nudos subterráneos de la M-30 pasas al ramal que toca según hacia dónde vayas.
+  - Dentro no puedes bajarte del coche.
+  - En el mapa, los túneles salen con línea discontinua.
+- Para regenerar los datos: descarga por trozos `way["building"]` + `way["building:part"]` (y sus relaciones) con `out tags geom` y ejecuta `python3 tools/osmbuild.py carpeta js/osmbuildings.js`. Para los túneles: `python3 tools/osmtunnels.py carpeta_calles js/tunnels.js`. Datos © colaboradores de OpenStreetMap (ODbL).
+
 ## Controles
 
 | A pie | |
@@ -340,6 +355,10 @@ js/weather.js     tiempo atmosférico, lluvia, niebla, tormentas y rayos
 js/mapdata.js     datos reales de Madrid (calles, glorietas, parques, río, distritos)
 js/street.js      placas de azulejo, señales de tráfico, papeleras, alcorques, buzones y mupis
 js/osmdata.js     calles reales de OpenStreetMap ya pasadas a metros (generado con tools/osm2game.py)
+js/osmbuildings.js edificios reales de OSM comprimidos (generado con tools/osmbuild.py)
+js/osmbld.js      edificios reales: decodificación, calles a su anchura, colisiones y mallas
+js/tunnels.js     túneles reales de OSM (generado con tools/osmtunnels.py)
+js/tunnel.js      túneles conducibles: bocas, interior, luz y cámara
 js/map.js         generación del mapa: grafo de calles, edificios, aceras, árboles, minimapa
 js/world.js       monumentos, tiendas, cajeros, interiores, garaje y aeropuerto
 js/humans.js      humanoides, ropa, animación procedural e IK

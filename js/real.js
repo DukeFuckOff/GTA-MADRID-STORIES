@@ -20,7 +20,7 @@ function facadeClutter() {
   const put = (k, kind, x, y, z, ry, rx = 0, sc = 1) => { let g = groups.get(k); if (!g) groups.set(k, g = { ac: [], dish: [], pot: [], leaf: [], aw0: [], aw1: [], aw2: [], aw3: [], x: 0, z: 0, n: 0 }); g[kind].push([x, y, z, ry, rx, sc]); g.x += x; g.z += z; g.n++; };
   let rs = 12345; const R = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
   for (const b of WORLD.bList) {
-    if (b.noRender || !b.front || b.st === 3 || b.st === 4 || b.h < 7 || hyp(b.x - cx0, b.z - cz0) > 5200) continue;
+    if ((b.noRender && !b.virt) || !b.front || b.st === 3 || b.st === 4 || b.h < 7 || hyp(b.x - cx0, b.z - cz0) > 5200) continue;
     const fw = b.st === 9 ? 5.5 : 4.1, floors = Math.round(b.h / b.fh), cols = Math.max(1, Math.floor(b.w / fw)), c = Math.cos(b.rot), s = Math.sin(b.rot), fz = b.front * (b.d / 2), k = Math.floor(b.x / CH) + ',' + Math.floor(b.z / CH);
     const W = (lx, y, lz) => [b.x + lx * c + lz * s, b.y0 + y, b.z - lx * s + lz * c], ry = b.rot + (b.front > 0 ? 0 : PI);
     for (let f = 1; f < floors; f++) for (let i = 0; i < cols; i++) { const lx = -b.w / 2 + (i + .5) * (b.w / cols), r = R();
@@ -49,7 +49,7 @@ function balconies3D() {
   const CH = 400, groups = new Map(), [cx0, cz0] = LL(40.4169, -3.7035), o = new THREE.Object3D(); let rs = 777; const R = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
   const add = (k, kind, x, y, z, ry, sx, sy, sz) => { let g = groups.get(k); if (!g) groups.set(k, g = { slab: [], rail: [], mir: [], frame: [], x: 0, z: 0, n: 0 }); g[kind].push([x, y, z, ry, sx, sy, sz]); g.x += x; g.z += z; g.n++; };
   for (const b of WORLD.bList) {
-    if (b.noRender || !b.front || b.h < 9 || hyp(b.x - cx0, b.z - cz0) > 3800) continue;
+    if ((b.noRender && !b.virt) || !b.front || b.h < 9 || hyp(b.x - cx0, b.z - cz0) > 3800) continue;
     const st = b.st, kind = st === 0 ? 'bal' : st === 10 ? 'gal' : st === 6 ? 'mir' : (st === 1 || st === 8) && R() < .55 ? 'bal' : null; if (!kind) continue;
     const fw = 4.1, floors = Math.round(b.h / b.fh), c = Math.cos(b.rot), s = Math.sin(b.rot), fz = b.front * (b.d / 2), k = Math.floor(b.x / CH) + ',' + Math.floor(b.z / CH), ry = b.rot;
     const W = (lx, lz) => [b.x + lx * c + lz * s, b.z - lx * s + lz * c];

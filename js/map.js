@@ -345,6 +345,7 @@ function fitLandmarks(polys) {
   const rects = [];
   for (const k in LANDMARKS) {
     const L = LANDMARKS[k], [la, lo, w, d, r] = L, [x, z] = LL(la, lo), c = Math.cos(r), s = Math.sin(r), hw = w / 2 + 3, hd = d / 2 + 3, R = hyp(hw, hd) + 70;
+    (WORLD.lmOrig ||= []).push([x, z, w / 2 + 2, d / 2 + 2, c, s]);
     const near = pts.filter(p => Math.abs(p[0] - x) < R && Math.abs(p[1] - z) < R);
     const score = (ox, oz) => { let n = 0; for (const p of near) if (inR(p[0], p[1], x + ox, z + oz, hw, hd, c, s, p[2])) n += p[3]; return n; };
     let best = score(0, 0), bx = 0, bz = 0;
@@ -356,7 +357,7 @@ function fitLandmarks(polys) {
     // este edificio ya ocupa su sitio: los siguientes no pueden solaparse con él
     { const X = x + bx, Z = z + bz; for (let a = -hw; a <= hw; a += 3) for (let b = -hd; b <= hd; b += 3) pts.push([X + a * c + b * s, Z - a * s + b * c, 2, 12]); }
     if (bx || bz) { (WORLD.lmMoved ||= []).push([k, bx, bz, best | 0]); const [x1, z1] = LL(la + .001, lo + .001); L[0] = la + bz / ((z1 - z) / .001); L[1] = lo + bx / ((x1 - x) / .001); }
-    rects.push([x + bx, z + bz, hw, hd, c, s]);
+    rects.push([x + bx, z + bz, hw, hd, c, s]); (WORLD.lmRects ||= []).push([x + bx, z + bz, hw - 1, hd - 1, c, s]);
   }
   // cortar las calles (no avenidas) que sigan debajo de un edificio singular
   const out = [];
@@ -393,6 +394,7 @@ async function generateMap(progress) {
   await tick(.02, 'Trazando el término municipal…');
   makeTextures(); groundMaterials();
   buildTerrain();
+  await loadOsmBuildings();   // osmbld.js: edificios reales
   MK.fill(M_FIELD);
   // zona urbana (polígono aproximado del Madrid interior a la M-30 + norte)
   const URBAN = [LL(40.4440, -3.7240), LL(40.4480, -3.7130), LL(40.4800, -3.7090), LL(40.4800, -3.6700), LL(40.4620, -3.6650), LL(40.4440, -3.6560), LL(40.4300, -3.6560), LL(40.4080, -3.6620), LL(40.3930, -3.6700), LL(40.3930, -3.7150), LL(40.4030, -3.7170), LL(40.4144, -3.7212), LL(40.4250, -3.7258), LL(40.4330, -3.7290)];
@@ -479,6 +481,7 @@ async function generateMap(progress) {
   const all = majors.concat(minors);
   await tick(.2, 'Calculando cruces y semáforos…');
   buildGraph(all);
+  osmNarrowRoads();          // calles a su anchura real entre fachadas
   WORLD.roadPolys = all;
   // rasterizar calzadas y aceras
   for (const e of RG.edges) {
@@ -534,6 +537,8 @@ function addBuilding(x, z, w, d, rot, floors, opt = {}) {
 }
 function genBuildings() {
   const okF = v => v === M_FREE;
+  tunReserve();        // tunnel.js: zanjas de las bocas de los túneles
+  osmPlaceBuildings(); // edificios reales; los procedurales solo fuera de su cobertura
   // fachadas a lo largo de cada calle
   for (const e of RG.edges) {
     if (e.type === 'hw' || e.type === 'ring') continue;
@@ -547,7 +552,7 @@ function genBuildings() {
         const off = e.w / 2 + e.sw + dep / 2 + .3;
         const cx = A.x + e.ux * (t + lw / 2) + rx * off, cz = A.z + e.uz * (t + lw / 2) + rz * off;
         const rot = Math.atan2(-e.uz, e.ux);
-        if (lw > 6 && rectFree(cx, cz, lw, dep, rot, okF)) {
+        if (lw > 6 && !osmCovered(cx, cz) && rectFree(cx, cz, lw, dep, rot, okF)) {
           const onAv = e.type === 'av', f = floorsAt(cx, cz, onAv);
           fillRect(cx, cz, lw, dep, rot, M_BLD, okF);
           const shop = e.type !== 'mn' || SR() < .4, front = side > 0 ? -1 : 1;
@@ -564,7 +569,7 @@ function genBuildings() {
   // relleno del interior de manzanas
   const S = 22;
   for (let z = MAP.z0 + 40; z < MAP.z1 - 40; z += S) for (let x = MAP.x0 + 40; x < MAP.x1 - 40; x += S) {
-    if (mGet(x, z) !== M_FREE) continue;
+    if (mGet(x, z) !== M_FREE || osmCovered(x, z)) continue;
     if (!rectFree(x, z, S - 1, S - 1, 0, okF)) continue;
     if (SR() < .22) continue; // patios
     let w = S - 2; let xx = x;
@@ -763,15 +768,19 @@ function buildGround() {
   // textura de usos del suelo (1px = 8 m) para el terreno, con sombreado del relieve
   const S = 4, W = Math.ceil((MAP.x1 - MAP.x0) / S), H = Math.ceil((MAP.z1 - MAP.z0) / S);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), img = g.createImageData(W, H);
-  const COL = { [M_FREE]: [150, 146, 138], [M_ROAD]: [70, 72, 76], [M_WALK]: [160, 156, 148], [M_PARK]: [86, 118, 58], [M_WATER]: [40, 70, 80], [M_PLAZA]: [184, 174, 156], [M_BLD]: [120, 116, 110], [M_RES]: [150, 146, 138], [M_AIR]: [104, 104, 100], [M_FIELD]: [128, 126, 86], [M_PATH]: [146, 122, 86] };
+  const COL = { [M_FREE]: [112, 108, 98], [M_ROAD]: [70, 72, 76], [M_WALK]: [160, 156, 148], [M_PARK]: [86, 118, 58], [M_WATER]: [40, 70, 80], [M_PLAZA]: [184, 174, 156], [M_BLD]: [120, 116, 110], [M_RES]: [150, 146, 138], [M_AIR]: [104, 104, 100], [M_FIELD]: [128, 126, 86], [M_PATH]: [146, 122, 86] };
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    const x = MAP.x0 + i * S + 4, z = MAP.z0 + j * S + 4, v = mGet(x, z), C = COL[v] || COL[0], k = (j * W + i) * 4, n = (hash2(i, j) - .5) * 14;
+    const x = MAP.x0 + i * S + 4, z = MAP.z0 + j * S + 4, v = mGet(x, z), k = (j * W + i) * 4, n = (hash2(i, j) - .5) * 14;
+    let C = COL[v] || COL[0];
+    // solares y patios entre edificios reales: mezcla de terrizo, hierba seca y losa
+    if (v === M_FREE) { const q = hash2(i >> 2, j >> 2), r = hash2(i >> 3 ^ 77, j >> 3); C = q < .3 ? [104, 106, 72] : q < .55 ? [128, 116, 92] : r < .5 ? [112, 108, 98] : [96, 94, 90]; }
     const sh = cl(1 + (hAt(x - 8, z - 8) - hAt(x + 8, z + 8)) * .04, .8, 1.15);
     img.data[k] = (C[0] + n) * sh; img.data[k + 1] = (C[1] + n) * sh; img.data[k + 2] = (C[2] + n) * sh; img.data[k + 3] = 255;
   }
+  tunPunchGround(img, W, H); // agujeros sobre las rampas de los túneles
   g.putImageData(img, 0, 0);
   const lt = new THREE.CanvasTexture(c); lt.encoding = THREE.sRGBEncoding; lt.anisotropy = 4;
-  const gm = new THREE.MeshStandardMaterial({ map: lt, roughness: .95 });
+  const gm = new THREE.MeshStandardMaterial({ map: lt, roughness: .95, alphaTest: TUN.hole.size ? .5 : 0 });
   gm.onBeforeCompile = s => {
     s.uniforms.tDet = { value: TEX.detail }; s.uniforms.tGrass = { value: TEX.grass }; s.uniforms.tGran = { value: TEX.granite };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.)).xyz;');
@@ -919,13 +928,17 @@ function makeAtlas() {
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.LinearEncoding; t.premultiplyAlpha = false; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
   FACADE_ATLAS = t;
 }
-function facadeMaterial() {
+// merged = geometría fusionada (edificios reales de OSM): las coordenadas de fachada vienen en el atributo aB
+function facadeMaterial(merged) {
   makeAtlas();
-  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .85, metalness: 0 });
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .85, metalness: 0, vertexColors: !!merged });
+  if (merged) m.customProgramCacheKey = () => 'facadeMerged';
   m.onBeforeCompile = s => {
     s.uniforms.tAt = { value: FACADE_ATLAS }; s.uniforms.uNight = NIGHTU; s.uniforms.uShut = SHUTU;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aInfo;varying vec3 vInfo;varying vec2 vFu;varying float vRoof;varying float vTopD;varying float vH;varying float vWp;varying float vSd;')
-      .replace('#include <begin_vertex>', `#include <begin_vertex>
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + (merged ? 'attribute vec4 aInfo;attribute vec3 aB;' : 'attribute vec3 aInfo;') + 'varying vec3 vInfo;varying vec2 vFu;varying float vRoof;varying float vTopD;varying float vH;varying float vWp;varying float vSd;')
+      .replace('#include <begin_vertex>', merged ? `#include <begin_vertex>
+        vInfo=vec3(aInfo.x,aInfo.y,aInfo.z*.1); float fw=vInfo.x<3.5&&vInfo.x>2.5?3.2:(vInfo.x>3.5&&vInfo.x<4.5?2.6:(vInfo.x>8.5&&vInfo.x<9.5?5.5:4.1));
+        vFu=vec2(aB.x/fw,aB.y/vInfo.z); vRoof=step(.5,normal.y); vTopD=aB.z; vH=aB.y; vSd=aInfo.w/61.; vWp=aB.x+vSd*97.;` : `#include <begin_vertex>
         vec3 isc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
         vec3 lp=position*isc; float fw=aInfo.x<3.5&&aInfo.x>2.5?3.2:(aInfo.x>3.5&&aInfo.x<4.5?2.6:(aInfo.x>8.5&&aInfo.x<9.5?5.5:4.1));
         vFu=vec2((abs(normal.z)>.5?lp.x:lp.z)/fw,lp.y/aInfo.z); vRoof=step(.5,normal.y); vInfo=aInfo; vTopD=isc.y-lp.y; vH=lp.y; vWp=(abs(normal.z)>.5?lp.x:lp.z)+lp.y*.0; vSd=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5453); vSd=floor(vSd*61.+.5)/61.; vWp+=vSd*97.;`);
@@ -966,7 +979,7 @@ function facadeMaterial() {
         float rnd=hh(cell+vInfo.zz*7.31);
         c*=mix(.92,1.06,hh(vec2(cell.y,vInfo.z)));
         c*=.8+.2*smoothstep(0.,1.6,vFu.y); c*=1.-.06*smoothstep(.3,1.,fract(vFu.y))*(1.-glass);
-        if(vRoof>.5){c=mix(vec3(.32,.30,.29),vec3(.55,.33,.24),step(.5,hh(vInfo.zz)))*(.8+.2*hh(floor(vFu*3.)));glass=0.;}
+        if(vRoof>.5){float rk=hh(vec2(vSd*17.3,vInfo.z));vec3 rc=rk<.42?vec3(.30,.12,.075):(rk<.8?vec3(.15,.145,.14):vec3(.27,.26,.245));c=rc*(.8+.2*hh(floor(vFu*3.)))*(.85+.25*n3);glass=0.;}
         diffuseColor.rgb=c; vec3 gW=vec3(glass*(1.-vRoof));`)
       .replace('#include <color_fragment>', '')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.12,gW.x);')
@@ -979,6 +992,7 @@ function facadeMaterial() {
   return m;
 }
 function buildBuildingMeshes() {
+  osmBuildMeshes(); tunBuildMeshes();
   const mat = facadeMaterial(), CH = 500, chunks = new Map();
   for (const b of WORLD.bList) { if (b.noRender) continue; const k = Math.floor(b.x / CH) + ',' + Math.floor(b.z / CH); let a = chunks.get(k); if (!a) chunks.set(k, a = []); a.push(b); }
   const o = new THREE.Object3D(), col = new THREE.Color();
@@ -1242,7 +1256,9 @@ function buildMinimapCanvas() {
   for (const l of WORLD.lakes) { g.fillStyle = '#4a86b4'; g.beginPath(); g.ellipse(X(l.x), Z(l.z), l.w / 2 / S, l.d / 2 / S, 0, 0, TAU); g.fill(); }
   // edificios
   g.fillStyle = '#4a4c52';
-  for (const b of WORLD.bList) { g.save(); g.translate(X(b.x), Z(b.z)); g.rotate(-b.rot); g.fillRect(-b.w / 2 / S, -b.d / 2 / S, b.w / S, b.d / S); g.restore(); }
+  if (OSMB.list) for (const b of OSMB.list) { if (b.mh > 3) continue; g.beginPath(); for (const R of b.rings) { for (let k = 0; k < R.length; k += 2) (k ? g.lineTo : g.moveTo).call(g, X(R[k]), Z(R[k + 1])); g.closePath(); } g.fill('evenodd'); }
+  if (TUN.list.length) { g.save(); g.setLineDash([6 / S * 2, 4 / S * 2]); g.strokeStyle = '#2c2d31'; g.lineCap = 'butt'; for (const T of TUN.list) { g.lineWidth = Math.max(1.5, T.w / S); g.beginPath(); T.P.forEach((p, i) => (i ? g.lineTo : g.moveTo).call(g, X(p[0]), Z(p[1]))); g.stroke(); } g.restore(); }
+  for (const b of WORLD.bList) { if (b.virt) continue; g.save(); g.translate(X(b.x), Z(b.z)); g.rotate(-b.rot); g.fillRect(-b.w / 2 / S, -b.d / 2 / S, b.w / S, b.d / S); g.restore(); }
   for (const p of WORLD.plazas) poly(p.P, '#a39b8c');
   // calles
   g.lineCap = 'round';

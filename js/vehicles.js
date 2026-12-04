@@ -614,10 +614,10 @@ function integrateVehicle(v, dt) {
   let hit = false, nnx = 0, nnz = 0;
   for (let i = 0; i < n; i++) {
     const o = (i / (n - 1) - .5) * (d.L - d.W); let cx = nx + f[0] * o, cz = nz + f[1] * o;
-    const id = bAt(cx, cz, r, v.y + .5);
+    const id = v.tun ? -1 : bAt(cx, cz, r, v.y + .5);
     if (id >= 0) { const N = bPush(id, cx, cz, r); if (N) { nx += N.x * N.pen; nz += N.z * N.pen; nnx += N.x; nnz += N.z; hit = true; } }
-    const ro = roundHit(cx, cz, r); if (ro) { const dx = cx - ro.x, dz = cz - ro.z, dl = hyp(dx, dz) || 1, pen = ro.r + r - dl; nx += dx / dl * pen; nz += dz / dl * pen; nnx += dx / dl; nnz += dz / dl; hit = true; }
-    const m = mGet(cx, cz); if (m === M_WATER) { const dl = hyp(v.vx, v.vz) || 1; nx = v.x - v.vx / dl * .05; nz = v.z - v.vz / dl * .05; nnx -= v.vx / dl; nnz -= v.vz / dl; hit = true; }
+    const ro = v.tun ? null : roundHit(cx, cz, r); if (ro) { const dx = cx - ro.x, dz = cz - ro.z, dl = hyp(dx, dz) || 1, pen = ro.r + r - dl; nx += dx / dl * pen; nz += dz / dl * pen; nnx += dx / dl; nnz += dz / dl; hit = true; }
+    const m = v.tun ? 0 : mGet(cx, cz); if (m === M_WATER) { const dl = hyp(v.vx, v.vz) || 1; nx = v.x - v.vx / dl * .05; nz = v.z - v.vz / dl * .05; nnx -= v.vx / dl; nnz -= v.vz / dl; hit = true; }
   }
   if (hit) {
     const L = hyp(nnx, nnz) || 1; nnx /= L; nnz /= L;
@@ -633,7 +633,7 @@ function vehicleContacts(dt) {
   for (let i = 0; i < VEHS.length; i++) {
     const a = VEHS[i]; if (a.d.air && a.y > 1) continue;
     for (let j = i + 1; j < VEHS.length; j++) {
-      const b = VEHS[j]; if (b.d.air && b.y > 1) continue;
+      const b = VEHS[j]; if (b.d.air && b.y > 1) continue; if (!a.tun !== !b.tun) continue;
       const R = (a.d.L + b.d.L) * .5; if (Math.abs(a.x - b.x) > R || Math.abs(a.z - b.z) > R) continue;
       const fa = fw(a.h), fb = fw(b.h), na = Math.max(2, Math.ceil(a.d.L / a.d.W)), nb = Math.max(2, Math.ceil(b.d.L / b.d.W)), ra = a.d.W * .5, rb = b.d.W * .5;
       let best = null;
@@ -796,9 +796,9 @@ function airContacts() {
 const _sw = new THREE.Vector3();
 function vehVisual(v, dt) {
   const m = v.mesh, P = v.P, d = v.d;
-  const gyv = GY(v.x, v.z); m.position.set(v.x, v.y + gyv, v.z); m.rotation.y = v.h;
+  const gyv = GY(v.x, v.z) + (v.tun ? v.tun.dy : 0); m.position.set(v.x, v.y + gyv, v.z); m.rotation.y = v.h;
   if (!d.air || v.y < .3) { const f = fw(v.h), L = Math.max(1.2, d.L * .45), W2 = Math.max(.5, (d.W || 1) * .45);
-    const tp = -Math.atan((hAt(v.x + f[0] * L, v.z + f[1] * L) - hAt(v.x - f[0] * L, v.z - f[1] * L)) / (2 * L)), tr = Math.atan((hAt(v.x + f[1] * W2, v.z - f[0] * W2) - hAt(v.x - f[1] * W2, v.z + f[0] * W2)) / (2 * W2));
+    const tp = -Math.atan((hAt(v.x + f[0] * L, v.z + f[1] * L) - hAt(v.x - f[0] * L, v.z - f[1] * L)) / (2 * L) + (v.tun ? v.tun.gr : 0)), tr = Math.atan((hAt(v.x + f[1] * W2, v.z - f[0] * W2) - hAt(v.x - f[1] * W2, v.z + f[0] * W2)) / (2 * W2));
     v.tp = lerp(v.tp || 0, tp, damp(10, dt)); v.tr = lerp(v.tr || 0, d.cls === 'car' ? tr : 0, damp(10, dt));
     if (d.cls !== 'heli' && d.cls !== 'plane') { m.rotation.x = v.tp; m.rotation.z = v.tr; } }
   if (d.cls === 'heli') {

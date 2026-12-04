@@ -539,15 +539,16 @@ function updateCamera(dt) {
     if (v) { dist = { car: 6.2, moto: 4.2, bike: 3.6, heli: 13, plane: 0 }[v.d.cls]; if (v.d.cls === 'car') dist = Math.max(5.8, v.d.L * 1.25); if (v.d.cls === 'plane') dist = v.d.L * 1.25 + 4; height = v.d.cls === 'car' ? Math.max(1.6, v.d.H * .9) : v.d.cls === 'plane' ? v.d.H * .8 + 1 : v.d.cls === 'heli' ? 3 : 1.6; }
     else { dist = aim ? 2.1 : 3.5; height = (player.crouch ? 1.05 : 1.55) + (aim ? .12 : 0); side = aim ? .72 : .25; }
     dist *= player.zoom;
-    const px = v ? v.x : player.x, pz = v ? v.z : player.z, py = (v ? v.y : player.y) + height + hAt(px, pz);
+    const px = v ? v.x : player.x, pz = v ? v.z : player.z, py = (v ? v.y : player.y) + height + hAt(px, pz) + (v && v.tun ? v.tun.dy : 0);
     const co = Math.cos(player.pitch), si = Math.sin(player.pitch), fx = Math.sin(player.yaw) * co, fz = Math.cos(player.yaw) * co, rx = -Math.cos(player.yaw), rz = Math.sin(player.yaw);
     _ct.set(px + rx * side, py, pz + rz * side);
     // colisión de cámara
     let dd = dist;
     const bx = -fx, by = -si, bz = -fz;
     if (G.inside) { const I = G.inside.I; for (let t = .3; t < dist; t += .2) { const x = _ct.x + bx * t, z = _ct.z + bz * t, y = _ct.y + by * t; if (Math.abs(x - I.ox) > I.W / 2 - .2 || Math.abs(z - I.oz) > I.D / 2 - .2 || y > I.H - .15 || y < .2) { dd = t - .15; break; } } }
+    else if (v && v.tun) dd = tunCamDist(v, _ct, bx, by, bz, dist);
     else { const r = bRay(_ct.x, _ct.y, _ct.z, bx, by, bz, dist + .3); if (r.t < dd + .3) dd = Math.max(.4, r.t - .3); }
-    { const cx = _ct.x + bx * dd, cz = _ct.z + bz * dd; cam.position.set(cx, Math.max(_ct.y + by * dd, hAt(cx, cz) + .3), cz); }
+    { const cx = _ct.x + bx * dd, cz = _ct.z + bz * dd; cam.position.set(cx, v && v.tun ? _ct.y + by * dd : Math.max(_ct.y + by * dd, hAt(cx, cz) + .3), cz); }
     cam.lookAt(_ct.x + fx * 10, _ct.y + si * 10 - (v ? .3 : 0), _ct.z + fz * 10);
     if (aim) fov /= w.scope ? 5.5 * player.aimZoom : 1.3;
     if (v) fov += cl(Math.abs(v.spd || 0) * .2, 0, 16);
