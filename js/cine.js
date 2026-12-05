@@ -18,7 +18,7 @@ function cineUI() {
 }
 function cineDraw() {
   const el = cineUI(); el.style.display = CNM.on ? 'block' : 'none'; if (!CNM.on) return;
-  el.classList.toggle('bars', CNM.bars); el.classList.toggle('grid', CNM.grid); el.classList.toggle('nopanel', !CNM.panel);
+  el.classList.toggle('bars', CNM.bars); { const bh = CNM.bars ? Math.max(0, (innerHeight - innerWidth / 2.39) / 2) : 0; el.querySelectorAll('.cb').forEach(b => b.style.height = bh + 'px'); } el.classList.toggle('grid', CNM.grid); el.classList.toggle('nopanel', !CNM.panel);
   el.querySelector('.crec').style.display = CNM.rec ? 'block' : 'none';
   el.querySelector('.cpanel').innerHTML = `<b>🎬 MODO CINE</b><span class="cm">${CNM_MODES[CNM.mode]}</span>
     <div class="cst"><span>FOV ${CNM.fov | 0}°</span><span>⏱ ${CNM.ts === 0 ? 'pausa' : CNM.ts + '×'}</span><span>🎞 ${CNM.kf.length} claves</span><span>vel ${CNM.spd}</span></div>

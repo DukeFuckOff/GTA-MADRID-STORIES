@@ -58,6 +58,7 @@ uniform float uNight;uniform float uShut;uniform float uTime;uniform float uDet;
 float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
 float sq(float x){float w=fwidth(x);float a=clamp(w*3.5-.35,0.,1.);float e=max(w,1e-3)*.7;float s=smoothstep(.5-e,.5+e,fract(x))-smoothstep(1.-e,1.,fract(x));return mix(s,.5,a);}
+float lnAA(float d,float hw){float w=fwidth(d)*.8+1e-4;return (1.-smoothstep(hw-w,hw+w,d))*clamp(hw/max(w,1e-4)*1.2,0.,1.)+ (1.-clamp(hw/max(w,1e-4)*1.2,0.,1.))*clamp(hw/max(w,1e-4),0.,1.)*.6;}
 float fadeF(float x){return 1.-clamp(fwidth(x)*3.5-.35,0.,1.);}
 ${FD_GLSL_WIN}
 vec3 pal(float r){return r<.2?vec3(.86,.82,.72):r<.38?vec3(.93,.92,.88):r<.52?vec3(.70,.78,.80):r<.64?vec3(.76,.80,.66):r<.76?vec3(.88,.72,.62):r<.88?vec3(.82,.76,.86):vec3(.95,.86,.62);}
@@ -147,19 +148,18 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
               if(abs(gm.x-wsz.x*.5)<.06&&abs(gm.y-1.05)<.03)c=vec3(.7,.6,.3);
             } else {
               // carpintería
-              float fwM=kind==1.?.07:.055, fr=0.; fr=max(max(step(gm.x,fwM),step(wsz.x-fwM,gm.x)),max(step(gm.y,fwM),step(wsz.y-fwM,gm.y)));
-              if(st!=4.&&kind!=1.)fr=max(fr,step(abs(gm.x-wsz.x*.5),.03));
-              if(st==6.)fr=max(fr,step(abs(fract(gp.x*3.)-.5),.04/wsz.x*3.)); if(st==3.)fr=max(fr,step(fract(gm.x/1.25),.03));
-              if((st<1.5||st==8.||st==11.)&&kind==0.)fr=max(fr,step(abs(gp.y-.74),.02));
-              if(st==4.)fr=max(fr,step(abs(gp.y-.12),.012)); if(kind==1.)fr=max(fr,step(abs(gm.x-wsz.x*.5),.04)*step(gp.y,.98));
+              float fwM=kind==1.?.07:.055, fr=max(max(lnAA(gm.x,fwM),lnAA(wsz.x-gm.x,fwM)),max(lnAA(gm.y,fwM),lnAA(wsz.y-gm.y,fwM)));
+              if(st!=4.&&kind!=1.)fr=max(fr,lnAA(abs(gm.x-wsz.x*.5),.03));
+              if(st==6.)fr=max(fr,lnAA(abs(fract(gp.x*3.)-.5)*wsz.x/3.,.035)); if(st==3.)fr=max(fr,lnAA(abs(fract(gm.x/1.25+.5)-.5)*1.25,.025));
+              if((st<1.5||st==8.||st==11.)&&kind==0.)fr=max(fr,lnAA(abs(gp.y-.74)*wsz.y,.025));
+              if(st==4.)fr=max(fr,lnAA(abs(gp.y-.12)*wsz.y,.015)); if(kind==1.)fr=max(fr,lnAA(abs(gm.x-wsz.x*.5),.04)*step(gp.y,.98));
               vec3 frc=st==10.?vec3(.32,.2,.11):(st==3.||st==4.||st==7.||st==9.||kind==1.)?vec3(.15,.16,.17):(sd>.7?vec3(.35,.22,.12):vec3(.86,.85,.82));
               // persiana enrollable y cortinas
               float lvl=rsd<.45?0.:(rsd-.45)/.55*.9; if(kind==1.||st==4.)lvl=0.;
               float cr=hh(cell+sd*5.); if(uDbg==4.){cr=0.;lvl=0.;} vec3 pcol=rsd>.88?vec3(.6,.5,.36):(sd>.66?vec3(.24,.36,.27):(sd>.33?vec3(.8,.76,.68):vec3(.45,.33,.22)));
               vec3 rm=room(pg,cell,sd,cw,fhc,tv,kind,st,lit,lc);
               if(lod>.5)rm=mix(rm,vec3(.06,.07,.08)*(1.-uNight)+lc*lit*uNight*.9,lod);
-              if(fr>.5){ c=frc; }
-              else if(gp.y>1.-lvl){ c=pcol*(.78+.22*sq(gm.y*14.))*(.85+.15*n1); gEm=lc*lit*uNight*.04*sq(gm.y*14.); if(gp.y<1.-lvl+.03)c*=.6; }
+              if(gp.y>1.-lvl){ c=pcol*(.78+.22*sq(gm.y*14.))*(.85+.15*n1); gEm=lc*lit*uNight*.04*sq(gm.y*14.); if(gp.y<1.-lvl+.03)c*=.6; }
               else if(cr>.55&&kind!=1.&&st!=3.&&st!=4.&&(gp.x<.24||gp.x>.76)){ vec3 cc=pal(fract(cr*17.))*.9; c=cc*(.8+.2*sin(gm.x*40.)*fadeF(gm.x*6.4)); gEm=cc*lc*lit*uNight*.35; }
               else { float cosT=tz/max(dist,.01), F=.06+.8*pow(1.-cosT,5.); c=vec3(.02); gl=1.; gEm=rm*(1.-F);
                 vec3 skyH=vec3(.62,.7,.8); 
@@ -169,6 +169,7 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
                 float ry=-tv.y/max(dist,.01); vec3 refl=ry>0.?mix(skyH,skyH*vec3(.55,.72,1.08),smoothstep(0.,.7,ry)):mix(skyH*.55,vec3(.06,.065,.07),smoothstep(0.,.25,-ry));
                 gEm+=refl*F*(1.-.6*uNight)*(.85+.15*vn(gm*2.+cell));
                 if(cr>.88&&kind!=1.)gEm=mix(gEm,vec3(.9,.88,.82)*(.22*(1.-uNight)+lc*lit*uNight*.6),.6); }  // visillo
+              c=mix(c,frc,fr); gEm*=1.-fr; gl*=1.-fr;
               if(kind==1.&&gl>.5)gEm+=vec3(1.,.95,.85)*.35*(1.-uShut*.9);
             }
           }

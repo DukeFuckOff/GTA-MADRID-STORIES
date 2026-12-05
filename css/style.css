@@ -394,7 +394,7 @@ button { font-family: var(--font); }
 #cineUI { position: fixed; inset: 0; z-index: 12; pointer-events: none; display: none; }
 #cineUI .cb { position: absolute; left: 0; right: 0; height: 0; background: #000; transition: height .6s cubic-bezier(.6, 0, .2, 1); }
 #cineUI .cb.top { top: 0; } #cineUI .cb.bot { bottom: 0; }
-#cineUI.bars .cb { height: calc((100vh - 100vw / 2.39) / 2); }
+
 #cineUI .cgrid { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; background: linear-gradient(90deg, transparent calc(33.33% - 1px), rgba(255, 255, 255, .35) 33.33%, transparent calc(33.33% + 1px), transparent calc(66.66% - 1px), rgba(255, 255, 255, .35) 66.66%, transparent calc(66.66% + 1px)), linear-gradient(transparent calc(33.33% - 1px), rgba(255, 255, 255, .35) 33.33%, transparent calc(33.33% + 1px), transparent calc(66.66% - 1px), rgba(255, 255, 255, .35) 66.66%, transparent calc(66.66% + 1px)); }
 #cineUI.grid .cgrid { opacity: 1; }
 #cineUI .cpanel { position: absolute; left: 18px; bottom: 18px; max-width: 520px; padding: 10px 14px; border-radius: 14px; background: rgba(8, 10, 16, .6); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--edge); font: 600 13px var(--font); transition: opacity .3s; }
