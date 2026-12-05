@@ -71,10 +71,10 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
   if(shopK>.5)wc=vec3(.9);
   if(t==tt.y){
     if(rd.y<0.){ // suelo: parqué, terrazo o baldosa
-      float fk=fract(rs*13.); rc=fk<.5?vec3(.45,.28,.15)*(.8+.25*mix(.5,hh(vec2(floor(hp.z*4.),floor(hp.x*1.3+hp.z*4.))),fadeF(hp.z*4.))):fk<.8?vec3(.62,.58,.52)*(.9+.1*hh(floor(hp.xz*3.))):vec3(.75,.72,.66)*(.85+.15*step(.5,fract(hp.x*1.5+.25*step(.5,fract(hp.z*1.5)))));
+      float fk=fract(rs*13.); rc=fk<.5?vec3(.45,.28,.15)*(.8+.25*mix(.5,hh(vec2(floor(hp.z*4.),floor(hp.x*1.3+hp.z*4.))),fadeF(hp.z*4.))):fk<.8?vec3(.62,.58,.52)*(.9+.1*mix(.5,hh(floor(hp.xz*3.)),fadeF(hp.x*3.)*fadeF(hp.z*3.))):vec3(.75,.72,.66)*(.85+.15*mix(.5,step(.5,fract(hp.x*1.5+.25*step(.5,fract(hp.z*1.5)))),fadeF(hp.x*1.5)*fadeF(hp.z*1.5)));
       if(shopK>.5)rc=vec3(.7,.7,.68);
     } else { rc=vec3(.92,.91,.88); // techo con su lámpara
-      float dl=length(hp.xz-vec2(cw*.5,-D*.45)); rc+=lc*lit*1.6*smoothstep(.35,.1,dl); if(shopK>.5||st>2.5&&st<4.5)rc+=vec3(1.)*lit*1.2*step(.85,fract(hp.z*.8))*step(.2,fract(hp.x*.5))*fadeF(hp.z*.8); }
+      float dl=length(hp.xz-vec2(cw*.5,-D*.45)); rc+=lc*lit*1.6*smoothstep(.35,.1,dl); if(shopK>.5||st>2.5&&st<4.5){float fz=fadeF(hp.z*.8)*fadeF(hp.x*.5);float tube=pow(.5+.5*cos(hp.z*5.03),8.)*smoothstep(.1,.3,fract(hp.x*.5))*smoothstep(.9,.7,fract(hp.x*.5));rc+=vec3(1.)*lit*mix(.12,1.1*tube,fz);} }
   } else if(t==tt.x){ rc=wc*.82;
     if(fract(rs*29.)>.55&&hp.y<2.1&&hp.z<-1.&&hp.z>-1.9)rc=vec3(.42,.3,.2); // puerta
   } else { rc=wc; float fx=hp.x/cw;
@@ -161,7 +161,13 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
               if(fr>.5){ c=frc; }
               else if(gp.y>1.-lvl){ c=pcol*(.78+.22*sq(gm.y*14.))*(.85+.15*n1); gEm=lc*lit*uNight*.04*sq(gm.y*14.); if(gp.y<1.-lvl+.03)c*=.6; }
               else if(cr>.55&&kind!=1.&&st!=3.&&st!=4.&&(gp.x<.24||gp.x>.76)){ vec3 cc=pal(fract(cr*17.))*.9; c=cc*(.8+.2*sin(gm.x*40.)*fadeF(gm.x*6.4)); gEm=cc*lc*lit*uNight*.35; }
-              else { float cosT=tz/max(dist,.01), F=.05+.85*pow(1.-cosT,5.); c=vec3(.02); gl=1.; gEm=rm*(1.-F);
+              else { float cosT=tz/max(dist,.01), F=.06+.8*pow(1.-cosT,5.); c=vec3(.02); gl=1.; gEm=rm*(1.-F);
+                vec3 skyH=vec3(.62,.7,.8); 
+                #ifdef USE_FOG
+                skyH=fogColor;
+                #endif
+                float ry=-tv.y/max(dist,.01); vec3 refl=ry>0.?mix(skyH,skyH*vec3(.55,.72,1.08),smoothstep(0.,.7,ry)):mix(skyH*.55,vec3(.06,.065,.07),smoothstep(0.,.25,-ry));
+                gEm+=refl*F*(1.-.6*uNight)*(.85+.15*vn(gm*2.+cell));
                 if(cr>.88&&kind!=1.)gEm=mix(gEm,vec3(.9,.88,.82)*(.22*(1.-uNight)+lc*lit*uNight*.6),.6); }  // visillo
               if(kind==1.&&gl>.5)gEm+=vec3(1.,.95,.85)*.35*(1.-uShut*.9);
             }
@@ -184,7 +190,7 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
         if(uDbg==1.)gEm=vec3(0.);if(uDbg==2.)c=cWall;if(uDbg==3.){c=cWall;gEm=vec3(0.);gl=0.;}
         diffuseColor.rgb=c; vec3 gW=vec3(gl);`)
       .replace('#include <color_fragment>', '')
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.17,gW.x);')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.55,gW.x);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=gEm;');
   };
   return m;
