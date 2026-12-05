@@ -57,6 +57,8 @@ function facadeMaterial(merged) {
 uniform float uNight;uniform float uShut;uniform float uTime;uniform float uDet;${V}
 float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
+float sq(float x){float w=fwidth(x);return mix(step(.5,fract(x)),.5,clamp(w*1.6-.25,0.,1.));}
+float fadeF(float x){return 1.-clamp(fwidth(x)*2.-.3,0.,1.);}
 ${FD_GLSL_WIN}
 vec3 pal(float r){return r<.2?vec3(.86,.82,.72):r<.38?vec3(.93,.92,.88):r<.52?vec3(.70,.78,.80):r<.64?vec3(.76,.80,.66):r<.76?vec3(.88,.72,.62):r<.88?vec3(.82,.76,.86):vec3(.95,.86,.62);}
 // habitación detrás del cristal (interior mapping)
@@ -72,7 +74,7 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
       float fk=fract(rs*13.); rc=fk<.5?vec3(.45,.28,.15)*(.8+.25*hh(vec2(floor(hp.z*4.),floor(hp.x*1.3+hp.z*4.)))):fk<.8?vec3(.62,.58,.52)*(.9+.1*hh(floor(hp.xz*3.))):vec3(.75,.72,.66)*(.85+.15*step(.5,fract(hp.x*1.5+.25*step(.5,fract(hp.z*1.5)))));
       if(shopK>.5)rc=vec3(.7,.7,.68);
     } else { rc=vec3(.92,.91,.88); // techo con su lámpara
-      float dl=length(hp.xz-vec2(cw*.5,-D*.45)); rc+=lc*lit*3.*smoothstep(.35,.1,dl); if(shopK>.5||st>2.5&&st<4.5)rc+=vec3(1.)*lit*1.5*step(.85,fract(hp.z*.8))*step(.2,fract(hp.x*.5)); }
+      float dl=length(hp.xz-vec2(cw*.5,-D*.45)); rc+=lc*lit*1.6*smoothstep(.35,.1,dl); if(shopK>.5||st>2.5&&st<4.5)rc+=vec3(1.)*lit*1.5*step(.85,fract(hp.z*.8))*step(.2,fract(hp.x*.5)); }
   } else if(t==tt.x){ rc=wc*.82;
     if(fract(rs*29.)>.55&&hp.y<2.1&&hp.z<-1.&&hp.z>-1.9)rc=vec3(.42,.3,.2); // puerta
   } else { rc=wc; float fx=hp.x/cw;
@@ -87,7 +89,7 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
   float e=min(min(hp.x,cw-hp.x),min(hp.y,fhc-hp.y)); rc*=.55+.45*smoothstep(0.,.6,e)*smoothstep(-D,-D+.5,hp.z);
   float lf=1.3/(1.+.06*dot(hp-vec3(cw*.5,fhc-.3,-D*.45),hp-vec3(cw*.5,fhc-.3,-D*.45)));
   vec3 day=rc*.3*(1.-.06*t)*(1.-uNight*.9);
-  vec3 ni=rc*lc*lf*1.9*lit*uNight;
+  vec3 ni=rc*lc*lf*1.05*lit*uNight;
   // tele encendida en los pisos a oscuras
   if(lit<.5&&rs>.82&&shopK<.5)ni+=vec3(.25,.35,.7)*(.55+.45*sin(uTime*6.+rs*40.)*sin(uTime*2.3+rs*9.))*.35*uNight*smoothstep(-D+.3,-D+3.,hp.z)*(.4+.6*step(-D+.05,-hp.z));
   return day+ni+rc*lit*.25*(1.-uNight)*step(2.5,st)*step(st,4.5);
@@ -99,10 +101,10 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
         vec2 wm=vec2(vWp,vH); float n1=vn(wm*1.9),n2=vn(wm*8.),n3=vn(wm*.18);
         // ---- material de la pared
         if(st==2.||st==11.){ float row=floor(wm.y/.075),bx=(wm.x+mod(row,2.)*.12)/.24; float mort=max(step(fract(wm.y/.075),.15),step(fract(bx),.05));
-          c=wall*(.8+.32*hh(vec2(floor(bx),row)))*(.9+.1*n2); c=mix(c,vec3(.62,.58,.52),mort*.7*smoothstep(60.,8.,dist)); if(dist>=60.)c=wall*(.9+.1*n2); }
+          c=wall*(.8+.32*hh(vec2(floor(bx),row)))*(.9+.1*n2); c=mix(c,vec3(.62,.58,.52),mort*.7*fadeF(wm.y/.075)); }
         else if(st==8.||st==6.){ float row=floor(wm.y/.45),bx=(wm.x+mod(row,2.)*.35)/.7; float j=max(step(fract(wm.y/.45),.04),step(fract(bx),.025));
-          c=wall*(.9+.12*hh(vec2(floor(bx),row)))*(.93+.07*n2); c*=1.-j*.25*smoothstep(90.,10.,dist); }
-        else if(st==3.||st==7.||st==9.||st==4.){ c=wall*(.92+.08*n2)*(.95+.05*n1); float pj=max(step(fract(wm.x/1.5),.012),step(fract(wm.y/1.05),.012)); c*=1.-pj*.12*smoothstep(60.,8.,dist); }
+          c=wall*(.9+.12*hh(vec2(floor(bx),row)))*(.93+.07*n2); c*=1.-j*.25*fadeF(wm.y/.45); }
+        else if(st==3.||st==7.||st==9.||st==4.){ c=wall*(.92+.08*n2)*(.95+.05*n1); float pj=max(step(fract(wm.x/1.5),.012),step(fract(wm.y/1.05),.012)); c*=1.-pj*.12*fadeF(wm.x/1.5); }
         else c=wall*(.9+.1*n1+.06*n2)*mix(.88,1.05,n3);
         // churretes, suciedad de calle y variación por planta
         float stk=vn(vec2(vWp*3.1,vH*.22))*vn(vec2(vWp*11.,vH*.6)); c*=1.-.2*smoothstep(.3,.62,stk)*smoothstep(0.,6.,vTopD);
@@ -124,11 +126,11 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
         float rsd=hh(cell*1.71+sd*13.);
         // contraventanas (abiertas a los lados o cerradas)
         bool shtSt=(st<1.5||st==8.||st==10.)&&!fl; float sw=(R.y-R.x)*.5;
-        if(hasW&&shtSt&&rsd>.18&&inside<.5&&f.y>R.z&&f.y<R.w&&(f.x>R.x-sw&&f.x<R.x||f.x>R.y&&f.x<R.y+sw)){ c=(sd>.5?vec3(.16,.27,.18):vec3(.36,.24,.15))*(.75+.25*step(.45,fract(f.y*fhc*9.)))*(.9+.1*n2); }
+        if(hasW&&shtSt&&rsd>.18&&inside<.5&&f.y>R.z&&f.y<R.w&&(f.x>R.x-sw&&f.x<R.x||f.x>R.y&&f.x<R.y+sw)){ c=(sd>.5?vec3(.16,.27,.18):vec3(.36,.24,.15))*(.75+.25*sq(f.y*fhc*9.))*(.9+.1*n2); }
         if(hasW&&inside>.5){
-          if(shtSt&&rsd<.1){ c=(sd>.5?vec3(.16,.27,.18):vec3(.36,.24,.15))*(.75+.25*step(.45,fract(f.y*fhc*9.)))*(1.-.4*step(abs(f.x-(R.x+R.y)*.5),.006)); }
+          if(shtSt&&rsd<.1){ c=(sd>.5?vec3(.16,.27,.18):vec3(.36,.24,.15))*(.75+.25*sq(f.y*fhc*9.))*(1.-.4*step(abs(f.x-(R.x+R.y)*.5),.006)); }
           else if(kind==1.&&hh(cell*.91+sd)<uShut*.92){ // cierre metálico de la tienda (con algún grafiti)
-            float gr=vn(vec2(vWp*.7,vH*1.3)+sd*30.); vec3 gc=mix(vec3(.85,.2,.4),vec3(.2,.6,.9),hh(cell+sd)); c=vec3(.5,.51,.52)*(.8+.2*step(.5,fract(vH*14.)))*(.85+.2*n2); c=mix(c,gc*.7,smoothstep(.62,.7,gr)*.8); }
+            float gr=vn(vec2(vWp*.7,vH*1.3)+sd*30.); vec3 gc=mix(vec3(.85,.2,.4),vec3(.2,.6,.9),hh(cell+sd)); c=vec3(.5,.51,.52)*(.8+.2*sq(vH*14.))*(.85+.2*n2); c=mix(c,gc*.7,smoothstep(.62,.7,gr)*.8); }
           else {
           vec3 tv=vTV; float tz=max(tv.z,.03); vec2 pg=f-(tv.xy/tz)*dep/cs; pg=mix(pg,f,lod);
           float inG=step(R.x,pg.x)*step(pg.x,R.y)*step(R.z,pg.y)*step(pg.y,R.w);
@@ -152,22 +154,22 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
               if(st==4.)fr=max(fr,step(abs(gp.y-.12),.012)); if(kind==1.)fr=max(fr,step(abs(gm.x-wsz.x*.5),.04)*step(gp.y,.98));
               vec3 frc=st==10.?vec3(.32,.2,.11):(st==3.||st==4.||st==7.||st==9.||kind==1.)?vec3(.15,.16,.17):(sd>.7?vec3(.35,.22,.12):vec3(.86,.85,.82));
               // persiana enrollable y cortinas
-              float lvl=rsd<.35?0.:(rsd-.35)/.65*.95; if(kind==1.||st==4.)lvl=0.;
+              float lvl=rsd<.45?0.:(rsd-.45)/.55*.9; if(kind==1.||st==4.)lvl=0.;
               float cr=hh(cell+sd*5.); vec3 pcol=rsd>.88?vec3(.6,.5,.36):(sd>.66?vec3(.24,.36,.27):(sd>.33?vec3(.8,.76,.68):vec3(.45,.33,.22)));
               vec3 rm=room(pg,cell,sd,cw,fhc,tv,kind,st,lit,lc);
               if(lod>.5)rm=mix(rm,vec3(.06,.07,.08)*(1.-uNight)+lc*lit*uNight*.9,lod);
               if(fr>.5){ c=frc; }
-              else if(gp.y>1.-lvl){ c=pcol*(.78+.22*step(.5,fract(gm.y*16.)))*(.85+.15*n1); gEm=lc*lit*uNight*.04*step(.5,fract(gm.y*16.)); if(gp.y<1.-lvl+.03)c*=.6; }
-              else if(cr>.55&&kind!=1.&&st!=3.&&st!=4.&&(gp.x<.24||gp.x>.76)){ vec3 cc=pal(fract(cr*17.))*.9; c=cc*(.8+.2*sin(gm.x*40.)); gEm=cc*lc*lit*uNight*.55; }
+              else if(gp.y>1.-lvl){ c=pcol*(.78+.22*sq(gm.y*14.))*(.85+.15*n1); gEm=lc*lit*uNight*.04*sq(gm.y*14.); if(gp.y<1.-lvl+.03)c*=.6; }
+              else if(cr>.55&&kind!=1.&&st!=3.&&st!=4.&&(gp.x<.24||gp.x>.76)){ vec3 cc=pal(fract(cr*17.))*.9; c=cc*(.8+.2*sin(gm.x*40.)*fadeF(gm.x*6.4)); gEm=cc*lc*lit*uNight*.35; }
               else { float cosT=tz/max(dist,.01), F=.05+.85*pow(1.-cosT,5.); c=vec3(.02); gl=1.; gEm=rm*(1.-F);
-                if(cr>.88&&kind!=1.)gEm=mix(gEm,vec3(.9,.88,.82)*(.3*(1.-uNight)+lc*lit*uNight*1.1),.7); }  // visillo
+                if(cr>.88&&kind!=1.)gEm=mix(gEm,vec3(.9,.88,.82)*(.22*(1.-uNight)+lc*lit*uNight*.6),.6); }  // visillo
               if(kind==1.&&gl>.5)gEm+=vec3(1.,.95,.85)*.35*(1.-uShut*.9);
             }
           }
           // rejas de la planta baja
-          if(kind==3.){ vec2 rp=f*cs; float bar=max(step(abs(fract(rp.x/.13)-.5),.09),max(step(abs(f.y-R.z-.04),.012),step(abs(R.w-f.y-.04),.012))); if(bar>.5){c=vec3(.07,.07,.075);gl=0.;gEm=vec3(0.);} }
+          if(kind==3.){ vec2 rp=f*cs; float bar=max(step(abs(fract(rp.x/.13)-.5),.09)*step(.5,fadeF(rp.x/.13)),max(step(abs(f.y-R.z-.04),.012),step(abs(R.w-f.y-.04),.012))); if(bar>.5){c=vec3(.07,.07,.075);gl=0.;gEm=vec3(0.);} }
           // barandilla pintada de lejos (de cerca va en 3D)
-          if(!near&&st<.5&&!fl&&f.y<R.z+.3){ vec2 rp=f*cs; if(step(abs(fract(rp.x/.12)-.5),.12)>.5||abs(f.y-R.z-.29)<.01){c=vec3(.05);gl=0.;gEm=vec3(0.);} }
+          if(!near&&st<.5&&!fl&&f.y<R.z+.3){ vec2 rp=f*cs; if(step(abs(fract(rp.x/.12)-.5),.12)*fadeF(rp.x/.12)>.5||abs(f.y-R.z-.29)<.01){c=vec3(.05);gl=0.;gEm=vec3(0.);} }
           }
         }
         // rótulo encima del escaparate
