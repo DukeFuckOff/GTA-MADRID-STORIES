@@ -44,13 +44,13 @@ function facadeMaterial(merged) {
     const V = 'varying vec4 vI;varying vec2 vFu;varying float vRoof;varying float vTopD;varying float vH;varying float vWp;varying float vSd;varying vec3 vTV;';
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + (merged ? 'attribute vec4 aInfo;attribute vec4 aB;' : 'attribute vec3 aInfo;') + V)
       .replace('#include <begin_vertex>', merged ? `#include <begin_vertex>
-        vI=vec4(aInfo.x,aInfo.y,aInfo.z*.1,aB.w); vFu=aB.xy; vRoof=step(.5,normal.y); vTopD=aB.z; vH=aB.y*vI.z; vSd=aInfo.w/61.; vWp=aB.x*max(aB.w,1.)+vSd*97.;
+        vI=vec4(aInfo.x,aInfo.y,aInfo.z*.1,aB.w); vFu=aB.xy; vRoof=step(.5,normal.y); vTopD=aB.z; vH=aB.y*vI.z; vSd=aInfo.w/61.; vWp=aB.x*max(aB.w,1.)+vSd*13.;
         vec3 wpF=(modelMatrix*vec4(transformed,1.)).xyz; vec3 nW=normalize(normal); vec3 tW=normalize(vec3(-nW.z,0.,nW.x)+1e-5);
         vec3 vv=cameraPosition-wpF; vTV=vec3(dot(vv,tW),vv.y,dot(vv,nW));` : `#include <begin_vertex>
         vec3 isc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
         vec3 lp=position*isc; float fw=aInfo.x<3.5&&aInfo.x>2.5?3.:(aInfo.x>3.5&&aInfo.x<4.5?1.6:(aInfo.x>8.5&&aInfo.x<9.5?4.5:3.4));
-        bool zf=abs(normal.z)>.5; vFu=vec2((zf?lp.x:lp.z)/fw+50.,lp.y/aInfo.z); vRoof=step(.5,normal.y); vI=vec4(aInfo,fw); vTopD=isc.y-lp.y; vH=lp.y;
-        vSd=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5453); vSd=floor(vSd*61.+.5)/61.; vWp=(zf?lp.x:lp.z)+vSd*97.;
+        bool zf=abs(normal.z)>.5; vFu=vec2((zf?lp.x:lp.z)/fw+4.,lp.y/aInfo.z); vRoof=step(.5,normal.y); vI=vec4(aInfo,fw); vTopD=isc.y-lp.y; vH=lp.y;
+        vSd=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5453); vSd=floor(vSd*61.+.5)/61.; vWp=(zf?lp.x:lp.z)+vSd*13.;
         vec3 wpF=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz; vec3 nW=normalize(mat3(instanceMatrix)*normal); vec3 tW=normalize(mat3(instanceMatrix)*(zf?vec3(1,0,0):vec3(0,0,1)));
         vec3 vv=cameraPosition-wpF; vTV=vec3(dot(vv,tW),vv.y,dot(vv,nW));`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>

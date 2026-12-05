@@ -227,7 +227,7 @@ function osmBuildMeshes() {
           const mv = mGet((ax + bx) / 2 + nx * 4, (az + bz) / 2 + nz * 4), onSt = ri === 0 && hv === 0 && (mv === M_WALK || mv === M_ROAD || mv === M_PLAZA);
           const shop = street && onSt && osmHash(b.id * 31 + i) < (center ? .75 : .45) ? 1 : 0, inf = [b.st, shop, fh10, sd];
           // ventanas que encajan en la pared: n celdas enteras (u en celdas, con desfase entero por pared)
-          const nW = fdWallN(L, b.st), cwW = nW ? L / nW : 0, uo = nW ? Math.floor(osmHash(b.id * 3 + i * 7 + ri) * 400) : 0;
+          const nW = fdWallN(L, b.st), cwW = nW ? L / nW : 0, uo = nW ? Math.floor(osmHash(b.id * 3 + i * 7 + ri) * 8) : 0; // desfase pequeño: los varyings grandes pierden precisión y salen puntitos
           const a0 = F.v(ax, yb, az, nx, 0, nz, c, inf, uo, hb / fh, yTop - yb, cwW), b0 = F.v(bx, yb, bz, nx, 0, nz, c, inf, uo + nW, hb / fh, yTop - yb, cwW);
           const b1 = F.v(bx, yTop, bz, nx, 0, nz, c, inf, uo + nW, (b.h + par) / fh, 0, cwW), a1 = F.v(ax, yTop, az, nx, 0, nz, c, inf, uo, (b.h + par) / fh, 0, cwW);
           F.t(a0, b0, b1, nx, 0, nz); F.t(a0, b1, a1, nx, 0, nz); tris += 2;
