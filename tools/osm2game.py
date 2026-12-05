@@ -139,7 +139,7 @@ def main():
     for n, w, P in peds: out.append(f"[{n},{w},[{','.join(num(v) for v in flat(P))}]],")
     out.append('];')
     if river:
-        rw = [e for e in json.load(open(river))['elements'] if e['type'] == 'way']
+        rw = [e for e in json.load(open(river))['elements'] if e['type'] == 'way' and e.get('tags', {}).get('waterway', 'river') == 'river' and 'Manzanares' in e.get('tags', {}).get('name', 'Manzanares')]
         # unir los tramos del río siguiendo el sentido de la corriente (fin de un tramo = inicio del siguiente)
         segs = [[LL(g['lat'], g['lon']) for g in e['geometry']] for e in rw]
         close = lambda a, b: math.hypot(a[0] - b[0], a[1] - b[1]) < 2
@@ -150,7 +150,7 @@ def main():
             if not nxt: break
             s = max(nxt, key=plen); used.add(id(s)); line = line + s[1:]
         if line[0][1] > line[-1][1]: line = line[::-1]
-        line = [p for p in rdp(line, 2) if -4000 < p[0] < 4000 and -9000 < p[1] < 4000]
+        line = [p for p in rdp(line, 2) if -5300 < p[0] < 8700 and -7400 < p[1] < 2800]
         out.append('// cauce real del Manzanares (de norte a sur)')
         out.append('const OSM_RIVER = [' + ','.join(f'[{num(round(x, 1))},{num(round(z, 1))}]' for x, z in line) + '];')
     (root / 'js/osmdata.js').write_text('\n'.join(out) + '\n', encoding='utf-8')

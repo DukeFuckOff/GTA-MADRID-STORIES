@@ -341,6 +341,26 @@ Los aviones tienen inercia, sustentación y pérdida. Si chocas con un edificio,
 | Esc | pausa |
 | Enter | pasar diálogo |
 
+### Interiores en todos los edificios, parques reales y río entero
+- **Se puede entrar en cualquier edificio**: ponte de cara a una fachada y pulsa E. El tipo de interior depende del edificio real:
+  - viviendas: portal con buzones, escalera y ascensor; subes a un piso con salón, cocina, dormitorio, baño y tele.
+  - también oficinas, iglesias, restaurantes, cafeterías, farmacias, bazares, hoteles, museos, palacios, teatros, naves, colegios, hospitales, bancos, aparcamientos y estaciones.
+  - en total 18 tipos (`js/inside.js`).
+- Cada interior tiene:
+  - suelos de verdad: parqué, mármol, terrazo e hidráulico.
+  - cuadros, plantas y lámparas que iluminan.
+  - ventanas con vistas de día y de noche, y cartel de SALIDA.
+  - gente dentro y dependiente con su menú.
+- Las puertas se reparten una cada ~9 m de fachada. La dirección sale de la calle real («Portal · Calle de San Mateo, 45»).
+- Los interiores de antes (bares, tiendas, garajes…) se han redecorado con rodapiés, molduras, extintor, aire acondicionado, cuadros y ventanas.
+- Algunos monumentos tienen interior propio (Palacio Real, Prado, catedral…). Los estadios, en cambio, están cerrados.
+- **Parques, bosques y agua reales** (`js/osmgreen.js`, generado con `tools/osmgreen.py`):
+  - 747 zonas de OSM, con la silueta real de la Casa de Campo (1424 ha), el Retiro, el Oeste y los demás parques.
+  - 6931 caminos de albero de verdad.
+  - lagos y estanques reales.
+- El **Manzanares completo** cruza el mapa de norte a sur, y las calles llegan a toda la zona con edificios.
+- Para regenerar: `python3 tools/osmgreen.py js/osmgreen.js green.json [relaciones.json] --paths caminos*.json` (consultas Overpass de `leisure=park`, `landuse=forest|grass`, `natural=wood|water` y `highway=path|footway|track|cycleway` con `out tags geom`).
+
 ## Estructura
 
 ```
@@ -359,6 +379,8 @@ js/osmbuildings.js edificios reales de OSM comprimidos (generado con tools/osmbu
 js/osmbld.js      edificios reales: decodificación, calles a su anchura, colisiones y mallas
 js/tunnels.js     túneles reales de OSM (generado con tools/osmtunnels.py)
 js/tunnel.js      túneles conducibles: bocas, interior, luz y cámara
+js/osmgreen.js    parques, bosques, agua y caminos reales de OSM (generado con tools/osmgreen.py)
+js/inside.js      interiores para todos los edificios: puertas, 18 tipos, ascensor, pisos y decoración
 js/map.js         generación del mapa: grafo de calles, edificios, aceras, árboles, minimapa
 js/world.js       monumentos, tiendas, cajeros, interiores, garaje y aeropuerto
 js/humans.js      humanoides, ropa, animación procedural e IK

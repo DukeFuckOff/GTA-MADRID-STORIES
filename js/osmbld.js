@@ -154,7 +154,7 @@ function osmPlaceBuildings() {
     b.base = base;
     if (b.mh < 2.6 && b.cls !== 11) fillPoly(Array.from({ length: n }, (_, k) => [R[k * 2], R[k * 2 + 1]]), M_BLD, v => v === M_FREE);
     // colisión
-    if (b.cls !== 11 || b.mh > 2) for (const [x, z, w, d, rot] of osmRects(b)) { if (w < .6 || d < .6) continue; bAdd(x, z, w, d, rot, b.h - b.mh, b.mh, null, base); nRect++; }
+    if (b.cls !== 11 || b.mh > 2) for (const [x, z, w, d, rot] of osmRects(b)) { if (w < .6 || d < .6) continue; bAdd(x, z, w, d, rot, b.h - b.mh, b.mh, b, base); nRect++; }
     OSMB.list.push(b);
   }
   console.log('OSM colocados', OSMB.list.length, 'saltados (monumento, tienda, calzada)', nSkip, 'colisiones', nRect);
@@ -281,4 +281,45 @@ function osmBuildMeshes() {
     }
   }
   console.log('OSM malla: triángulos', tris, 'vértices', verts);
+}
+
+// ---------------- parques, bosques y agua reales (js/osmgreen.js) ----------------
+function polyArea(P) { let a = 0; for (let i = 0, k = P.length - 1; i < P.length; k = i++) a += P[k][0] * P[i][1] - P[i][0] * P[k][1]; return Math.abs(a / 2); }
+function polyCen(P) { let x = 0, z = 0; for (const q of P) { x += q[0]; z += q[1]; } return [x / P.length, z / P.length]; }
+// parques: sustituye la silueta aproximada de los parques hechos a mano por la real y añade el resto
+function osmGreen() {
+  if (typeof OSM_GREEN === 'undefined') return;
+  const okP = v => v === M_FREE || v === M_FIELD || v === M_PARK;
+  let nNew = 0, nRep = 0;
+  for (const [n, k, f] of OSM_GREEN) {
+    if (k === 'w') continue;
+    const P = []; for (let i = 0; i < f.length; i += 2) P.push([f[i], f[i + 1]]);
+    const A = polyArea(P), [cx, cz] = polyCen(P);
+    const hand = WORLD.parks.find(p => !p.osm && (p.n === n || pip(cx, cz, p.P)));
+    if (hand) { if (!hand.real) { const r = A / polyArea(hand.P); if (hand.n === n || (r > .45 && r < 2.2)) { hand.P = P; hand.real = 1; nRep++; } } continue; }
+    WORLD.parks.push({ n: n || (k === 'f' ? 'Pinar' : k === 'g' ? 'Zona verde' : 'Parque'), P, osm: 1, k, A }); fillPoly(P, M_PARK, okP); nNew++;
+  }
+  console.log('OSM parques: nuevos', nNew, 'silueta real', nRep);
+}
+// láminas de agua: el terreno se allana bajo ellas (el agua queda plana) y se pintan en la máscara
+function osmWater() {
+  WORLD.waterPolys = [];
+  if (typeof OSM_GREEN === 'undefined') return;
+  const S = TER.S, W = TER.W, h = TER.h;
+  for (const [n, k, f] of OSM_GREEN) {
+    if (k !== 'w') continue;
+    const P = []; for (let i = 0; i < f.length; i += 2) P.push([f[i], f[i + 1]]);
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, hm = 1e9;
+    for (const q of P) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); hm = Math.min(hm, hAt(q[0], q[1])); }
+    const big = (x1 - x0) * (z1 - z0) > 2500;
+    if (big) for (let j = Math.floor((z0 - S - MAP.z0) / S); j <= Math.ceil((z1 + S - MAP.z0) / S); j++) for (let i = Math.floor((x0 - S - MAP.x0) / S); i <= Math.ceil((x1 + S - MAP.x0) / S); i++) {
+      if (i < 0 || j < 0 || i >= W || j >= TER.H) continue; const x = MAP.x0 + i * S, z = MAP.z0 + j * S;
+      if (pip(x, z, P) || pip(x + 10, z, P) || pip(x - 10, z, P) || pip(x, z + 10, P) || pip(x, z - 10, P)) h[j * W + i] = Math.min(h[j * W + i], hm);
+    }
+    fillPoly(P, M_WATER, v => v !== M_ROAD && v !== M_AIR);
+    WORLD.waterPolys.push({ n, P, y: hm });
+  }
+  // lagos aproximados hechos a mano que ya vienen de OSM: fuera
+  WORLD.lakes = WORLD.lakes.filter(l => !WORLD.waterPolys.some(w => pip(l.x, l.z, w.P)));
+  console.log('OSM agua:', WORLD.waterPolys.length);
 }

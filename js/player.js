@@ -545,7 +545,7 @@ function updateCamera(dt) {
     // colisión de cámara
     let dd = dist;
     const bx = -fx, by = -si, bz = -fz;
-    if (G.inside) { const I = G.inside.I; for (let t = .3; t < dist; t += .2) { const x = _ct.x + bx * t, z = _ct.z + bz * t, y = _ct.y + by * t; if (Math.abs(x - I.ox) > I.W / 2 - .2 || Math.abs(z - I.oz) > I.D / 2 - .2 || y > I.H - .15 || y < .2) { dd = t - .15; break; } } }
+    if (G.inside) { const I = G.inside.I; for (let t = .3; t < dist; t += .2) { const x = _ct.x + bx * t, z = _ct.z + bz * t, y = _ct.y + by * t; if (Math.abs(x - I.ox) > I.W / 2 - .2 || Math.abs(z - I.oz) > I.D / 2 - .2 || y > I.H - .15 || y < .2 || (I.walls && I.walls.some(b => Math.abs(x - b.x) < b.hw && Math.abs(z - b.z) < b.hd))) { dd = t - .15; break; } } }
     else if (v && v.tun) dd = tunCamDist(v, _ct, bx, by, bz, dist);
     else { const r = bRay(_ct.x, _ct.y, _ct.z, bx, by, bz, dist + .3); if (r.t < dd + .3) dd = Math.max(.4, r.t - .3); }
     { const cx = _ct.x + bx * dd, cz = _ct.z + bz * dd; cam.position.set(cx, v && v.tun ? _ct.y + by * dd : Math.max(_ct.y + by * dd, hAt(cx, cz) + .3), cz); }

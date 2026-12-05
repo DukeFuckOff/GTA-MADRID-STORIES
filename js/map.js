@@ -396,15 +396,17 @@ async function generateMap(progress) {
   buildTerrain();
   await loadOsmBuildings();   // osmbld.js: edificios reales
   MK.fill(M_FIELD);
-  // zona urbana (polígono aproximado del Madrid interior a la M-30 + norte)
-  const URBAN = [LL(40.4440, -3.7240), LL(40.4480, -3.7130), LL(40.4800, -3.7090), LL(40.4800, -3.6700), LL(40.4620, -3.6650), LL(40.4440, -3.6560), LL(40.4300, -3.6560), LL(40.4080, -3.6620), LL(40.3930, -3.6700), LL(40.3930, -3.7150), LL(40.4030, -3.7170), LL(40.4144, -3.7212), LL(40.4250, -3.7258), LL(40.4330, -3.7290)];
+  // zona urbana: toda la zona con edificios reales de OSM (de Moncloa a Canillas y de Usera a Tetuán)
+  const URBAN = [LL(40.4800, -3.7365), LL(40.4800, -3.6435), LL(40.3940, -3.6435), LL(40.3940, -3.7365)];
   WORLD.urban = URBAN;
   fillPoly(URBAN, M_FREE);
   // pequeñas zonas industriales / urbanizaciones a lo largo de la A-2
   WORLD.suburbs = [[3700, -3300, 520, 300], [4600, -3700, 600, 340], [5500, -4300, 420, 260], [3500, -2200, 380, 420]];
   for (const s of WORLD.suburbs) fillRect(s[0], s[1], s[2], s[3], -.6, M_FREE);
   // parques
-  for (const [n, pts] of PARKS) { const P = pts.map(p => LL(p[0], p[1])); WORLD.parks.push({ n, P }); fillPoly(P, M_PARK); }
+  for (const [n, pts] of PARKS) WORLD.parks.push({ n, P: pts.map(p => LL(p[0], p[1])) });
+  osmGreen(); // osmbld.js: silueta real de los parques (Casa de Campo, Retiro…) y el resto de zonas verdes de OSM
+  for (const p of WORLD.parks) if (!p.osm) fillPoly(p.P, M_PARK);
   for (const [n, pts] of PLAZAS) { const P = pts.map(p => LL(p[0], p[1])); WORLD.plazas.push({ n, P }); fillPoly(P, M_PLAZA); }
   // aeropuerto
   fillPoly([[AIRPORT.x0, AIRPORT.z0], [AIRPORT.x1, AIRPORT.z0], [AIRPORT.x1, AIRPORT.z1], [AIRPORT.x0, AIRPORT.z1]], M_AIR);
@@ -413,6 +415,7 @@ async function generateMap(progress) {
   for (let i = 0; i < RV.length - 1; i++) fillCapsule(RV[i][0], RV[i][1], RV[i + 1][0], RV[i + 1][1], 55, M_PARK, v => v !== M_WATER);
   for (let i = 0; i < RV.length - 1; i++) fillCapsule(RV[i][0], RV[i][1], RV[i + 1][0], RV[i + 1][1], 17, M_WATER);
   for (const [n, la, lo, w, d] of LAKES) { const [x, z] = LL(la, lo); WORLD.lakes.push({ n, x, z, w, d }); const P = []; for (let k = 0; k < 24; k++) { const a = k / 24 * TAU; P.push([x + Math.cos(a) * w / 2, z + Math.sin(a) * d / 2]); } fillPoly(P, M_WATER); }
+  osmWater(); // osmbld.js: lagos y estanques reales
   parkPaths();
   await tick(.08, 'Trazando Gran Vía, Castellana y el Paseo del Prado…');
   // glorietas
@@ -628,8 +631,8 @@ function genStreetProps() {
   // parques: árboles
   for (const p of WORLD.parks) {
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of p.P) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
-    const big = p.n === 'Casa de Campo', area = (x1 - x0) * (z1 - z0), n = Math.min(big ? 3500 : 1500, area / (big ? 300 : 160));
-    for (let i = 0; i < n; i++) { const x = srnd(x0, x1), z = srnd(z0, z1); if (mGet(x, z) === M_PARK && pip(x, z, p.P)) WORLD.trees.push({ x, z, s: srnd(.8, 1.6), k: big ? (SR() < .7 ? 1 : 2) : sri(3) }); }
+    const big = p.n === 'Casa de Campo', pine = big || p.k === 'f', area = (x1 - x0) * (z1 - z0), n = p.osm ? Math.min(pine ? 2500 : 900, area / (pine ? 140 : p.k === 'g' ? 600 : 220)) : Math.min(big ? 7000 : 1500, area / (big ? 260 : 160));
+    for (let i = 0; i < n; i++) { const x = srnd(x0, x1), z = srnd(z0, z1); if (mGet(x, z) === M_PARK && pip(x, z, p.P)) WORLD.trees.push({ x, z, s: srnd(.8, 1.6), k: pine ? (SR() < .7 ? 1 : 2) : sri(3) }); }
   }
   // Madrid Río
   for (let i = 0; i < 1400; i++) { const k = sri(WORLD.river.length - 1), a = WORLD.river[k], b = WORLD.river[k + 1], t = SR(), x = a[0] + (b[0] - a[0]) * t + srnd(-50, 50), z = a[1] + (b[1] - a[1]) * t + srnd(-50, 50); if (mGet(x, z) === M_PARK) WORLD.trees.push({ x, z, s: srnd(.7, 1.3), k: sri(3) }); }
@@ -642,7 +645,7 @@ function genStreetProps() {
     for (const side of [-1, 1]) for (let k = 0; k < 3; k++) { const t = n.r + .8 + k * 1.6, o = e.w / 2 + .45; const bx = n.x + ux * t - uz * side * o, bz = n.z + uz * t + ux * side * o; if (sideOk(bx, bz, .3)) WORLD.bollards.push({ x: bx, z: bz }); }
   }
   // bancos en los parques
-  for (const p of WORLD.parks) { if (p.n === 'Casa de Campo') continue; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of p.P) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); } for (let i = 0; i < Math.min(120, (x1 - x0) * (z1 - z0) / 6000); i++) { const x = srnd(x0, x1), z = srnd(z0, z1); if (mGet(x, z) === M_PARK && pip(x, z, p.P)) WORLD.benches.push({ x, z, rot: srnd(0, TAU) }); } }
+  for (const p of WORLD.parks) { if (p.n === 'Casa de Campo') continue; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of p.P) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); } for (let i = 0; i < Math.min(p.osm ? 30 : 120, (x1 - x0) * (z1 - z0) / (p.osm ? 9000 : 6000)); i++) { const x = srnd(x0, x1), z = srnd(z0, z1); if (mGet(x, z) === M_PARK && pip(x, z, p.P)) WORLD.benches.push({ x, z, rot: srnd(0, TAU) }); } }
   // semáforos
   for (const n of RG.nodes) if (n.tl) for (const id of n.e) {
     const e = RG.edges[id], out = e.a === n.id ? 1 : -1, ux = e.ux * out, uz = e.uz * out;
@@ -733,7 +736,7 @@ function boxS(cb, cx, cz, L, H, D, rot, y) {
 // caminos de arena (albero), setos y parterres en los parques
 function parkPaths() {
   WORLD.hedges = []; WORLD.beds = [];
-  const isP = v => v === M_PARK, seg = (pts, w) => { const P = pts.map(p => Array.isArray(p) && Math.abs(p[0]) < 90 ? LL(p[0], p[1]) : p); for (let i = 0; i < P.length - 1; i++) fillCapsule(P[i][0], P[i][1], P[i + 1][0], P[i + 1][1], w / 2, M_PATH, isP); return P; };
+  const isP = v => v === M_PARK, seg = (pts, w) => { const P = pts.map(p => Array.isArray(p) && p[0] > 40.3 && p[0] < 40.6 && p[1] > -3.9 && p[1] < -3.5 ? LL(p[0], p[1]) : p); /* lat/lon de Madrid o ya en metros */ for (let i = 0; i < P.length - 1; i++) fillCapsule(P[i][0], P[i][1], P[i + 1][0], P[i + 1][1], w / 2, M_PATH, isP); return P; };
   // El Retiro (paseos reales aproximados)
   const R = [
     [[[40.4198, -3.6868], [40.4192, -3.6857], [40.4186, -3.6846]], 9],                            // Paseo de la Argentina (de las Estatuas)
@@ -754,8 +757,10 @@ function parkPaths() {
   { const [cx, cz] = LL(40.4160, -3.6872); for (let i = -1; i <= 1; i++) for (let j = -2; j <= 1; j++) { const x = cx + i * 13, z = cz + j * 17 + 8; if (mGet(x, z) !== M_PARK) continue; WORLD.beds.push({ x, z, rot: 0, w: 9, d: 13 }); for (const [ox, oz, rot, len] of [[0, -7, 0, 10], [0, 7, 0, 10], [-5, 0, PI / 2, 14], [5, 0, PI / 2, 14]]) WORLD.hedges.push({ x: x + ox, z: z + oz, rot, len, h: .55, w: .5 }); } }
   // La Rosaleda: corona de parterres
   { const [cx, cz] = LL(40.4108, -3.6845); for (let k = 0; k < 12; k++) { const a = k / 12 * TAU, x = cx + Math.cos(a) * 24, z = cz + Math.sin(a) * 24; if (mGet(x, z) === M_PARK) WORLD.beds.push({ x, z, rot: -a, w: 4, d: 10 }); } fillCapsule(cx - 30, cz, cx + 30, cz, 3, M_PATH, isP); fillCapsule(cx, cz - 30, cx, cz + 30, 3, M_PATH, isP); }
+  // caminos reales de OSM dentro de los parques (Casa de Campo, Parque del Oeste, Madrid Río…)
+  if (typeof OSM_PATHS !== 'undefined') for (const [w, f] of OSM_PATHS) for (let i = 0; i + 3 < f.length; i += 2) fillCapsule(f[i], f[i + 1], f[i + 2], f[i + 3], w / 2, M_PATH, isP);
   // resto de parques: anillo + radios
-  for (const p of WORLD.parks) { if (p.n === 'El Retiro') continue; let cx = 0, cz = 0; for (const q of p.P) { cx += q[0]; cz += q[1]; } cx /= p.P.length; cz /= p.P.length;
+  for (const p of WORLD.parks) { if (p.n === 'El Retiro' || p.real || (p.osm && p.A > 30000)) continue; let cx = 0, cz = 0; for (const q of p.P) { cx += q[0]; cz += q[1]; } cx /= p.P.length; cz /= p.P.length;
     const big = p.n === 'Casa de Campo', ring = p.P.map(q => [cx + (q[0] - cx) * (big ? .55 : .72), cz + (q[1] - cz) * (big ? .55 : .72)]); ring.push(ring[0]); seg(ring, big ? 7 : 5);
     for (const q of p.P) seg([[cx, cz], [lerp(cx, q[0], .97), lerp(cz, q[1], .97)]], big ? 6 : 4); }
   // Madrid Río: paseos peatonales y carril bici a ambos lados del río
@@ -803,6 +808,7 @@ function buildGround() {
     for (const s of [-1, 1]) { const nx = -(b[1] - a[1]) / L * s, nz = (b[0] - a[0]) / L * s; boxS(rg, (a[0] + b[0]) / 2 + nx * 17.5, (a[1] + b[1]) / 2 + nz * 17.5, L + 2, 1.1, 1.2, Math.atan2(-(b[1] - a[1]), b[0] - a[0]), .3); }
   }
   for (const l of WORLD.lakes) rg.k(l.x, l.z).add(new THREE.CircleGeometry(.5, 40), 0xffffff, l.x, .08, l.z, -PI / 2, 0, 0, l.w, l.d, 1);
+  for (const w of WORLD.waterPolys || []) rg.k(w.P[0][0], w.P[0][1]).add(new THREE.ShapeGeometry(new THREE.Shape(w.P.map(q => new THREE.Vector2(q[0], -q[1])))), 0xffffff, 0, .1, 0, -PI / 2, 0, 0, 1, 1, 1);
   rg.meshes(MAT.water);
   // calles peatonales (granito)
   const pl = new CB();
