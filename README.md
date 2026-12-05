@@ -361,6 +361,27 @@ Los aviones tienen inercia, sustentación y pérdida. Si chocas con un edificio,
 - El **Manzanares completo** cruza el mapa de norte a sur, y las calles llegan a toda la zona con edificios.
 - Para regenerar: `python3 tools/osmgreen.py js/osmgreen.js green.json [relaciones.json] --paths caminos*.json` (consultas Overpass de `leisure=park`, `landuse=forest|grass`, `natural=wood|water` y `highway=path|footway|track|cycleway` con `out tags geom`).
 
+### Edificios nuevos desde cero, palomas y glow-up
+- **Fachadas rehechas** (`js/facade.js`): fuera la textura de la versión 0.1; ahora todo es procedural.
+  - Las ventanas tienen **hueco de verdad** (parallax): se ven las jambas, el alféizar y la sombra del dintel según desde dónde mires.
+  - Detrás del cristal hay **habitaciones**: suelo, techo con lámpara, paredes de colores, muebles y cuadros. En las oficinas, mesas y fluorescentes.
+  - De noche se encienden piso a piso, y en algunos hay una tele parpadeando.
+  - El cristal refleja el cielo según el ángulo.
+  - Persianas enrollables a distintas alturas, cortinas, visillos y contraventanas.
+  - Planta baja: rejas, portales de madera con montante y escaparates con rótulo luminoso y cierre metálico por la noche.
+  - Ladrillo visto, sillería de piedra, paneles de hormigón y revoco según el estilo de cada edificio.
+- Las ventanas **encajan en cada pared** (ya no salen cortadas en las esquinas) y las plantas en la altura del edificio.
+- Las azoteas llevan su pretil.
+- **Relieve 3D de cerca**: se genera por celdas alrededor de la cámara.
+  - Balcones con forja y macetas, alféizares, guardapolvos, impostas, cornisas y pilastras.
+  - Miradores acristalados, galerías de corrala, terrazas y aires acondicionados.
+  - Bajantes de zinc, chimeneas, antenas, casetones y maquinaria en las azoteas.
+- **Palomas** (`js/pigeons.js`): bandadas en plazas, aceras y parques.
+  - Andan picoteando y se arrullan.
+  - Salen volando todas a la vez si corres, pasas con el coche o disparas, se posan en las cornisas y vuelven a bajar.
+  - Alguna te deja un regalito.
+- Aeropuerto: arreglado el parpadeo del suelo (z-fighting) entre la plataforma, las pistas y las rodaduras.
+
 ## Estructura
 
 ```
@@ -380,6 +401,8 @@ js/osmbld.js      edificios reales: decodificación, calles a su anchura, colisi
 js/tunnels.js     túneles reales de OSM (generado con tools/osmtunnels.py)
 js/tunnel.js      túneles conducibles: bocas, interior, luz y cámara
 js/osmgreen.js    parques, bosques, agua y caminos reales de OSM (generado con tools/osmgreen.py)
+js/facade.js      fachadas procedurales (huecos con parallax, habitaciones, persianas) y relieve 3D de cerca
+js/pigeons.js     palomas: bandadas, picoteo, vuelo y posado en cornisas
 js/inside.js      interiores para todos los edificios: puertas, 18 tipos, ascensor, pisos y decoración
 js/map.js         generación del mapa: grafo de calles, edificios, aceras, árboles, minimapa
 js/world.js       monumentos, tiendas, cajeros, interiores, garaje y aeropuerto

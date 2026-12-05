@@ -556,15 +556,15 @@ function addATM(x, z, rot) {
 function buildAirport() {
   const A = AIRPORT, L = lmMats(), b = new GB();
   // plataforma, pistas, rodaduras
-  const conc = new THREE.Mesh(new THREE.PlaneGeometry(420, 1300).rotateX(-PI / 2), stdMat(0x8a8984, .9)); conc.position.set(7210, .04, -6000); conc.receiveShadow = true; scene.add(conc);
+  const conc = new THREE.Mesh(new THREE.PlaneGeometry(420, 1300).rotateX(-PI / 2), stdMat(0x8a8984, .9, 0, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); conc.position.set(7210, .14, -6000); conc.receiveShadow = true; scene.add(conc);
   const rwT = canvasTex(64, 512, (g, w, h) => { g.fillStyle = '#2a2c2f'; g.fillRect(0, 0, w, h); g.fillStyle = '#eee'; for (let y = 0; y < h; y += 64) g.fillRect(30, y, 4, 34); g.fillRect(2, 0, 2, h); g.fillRect(60, 0, 2, h); });
   rwT.repeat.set(1, 12);
   for (const x of A.rwy) {
-    const r = new THREE.Mesh(new THREE.PlaneGeometry(60, 2400).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: rwT, roughness: .9 })); r.position.set(x, .05, -6000); r.receiveShadow = true; scene.add(r);
-    for (const zz of [-7190, -4810]) for (let k = -6; k <= 6; k++) if (k) b.add(GEO.box, 0xeeeeee, x + k * 4, .07, zz + (zz < -6000 ? 25 : -25), 0, 0, 0, 1.8, .02, 30);
-    const nm = new THREE.Mesh(new THREE.PlaneGeometry(26, 14).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: textTex(x < 8000 ? '36L' : '36R', { size: 100 }), transparent: true })); nm.position.set(x, .08, -4880); nm.rotation.y = PI; scene.add(nm);
+    const r = new THREE.Mesh(new THREE.PlaneGeometry(60, 2400).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: rwT, roughness: .9, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })); r.position.set(x, .3, -6000); r.receiveShadow = true; scene.add(r);
+    for (const zz of [-7190, -4810]) for (let k = -6; k <= 6; k++) if (k) b.add(GEO.box, 0xeeeeee, x + k * 4, .33, zz + (zz < -6000 ? 25 : -25), 0, 0, 0, 1.8, .02, 30);
+    const nm = new THREE.Mesh(new THREE.PlaneGeometry(26, 14).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: textTex(x < 8000 ? '36L' : '36R', { size: 100 }), transparent: true, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 })); nm.position.set(x, .36, -4880); nm.rotation.y = PI; scene.add(nm);
   }
-  for (const zz of [-6900, -6000, -5100]) { const t = new THREE.Mesh(new THREE.PlaneGeometry(1300, 26).rotateX(-PI / 2), stdMat(0x35373a, .9)); t.position.set(7400 + 400, .045, zz); scene.add(t); }
+  for (const zz of [-6900, -6000, -5100]) { const t = new THREE.Mesh(new THREE.PlaneGeometry(1300, 26).rotateX(-PI / 2), stdMat(0x35373a, .9, 0, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); t.position.set(7400 + 400, .22, zz); scene.add(t); }
   // terminal T4 con cubierta ondulada
   const tx = A.term.x, z0 = A.term.z0, z1 = A.term.z1;
   addBuilding(tx, (z0 + z1) / 2, 90, z1 - z0, 0, 4, { style: 4, col: 0x9ab0c0, fh: 4.5, roof: 0, shop: 1 });
@@ -586,7 +586,7 @@ function buildAirport() {
   }
   // helipuertos
   PLACES.helipads = [[7060, -5200], [7100, -5260], [7060, -5320]];
-  for (const [x, z] of PLACES.helipads) { const h = new THREE.Mesh(new THREE.CircleGeometry(10, 32).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: textTex('H', { bg: '#30343a', col: '#ffffff', size: 110, w: 128, h: 128, draw: (g, w, hh) => { g.strokeStyle = '#ffcc00'; g.lineWidth = 8; g.beginPath(); g.arc(64, 64, 56, 0, TAU); g.stroke(); } }), roughness: .8 })); h.position.set(x, .09, z); scene.add(h); }
+  for (const [x, z] of PLACES.helipads) { const h = new THREE.Mesh(new THREE.CircleGeometry(10, 32).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: textTex('H', { bg: '#30343a', col: '#ffffff', size: 110, w: 128, h: 128, draw: (g, w, hh) => { g.strokeStyle = '#ffcc00'; g.lineWidth = 8; g.beginPath(); g.arc(64, 64, 56, 0, TAU); g.stroke(); } }), roughness: .8 })); h.position.set(x, .2, z); scene.add(h); }
   // luces de pista
   const lm = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff0b0, emissiveIntensity: 1 }); WFX.neons.push(lm);
   const pts = []; for (const x of A.rwy) for (let zz = -7190; zz <= -4810; zz += 60) for (const s of [-1, 1]) pts.push([x + s * 31, zz]);

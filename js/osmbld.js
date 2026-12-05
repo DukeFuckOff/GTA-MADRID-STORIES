@@ -165,16 +165,16 @@ class OsmBuf {
   constructor() { this.n = 0; this.ni = 0; this.cap = 4096; this.icap = 8192; this.alloc(); }
   alloc() {
     const g = (A, old, k) => { const a = new A(this.cap * k); if (old) a.set(old.subarray(0, Math.min(old.length, a.length))); return a; };
-    this.pos = g(Float32Array, this.pos, 3); this.nrm = g(Int8Array, this.nrm, 3); this.col = g(Uint8Array, this.col, 3); this.inf = g(Uint8Array, this.inf, 4); this.ab = g(Float32Array, this.ab, 3);
+    this.pos = g(Float32Array, this.pos, 3); this.nrm = g(Int8Array, this.nrm, 3); this.col = g(Uint8Array, this.col, 3); this.inf = g(Uint8Array, this.inf, 4); this.ab = g(Float32Array, this.ab, 4);
   }
-  v(x, y, z, nx, ny, nz, c, inf, u, vh, td) {
+  v(x, y, z, nx, ny, nz, c, inf, u, vh, td, cw = 0) {
     if (this.n >= this.cap) { this.cap *= 2; this.alloc(); }
     const i = this.n++, i3 = i * 3, i4 = i * 4;
     this.pos[i3] = x; this.pos[i3 + 1] = y; this.pos[i3 + 2] = z;
     this.nrm[i3] = Math.round(nx * 127); this.nrm[i3 + 1] = Math.round(ny * 127); this.nrm[i3 + 2] = Math.round(nz * 127);
     this.col[i3] = c[0]; this.col[i3 + 1] = c[1]; this.col[i3 + 2] = c[2];
     this.inf[i4] = inf[0]; this.inf[i4 + 1] = inf[1]; this.inf[i4 + 2] = inf[2]; this.inf[i4 + 3] = inf[3];
-    this.ab[i3] = u; this.ab[i3 + 1] = vh; this.ab[i3 + 2] = td;
+    this.ab[i4] = u; this.ab[i4 + 1] = vh; this.ab[i4 + 2] = td; this.ab[i4 + 3] = cw;
     return i;
   }
   t(a, b, c, nx, ny, nz) {
@@ -192,7 +192,7 @@ class OsmBuf {
     const A = (arr, k, norm) => new THREE.BufferAttribute(arr.slice(0, n * k), k, norm).onUpload(free);
     g.setAttribute('position', new THREE.BufferAttribute(this.pos.slice(0, n * 3), 3));
     g.setAttribute('normal', A(this.nrm, 3, true)); g.setAttribute('color', A(this.col, 3, true));
-    g.setAttribute('aInfo', A(this.inf, 4, false)); g.setAttribute('aB', A(this.ab, 3, false));
+    g.setAttribute('aInfo', A(this.inf, 4, false)); g.setAttribute('aB', A(this.ab, 4, false));
     g.setIndex(new THREE.BufferAttribute(n > 65535 ? this.idx.slice(0, this.ni) : Uint16Array.from(this.idx.subarray(0, this.ni)), 1).onUpload(free));
     g.computeBoundingSphere(); g.attributes.position.onUpload(free);
     return g;
@@ -210,7 +210,7 @@ function osmBuildMeshes() {
     for (const b of list) {
       col.setHex(osmColor(b)).convertSRGBToLinear(); const c = [col.r * 255 | 0, col.g * 255 | 0, col.b * 255 | 0];
       const sd = Math.floor(osmHash(b.id) * 61 + .5), base = b.base, yT = base + b.h, yM = base + b.mh;
-      const fh = b.cls <= 2 ? 3.3 : b.cls === 5 || b.cls === 12 || b.cls === 13 ? 5.5 : 4.2, fh10 = Math.round(fh * 10);
+      const FL = fdFloors(b), fh = FL.fh, par = FL.par, fh10 = Math.min(255, Math.round(fh * 10)), yTop = yT + par;
       const street = b.mh < 1 && b.h > 5.5 && (b.cls <= 1 || b.cls === 3 || b.cls === 9), center = hyp(b.cx, b.cz) < 2600;
       x0 = Math.min(x0, b.x0); x1 = Math.max(x1, b.x1); z0 = Math.min(z0, b.z0); z1 = Math.max(z1, b.z1); hmax = Math.max(hmax, yT + b.rh);
       // paredes
@@ -226,13 +226,16 @@ function osmBuildMeshes() {
           // ¿da a la calle? → bajos comerciales
           const mv = mGet((ax + bx) / 2 + nx * 4, (az + bz) / 2 + nz * 4), onSt = ri === 0 && hv === 0 && (mv === M_WALK || mv === M_ROAD || mv === M_PLAZA);
           const shop = street && onSt && osmHash(b.id * 31 + i) < (center ? .75 : .45) ? 1 : 0, inf = [b.st, shop, fh10, sd];
-          const a0 = F.v(ax, yb, az, nx, 0, nz, c, inf, u, hb, yT - yb), b0 = F.v(bx, yb, bz, nx, 0, nz, c, inf, u + L, hb, yT - yb);
-          const b1 = F.v(bx, yT, bz, nx, 0, nz, c, inf, u + L, b.h, 0), a1 = F.v(ax, yT, az, nx, 0, nz, c, inf, u, b.h, 0);
+          // ventanas que encajan en la pared: n celdas enteras (u en celdas, con desfase entero por pared)
+          const nW = fdWallN(L, b.st), cwW = nW ? L / nW : 0, uo = nW ? Math.floor(osmHash(b.id * 3 + i * 7 + ri) * 400) : 0;
+          const a0 = F.v(ax, yb, az, nx, 0, nz, c, inf, uo, hb / fh, yTop - yb, cwW), b0 = F.v(bx, yb, bz, nx, 0, nz, c, inf, uo + nW, hb / fh, yTop - yb, cwW);
+          const b1 = F.v(bx, yTop, bz, nx, 0, nz, c, inf, uo + nW, (b.h + par) / fh, 0, cwW), a1 = F.v(ax, yTop, az, nx, 0, nz, c, inf, uo, (b.h + par) / fh, 0, cwW);
           F.t(a0, b0, b1, nx, 0, nz); F.t(a0, b1, a1, nx, 0, nz); tris += 2;
-          // fachada "virtual" para aires acondicionados, balcones, toldos y miradores (real.js)
+          // pretil de la azotea: cara interior
+          if (par) { const ip = [b.st, 0, fh10, sd], p0 = F.v(ax, yT, az, -nx, 0, -nz, c, ip, 0, b.h / fh, par, 0), p1 = F.v(bx, yT, bz, -nx, 0, -nz, c, ip, L / fh, b.h / fh, par, 0), p2 = F.v(bx, yTop, bz, -nx, 0, -nz, c, ip, L / fh, (b.h + par) / fh, 0, 0), p3 = F.v(ax, yTop, az, -nx, 0, -nz, c, ip, 0, (b.h + par) / fh, 0, 0); F.t(p0, p1, p2, -nx, 0, -nz); F.t(p0, p2, p3, -nx, 0, -nz); tris += 2; }
+          // toldos de las tiendas (los balcones, aires y miradores los pone facade.js en 3D de cerca)
           if (onSt && b.mh < 1 && b.h >= 7 && L >= 6 && b.st !== 3 && b.st !== 4 && b.st !== 7 && hyp(b.cx, b.cz) < 5200) {
             const rot = Math.atan2(-uz, ux);
-            WORLD.bList.push({ x: (ax + bx) / 2 - nx, z: (az + bz) / 2 - nz, w: L - .6, d: 2, rot, h: b.h, y0: base, st: b.st, front: -1, col: 0xffffff, fh, roof: 1, shop, noRender: true, virt: 1 });
             if (shop && osmHash(b.id * 13 + i) < .3 && L < 30) WORLD.awnings.push({ x: (ax + bx) / 2 + nx * .7, z: (az + bz) / 2 + nz * .7, y: base + 3.3, w: Math.min(L * .8, 14), rot, front: -1, col: [0x2f5d3a, 0x7a2018, 0x1f3a6a, 0x5a4a3a, 0x8a6a1a, 0x222222, 0xb84a2a][Math.floor(osmHash(b.id + i) * 7)] });
           }
           u += L;
@@ -253,10 +256,10 @@ function osmBuildMeshes() {
         const contour = [], holes = [];
         b.rings.forEach((R, ri) => { const a = []; for (let k = 0; k < R.length; k += 2) a.push(v2(R[k], R[k + 1])); if (ri === 0) contour.push(...a); else holes.push(a); });
         let faces = []; try { faces = THREE.ShapeUtils.triangulateShape(contour, holes); } catch (e) { faces = []; }
-        const all = contour.concat(...holes), top = all.map(p => F.v(p.x, yT, p.y, 0, 1, 0, c, inf, p.x, b.h, 0));
+        const all = contour.concat(...holes), top = all.map(p => F.v(p.x, yT, p.y, 0, 1, 0, c, inf, p.x / 3, p.y / fh, 0, 0));
         for (const f of faces) { F.t(top[f[0]], top[f[1]], top[f[2]], 0, 1, 0); tris++; }
         // cara inferior de los cuerpos volados (soportales, pasarelas)
-        if (b.mh > 2.2) { const cd = c.map(v => v >> 1), bot = all.map(p => F.v(p.x, yM, p.y, 0, -1, 0, cd, inf, p.x, b.mh, b.h - b.mh)); for (const f of faces) { F.t(bot[f[0]], bot[f[1]], bot[f[2]], 0, -1, 0); tris++; } }
+        if (b.mh > 2.2) { const cd = c.map(v => v >> 1), bot = all.map(p => F.v(p.x, yM, p.y, 0, -1, 0, cd, inf, p.x / 3, p.y / fh, b.h - b.mh, 0)); for (const f of faces) { F.t(bot[f[0]], bot[f[1]], bot[f[2]], 0, -1, 0); tris++; } }
       }
       // cúpula (pizarra)
       if (b.roof === 1 && b.rh > .5) {
