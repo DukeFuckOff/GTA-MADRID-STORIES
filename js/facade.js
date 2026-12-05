@@ -14,7 +14,7 @@
 //    pilastras, miradores, galerías de corrala, terrazas, aires
 //    acondicionados, macetas, bajantes, chimeneas, antenas y casetones.
 // =====================================================================
-const FDU = { t: { value: 0 }, det: { value: 200 } };
+const FDU = { t: { value: 0 }, det: { value: 200 }, dbg: { value: 0 } };
 const FD_CW = [3.4, 3.3, 3.2, 3.0, 1.6, 3.3, 3.6, 3.6, 3.8, 4.5, 3.0, 3.0];
 // hueco de ventana por estilo: [x0, x1, y0, y1, profundidad (m)] en fracción de la celda
 const FD_WIN = [[.3, .7, .1, .84, .32], [.3, .7, .24, .8, .3], [.3, .7, .2, .8, .26], [.04, .96, .28, .82, .18], [0, 1, 0, 1, .04], [.3, .7, .24, .8, .3],
@@ -40,7 +40,7 @@ function facadeMaterial(merged) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .88, metalness: 0, vertexColors: !!merged });
   m.customProgramCacheKey = () => merged ? 'fd2Merged' : 'fd2Inst';
   m.onBeforeCompile = s => {
-    s.uniforms.uNight = NIGHTU; s.uniforms.uShut = SHUTU; s.uniforms.uTime = FDU.t; s.uniforms.uDet = FDU.det;
+    s.uniforms.uNight = NIGHTU; s.uniforms.uShut = SHUTU; s.uniforms.uTime = FDU.t; s.uniforms.uDet = FDU.det; s.uniforms.uDbg = FDU.dbg;
     const V = 'varying vec4 vI;varying vec2 vFu;varying float vRoof;varying float vTopD;varying float vH;varying float vWp;varying float vSd;varying vec3 vTV;';
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + (merged ? 'attribute vec4 aInfo;attribute vec4 aB;' : 'attribute vec3 aInfo;') + V)
       .replace('#include <begin_vertex>', merged ? `#include <begin_vertex>
@@ -54,11 +54,11 @@ function facadeMaterial(merged) {
         vec3 wpF=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz; vec3 nW=normalize(mat3(instanceMatrix)*normal); vec3 tW=normalize(mat3(instanceMatrix)*(zf?vec3(1,0,0):vec3(0,0,1)));
         vec3 vv=cameraPosition-wpF; vTV=vec3(dot(vv,tW),vv.y,dot(vv,nW));`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-uniform float uNight;uniform float uShut;uniform float uTime;uniform float uDet;${V}
+uniform float uNight;uniform float uShut;uniform float uTime;uniform float uDet;uniform float uDbg;${V}
 float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
-float sq(float x){float w=fwidth(x);return mix(step(.5,fract(x)),.5,clamp(w*1.6-.25,0.,1.));}
-float fadeF(float x){return 1.-clamp(fwidth(x)*2.-.3,0.,1.);}
+float sq(float x){float w=fwidth(x);float a=clamp(w*3.5-.35,0.,1.);float e=max(w,1e-3)*.7;float s=smoothstep(.5-e,.5+e,fract(x))-smoothstep(1.-e,1.,fract(x));return mix(s,.5,a);}
+float fadeF(float x){return 1.-clamp(fwidth(x)*3.5-.35,0.,1.);}
 ${FD_GLSL_WIN}
 vec3 pal(float r){return r<.2?vec3(.86,.82,.72):r<.38?vec3(.93,.92,.88):r<.52?vec3(.70,.78,.80):r<.64?vec3(.76,.80,.66):r<.76?vec3(.88,.72,.62):r<.88?vec3(.82,.76,.86):vec3(.95,.86,.62);}
 // habitación detrás del cristal (interior mapping)
@@ -132,7 +132,7 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
           else if(kind==1.&&hh(cell*.91+sd)<uShut*.92){ // cierre metálico de la tienda (con algún grafiti)
             float gr=vn(vec2(vWp*.7,vH*1.3)+sd*30.); vec3 gc=mix(vec3(.85,.2,.4),vec3(.2,.6,.9),hh(cell+sd)); c=vec3(.5,.51,.52)*(.8+.2*sq(vH*14.))*(.85+.2*n2); c=mix(c,gc*.7,smoothstep(.62,.7,gr)*.8); }
           else {
-          vec3 tv=vTV; float tz=max(tv.z,.03); vec2 pg=f-(tv.xy/tz)*dep/cs; pg=mix(pg,f,lod);
+          vec3 tv=vTV; float tz=max(tv.z,.03); vec2 pg=f-(tv.xy/tz)*dep/cs; if(uDbg!=5.)pg=mix(pg,f,lod);
           float inG=step(R.x,pg.x)*step(pg.x,R.y)*step(R.z,pg.y)*step(pg.y,R.w);
           if(inG<.5){ // jambas, alféizar y dintel del hueco
             float tL=pg.x<R.x?(f.x-R.x)/max(f.x-pg.x,1e-4):9.,tR=pg.x>R.y?(R.y-f.x)/max(pg.x-f.x,1e-4):9.,tB=pg.y<R.z?(f.y-R.z)/max(f.y-pg.y,1e-4):9.,tT=pg.y>R.w?(R.w-f.y)/max(pg.y-f.y,1e-4):9.;
@@ -155,7 +155,7 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
               vec3 frc=st==10.?vec3(.32,.2,.11):(st==3.||st==4.||st==7.||st==9.||kind==1.)?vec3(.15,.16,.17):(sd>.7?vec3(.35,.22,.12):vec3(.86,.85,.82));
               // persiana enrollable y cortinas
               float lvl=rsd<.45?0.:(rsd-.45)/.55*.9; if(kind==1.||st==4.)lvl=0.;
-              float cr=hh(cell+sd*5.); vec3 pcol=rsd>.88?vec3(.6,.5,.36):(sd>.66?vec3(.24,.36,.27):(sd>.33?vec3(.8,.76,.68):vec3(.45,.33,.22)));
+              float cr=hh(cell+sd*5.); if(uDbg==4.){cr=0.;lvl=0.;} vec3 pcol=rsd>.88?vec3(.6,.5,.36):(sd>.66?vec3(.24,.36,.27):(sd>.33?vec3(.8,.76,.68):vec3(.45,.33,.22)));
               vec3 rm=room(pg,cell,sd,cw,fhc,tv,kind,st,lit,lc);
               if(lod>.5)rm=mix(rm,vec3(.06,.07,.08)*(1.-uNight)+lc*lit*uNight*.9,lod);
               if(fr>.5){ c=frc; }
@@ -181,6 +181,7 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
         if(vH<.85&&!roofF&&!(inside>.5&&(kind==1.||kind==2.))){c=vec3(.36,.35,.33)*(.75+.35*n2)*(.85+.15*vn(wm*20.));gl=0.;gEm=vec3(0.);}
         // azoteas: grava, tela asfáltica o teja
         if(roofF){float rk=hh(vec2(vSd*17.3,vI.z));vec3 rc=rk<.42?vec3(.30,.12,.075):(rk<.8?vec3(.15,.145,.14):vec3(.27,.26,.245));c=rc*(.8+.2*hh(floor(vFu*3.)))*(.85+.25*n3)*(.9+.1*hh(floor(wm*12.)));gl=0.;gEm=vec3(0.);}
+        if(uDbg==1.)gEm=vec3(0.);if(uDbg==2.)c=cWall;if(uDbg==3.){c=cWall;gEm=vec3(0.);gl=0.;}
         diffuseColor.rgb=c; vec3 gW=vec3(gl);`)
       .replace('#include <color_fragment>', '')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.17,gW.x);')

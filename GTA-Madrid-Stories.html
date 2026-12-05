@@ -332,6 +332,89 @@ button { font-family: var(--font); }
 .logoImg.small { width: clamp(120px, 16vh, 200px); }
 @keyframes logoIn { from { transform: scale(.85) rotate(-3deg); opacity: 0; } }
 
+/* =====================================================================
+   GLOW-UP v2 — paneles de cristal, brillos y componentes nuevos
+   ===================================================================== */
+:root { --glass: rgba(14, 18, 28, .58); --glass2: rgba(22, 28, 44, .72); --edge: rgba(255, 255, 255, .14); --glow: 0 8px 32px rgba(0, 0, 0, .45); --acc: #7fd4ff; }
+#notif div { background: var(--glass); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); border: 1px solid var(--edge); border-left: 3px solid var(--gold); border-radius: 12px; box-shadow: var(--glow); animation: nIn .35s cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes nIn { from { opacity: 0; transform: translateX(-24px) scale(.96); } }
+#toast, #prompt { background: var(--glass2); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--edge); border-radius: 14px; box-shadow: var(--glow); }
+#prompt kbd { background: linear-gradient(#fff, #d8dce6); box-shadow: 0 2px 0 #8a8f9c; }
+#mm { border: 2px solid rgba(255, 255, 255, .22); border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, .55), 0 0 0 4px rgba(0, 0, 0, .35), inset 0 0 30px rgba(0, 0, 0, .4); }
+#bars { gap: 5px; height: 8px; } #bars div { border-radius: 6px; background: rgba(0, 0, 0, .55); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .06); }
+#hpB { background: linear-gradient(90deg, #3fbf4a, #8cf06a); box-shadow: 0 0 10px rgba(120, 230, 100, .6); }
+#arB { background: linear-gradient(90deg, #2a69c8, #7ab8ff); box-shadow: 0 0 10px rgba(110, 170, 255, .6); }
+#stB { background: linear-gradient(90deg, #d8a42a, #ffe18a); box-shadow: 0 0 10px rgba(255, 210, 90, .5); }
+#expBar { border-radius: 4px; } #expB { box-shadow: 0 0 10px rgba(220, 110, 255, .7); border-radius: 4px; }
+#cash { text-shadow: 0 0 18px rgba(111, 211, 95, .45), 0 2px 3px #000; }
+#clock { background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--edge); border-radius: 20px; padding: 2px 14px; font-size: 17px; }
+#wpn { background: linear-gradient(90deg, transparent, var(--glass2) 30%); border-radius: 14px; border-right: 3px solid var(--gold); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); padding: 6px 14px; }
+#zone { text-shadow: 0 0 24px rgba(242, 226, 176, .35), 0 3px 4px #000; }
+#objective { text-shadow: 0 2px 4px #000; }
+#objective:not(:empty) { background: linear-gradient(90deg, transparent, rgba(10, 12, 20, .55) 20%, rgba(10, 12, 20, .55) 80%, transparent); padding: 6px 0; border-radius: 8px; }
+#panel { background: var(--glass2) !important; backdrop-filter: blur(22px) saturate(1.3); -webkit-backdrop-filter: blur(22px) saturate(1.3); border: 1px solid var(--edge) !important; border-radius: 20px !important; box-shadow: 0 30px 80px rgba(0, 0, 0, .6) !important; }
+.btn { transition: transform .12s, box-shadow .2s, background .2s; border-radius: 12px !important; }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 210, 58, .35); }
+.btn:active { transform: translateY(1px) scale(.98); }
+/* móvil más moderno */
+.ph-frame { border-radius: 42px !important; border-width: 8px !important; box-shadow: 0 30px 80px rgba(0, 0, 0, .7), 0 0 0 2px #2a2c34, inset 0 0 0 1px rgba(255, 255, 255, .08); background: radial-gradient(120% 70% at 20% 0%, #3a2a7a 0%, transparent 60%), radial-gradient(100% 60% at 100% 100%, #7a2050 0%, transparent 60%), linear-gradient(170deg, #121a33, #07090f) !important; }
+.ph-notch { width: 96px; height: 26px; border-radius: 16px; top: 8px; }
+.ph-app i { background: rgba(255, 255, 255, .1); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15), 0 4px 12px rgba(0, 0, 0, .3); border-radius: 16px !important; transition: transform .15s, background .2s; }
+.ph-app:active i { transform: scale(.9); }
+.ph-in { width: 100%; margin: 4px 0 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--edge); background: rgba(0, 0, 0, .35); color: #fff; font: 700 16px var(--font); outline: none; user-select: text; -webkit-user-select: text; }
+.ph-in:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255, 210, 58, .2); }
+.ph-lbl { display: block; margin-top: 10px; font: 700 12px var(--font); color: #9aa0b0; text-transform: uppercase; letter-spacing: 1px; }
+.ph-tabs { display: flex; gap: 4px; background: rgba(0, 0, 0, .35); padding: 4px; border-radius: 12px; margin-bottom: 10px; }
+.ph-tabs span { flex: 1; text-align: center; padding: 6px 0; border-radius: 9px; font: 700 13px var(--font); color: #aab; cursor: pointer; }
+.ph-tabs span.on { background: rgba(255, 255, 255, .14); color: #fff; }
+.ph-sec { margin: 12px 0 4px !important; font: 700 12px var(--font) !important; color: #8a90a0; text-transform: uppercase; letter-spacing: 1px; }
+.ph-row { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-radius: 12px; cursor: pointer; }
+.ph-row:hover { background: rgba(255, 255, 255, .08); }
+.ph-row i { font-style: normal; font-size: 20px; width: 38px; height: 38px; border-radius: 50%; background: rgba(255, 255, 255, .1); display: flex; align-items: center; justify-content: center; }
+.ph-row span { flex: 1; display: flex; flex-direction: column; } .ph-row b { font: 700 15px var(--font); } .ph-row small { color: #8a90a0; font: 600 12px var(--font); }
+.ph-row em { font-style: normal; width: 32px; height: 32px; border-radius: 50%; background: #2fbf55; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.ph-dial { text-align: center; font: 400 34px var(--title); letter-spacing: 3px; min-height: 48px; margin: 8px 0; }
+.ph-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 6px; }
+.ph-keys span, .ph-keys2 span { height: 54px; border-radius: 50%; background: rgba(255, 255, 255, .1); display: flex; align-items: center; justify-content: center; font: 400 28px var(--title); cursor: pointer; transition: background .15s, transform .1s; }
+.ph-keys span:active, .ph-keys2 span:active { background: rgba(255, 255, 255, .3); transform: scale(.93); }
+.ph-keys2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 30px 0; }
+.ph-keys2 .go { background: #2fbf55; border-radius: 30px; }
+/* tarjeta de llamada */
+#callCard { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 16; min-width: 320px; max-width: min(92vw, 440px); padding: 14px 18px 12px; border-radius: 26px; background: rgba(12, 14, 22, .78); backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5); border: 1px solid var(--edge); box-shadow: 0 20px 60px rgba(0, 0, 0, .55); text-align: center; animation: ccIn .4s cubic-bezier(.2, .9, .3, 1.25); pointer-events: auto; }
+@keyframes ccIn { from { opacity: 0; transform: translate(-50%, -30px) scale(.9); } }
+.cc-av { width: 54px; height: 54px; margin: 0 auto 4px; border-radius: 50%; background: linear-gradient(135deg, #3a4a7a, #1a2240); display: flex; align-items: center; justify-content: center; font-size: 28px; box-shadow: 0 0 0 3px rgba(255, 255, 255, .1); }
+.cc-av.ring { animation: ccRing 1.2s infinite; }
+@keyframes ccRing { 0%, 100% { box-shadow: 0 0 0 0 rgba(47, 191, 85, .7); } 70% { box-shadow: 0 0 0 16px rgba(47, 191, 85, 0); } }
+.cc-n { font: 700 20px var(--font); } .cc-st { font: 600 13px var(--font); color: #9fe8b0; margin-bottom: 4px; }
+.cc-sub p { margin: 4px 0; font: 600 15px var(--font); color: #eef; text-align: left; background: rgba(255, 255, 255, .07); padding: 6px 10px; border-radius: 12px 12px 12px 4px; }
+.cc-sub p.me { text-align: right; background: rgba(47, 140, 255, .35); border-radius: 12px 12px 4px 12px; }
+.cc-ch { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+.cc-ch button { all: unset; cursor: pointer; text-align: left; padding: 7px 12px; border-radius: 12px; background: rgba(255, 255, 255, .1); font: 700 14px var(--font); color: #fff; }
+.cc-ch button:hover { background: rgba(255, 210, 58, .25); } .cc-ch b { display: inline-block; width: 20px; height: 20px; line-height: 20px; text-align: center; margin-right: 6px; border-radius: 6px; background: var(--gold); color: #000; font-size: 12px; }
+.cc-btns { display: flex; gap: 10px; justify-content: center; margin-top: 8px; }
+.cc-btns span { padding: 6px 14px; border-radius: 20px; font: 700 13px var(--font); cursor: pointer; }
+.cc-ok { background: #2fbf55; } .cc-no { background: #e3233a; }
+/* online */
+#mpList { position: fixed; right: 22px; top: 50%; transform: translateY(-50%); z-index: 6; padding: 10px 14px; border-radius: 14px; background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--edge); font: 600 13px var(--font); line-height: 1.6; display: none; pointer-events: none; }
+#mpList b { color: var(--acc); letter-spacing: 1px; } #mpList .me { color: var(--gold); } #mpList small { color: #8a90a0; }
+#mpChat { position: fixed; left: 22px; bottom: 270px; z-index: 6; width: min(420px, 80vw); display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+#mpChat div { padding: 5px 10px; border-radius: 10px; background: rgba(8, 10, 16, .6); font: 600 14px var(--font); transition: opacity 1.5s; } #mpChat div b { color: var(--acc); margin-right: 6px; } #mpChat div.old { opacity: 0; }
+#mpChatIn { position: fixed; left: 22px; bottom: 236px; z-index: 20; width: min(420px, 80vw); padding: 10px 14px; border-radius: 12px; border: 1px solid var(--gold); background: rgba(8, 10, 16, .85); color: #fff; font: 700 15px var(--font); outline: none; user-select: text; -webkit-user-select: text; }
+/* modo cine */
+#cineUI { position: fixed; inset: 0; z-index: 12; pointer-events: none; display: none; }
+#cineUI .cb { position: absolute; left: 0; right: 0; height: 0; background: #000; transition: height .6s cubic-bezier(.6, 0, .2, 1); }
+#cineUI .cb.top { top: 0; } #cineUI .cb.bot { bottom: 0; }
+#cineUI.bars .cb { height: calc((100vh - 100vw / 2.39) / 2); }
+#cineUI .cgrid { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; background: linear-gradient(90deg, transparent calc(33.33% - 1px), rgba(255, 255, 255, .35) 33.33%, transparent calc(33.33% + 1px), transparent calc(66.66% - 1px), rgba(255, 255, 255, .35) 66.66%, transparent calc(66.66% + 1px)), linear-gradient(transparent calc(33.33% - 1px), rgba(255, 255, 255, .35) 33.33%, transparent calc(33.33% + 1px), transparent calc(66.66% - 1px), rgba(255, 255, 255, .35) 66.66%, transparent calc(66.66% + 1px)); }
+#cineUI.grid .cgrid { opacity: 1; }
+#cineUI .cpanel { position: absolute; left: 18px; bottom: 18px; max-width: 520px; padding: 10px 14px; border-radius: 14px; background: rgba(8, 10, 16, .6); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--edge); font: 600 13px var(--font); transition: opacity .3s; }
+#cineUI.nopanel .cpanel { opacity: 0; }
+#cineUI .cpanel b { color: var(--gold); letter-spacing: 2px; margin-right: 10px; } #cineUI .cm { color: var(--acc); }
+#cineUI .cst { display: flex; gap: 12px; margin: 6px 0; color: #ddd; } #cineUI .ckeys { color: #9aa0b0; line-height: 1.9; }
+#cineUI .ckeys i { font-style: normal; display: inline-block; padding: 0 6px; margin: 0 2px 0 6px; border-radius: 5px; background: rgba(255, 255, 255, .15); color: #fff; }
+#cineUI .crec { position: absolute; right: 24px; top: 20px; font: 700 18px var(--font); color: #ff3b4a; display: none; animation: recB 1s steps(2) infinite; text-shadow: 0 0 10px rgba(255, 0, 0, .6); }
+@keyframes recB { 50% { opacity: .35; } }
+
 </style>
 </head>
 <body>
@@ -24216,7 +24299,7 @@ const _tunWarm = new THREE.Color(1, .9, .74), _tunWarmG = new THREE.Color(.55, .
 //    pilastras, miradores, galerías de corrala, terrazas, aires
 //    acondicionados, macetas, bajantes, chimeneas, antenas y casetones.
 // =====================================================================
-const FDU = { t: { value: 0 }, det: { value: 200 } };
+const FDU = { t: { value: 0 }, det: { value: 200 }, dbg: { value: 0 } };
 const FD_CW = [3.4, 3.3, 3.2, 3.0, 1.6, 3.3, 3.6, 3.6, 3.8, 4.5, 3.0, 3.0];
 // hueco de ventana por estilo: [x0, x1, y0, y1, profundidad (m)] en fracción de la celda
 const FD_WIN = [[.3, .7, .1, .84, .32], [.3, .7, .24, .8, .3], [.3, .7, .2, .8, .26], [.04, .96, .28, .82, .18], [0, 1, 0, 1, .04], [.3, .7, .24, .8, .3],
@@ -24242,7 +24325,7 @@ function facadeMaterial(merged) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .88, metalness: 0, vertexColors: !!merged });
   m.customProgramCacheKey = () => merged ? 'fd2Merged' : 'fd2Inst';
   m.onBeforeCompile = s => {
-    s.uniforms.uNight = NIGHTU; s.uniforms.uShut = SHUTU; s.uniforms.uTime = FDU.t; s.uniforms.uDet = FDU.det;
+    s.uniforms.uNight = NIGHTU; s.uniforms.uShut = SHUTU; s.uniforms.uTime = FDU.t; s.uniforms.uDet = FDU.det; s.uniforms.uDbg = FDU.dbg;
     const V = 'varying vec4 vI;varying vec2 vFu;varying float vRoof;varying float vTopD;varying float vH;varying float vWp;varying float vSd;varying vec3 vTV;';
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + (merged ? 'attribute vec4 aInfo;attribute vec4 aB;' : 'attribute vec3 aInfo;') + V)
       .replace('#include <begin_vertex>', merged ? `#include <begin_vertex>
@@ -24256,11 +24339,11 @@ function facadeMaterial(merged) {
         vec3 wpF=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz; vec3 nW=normalize(mat3(instanceMatrix)*normal); vec3 tW=normalize(mat3(instanceMatrix)*(zf?vec3(1,0,0):vec3(0,0,1)));
         vec3 vv=cameraPosition-wpF; vTV=vec3(dot(vv,tW),vv.y,dot(vv,nW));`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-uniform float uNight;uniform float uShut;uniform float uTime;uniform float uDet;${V}
+uniform float uNight;uniform float uShut;uniform float uTime;uniform float uDet;uniform float uDbg;${V}
 float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
-float sq(float x){float w=fwidth(x);return mix(step(.5,fract(x)),.5,clamp(w*1.6-.25,0.,1.));}
-float fadeF(float x){return 1.-clamp(fwidth(x)*2.-.3,0.,1.);}
+float sq(float x){float w=fwidth(x);float a=clamp(w*3.5-.35,0.,1.);float e=max(w,1e-3)*.7;float s=smoothstep(.5-e,.5+e,fract(x))-smoothstep(1.-e,1.,fract(x));return mix(s,.5,a);}
+float fadeF(float x){return 1.-clamp(fwidth(x)*3.5-.35,0.,1.);}
 ${FD_GLSL_WIN}
 vec3 pal(float r){return r<.2?vec3(.86,.82,.72):r<.38?vec3(.93,.92,.88):r<.52?vec3(.70,.78,.80):r<.64?vec3(.76,.80,.66):r<.76?vec3(.88,.72,.62):r<.88?vec3(.82,.76,.86):vec3(.95,.86,.62);}
 // habitación detrás del cristal (interior mapping)
@@ -24334,7 +24417,7 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
           else if(kind==1.&&hh(cell*.91+sd)<uShut*.92){ // cierre metálico de la tienda (con algún grafiti)
             float gr=vn(vec2(vWp*.7,vH*1.3)+sd*30.); vec3 gc=mix(vec3(.85,.2,.4),vec3(.2,.6,.9),hh(cell+sd)); c=vec3(.5,.51,.52)*(.8+.2*sq(vH*14.))*(.85+.2*n2); c=mix(c,gc*.7,smoothstep(.62,.7,gr)*.8); }
           else {
-          vec3 tv=vTV; float tz=max(tv.z,.03); vec2 pg=f-(tv.xy/tz)*dep/cs; pg=mix(pg,f,lod);
+          vec3 tv=vTV; float tz=max(tv.z,.03); vec2 pg=f-(tv.xy/tz)*dep/cs; if(uDbg!=5.)pg=mix(pg,f,lod);
           float inG=step(R.x,pg.x)*step(pg.x,R.y)*step(R.z,pg.y)*step(pg.y,R.w);
           if(inG<.5){ // jambas, alféizar y dintel del hueco
             float tL=pg.x<R.x?(f.x-R.x)/max(f.x-pg.x,1e-4):9.,tR=pg.x>R.y?(R.y-f.x)/max(pg.x-f.x,1e-4):9.,tB=pg.y<R.z?(f.y-R.z)/max(f.y-pg.y,1e-4):9.,tT=pg.y>R.w?(R.w-f.y)/max(pg.y-f.y,1e-4):9.;
@@ -24357,7 +24440,7 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
               vec3 frc=st==10.?vec3(.32,.2,.11):(st==3.||st==4.||st==7.||st==9.||kind==1.)?vec3(.15,.16,.17):(sd>.7?vec3(.35,.22,.12):vec3(.86,.85,.82));
               // persiana enrollable y cortinas
               float lvl=rsd<.45?0.:(rsd-.45)/.55*.9; if(kind==1.||st==4.)lvl=0.;
-              float cr=hh(cell+sd*5.); vec3 pcol=rsd>.88?vec3(.6,.5,.36):(sd>.66?vec3(.24,.36,.27):(sd>.33?vec3(.8,.76,.68):vec3(.45,.33,.22)));
+              float cr=hh(cell+sd*5.); if(uDbg==4.){cr=0.;lvl=0.;} vec3 pcol=rsd>.88?vec3(.6,.5,.36):(sd>.66?vec3(.24,.36,.27):(sd>.33?vec3(.8,.76,.68):vec3(.45,.33,.22)));
               vec3 rm=room(pg,cell,sd,cw,fhc,tv,kind,st,lit,lc);
               if(lod>.5)rm=mix(rm,vec3(.06,.07,.08)*(1.-uNight)+lc*lit*uNight*.9,lod);
               if(fr>.5){ c=frc; }
@@ -24383,6 +24466,7 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
         if(vH<.85&&!roofF&&!(inside>.5&&(kind==1.||kind==2.))){c=vec3(.36,.35,.33)*(.75+.35*n2)*(.85+.15*vn(wm*20.));gl=0.;gEm=vec3(0.);}
         // azoteas: grava, tela asfáltica o teja
         if(roofF){float rk=hh(vec2(vSd*17.3,vI.z));vec3 rc=rk<.42?vec3(.30,.12,.075):(rk<.8?vec3(.15,.145,.14):vec3(.27,.26,.245));c=rc*(.8+.2*hh(floor(vFu*3.)))*(.85+.25*n3)*(.9+.1*hh(floor(wm*12.)));gl=0.;gEm=vec3(0.);}
+        if(uDbg==1.)gEm=vec3(0.);if(uDbg==2.)c=cWall;if(uDbg==3.){c=cWall;gEm=vec3(0.);gl=0.;}
         diffuseColor.rgb=c; vec3 gW=vec3(gl);`)
       .replace('#include <color_fragment>', '')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.17,gW.x);')
@@ -24673,6 +24757,550 @@ function pigUpdate(dt) {
   for (const m of [PIG.im, PIG.wl, PIG.wr]) { m.count = n; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
 }
 { const _ru = realUpdate; realUpdate = function (dt) { _ru(dt); try { pigUpdate(dt); } catch (e) { if (!PIG.err) { PIG.err = 1; console.warn('palomas', e); } } }; }
+
+</script>
+<script>
+// ===== js/calls.js =====
+// =====================================================================
+//  calls.js — app Teléfono: llamar de verdad desde el móvil
+//  · Teclado para marcar cualquier número y agenda (servicios, contactos,
+//    jugadores online con voz real)
+//  · Tarjeta de llamada en pantalla mientras sigues jugando: tono de
+//    llamada español, cronómetro, subtítulos y voz, opciones con 1-4,
+//    colgar con N
+//  · 112 (policía, SAMUR, bomberos), Telepizza (te traen la pizza en moto),
+//    Radio Taxi, grúa del RACE (te arreglan el coche), mamá, Línea Madrid…
+//  · Llamadas entrantes: amigos, mamá y el comercial de turno (Y / N)
+// =====================================================================
+const CALLS = { cur: null, inc: null, recent: [], inT: 300 + Math.random() * 300, dial: '', ringT: 0, pending: [] };
+function callSay(t, p) { if (typeof xSay === 'function' && CFG.voices) try { xSay(t, p || 1); } catch (e) { } }
+function callNear(r = 60) { const p = roadPoint(player.x + rnd(-r, r), player.z + rnd(-r, r)); return p; }
+function callLater(sec, fn) { CALLS.pending.push({ t: sec, fn }); }
+function callSpawn(type, near = 25) { try { const p = roadPoint(player.x + rnd(-near, near), player.z + rnd(-near, near)); const v = spawnVehicle(type, p.x, p.z, p.h || 0, { parked: 1 }); v.sirenOn = true; return v; } catch (e) { return null; } }
+const SERVICES = [
+  { num: '112', n: 'Emergencias 112', ic: '🚨', p: 1, run: C => ({ lines: ['112, emergencias. ¿Cuál es su emergencia?'], ch: [
+    ['🚓 Policía', () => { if (G.wanted) { C.say('Le tenemos localizado. No se mueva de donde está.'); setWanted(Math.min(5, G.wanted + 1)); } else { C.say('Enviamos una patrulla a su ubicación.'); callLater(18, () => { callSpawn('police', 30); notify('🚓 Ha llegado la patrulla. «Todo en orden por aquí.»'); }); } C.end(4); }],
+    ['🚑 Ambulancia', () => { C.say('El SAMUR va de camino. Mantenga la calma.'); callLater(22, () => { callSpawn('ambulance', 20); player.hp = Math.max(player.hp, 100); notify('🚑 El SAMUR te ha atendido. Vida al máximo.'); }); C.end(4); }],
+    ['🚒 Bomberos', () => { C.say('Mandamos una dotación de bomberos.'); callLater(25, () => { callSpawn(VDEF.firetruck ? 'firetruck' : 'ambulance', 25); for (const v of VEHS) if (v.fire > 0 && hyp(v.x - player.x, v.z - player.z) < 80) v.fire = 0; notify('🚒 Los bomberos han apagado el fuego.'); }); C.end(4); }],
+    ['🤡 Era broma', () => { C.say('Las llamadas falsas al 112 son delito. Hemos registrado su número.'); if (!G.wanted) setWanted(1); C.end(4); }]] }) },
+  { num: '091', n: 'Policía Nacional', ic: '🚓', run: C => ({ lines: [G.wanted ? 'Policía Nacional. Sabemos quién es usted. Entréguese.' : 'Policía Nacional, dígame.'], ch: [['Denunciar un robo', () => { C.say('Pásese por comisaría con el DNI. Buenas tardes.'); C.end(3); }], ['Nada, perdone', () => C.end(1)]] }) },
+  { num: '061', n: 'SAMUR', ic: '🚑', run: C => SERVICES[0].run(C) },
+  { num: '080', n: 'Bomberos', ic: '🚒', run: C => SERVICES[0].run(C) },
+  { num: '912345678', n: 'Telepizza', ic: '🍕', p: 1, run: C => ({ lines: ['Telepizza, buenas. ¿Qué le pongo?'], ch: [
+    ['Barbacoa (12 €)', () => C.pizza('barbacoa', 12)], ['Cuatro quesos (11 €)', () => C.pizza('cuatro quesos', 11)], ['Hawaiana (10 €)', () => { C.say('¿Hawaiana? Vale, vale, no juzgo.'); C.pizza('hawaiana', 10, 1); }], ['Nada', () => { C.say('Vale, hasta luego.'); C.end(2); }]] }) },
+  { num: '915478200', n: 'Radio Taxi', ic: '🚕', p: 1, run: C => ({ lines: ['Radio Taxi Madrid, ¿dónde le recogemos?'], ch: [['Aquí mismo', () => { C.say('Le mandamos un taxi ahora mismo.'); C.end(3, () => { if (typeof pickRide === 'function') { PHONE.app = 'taxi'; pickRide('taxi'); } }); }], ['Nada', () => C.end(1)]] }) },
+  { num: '900112222', n: 'Grúa RACE', ic: '🔧', p: 1, run: C => { const v = player.veh || (typeof nearVehicle === 'function' && nearVehicle()); return { lines: [v ? 'RACE asistencia. ¿Qué le pasa al coche?' : 'RACE asistencia. ¿Dónde está su vehículo? Necesitamos que esté junto a él.'], ch: v ? [
+    ['Arreglarlo (80 €)', () => { if (player.cash < 80) { C.say('Sin pagar no podemos, caballero.'); C.end(3); return; } C.say('Mandamos un mecánico. Unos minutos.'); callLater(15, () => { addMoney(-80); v.hp = v.maxHp; v.fire = 0; v.dead = false; v.dents && v.dents.fill && v.dents.fill(0); typeof vehRepairVisual === 'function' && vehRepairVisual(v); AU.tone(300, .3, .05, 'square'); notify('🔧 El mecánico del RACE te ha dejado el coche como nuevo (-80 €).'); }); C.end(4); }],
+    ['Nada', () => C.end(1)]] : [['Vale', () => C.end(1)]] }; } },
+  { num: '666123456', n: 'Mamá', ic: '👩', p: 1, run: C => ({ lines: [pick(['¡Hijo! ¿Has comido? Que te veo muy delgado.', '¿Por qué no me llamas nunca? Tu prima llama a su madre todos los días.', 'Me han dicho en el mercado que te han visto con la policía. Dime que no es verdad.', 'El domingo cocido en casa, que vienen tus tíos. No me falles.'])], ch: [
+    ['❤️ Te quiero, mamá', () => { C.say('Y yo a ti, cariño. Abrígate, que refresca.'); player.hp = Math.min(100, player.hp + 15); C.end(4); }],
+    ['💶 Mándame dinero', () => { if (Math.random() < .45) { const m = pick([50, 100, 150]); C.say(`Toma ${m} euros, pero no te lo gastes en tonterías.`); addMoney(m); } else C.say('¿Otra vez? ¡Busca trabajo, que ya tienes edad!'); C.end(4); }],
+    ['Te tengo que dejar', () => { C.say('Siempre con prisas… Un beso.'); C.end(3); }]] }) },
+  { num: '010', n: 'Línea Madrid', ic: '🏛️', run: C => ({ lines: ['Línea Madrid, buenas. Para cita en el padrón, el próximo hueco es dentro de cuatro meses.'], ch: [['Pues vaya', () => { C.say('Ya, es lo que hay. Que tenga buen día.'); C.end(3); }]] }) },
+];
+// números de los contactos (fijos)
+function callContacts() {
+  const out = SERVICES.map(s => Object.assign({ kind: 's' }, s));
+  if (typeof CONTACTS !== 'undefined') CONTACTS.forEach((C, i) => out.push({ kind: 'c', C, n: C.n, ic: C.ic, num: '6' + String(10000000 + ((C.id.length * 7919 + i * 104729) % 89999999)), run: K => { player.friends = player.friends || {}; const f = player.friends[C.id] || 0;
+    return { lines: [pick(C.lines)], ch: [['📅 Quedar', () => { K.end(1); contactMeet(C); }], ['👋 Solo saludar', () => { player.friends[C.id] = Math.min(100, f + 2); K.say(pick(['Venga, hablamos.', 'Cuídate, ¿eh?', 'Un abrazo, tío.'])); K.end(3); }]] }; } }));
+  return out;
+}
+function callFind(num) { const n = String(num).replace(/\D/g, ''); return callContacts().find(e => e.num.replace(/\D/g, '') === n); }
+// ---------------- tarjeta de llamada ----------------
+function callCard() { let el = $('callCard'); if (!el) { el = document.createElement('div'); el.id = 'callCard'; document.body.appendChild(el); } return el; }
+function callDraw() {
+  const el = callCard(), C = CALLS.cur, I = CALLS.inc;
+  if (!C && !I) { el.className = 'hidden'; return; }
+  el.className = '';
+  if (I && !C) { el.innerHTML = `<div class="cc-av ring">${I.ic || '📞'}</div><div class="cc-n">${I.n}</div><div class="cc-st">Llamada entrante…</div><div class="cc-btns"><span class="cc-ok">Y · Contestar</span><span class="cc-no">N · Colgar</span></div>`; return; }
+  const sec = C.st === 'talk' ? Math.floor(G.T - C.t0) : 0, tm = String(sec / 60 | 0).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+  el.innerHTML = `<div class="cc-av ${C.st === 'ring' ? 'ring' : ''}">${C.e.ic || '📞'}</div><div class="cc-n">${C.e.n}</div><div class="cc-st">${C.st === 'ring' ? 'Llamando…' : C.st === 'end' ? (C.msg || 'Llamada finalizada') : C.voice ? '🎙️ Voz · ' + tm : tm}</div>`
+    + `<div class="cc-sub">${C.log.slice(-3).map(l => `<p class="${l[0] ? 'me' : ''}">${l[1]}</p>`).join('')}</div>`
+    + (C.st === 'talk' && C.ch && C.ch.length ? `<div class="cc-ch">${C.ch.map((c, i) => `<button data-cc="${i}"><b>${i + 1}</b> ${c[0]}</button>`).join('')}</div>` : '')
+    + (C.st !== 'end' ? `<div class="cc-btns"><span class="cc-no" data-cch="1">N · Colgar</span></div>` : '');
+  el.querySelectorAll('[data-cc]').forEach(b => b.onclick = () => callChoose(+b.dataset.cc));
+  el.querySelectorAll('[data-cch]').forEach(b => b.onclick = () => callHang());
+}
+function callStart(e) {
+  if (CALLS.cur) { UI.toast('Ya estás en una llamada'); return; }
+  phoneToggle(false);
+  const C = { e, st: 'ring', t: 0, ans: e.unknown ? rnd(2, 4) : rnd(1.6, 4.2), log: [], ch: null, t0: 0 };
+  C.say = (t) => { C.log.push([0, t]); callSay(t, e.pitch); callDraw(); };
+  C.end = (s, after) => { C.ch = null; C.endT = s; C.after = after; callDraw(); };
+  C.pizza = (nm, price, keep) => { if (player.cash < price) { C.say('Con la tarjeta denegada no hay pizza, lo siento.'); C.end(3); return; } if (!keep) C.say(`Una ${nm}. En nada la tiene ahí.`); C.end(3); addMoney(-price); callLater(35, () => { callSpawn(VDEF.scooter ? 'scooter' : 'moto', 10); if (player.hunger != null) player.hunger = 0; player.hp = Math.min(100, player.hp + 25); AU.cash(); notify(`🛵🍕 ¡Ha llegado tu pizza ${nm}! Hambre saciada.`); }); };
+  CALLS.cur = C; CALLS.recent.unshift({ n: e.n, ic: e.ic, num: e.num, out: 1 }); CALLS.recent.length = Math.min(CALLS.recent.length, 8);
+  callDraw();
+}
+function callAnswered(C) {
+  C.st = 'talk'; C.t0 = G.T;
+  if (C.e.unknown) { if (C.e.dead) { C.st = 'end'; C.msg = 'El número marcado no existe'; [950, 1400, 1800].forEach((f, i) => AU.tone(f, .3, .04, 'sine', i * .33)); C.endT = 3; callDraw(); return; }
+    C.say(pick(['¿Diga?', '¿Sí? ¿Quién es?', 'Dígame.'])); C.ch = [['Perdone, me he equivocado', () => { C.say(pick(['Nada, hombre.', 'Pues mire mejor, que estoy comiendo.', 'Vale, adiós.'])); C.end(2.5); }]]; callDraw(); return; }
+  const r = C.e.run ? C.e.run(C) : { lines: ['¿Sí?'] };
+  for (const l of r.lines || []) C.say(l);
+  C.ch = r.ch || null; if (!C.ch) C.end(4);
+  callDraw();
+}
+function callChoose(i) { const C = CALLS.cur; if (!C || C.st !== 'talk' || !C.ch || !C.ch[i]) return; const ch = C.ch[i]; C.log.push([1, ch[0]]); C.ch = null; AU.click && AU.click(); ch[1](); callDraw(); }
+function callHang() {
+  const C = CALLS.cur; if (!C) { if (CALLS.inc) callIncomingAnswer(false); return; }
+  if (C.voice && typeof mpHangVoice === 'function') { mpHangVoice(); return; }
+  C.st = 'end'; C.endT = 1.2; C.ch = null; C.msg = 'Has colgado'; AU.tone(425, .15, .04, 'sine'); AU.tone(425, .15, .04, 'sine', .25); callDraw();
+}
+// llamadas entrantes
+function callIncoming(e, cb) { if (CALLS.cur || CALLS.inc) { cb && cb(false); return; } CALLS.inc = Object.assign({}, e, { cb, t: 0 }); callDraw(); }
+function callIncomingAnswer(ok) {
+  const I = CALLS.inc; if (!I) return; CALLS.inc = null;
+  if (I.cb) { I.cb(ok); if (!ok) callDraw(); return; }
+  if (!ok) { callDraw(); return; }
+  const C = { e: I, st: 'ring', t: 0, ans: 0, log: [], ch: null };
+  CALLS.cur = null; callStart(I); if (CALLS.cur) { CALLS.cur.ans = 0; }
+}
+const SPAM = [
+  { n: '+34 900 87…', ic: '📞', run: C => ({ lines: ['Buenas tardes, le llamo de su compañía de luz. ¿Es usted el titular de la línea?'], ch: [['Sí', () => { C.say('Pues tenemos una oferta increíble: si se cambia hoy le regalamos un mes de fibra…'); C.end(4); }], ['No me interesa', () => { C.say('Pero si no le he dicho nada todavía… Buenas tardes.'); C.end(3); }], ['¿Cómo has conseguido mi número?', () => { C.say('Eh… se corta… no le oigo… piiiii.'); C.end(2); }]] }) },
+  { n: 'Número oculto', ic: '🕵️', run: C => ({ lines: ['Tengo un trabajito para ti. Coche negro en la gasolinera de la M-30. Sin preguntas.'], ch: [['Vale, ¿cuánto?', () => { C.say('Te llamo cuando sea el momento. Ni una palabra.'); C.end(3); }], ['Paso', () => { C.say('Tú te lo pierdes.'); C.end(2); }]] }) },
+];
+function callRandomIncoming() {
+  const r = Math.random(), list = callContacts().filter(e => e.kind === 'c');
+  let e = r < .35 ? pick(SPAM) : r < .55 ? SERVICES.find(s => s.n === 'Mamá') : list.length ? pick(list) : SERVICES.find(s => s.n === 'Mamá');
+  callIncoming(e);
+}
+// sonidos y lógica por frame
+function callsUpdate(dt) {
+  for (let i = CALLS.pending.length - 1; i >= 0; i--) { const p = CALLS.pending[i]; p.t -= dt; if (p.t <= 0) { CALLS.pending.splice(i, 1); try { p.fn(); } catch (e) { console.warn(e); } } }
+  const C = CALLS.cur, I = CALLS.inc;
+  if (I) { I.t += dt; CALLS.ringT -= dt; if (CALLS.ringT <= 0) { CALLS.ringT = 2.6; [1319, 1568, 1760, 1568, 1319, 1175].forEach((f, k) => AU.tone(f, .14, .045, 'triangle', k * .15)); } if (I.t > 18) { CALLS.inc = null; notify(`📵 Llamada perdida de ${I.n}`); callDraw(); } }
+  if (C) {
+    if (C.st === 'ring') { C.t += dt; CALLS.ringT -= dt; if (CALLS.ringT <= 0) { CALLS.ringT = 3; AU.tone(425, 1.5, .035, 'sine'); } if (C.t >= C.ans) callAnswered(C); }
+    else if (C.endT != null) { C.endT -= dt; if (C.endT <= 0) { if (C.st !== 'end') { C.st = 'end'; C.endT = 1.4; C.msg = 'Llamada finalizada'; AU.tone(425, .2, .035, 'sine'); AU.tone(425, .2, .035, 'sine', .3); AU.tone(425, .2, .035, 'sine', .6); callDraw(); } else { CALLS.cur = null; const a = C.after; callDraw(); a && a(); } } }
+    if (C.st === 'talk' && ((G.T * 2) | 0) !== C._d) { C._d = (G.T * 2) | 0; callDraw(); }
+  }
+  // llamadas entrantes al azar (no durante misiones ni persecuciones)
+  if (!C && !I && !G.wanted && !(typeof MISSION !== 'undefined' && MISSION.active)) { CALLS.inT -= dt; if (CALLS.inT <= 0) { CALLS.inT = 360 + Math.random() * 420; callRandomIncoming(); } }
+}
+// API para las llamadas de voz online (mp.js)
+const CALL_UI = {
+  voice(name) { phoneToggle(false); const C = { e: { n: name, ic: '🌐' }, st: 'talk', t0: G.T, log: [], ch: null, voice: 1 }; C.say = () => { }; C.end = () => { }; CALLS.cur = C; callDraw(); },
+  incoming(e, cb) { callIncoming(e, ok => { if (ok) { const C = { e, st: 'talk', t0: G.T, log: [], ch: null, voice: 1 }; C.say = () => { }; C.end = () => { }; CALLS.cur = C; callDraw(); } cb(ok); }); },
+  ended(msg) { const C = CALLS.cur; if (!C) return; C.voice = 0; C.st = 'end'; C.msg = msg || 'Llamada finalizada'; C.endT = 1.5; callDraw(); },
+};
+// teclas: 1-4 opciones, Y contestar, N colgar
+addEventListener('keydown', e => {
+  if (G.state !== 'play' || e.repeat || (UI.modal && UI.modal !== 'phone')) return;
+  const C = CALLS.cur, I = CALLS.inc; if (!C && !I) return;
+  if (I && !C && e.code === 'KeyY') { e.stopImmediatePropagation(); callIncomingAnswer(true); return; }
+  if (e.code === 'KeyN') { e.stopImmediatePropagation(); callHang(); return; }
+  if (C && C.st === 'talk' && C.ch && /^Digit[1-4]$/.test(e.code)) { e.stopImmediatePropagation(); e.preventDefault(); callChoose(+e.code[5] - 1); }
+}, true);
+// ---------------- app Teléfono ----------------
+PHONE_EXTRA.unshift(['telefono', '📞', 'Teléfono']);
+PHONE_VIEWS.telefono = () => {
+  const tab = CALLS.tab || 'agenda', all = callContacts();
+  const tabs = `<div class="ph-tabs">${[['agenda', 'Agenda'], ['teclado', 'Teclado'], ['recientes', 'Recientes']].map(([k, n]) => `<span class="${tab === k ? 'on' : ''}" data-ctab="${k}">${n}</span>`).join('')}</div>`;
+  let body = '';
+  if (tab === 'teclado') body = `<div class="ph-dial">${CALLS.dial || '<span class="ph-dim">Marca un número</span>'}</div><div class="ph-keys">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'].map(k => `<span data-ck="${k}">${k}</span>`).join('')}</div><div class="ph-keys2"><span data-ck="del">⌫</span><span class="go" data-ck="call">📞</span></div>`;
+  else if (tab === 'recientes') body = CALLS.recent.length ? CALLS.recent.map((r, i) => `<div class="ph-row" data-crec="${i}"><i>${r.ic || '📞'}</i><span><b>${r.n}</b><small>${r.out ? '↗ Saliente' : '↙ Entrante'}</small></span><em>📞</em></div>`).join('') : '<p class="ph-dim">No hay llamadas recientes.</p>';
+  else {
+    const mp = typeof MP !== 'undefined' && MP.on ? [...MP.others.values()] : [];
+    body = (mp.length ? `<p class="ph-sec">🌐 Online (voz real)</p>` + mp.map(o => `<div class="ph-row" data-cmp="${o.id}"><i>🎙️</i><span><b>${o.name}</b><small>Jugador conectado</small></span><em>📞</em></div>`).join('') : '')
+      + `<p class="ph-sec">Favoritos</p>` + all.filter(e => e.p).map(e => `<div class="ph-row" data-cnum="${e.num}"><i>${e.ic}</i><span><b>${e.n}</b><small>${e.num.replace(/(\d{3})(?=\d)/g, '$1 ')}</small></span><em>📞</em></div>`).join('')
+      + `<p class="ph-sec">Contactos</p>` + all.filter(e => !e.p).map(e => `<div class="ph-row" data-cnum="${e.num}"><i>${e.ic}</i><span><b>${e.n}</b><small>${e.num.replace(/(\d{3})(?=\d)/g, '$1 ')}</small></span><em>📞</em></div>`).join('');
+  }
+  return `<h3>📞 Teléfono</h3>${tabs}${body}`;
+};
+function callDialNumber(num) {
+  const n = String(num).replace(/\D/g, ''); if (!n) return;
+  const e = callFind(n) || { n: n.replace(/(\d{3})(?=\d)/g, '$1 '), ic: '👤', num: n, unknown: 1, dead: n.length < 9 || Math.random() < .35 };
+  callStart(e);
+}
+PHONE_ACTIONS.push(el => {
+  el.querySelectorAll('[data-ctab]').forEach(b => b.onclick = () => { CALLS.tab = b.dataset.ctab; phoneRender(); });
+  el.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => { const k = b.dataset.ck; if (k === 'del') CALLS.dial = CALLS.dial.slice(0, -1); else if (k === 'call') { const d = CALLS.dial; CALLS.dial = ''; callDialNumber(d); return; } else if (CALLS.dial.length < 15) { CALLS.dial += k; AU.tone(697 + '123456789*0#'.indexOf(k) * 40, .08, .03, 'sine'); } phoneRender(); });
+  el.querySelectorAll('[data-cnum]').forEach(b => b.onclick = () => { const e = callFind(b.dataset.cnum); if (e) callStart(e); });
+  el.querySelectorAll('[data-crec]').forEach(b => b.onclick = () => { const r = CALLS.recent[+b.dataset.crec]; if (r) callDialNumber(r.num); });
+  el.querySelectorAll('[data-cmp]').forEach(b => b.onclick = () => typeof mpVoiceCall === 'function' && mpVoiceCall(b.dataset.cmp));
+});
+// el teclado físico también marca cuando la app está abierta
+addEventListener('keydown', e => { if (!PHONE.open || PHONE.app !== 'telefono' || (CALLS.tab || 'agenda') !== 'teclado' || document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  if (/^(Digit|Numpad)[0-9]$/.test(e.code)) { CALLS.dial += e.code.slice(-1); e.stopImmediatePropagation(); phoneRender(); } else if (e.code === 'Backspace') { CALLS.dial = CALLS.dial.slice(0, -1); e.stopImmediatePropagation(); phoneRender(); } else if (e.code === 'Enter') { const d = CALLS.dial; CALLS.dial = ''; e.stopImmediatePropagation(); callDialNumber(d); } }, true);
+// los contactos antiguos ahora llaman de verdad
+if (typeof contactCall === 'function') { contactCall = function (C) { const e = callContacts().find(x => x.C === C); if (e) callStart(e); }; }
+{ const _ru = realUpdate; realUpdate = function (dt) { _ru(dt); try { callsUpdate(dt); } catch (e) { if (!CALLS.err) { CALLS.err = 1; console.warn('llamadas', e); } } }; }
+
+</script>
+<script>
+// ===== js/mp.js =====
+// =====================================================================
+//  mp.js — multijugador online (WebRTC con PeerJS, sin servidor propio)
+//  · Uno crea la sala (código de 5 letras) y los demás se unen con el código
+//  · Se ven los demás jugadores con su aspecto, nombre encima, animación,
+//    arma, coche en el que van y sus disparos (fogonazo y sonido)
+//  · Los tiros entre jugadores hacen daño de verdad
+//  · Chat (tecla T), lista de jugadores, marcar en el GPS
+//  · Llamadas de voz reales con el micrófono desde el móvil (app Teléfono)
+//  El anfitrión hace de centro: recibe el estado de todos y lo reparte.
+// =====================================================================
+const MP = { on: false, host: false, peer: null, conns: new Map(), hostConn: null, code: '', name: '', id: '', others: new Map(), sendT: 0, lib: false, chatOpen: false, call: null };
+const MP_PREFIX = 'gtams-madrid-';
+function mpLoadLib() {
+  return new Promise((res, rej) => {
+    if (window.Peer) return res();
+    const s = document.createElement('script'); s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+    s.onload = () => res(); s.onerror = () => rej(new Error('No se pudo cargar PeerJS (¿sin conexión?)')); document.head.appendChild(s);
+  });
+}
+function mpCode() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
+function mpSafeName(n) { return String(n || '').replace(/[<>&"']/g, '').slice(0, 16) || 'Madrileño'; }
+async function mpHost(name) {
+  try { await mpLoadLib(); } catch (e) { notify('⚠ ' + e.message); return; }
+  mpLeave(true);
+  MP.name = mpSafeName(name); MP.code = mpCode(); MP.host = true;
+  const peer = new Peer(MP_PREFIX + MP.code); MP.peer = peer;
+  peer.on('open', id => { MP.on = true; MP.id = id; notify(`🌐 Sala creada: <b>${MP.code}</b><br><small>Pásale el código a tus amigos</small>`, 10); phoneRender(); });
+  peer.on('connection', c => mpAccept(c));
+  peer.on('call', c => mpIncomingVoice(c));
+  peer.on('error', e => { notify('⚠ Online: ' + (e.type === 'unavailable-id' ? 'ese código ya existe, prueba otra vez' : e.type || e.message)); if (!MP.on) mpLeave(true); });
+  peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) { } });
+}
+async function mpJoin(code, name) {
+  code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length !== 5) { UI.toast('El código tiene 5 letras'); return; }
+  try { await mpLoadLib(); } catch (e) { notify('⚠ ' + e.message); return; }
+  mpLeave(true);
+  MP.name = mpSafeName(name); MP.code = code; MP.host = false;
+  const peer = new Peer(); MP.peer = peer;
+  peer.on('open', id => {
+    MP.id = id; const c = peer.connect(MP_PREFIX + code, { reliable: true, metadata: { name: MP.name } }); MP.hostConn = c;
+    c.on('open', () => { MP.on = true; c.send({ t: 'hello', name: MP.name, look: player.look || null }); notify(`🌐 Conectado a la sala <b>${code}</b>`); phoneRender(); });
+    c.on('data', d => mpData(d, c));
+    c.on('close', () => { notify('🌐 Te has desconectado de la sala'); mpLeave(true); });
+    setTimeout(() => { if (!MP.on && MP.peer === peer) { notify('⚠ No se encuentra la sala ' + code); mpLeave(true); } }, 9000);
+  });
+  peer.on('call', c => mpIncomingVoice(c));
+  peer.on('error', e => { notify('⚠ Online: ' + (e.type === 'peer-unavailable' ? 'no existe la sala ' + code : e.type || e.message)); if (!MP.on) mpLeave(true); });
+}
+function mpAccept(c) {
+  if (MP.conns.size >= 11) { c.on('open', () => { c.send({ t: 'full' }); setTimeout(() => c.close(), 500); }); return; }
+  c.on('open', () => { MP.conns.set(c.peer, c); c.send({ t: 'world', hour: G.hour, wx: typeof WX !== 'undefined' ? WX.cur : null }); });
+  c.on('data', d => mpData(d, c));
+  c.on('close', () => { MP.conns.delete(c.peer); const o = MP.others.get(c.peer); if (o) { notify(`🌐 ${o.name} se ha ido`); mpRemoveOther(c.peer); } mpBroadcast({ t: 'left', id: c.peer }); });
+}
+function mpLeave(silent) {
+  if (MP.call) mpHangVoice();
+  for (const id of [...MP.others.keys()]) mpRemoveOther(id);
+  try { MP.peer && MP.peer.destroy(); } catch (e) { }
+  const was = MP.on; MP.on = false; MP.peer = null; MP.conns.clear(); MP.hostConn = null; MP.host = false;
+  if (was && !silent) notify('🌐 Has salido del modo online');
+  $('mpList') && ($('mpList').style.display = 'none');
+}
+function mpSend(d) { if (!MP.on) return; if (MP.host) mpBroadcast(d); else if (MP.hostConn && MP.hostConn.open) MP.hostConn.send(d); }
+function mpBroadcast(d, except) { for (const [id, c] of MP.conns) if (id !== except && c.open) c.send(d); }
+function mpTo(id, d) { if (MP.host) { const c = MP.conns.get(id); if (c && c.open) c.send(d); } else if (MP.hostConn && MP.hostConn.open) MP.hostConn.send(Object.assign({ to: id }, d)); }
+// ---------------- mensajes ----------------
+function mpData(d, c) {
+  if (!d || typeof d !== 'object') return;
+  // el anfitrión reenvía los mensajes con destinatario
+  if (MP.host && d.to && d.to !== MP.id) { const tc = MP.conns.get(d.to); if (tc && tc.open) tc.send(Object.assign({}, d, { from: c.peer })); return; }
+  const from = d.from || (c && c.peer);
+  switch (d.t) {
+    case 'hello': if (MP.host) { const o = mpOther(c.peer); o.name = mpSafeName(d.name); o.look = d.look; notify(`🌐 <b>${o.name}</b> se ha unido`); mpBroadcast({ t: 'chat', from: 'sala', name: '🌐', msg: o.name + ' se ha unido' }, c.peer); } break;
+    case 'full': notify('⚠ La sala está llena (máx. 12)'); mpLeave(true); break;
+    case 'world': if (d.hour != null) G.hour = d.hour; if (d.wx != null && typeof WX !== 'undefined' && WX_TYPES[d.wx]) WX.cur = d.wx; break;
+    case 'st': if (MP.host) { const o = mpOther(c.peer); mpApplyState(o, d.s); } break;
+    case 'all': for (const s of d.s) { if (s.id === MP.id) continue; const o = mpOther(s.id); if (s.name) o.name = s.name; if (s.look && !o.look) o.look = s.look; mpApplyState(o, s); } break;
+    case 'left': mpRemoveOther(d.id); break;
+    case 'chat': mpChatShow(d.name, d.msg); if (MP.host && c) mpBroadcast(d, c.peer); break;
+    case 'shot': { const o = MP.others.get(d.id || from); if (o && o.H) { AU.shot('cop', d.o[0], d.o[2]); FX.flash(new THREE.Vector3(...d.o), false); } if (MP.host && c) mpBroadcast(d, c.peer); break; }
+    case 'hit': if (!player.dead) { hurtPlayer(d.dmg || 10, null); const o = MP.others.get(from); if (player.hp <= 0 && o) { mpSend({ t: 'chat', name: '💀', msg: `${o.name} ha tumbado a ${MP.name}` }); mpChatShow('🎯', `${o.name} te ha tumbado`); } } break;
+    case 'horn': { const o = MP.others.get(d.id || from); if (o) AU.tone(380, .4, .06, 'square', 0, 1); if (MP.host && c) mpBroadcast(d, c.peer); break; }
+  }
+}
+// ---------------- otros jugadores ----------------
+function mpOther(id) {
+  let o = MP.others.get(id);
+  if (!o) { o = { id, name: 'Jugador', look: null, H: null, tag: null, x: 0, y: 0, z: 0, h: 0, tx: 0, ty: 0, tz: 0, th: 0, spd: 0, ph: 0, veh: null, vt: null, dead: 0, seen: G.T, first: 1 }; MP.others.set(id, o); }
+  return o;
+}
+function mpApplyState(o, s) {
+  o.tx = s.x; o.ty = s.y; o.tz = s.z; o.th = s.h; o.spd = s.sp; o.mode = s.m; o.dead = s.d; o.vt = s.vt; o.vh = s.vh; o.vp = s.vp; o.vr = s.vr; o.wid = s.w; o.hp = s.hp; o.seen = G.T;
+  if (s.name) o.name = mpSafeName(s.name);
+  if (o.first) { o.x = s.x; o.y = s.y; o.z = s.z; o.h = s.h; o.first = 0; }
+}
+function mpTag(name) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
+  g.font = '700 30px Arial'; const w = Math.min(250, g.measureText(name).width + 28); g.fillStyle = 'rgba(10,14,22,.7)'; g.beginPath(); g.roundRect ? g.roundRect(128 - w / 2, 8, w, 46, 14) : g.rect(128 - w / 2, 8, w, 46); g.fill();
+  g.fillStyle = '#7fd4ff'; g.textAlign = 'center'; g.fillText(name, 128, 42);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); s.scale.set(1.6, .4, 1); s.renderOrder = 999; return s;
+}
+function mpRemoveOther(id) {
+  const o = MP.others.get(id); if (!o) return;
+  if (o.H) scene.remove(o.H.root); if (o.tag) scene.remove(o.tag);
+  if (o.veh) mpDropVeh(o);
+  MP.others.delete(id);
+}
+function mpDropVeh(o) { const v = o.veh; o.veh = null; if (!v) return; const i = VEHS.indexOf(v); if (i >= 0 && typeof removeVehicle === 'function') removeVehicle(v); else if (v.g) { scene.remove(v.g); if (i >= 0) VEHS.splice(i, 1); } }
+function mpMyState() {
+  const v = player.veh;
+  return { x: +(v ? v.x : player.x).toFixed(2), y: +(v ? v.y || 0 : player.y || 0).toFixed(2), z: +(v ? v.z : player.z).toFixed(2), h: +(v ? v.h : player.h).toFixed(3), sp: +(v ? Math.abs(v.spd || 0) : hyp(player.vx || 0, player.vz || 0)).toFixed(2),
+    m: player.crouch ? 'c' : '', d: player.dead ? 1 : 0, vt: v ? v.type : null, vh: v ? +v.h.toFixed(3) : 0, vp: v ? +(v.pitch || 0).toFixed(3) : 0, vr: v ? +(v.roll || 0).toFixed(3) : 0, w: player.wid || null, hp: Math.round(player.hp), name: MP.name };
+}
+function mpUpdate(dt) {
+  if (!MP.on) return;
+  MP.sendT -= dt;
+  if (MP.sendT <= 0) {
+    MP.sendT = 1 / 12;
+    const me = mpMyState();
+    if (MP.host) { const all = [Object.assign({ id: MP.id, look: player.look || null }, me)]; for (const [id, o] of MP.others) all.push({ id, name: o.name, look: o.look, x: o.tx, y: o.ty, z: o.tz, h: o.th, sp: o.spd, m: o.mode, d: o.dead, vt: o.vt, vh: o.vh, vp: o.vp, vr: o.vr, w: o.wid, hp: o.hp }); mpBroadcast({ t: 'all', s: all }); }
+    else if (MP.hostConn && MP.hostConn.open) MP.hostConn.send({ t: 'st', s: me });
+  }
+  const k = Math.min(1, dt * 10);
+  for (const [id, o] of MP.others) {
+    if (G.T - o.seen > 12) { mpRemoveOther(id); continue; }
+    if (!o.H) { try { o.H = makeHuman(o.look || randomLook()); scene.add(o.H.root); o.H.root.traverse(m => { if (m.isMesh) m.castShadow = true; }); } catch (e) { continue; } o.tag = mpTag(o.name); scene.add(o.tag); }
+    o.x += (o.tx - o.x) * k; o.y += (o.ty - o.y) * k; o.z += (o.tz - o.z) * k; o.h += ad(o.h, o.th) * k;
+    // coche del otro jugador
+    if (o.vt && (!o.veh || o.veh.type !== o.vt)) { if (o.veh) mpDropVeh(o); try { const v = spawnVehicle(o.vt, o.x, o.z, o.vh || 0, { parked: 1 }); v.mp = o.id; v.locked = true; o.veh = v; } catch (e) { o.vt = null; } }
+    if (!o.vt && o.veh) mpDropVeh(o);
+    const gy = hAt(o.x, o.z);
+    if (o.veh) { const v = o.veh; v.x = o.x; v.z = o.z; v.y = o.y; v.h = o.h; v.vx = v.vz = 0; v.spd = o.spd; v.pitch = o.vp || 0; v.roll = o.vr || 0; try { vehVisual(v, 0); } catch (e) { } o.H.root.visible = false; o.tag.position.set(o.x, gy + o.y + 2.6, o.z); }
+    else {
+      o.H.root.visible = true; o.H.root.position.set(o.x, gy + o.y, o.z); o.H.root.rotation.y = o.h; o.ph += dt * o.spd * 2.2;
+      try { animHuman(o.H, o.dead ? { mode: 'dead', spd: 0 } : { mode: 'loco', spd: o.spd, ph: o.ph, crouch: o.mode === 'c' }, dt); } catch (e) { }
+      o.tag.position.set(o.x, gy + o.y + 2.15, o.z);
+    }
+    o.tag.visible = hyp(o.x - player.x, o.z - player.z) < 250 && !G.inside;
+  }
+  mpListDraw();
+}
+// lista de jugadores arriba
+function mpListDraw() {
+  let el = $('mpList'); if (!el) { el = document.createElement('div'); el.id = 'mpList'; document.body.appendChild(el); }
+  el.style.display = MP.on && G.state === 'play' ? 'block' : 'none';
+  if ((G.T * 2 | 0) === MP._lt) return; MP._lt = G.T * 2 | 0;
+  const rows = [`<b>🌐 ${MP.code}</b> · ${MP.others.size + 1} jug.`, `<span class="me">● ${MP.name}</span>`];
+  for (const [, o] of MP.others) rows.push(`<span>● ${o.name} <small>${Math.round(hyp(o.x - player.x, o.z - player.z))} m</small></span>`);
+  el.innerHTML = rows.join('<br>');
+}
+// ---------------- disparos y daño entre jugadores ----------------
+{ const _fb = fireBullets; fireBullets = function (shooter, w, ox, oy, oz, dx, dy, dz, spread, muzzleW) {
+  const r = _fb(shooter, w, ox, oy, oz, dx, dy, dz, spread, muzzleW);
+  if (MP.on && shooter === player && w && !w.gl && !w.rocket) {
+    mpSend({ t: 'shot', id: MP.id, o: [+ox.toFixed(2), +oy.toFixed(2), +oz.toFixed(2)] });
+    const L = Math.hypot(dx, dy, dz) || 1; dx /= L; dy /= L; dz /= L;
+    let best = null, bt = (w.range || 220);
+    for (const [id, o] of MP.others) {
+      if (o.dead || o.veh) continue; const gy = hAt(o.x, o.z) + o.y;
+      for (const yy of [.5, 1, 1.5]) { const px = o.x - ox, py = gy + yy - oy, pz = o.z - oz, t = px * dx + py * dy + pz * dz; if (t < 0 || t > bt) continue; const qx = px - dx * t, qy = py - dy * t, qz = pz - dz * t; if (qx * qx + qy * qy + qz * qz < (yy > 1.4 ? .12 : .2)) { bt = t; best = { id, head: yy > 1.4 }; } }
+    }
+    if (best) { const dmg = Math.round((w.dmg || 15) * (best.head ? 2 : 1) * (w.pel > 1 ? Math.min(w.pel, 6) * .6 : 1)); mpTo(best.id, { t: 'hit', dmg }); if (typeof FX.blood === 'function') { const o = MP.others.get(best.id); FX.blood(o.x, hAt(o.x, o.z) + 1.2, o.z); } }
+  }
+  return r;
+}; }
+// no se puede robar el coche de otro jugador
+if (typeof nearVehicle === 'function') { const _nv = nearVehicle; nearVehicle = function (...a) { const v = _nv(...a); return v && v.mp ? null : v; }; }
+// ---------------- chat ----------------
+function mpChatShow(name, msg) {
+  let box = $('mpChat'); if (!box) { box = document.createElement('div'); box.id = 'mpChat'; document.body.appendChild(box); }
+  const el = document.createElement('div'); el.innerHTML = `<b>${mpSafeName(name)}</b> ${String(msg).replace(/[<>&]/g, '').slice(0, 140)}`; box.appendChild(el);
+  while (box.children.length > 7) box.firstChild.remove(); setTimeout(() => el.classList.add('old'), 12000); AU.tone(880, .06, .03, 'sine');
+}
+function mpChatOpen() {
+  if (!MP.on || MP.chatOpen) return; MP.chatOpen = true; if (document.exitPointerLock) document.exitPointerLock();
+  const inp = document.createElement('input'); inp.id = 'mpChatIn'; inp.maxLength = 140; inp.placeholder = 'Escribe y pulsa Enter…'; document.body.appendChild(inp); inp.focus(); UI.modal = 'chat';
+  const close = () => { inp.remove(); MP.chatOpen = false; if (UI.modal === 'chat') UI.modal = null; lockPointer(); };
+  inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { const m = inp.value.trim(); if (m) { mpSend({ t: 'chat', name: MP.name, msg: m }); mpChatShow(MP.name, m); } close(); } if (e.key === 'Escape') close(); });
+  inp.addEventListener('keyup', e => e.stopPropagation(), true);
+}
+addEventListener('keydown', e => { if (e.code === 'KeyT' && MP.on && G.state === 'play' && !UI.modal && !e.repeat) { e.preventDefault(); e.stopImmediatePropagation(); mpChatOpen(); } }, true);
+// ---------------- voz (llamadas reales con el micro) ----------------
+async function mpVoiceCall(id) {
+  const o = MP.others.get(id); if (!o || !MP.peer) return;
+  let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e) { notify('⚠ No hay permiso de micrófono'); return; }
+  const c = MP.peer.call(id, st, { metadata: { name: MP.name } }); MP.call = { c, st, name: o.name, t0: G.T, out: 1 };
+  c.on('stream', rs => mpPlayVoice(rs)); c.on('close', () => mpHangVoice(true)); c.on('error', () => mpHangVoice(true));
+  CALL_UI && CALL_UI.voice(o.name);
+}
+function mpIncomingVoice(c) {
+  if (MP.call) { c.close(); return; }
+  const nm = mpSafeName(c.metadata && c.metadata.name);
+  MP.call = { c, name: nm, incoming: 1 };
+  CALL_UI && CALL_UI.incoming({ n: nm, ic: '🌐', voice: 1 }, async ok => {
+    if (!ok) { c.close(); MP.call = null; return; }
+    let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e) { notify('⚠ No hay permiso de micrófono'); c.close(); MP.call = null; return; }
+    MP.call.st = st; MP.call.t0 = G.T; c.answer(st); c.on('stream', rs => mpPlayVoice(rs)); c.on('close', () => mpHangVoice(true));
+  });
+}
+function mpPlayVoice(rs) { let a = $('mpVoice'); if (!a) { a = document.createElement('audio'); a.id = 'mpVoice'; a.autoplay = true; document.body.appendChild(a); } a.srcObject = rs; a.play && a.play().catch(() => { }); }
+function mpHangVoice(remote) {
+  const C = MP.call; if (!C) return; MP.call = null;
+  try { C.c && C.c.close(); } catch (e) { } if (C.st) C.st.getTracks().forEach(t => t.stop());
+  const a = $('mpVoice'); if (a) a.srcObject = null;
+  CALL_UI && CALL_UI.ended(remote ? 'Llamada finalizada' : null);
+}
+// ---------------- app del móvil ----------------
+PHONE_EXTRA.unshift(['online', '🌐', 'Online']);
+PHONE_VIEWS.online = () => {
+  const nm = MP.name || (player.mpName || '');
+  if (!MP.on) return `<h3>🌐 Multijugador</h3><p class="ph-dim">Juega con tus amigos en el mismo Madrid. Uno crea la sala y los demás entran con el código.</p>
+    <label class="ph-lbl">Tu nombre</label><input id="mpName" class="ph-in" maxlength="16" value="${nm}" placeholder="Madrileño">
+    <button class="btn pri" data-mp="host" style="width:100%">➕ Crear sala</button>
+    <label class="ph-lbl">Código de la sala</label><input id="mpCode" class="ph-in" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase;letter-spacing:4px">
+    <button class="btn" data-mp="join" style="width:100%">🔗 Unirse</button>
+    <p class="ph-dim"><small>T: chat · los tiros entre jugadores hacen daño · llamadas de voz desde Teléfono</small></p>`;
+  return `<h3>🌐 Sala ${MP.code}</h3><p class="ph-big" style="letter-spacing:6px">${MP.code}</p><p class="ph-dim">${MP.host ? 'Eres el anfitrión. Pasa el código.' : 'Conectado.'} · T para chatear</p>
+    ${[...MP.others.values()].map(o => `<p>● <b>${o.name}</b> <small class="ph-dim">${Math.round(hyp(o.x - player.x, o.z - player.z))} m · ${o.vt ? '🚗' : '🚶'}</small><br><button class="btn" data-mpc="${o.id}" style="width:48%">📞 Llamar</button> <button class="btn" data-mpg="${o.id}" style="width:48%">📍 GPS</button></p>`).join('') || '<p class="ph-dim">Esperando a que entre alguien…</p>'}
+    <button class="btn dng" data-mp="leave" style="width:100%">🚪 Salir de la sala</button>`;
+};
+PHONE_ACTIONS.push(el => {
+  el.querySelectorAll('input').forEach(i => { i.addEventListener('keydown', e => e.stopPropagation()); i.addEventListener('keyup', e => e.stopPropagation()); });
+  el.querySelectorAll('[data-mp]').forEach(b => b.onclick = () => {
+    const a = b.dataset.mp, nm = ($('mpName') || {}).value; if (nm != null) player.mpName = nm;
+    if (a === 'host') mpHost(nm); if (a === 'join') mpJoin(($('mpCode') || {}).value, nm); if (a === 'leave') { mpLeave(); phoneRender(); }
+  });
+  el.querySelectorAll('[data-mpc]').forEach(b => b.onclick = () => mpVoiceCall(b.dataset.mpc));
+  el.querySelectorAll('[data-mpg]').forEach(b => b.onclick = () => { const o = MP.others.get(b.dataset.mpg); if (o) { UI.waypoint = { x: o.x, z: o.z }; UI.gpsT = 0; UI.toast('📍 ' + o.name + ' marcado en el GPS'); } });
+});
+{ const _ru = realUpdate; realUpdate = function (dt) { _ru(dt); try { mpUpdate(dt); } catch (e) { if (!MP.err) { MP.err = 1; console.warn('online', e); } } }; }
+addEventListener('beforeunload', () => { try { MP.peer && MP.peer.destroy(); } catch (e) { } });
+
+</script>
+<script>
+// ===== js/cine.js =====
+// =====================================================================
+//  cine.js — modo cinematográfico (para grabar tomas)
+//  F4 o app 🎬 Cine del móvil
+//  · Cámaras: libre (dron), seguimiento (fija respecto al coche/jugador),
+//    órbita automática, travelling lateral y cámara al hombro
+//  · Fotogramas clave (K) y reproducción de la toma por curva suave (Enter)
+//  · Grabación de vídeo .webm (R) del lienzo del juego
+//  · Cámara lenta 1×, ½×, ¼× y congelar (teclas 1-4), FOV con la rueda,
+//    alabeo (Z/X), velocidad ([ ]), bandas de cine 2.39:1 (L),
+//    cuadrícula de tercios (G), ocultar panel (H), profundidad de campo
+// =====================================================================
+const CINE = { on: false, mode: 0, keys: {}, pos: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0, pitch: 0, roll: 0, fov: 50, spd: 12, ts: 1, kf: [], play: null, rec: null, bars: true, grid: false, panel: true, orbA: 0, off: null, shake: 0 };
+const CINE_MODES = ['🚁 Libre (dron)', '🎯 Seguimiento', '🔄 Órbita', '↔️ Travelling', '🤳 Al hombro'];
+function cineUI() {
+  let el = $('cineUI');
+  if (!el) { el = document.createElement('div'); el.id = 'cineUI'; el.innerHTML = '<div class="cb top"></div><div class="cb bot"></div><div class="cgrid"></div><div class="cpanel"></div><div class="crec">● REC <span></span></div>'; document.body.appendChild(el); }
+  return el;
+}
+function cineDraw() {
+  const el = cineUI(); el.style.display = CINE.on ? 'block' : 'none'; if (!CINE.on) return;
+  el.classList.toggle('bars', CINE.bars); el.classList.toggle('grid', CINE.grid); el.classList.toggle('nopanel', !CINE.panel);
+  el.querySelector('.crec').style.display = CINE.rec ? 'block' : 'none';
+  el.querySelector('.cpanel').innerHTML = `<b>🎬 MODO CINE</b><span class="cm">${CINE_MODES[CINE.mode]}</span>
+    <div class="cst"><span>FOV ${CINE.fov | 0}°</span><span>⏱ ${CINE.ts === 0 ? 'pausa' : CINE.ts + '×'}</span><span>🎞 ${CINE.kf.length} claves</span><span>vel ${CINE.spd}</span></div>
+    <div class="ckeys"><i>Tab</i> cámara <i>WASD</i>/<i>Q E</i> mover <i>ratón</i> mirar <i>rueda</i> zoom <i>Z X</i> alabeo <i>[ ]</i> velocidad
+    <i>1-4</i> cámara lenta <i>K</i> clave <i>Enter</i> reproducir toma <i>Retroceso</i> borrar claves <i>R</i> grabar vídeo
+    <i>L</i> bandas <i>G</i> tercios <i>H</i> panel <i>F4</i> salir</div>`;
+}
+function cineToggle(on) {
+  if (on == null) on = !CINE.on;
+  if (on && (G.state !== 'play' || G.inside)) { UI.toast('El modo cine se usa en la calle'); return; }
+  CINE.on = on;
+  $('hud') && $('hud').classList.toggle('hidden', on);
+  if (on) {
+    phoneToggle(false); CINE.pos.copy(cam.position); CINE.vel.set(0, 0, 0);
+    const d = new THREE.Vector3(); cam.getWorldDirection(d); CINE.yaw = Math.atan2(d.x, d.z); CINE.pitch = Math.asin(cl(d.y, -1, 1)); CINE.roll = 0; CINE.fov = cam.fov;
+    CINE.py = player.yaw; CINE.pp = player.pitch; lockPointer();
+    notify('🎬 Modo cine: Tab cambia de cámara, K añade fotograma clave, Enter reproduce la toma, R graba vídeo. F4 para salir.', 7);
+  } else { if (CINE.rec) cineRecord(); CINE.play = null; CINE.ts = 1; player.yaw = CINE.py != null ? CINE.py : player.yaw; player.pitch = CINE.pp || 0; cam.up.set(0, 1, 0); cam.fov = CFG.fov; cam.updateProjectionMatrix(); }
+  cineDraw();
+}
+function cineTarget() { const v = player.veh; return v ? { x: v.x, y: (v.y || 0) + GY(v.x, v.z) + 1, z: v.z, h: v.h, sp: Math.abs(v.spd || 0) } : { x: player.x, y: player.y + hAt(player.x, player.z) + 1.2, z: player.z, h: player.h, sp: hyp(player.vx || 0, player.vz || 0) }; }
+const _cq = new THREE.Quaternion(), _ce = new THREE.Euler(0, 0, 0, 'YXZ'), _cv = new THREE.Vector3();
+function cineCam(dt) {
+  const rdt = dt; // dt real (sin cámara lenta)
+  if (CINE.play) { cinePlayStep(rdt); return; }
+  const K = CINE.keys, T = cineTarget();
+  // el ratón mueve player.yaw/pitch: lo usamos como mirada
+  const dyaw = player.yaw - (CINE.lyaw != null ? CINE.lyaw : player.yaw), dp = player.pitch - (CINE.lp != null ? CINE.lp : player.pitch); CINE.lyaw = player.yaw; CINE.lp = player.pitch;
+  if (CINE.mode === 0) {
+    CINE.yaw += dyaw; CINE.pitch = cl(CINE.pitch + dp, -1.5, 1.5);
+    const f = new THREE.Vector3(Math.sin(CINE.yaw) * Math.cos(CINE.pitch), Math.sin(CINE.pitch), Math.cos(CINE.yaw) * Math.cos(CINE.pitch)), r = new THREE.Vector3(-Math.cos(CINE.yaw), 0, Math.sin(CINE.yaw));
+    const acc = new THREE.Vector3(), sp = CINE.spd * (K.ShiftLeft || K.ShiftRight ? 3 : 1) * (K.AltLeft ? .25 : 1);
+    if (K.KeyW) acc.add(f); if (K.KeyS) acc.sub(f); if (K.KeyD) acc.add(r); if (K.KeyA) acc.sub(r); if (K.KeyE || K.Space) acc.y += 1; if (K.KeyQ || K.ControlLeft) acc.y -= 1;
+    if (acc.lengthSq()) acc.normalize().multiplyScalar(sp);
+    CINE.vel.lerp(acc, Math.min(1, rdt * 3)); CINE.pos.addScaledVector(CINE.vel, rdt);
+    const gy = hAt(CINE.pos.x, CINE.pos.z) + .3; if (CINE.pos.y < gy) CINE.pos.y = gy;
+    cam.position.copy(CINE.pos); _ce.set(CINE.pitch, CINE.yaw + PI, -CINE.roll); cam.quaternion.setFromEuler(_ce);
+    // en modo libre el ratón no gira al jugador
+  } else {
+    if (!CINE.off) { CINE.off = { a: PI, d: 7, y: 2.2 }; }
+    const O = CINE.off; O.a += dyaw * (CINE.mode === 1 ? 1 : 0); O.y = cl(O.y - dp * 6, -1, 25);
+    if (CINE.mode === 1 && (K.KeyQ || K.KeyE)) O.d = cl(O.d + (K.KeyE ? 1 : -1) * rdt * 6, 2, 60);
+    let px, py, pz;
+    if (CINE.mode === 1) { const a = T.h + O.a; px = T.x + Math.sin(a) * O.d; pz = T.z + Math.cos(a) * O.d; py = T.y + O.y; }
+    else if (CINE.mode === 2) { CINE.orbA += rdt * .25; const a = CINE.orbA; px = T.x + Math.sin(a) * O.d * 1.4; pz = T.z + Math.cos(a) * O.d * 1.4; py = T.y + O.y + 1; }
+    else if (CINE.mode === 3) { const a = T.h + PI / 2; px = T.x + Math.sin(a) * O.d * 1.3; pz = T.z + Math.cos(a) * O.d * 1.3; py = T.y + .6; }
+    else { const a = T.h + PI + .35; px = T.x + Math.sin(a) * 3.2; pz = T.z + Math.cos(a) * 3.2; py = T.y + .5; CINE.shake += rdt; }
+    _cv.set(px, Math.max(py, hAt(px, pz) + .3), pz);
+    CINE.pos.lerp(_cv, Math.min(1, rdt * (CINE.mode === 4 ? 6 : 3.5))); cam.position.copy(CINE.pos);
+    if (CINE.mode === 4) cam.position.add(new THREE.Vector3(Math.sin(CINE.shake * 1.7) * .05, Math.sin(CINE.shake * 2.3) * .04, Math.cos(CINE.shake * 1.3) * .05));
+    cam.up.set(Math.sin(CINE.roll) * 0, 1, 0); cam.lookAt(T.x, T.y + (CINE.mode === 4 ? .2 : 0), T.z); if (CINE.roll) cam.rotateZ(-CINE.roll);
+  }
+  if (K.KeyZ) CINE.roll += rdt * .5; if (K.KeyX) CINE.roll -= rdt * .5;
+  cam.fov += (CINE.fov - cam.fov) * Math.min(1, rdt * 6); cam.updateProjectionMatrix();
+}
+// fotogramas clave y toma
+function cineKey() { CINE.kf.push({ p: cam.position.clone(), q: cam.quaternion.clone(), fov: CINE.fov }); AU.tone(1200, .06, .05, 'sine'); UI.toast(`🎞 Fotograma clave ${CINE.kf.length}`); cineDraw(); }
+function cinePlay() {
+  if (CINE.kf.length < 2) { UI.toast('Añade al menos 2 fotogramas clave (K)'); return; }
+  let L = 0; for (let i = 1; i < CINE.kf.length; i++) L += CINE.kf[i].p.distanceTo(CINE.kf[i - 1].p);
+  CINE.play = { t: 0, dur: Math.max(3, Math.min(60, L / 6 + CINE.kf.length * .6)), curve: new THREE.CatmullRomCurve3(CINE.kf.map(k => k.p), false, 'centripetal') };
+  if (!CINE.rec && CINE.autoRec) cineRecord();
+  UI.toast(`▶ Toma de ${CINE.play.dur.toFixed(1)} s`);
+}
+function cinePlayStep(dt) {
+  const P = CINE.play; P.t += dt; let u = Math.min(1, P.t / P.dur); u = u * u * (3 - 2 * u); // entrada y salida suaves
+  cam.position.copy(P.curve.getPointAt(u));
+  const n = CINE.kf.length - 1, f = u * n, i = Math.min(n - 1, Math.floor(f)), k = f - i, s = k * k * (3 - 2 * k);
+  cam.quaternion.copy(CINE.kf[i].q).slerp(CINE.kf[i + 1].q, s); cam.fov = lerp(CINE.kf[i].fov, CINE.kf[i + 1].fov, s); cam.updateProjectionMatrix();
+  CINE.pos.copy(cam.position);
+  if (P.t >= P.dur) { CINE.play = null; if (CINE.rec && CINE.autoRec) cineRecord(); UI.toast('■ Fin de la toma'); }
+}
+// grabación de vídeo
+function cineRecord() {
+  if (CINE.rec) { try { CINE.rec.r.stop(); } catch (e) { } return; }
+  const cv = typeof CANVAS !== 'undefined' ? CANVAS : document.querySelector('canvas'); if (!cv || !cv.captureStream || typeof MediaRecorder === 'undefined') { UI.toast('Tu navegador no puede grabar vídeo'); return; }
+  const st = cv.captureStream(60), mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+  try { if (AU.ctx && AU.master && AU.ctx.createMediaStreamDestination) { const d = AU.ctx.createMediaStreamDestination(); AU.master.connect(d); d.stream.getAudioTracks().forEach(t => st.addTrack(t)); CINE.aDest = d; } } catch (e) { }
+  const r = new MediaRecorder(st, mime ? { mimeType: mime, videoBitsPerSecond: 12e6 } : undefined), ch = [];
+  r.ondataavailable = e => e.data.size && ch.push(e.data);
+  r.onstop = () => { const b = new Blob(ch, { type: mime || 'video/webm' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'madrid-stories-toma-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + (mime.includes('mp4') ? '.mp4' : '.webm'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); if (CINE.aDest) { try { AU.master.disconnect(CINE.aDest); } catch (e) { } CINE.aDest = null; } CINE.rec = null; cineDraw(); notify('🎬 Vídeo guardado en Descargas'); };
+  r.start(250); CINE.rec = { r, t0: performance.now() }; cineDraw(); UI.toast('● Grabando… (R para parar)');
+}
+// ---------------- enganches ----------------
+{ const _uc = updateCamera; updateCamera = function (dt) { if (CINE.on) { cineCam(CINE.rdt || dt); return; } return _uc(dt); }; }
+{ const _up = updatePlayer; updatePlayer = function (dt) { if (CINE.on && (CINE.mode === 0 || CINE.play)) { player.vx = player.vz = 0; return; } return _up(dt); }; }
+// cámara lenta: el mundo va más despacio pero la cámara se mueve a velocidad real
+addEventListener('load', () => { const _u = update; update = function (dt) { CINE.rdt = dt; return _u(CINE.on ? dt * CINE.ts : dt); }; });
+addEventListener('keydown', e => {
+  if (e.code === 'F4') { e.preventDefault(); if (G.state === 'play' && !UI.modal) cineToggle(); return; }
+  if (!CINE.on || UI.modal) return;
+  CINE.keys[e.code] = true;
+  const free = CINE.mode === 0 || CINE.play, c = e.code;
+  const handled = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+  if (e.repeat) { if (free) handled(); return; }
+  if (c === 'Tab') { CINE.mode = (CINE.mode + 1) % CINE_MODES.length; CINE.off = null; if (CINE.mode === 0) { const d = new THREE.Vector3(); cam.getWorldDirection(d); CINE.yaw = Math.atan2(d.x, d.z); CINE.pitch = Math.asin(cl(d.y, -1, 1)); CINE.pos.copy(cam.position); } UI.toast(CINE_MODES[CINE.mode]); cineDraw(); return handled(); }
+  if (/^Digit[1-4]$/.test(c)) { CINE.ts = [1, .5, .25, 0][+c[5] - 1]; cineDraw(); return handled(); }
+  if (c === 'KeyK') { cineKey(); return handled(); }
+  if (c === 'Enter') { cinePlay(); return handled(); }
+  if (c === 'Backspace') { CINE.kf = []; CINE.play = null; UI.toast('Claves borradas'); cineDraw(); return handled(); }
+  if (c === 'KeyR') { cineRecord(); return handled(); }
+  if (c === 'KeyL') { CINE.bars = !CINE.bars; cineDraw(); return handled(); }
+  if (c === 'KeyG') { CINE.grid = !CINE.grid; cineDraw(); return handled(); }
+  if (c === 'KeyH') { CINE.panel = !CINE.panel; cineDraw(); return handled(); }
+  if (c === 'BracketRight') { CINE.spd = Math.min(120, Math.round(CINE.spd * 1.5)); cineDraw(); return handled(); }
+  if (c === 'BracketLeft') { CINE.spd = Math.max(1, Math.round(CINE.spd / 1.5)); cineDraw(); return handled(); }
+  if (c === 'KeyZ' || c === 'KeyX') return handled();
+  if (c === 'Escape') { cineToggle(false); return handled(); }
+  if (free) handled(); // en modo libre las teclas mueven la cámara, no al jugador
+}, true);
+addEventListener('keyup', e => { CINE.keys[e.code] = false; if (CINE.on && (CINE.mode === 0 || CINE.play)) e.stopImmediatePropagation(); }, true);
+addEventListener('wheel', e => { if (!CINE.on) return; CINE.fov = cl(CINE.fov + Math.sign(e.deltaY) * 3, 8, 110); cineDraw(); e.stopImmediatePropagation(); }, { capture: true, passive: true });
+setInterval(() => { if (CINE.rec) { const el = document.querySelector('#cineUI .crec span'); if (el) { const s = (performance.now() - CINE.rec.t0) / 1000 | 0; el.textContent = String(s / 60 | 0).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); } } }, 500);
+PHONE_EXTRA.unshift(['cine', '🎬', 'Cine']);
+PHONE_OPEN.cine = () => { phoneToggle(false); cineToggle(true); };
 
 </script>
 <script>
