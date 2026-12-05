@@ -137,7 +137,7 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
           float inG=step(R.x,pg.x)*step(pg.x,R.y)*step(R.z,pg.y)*step(pg.y,R.w);
           if(inG<.5){ // jambas, alféizar y dintel del hueco
             float tL=pg.x<R.x?(f.x-R.x)/max(f.x-pg.x,1e-4):9.,tR=pg.x>R.y?(R.y-f.x)/max(pg.x-f.x,1e-4):9.,tB=pg.y<R.z?(f.y-R.z)/max(f.y-pg.y,1e-4):9.,tT=pg.y>R.w?(R.w-f.y)/max(pg.y-f.y,1e-4):9.;
-            float tm=min(min(tL,tR),min(tB,tT)); float shd=tm==tT?.38:tm==tB?1.05:tm==tL?.6:.72; c=cWall*shd*mix(1.,.72,clamp(tm,0.,1.));
+            float tm=min(min(tL,tR),min(tB,tT)); float shd=tm==tT?.38:tm==tB?1.05:tm==tL?.6:.72; c=cWall*shd*mix(1.,.72,clamp(tm,0.,1.)); if(uDbg==6.)c=vec3(0.,0.,1.);
           } else {
             vec2 gp=(pg-R.xz)/(R.yw-R.xz); vec2 wsz=(R.yw-R.xz)*cs; vec2 gm=gp*wsz;
             if(kind==2.){ // portal de madera con montante
@@ -169,6 +169,7 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
                 float ry=-tv.y/max(dist,.01); vec3 refl=ry>0.?mix(skyH,skyH*vec3(.55,.72,1.08),smoothstep(0.,.7,ry)):mix(skyH*.55,vec3(.06,.065,.07),smoothstep(0.,.25,-ry));
                 gEm+=refl*F*(1.-.6*uNight)*(.85+.15*vn(gm*2.+cell));
                 if(cr>.88&&kind!=1.)gEm=mix(gEm,vec3(.9,.88,.82)*(.22*(1.-uNight)+lc*lit*uNight*.6),.6); }  // visillo
+              if(uDbg==6.)frc=vec3(1.,0.,0.);
               c=mix(c,frc,fr); gEm*=1.-fr; gl*=1.-fr;
               if(kind==1.&&gl>.5)gEm+=vec3(1.,.95,.85)*.35*(1.-uShut*.9);
             }

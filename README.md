@@ -382,6 +382,34 @@ Los aviones tienen inercia, sustentación y pérdida. Si chocas con un edificio,
   - Alguna te deja un regalito.
 - Aeropuerto: arreglado el parpadeo del suelo (z-fighting) entre la plataforma, las pistas y las rodaduras.
 
+### Multijugador, modo cine, llamadas y GUI nueva
+- **Multijugador online** (`js/mp.js`, app 🌐 Online del móvil):
+  - Uno crea la sala y le sale un código de 5 letras; los demás se unen con ese código (hasta 12 jugadores).
+  - Funciona entre navegadores con WebRTC (PeerJS), sin servidor propio.
+  - Ves a los demás con su aspecto y su nombre encima, andando o en su coche, y oyes sus disparos.
+  - Los tiros entre jugadores hacen daño, con doble daño en la cabeza.
+  - Chat con la T, lista de jugadores y opción de marcar a un jugador en el GPS.
+  - **Llamadas de voz reales con el micrófono** entre jugadores.
+- **Modo cinematográfico** (`js/cine.js`, tecla **F4** o app 🎬 Cine):
+  - Cámaras: dron libre, seguimiento, órbita, travelling y cámara al hombro.
+  - Fotogramas clave (K) que se reproducen como una toma suave (Enter).
+  - Graba vídeo .webm con el sonido del juego (R).
+  - Cámara lenta ½× y ¼×, o congelar la imagen (1-4).
+  - Zoom con la rueda, alabeo (Z/X), bandas de cine 2.39:1 (L), cuadrícula de tercios (G) y ocultar el panel (H).
+- **App Teléfono** (`js/calls.js`):
+  - Agenda, teclado (también con el teclado físico) y llamadas recientes.
+  - Mientras hablas sigues jugando: la llamada sale en una tarjeta con tono español, cronómetro, subtítulos y voz. Eliges qué decir con 1-4 y cuelgas con N.
+  - Números:
+    - **112** (policía, SAMUR que te cura, bomberos que apagan el fuego; si es broma, te buscan).
+    - **Telepizza** (te traen la pizza en moto).
+    - **Radio Taxi**, **grúa del RACE** (te arreglan el coche), **mamá** (a veces te manda dinero) y Línea Madrid.
+    - Tus contactos.
+  - Llamadas entrantes (Y contesta, N cuelga): amigos, mamá, el comercial de la luz y algún número oculto.
+- **GUI con glow-up**:
+  - Paneles de cristal con desenfoque y brillos.
+  - Barras de vida, armadura y aguante con resplandor.
+  - Móvil nuevo, botones con animación y notificaciones que entran deslizando.
+
 ## Estructura
 
 ```
@@ -403,6 +431,9 @@ js/tunnel.js      túneles conducibles: bocas, interior, luz y cámara
 js/osmgreen.js    parques, bosques, agua y caminos reales de OSM (generado con tools/osmgreen.py)
 js/facade.js      fachadas procedurales (huecos con parallax, habitaciones, persianas) y relieve 3D de cerca
 js/pigeons.js     palomas: bandadas, picoteo, vuelo y posado en cornisas
+js/calls.js       app Teléfono: llamadas, 112, Telepizza, taxi, grúa, entrantes
+js/mp.js          multijugador online (PeerJS/WebRTC), chat y voz
+js/cine.js        modo cinematográfico: cámaras, fotogramas clave, grabación
 js/inside.js      interiores para todos los edificios: puertas, 18 tipos, ascensor, pisos y decoración
 js/map.js         generación del mapa: grafo de calles, edificios, aceras, árboles, minimapa
 js/world.js       monumentos, tiendas, cajeros, interiores, garaje y aeropuerto
