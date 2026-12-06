@@ -122,8 +122,8 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
         vec2 cs=vec2(cw,fhc); bool hasW=cw>.1&&vTopD>.85&&!roofF&&fhc>1.6&&(st!=4.||!fl||shop>.5);
         vec2 fwv=fwidth(vFu); float lod=smoothstep(.06,.25,max(fwv.x,fwv.y));
         float inside=step(R.x,f.x)*step(f.x,R.y)*step(R.z,f.y)*step(f.y,R.w);
-        float lr=hh(cell*1.37+sd*3.); float litP=st>2.5&&st<4.5?.35-.17*uNight:.42; float lit=step(lr,litP);
-        vec3 lc=mix(vec3(1.,.74,.42),vec3(.85,.92,1.),step(.78,hh(cell+3.1))); if(st>2.5&&st<4.5)lc=mix(vec3(1.,.9,.74),vec3(.86,.9,.92),step(.5,hh(cell*.37+sd)))*.75;
+        float lr=hh(cell*1.37+sd*3.); bool offi=st>2.5&&st<4.5||st==9.; float litP=offi?.35-.17*uNight:.42-.1*uNight; float lit=step(lr,litP);
+        vec3 lc=mix(vec3(1.,.74,.42),vec3(.85,.92,1.),step(.78,hh(cell+3.1))); if(offi)lc=mix(vec3(1.,.9,.74),vec3(.86,.9,.92),step(.5,hh(cell*.37+sd)))*.75;
         float rsd=hh(cell*1.71+sd*13.);
         // contraventanas (abiertas a los lados o cerradas)
         bool shtSt=(st<1.5||st==8.||st==10.)&&!fl; float sw=(R.y-R.x)*.5;

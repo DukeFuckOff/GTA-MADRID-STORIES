@@ -125,10 +125,7 @@ function osmRects(b) {
 }
 const OSM_FC = [0xe9dcbf, 0xdcc196, 0xd7a685, 0xc6825e, 0xeee9df, 0xcdc8bf, 0xe3cf98, 0xd9b8a0, 0xbfae8e, 0xe7d3b8, 0xc4c9c4, 0xd3936c, 0xf0e6d2, 0xe8d8b0];
 function osmColor(b) {
-  if (b.col) { const c = b.col, hx = ((c >> 11) * 255 / 31) << 16 | (((c >> 5) & 63) * 255 / 63) << 8 | ((c & 31) * 255 / 31);
-    // los colores de OSM («red», «yellow»…) son puros: se apagan a tonos de pintura de fachada reales
-    const C = osmColor._c || (osmColor._c = new THREE.Color()), H = {}; C.setHex(hx).getHSL(H);
-    C.setHSL(H.h, Math.min(H.s, .38) * (H.l > .8 ? .6 : 1), cl(H.l, .32, .86)); return C.getHex(); }
+  if (b.col) { const c = b.col; return muteCol(((c >> 11) * 255 / 31) << 16 | (((c >> 5) & 63) * 255 / 63) << 8 | ((c & 31) * 255 / 31)); }
   const r = osmHash(b.id * 7 + 3), pk = a => a[Math.floor(r * a.length)], st = b.st;
   if (b.cls === 6 || b.cls === 7) return pk([0xe6dcc8, 0xd8ccb4, 0xcfc3a8, 0xe9e1d0]);   // piedra de Colmenar / granito
   return st === 2 || st === 11 ? pk([0xa95b3b, 0x9c4f32, 0xb36a45, 0x8e4a30]) : st === 8 ? pk([0xe8e2d4, 0xd9d0bd, 0xcfc4ae]) : st === 9 ? pk([0xf2f0ea, 0xe6e4dc, 0xd8dcdc]) : st === 10 ? pk([0xe8c98a, 0xdcb07a, 0xe9d4a8, 0xd99d7a]) : st === 4 ? pk([0x8fa4b8, 0x7d8e9e, 0x9fb2c2, 0x6f8494]) : st === 3 ? pk([0xd8d8d2, 0xb9b4aa, 0xcfc6b5, 0x9aa1a6]) : st === 7 ? pk([0xc9b9a0, 0xb8a888, 0xd4c8b0, 0xa89a84]) : pk(OSM_FC);

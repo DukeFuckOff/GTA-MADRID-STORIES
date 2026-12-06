@@ -197,7 +197,7 @@ function skyUpdate(dt) {
   hemi.intensity = SKY.interior ? .32 : (.08 + .5 * SKY.day + .1 * SKY.dusk + .19 * SKY.night) * (1 - wv.ovc * .25) + wv.flash * 1.1; // de noche: resplandor naranja de la ciudad
   hemi.color.setRGB(.7 + .2 * SKY.day, .72 + .2 * SKY.day, .8 + .14 * SKY.day);
   hemi.groundColor.setRGB(.36 + .16 * SKY.day + .3 * SKY.night, .33 + .15 * SKY.day + .12 * SKY.night, .3 + .12 * SKY.day - .08 * SKY.night);
-  ren.toneMappingExposure = SKY.interior ? 1 : .86 + SKY.night * .3;
+  ren.toneMappingExposure = SKY.interior ? 1 : .64 + SKY.night * .52 + SKY.dusk * .08;
   if (!SKY.interior) { if (!skyCubeUpdate.init || Math.abs(G.hour - (skyCubeUpdate.h || 0)) > .5 || WX.flash > .3) { skyCubeUpdate(true); skyCubeUpdate.init = 1; skyCubeUpdate.h = G.hour; } else if ((skyCubeUpdate.k = (skyCubeUpdate.k || 0) + 1) % (CFG.cb ? 6 : 2) === 0) skyCubeUpdate(false); }
   scene.background = SKY.interior ? BLACKC : skyCubeRT.texture;
   if (typeof NIGHTU !== 'undefined') NIGHTU.value = SKY.interior ? 0 : SKY.night;

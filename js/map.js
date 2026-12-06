@@ -1032,7 +1032,7 @@ function buildBuildingMeshes() {
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, hmax = 0;
     list.forEach((b, i) => {
       o.position.set(b.x, b.y0, b.z); o.rotation.set(0, b.rot, 0); o.scale.set(b.w, b.h, b.d); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
-      im.setColorAt(i, col.setHex(b.col)); info[i * 3] = b.st; info[i * 3 + 1] = b.shop; info[i * 3 + 2] = b.fh;
+      im.setColorAt(i, col.setHex(muteCol(b.col))); info[i * 3] = b.st; info[i * 3 + 1] = b.shop; info[i * 3 + 2] = b.fh;
       x0 = Math.min(x0, b.x - 30); x1 = Math.max(x1, b.x + 30); z0 = Math.min(z0, b.z - 30); z1 = Math.max(z1, b.z + 30); hmax = Math.max(hmax, b.y0 + b.h);
     });
     geo.setAttribute('aInfo', new THREE.InstancedBufferAttribute(info, 3));

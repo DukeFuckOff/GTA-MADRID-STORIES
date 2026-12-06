@@ -603,6 +603,9 @@ function nrmTex(hc, k = 2) {
   g.putImageData(out, 0, 0);
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
 }
+// colores de fachada puros («red», «yellow»…) → tonos de pintura de fachada reales
+const _mcC = new THREE.Color(), _mcH = {};
+function muteCol(hx) { _mcC.setHex(hx).getHSL(_mcH); _mcC.setHSL(_mcH.h, Math.min(_mcH.s, .4) * (_mcH.l > .8 ? .65 : 1), cl(_mcH.l, .3, .86)); return _mcC.getHex(); }
 function noiseFill(g, w, h, base, amp, n, sz = 2) {
   g.fillStyle = base; g.fillRect(0, 0, w, h);
   for (let i = 0; i < n; i++) { const v = Math.random() * amp * 2 - amp; g.fillStyle = v > 0 ? `rgba(255,255,255,${v})` : `rgba(0,0,0,${-v})`; g.fillRect(Math.random() * w, Math.random() * h, sz, sz); }
@@ -1059,7 +1062,7 @@ function skyUpdate(dt) {
   hemi.intensity = SKY.interior ? .32 : (.08 + .5 * SKY.day + .1 * SKY.dusk + .19 * SKY.night) * (1 - wv.ovc * .25) + wv.flash * 1.1; // de noche: resplandor naranja de la ciudad
   hemi.color.setRGB(.7 + .2 * SKY.day, .72 + .2 * SKY.day, .8 + .14 * SKY.day);
   hemi.groundColor.setRGB(.36 + .16 * SKY.day + .3 * SKY.night, .33 + .15 * SKY.day + .12 * SKY.night, .3 + .12 * SKY.day - .08 * SKY.night);
-  ren.toneMappingExposure = SKY.interior ? 1 : .86 + SKY.night * .3;
+  ren.toneMappingExposure = SKY.interior ? 1 : .64 + SKY.night * .52 + SKY.dusk * .08;
   if (!SKY.interior) { if (!skyCubeUpdate.init || Math.abs(G.hour - (skyCubeUpdate.h || 0)) > .5 || WX.flash > .3) { skyCubeUpdate(true); skyCubeUpdate.init = 1; skyCubeUpdate.h = G.hour; } else if ((skyCubeUpdate.k = (skyCubeUpdate.k || 0) + 1) % (CFG.cb ? 6 : 2) === 0) skyCubeUpdate(false); }
   scene.background = SKY.interior ? BLACKC : skyCubeRT.texture;
   if (typeof NIGHTU !== 'undefined') NIGHTU.value = SKY.interior ? 0 : SKY.night;
@@ -15130,7 +15133,7 @@ function buildBuildingMeshes() {
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, hmax = 0;
     list.forEach((b, i) => {
       o.position.set(b.x, b.y0, b.z); o.rotation.set(0, b.rot, 0); o.scale.set(b.w, b.h, b.d); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
-      im.setColorAt(i, col.setHex(b.col)); info[i * 3] = b.st; info[i * 3 + 1] = b.shop; info[i * 3 + 2] = b.fh;
+      im.setColorAt(i, col.setHex(muteCol(b.col))); info[i * 3] = b.st; info[i * 3 + 1] = b.shop; info[i * 3 + 2] = b.fh;
       x0 = Math.min(x0, b.x - 30); x1 = Math.max(x1, b.x + 30); z0 = Math.min(z0, b.z - 30); z1 = Math.max(z1, b.z + 30); hmax = Math.max(hmax, b.y0 + b.h);
     });
     geo.setAttribute('aInfo', new THREE.InstancedBufferAttribute(info, 3));
@@ -16270,10 +16273,7 @@ function osmRects(b) {
 }
 const OSM_FC = [0xe9dcbf, 0xdcc196, 0xd7a685, 0xc6825e, 0xeee9df, 0xcdc8bf, 0xe3cf98, 0xd9b8a0, 0xbfae8e, 0xe7d3b8, 0xc4c9c4, 0xd3936c, 0xf0e6d2, 0xe8d8b0];
 function osmColor(b) {
-  if (b.col) { const c = b.col, hx = ((c >> 11) * 255 / 31) << 16 | (((c >> 5) & 63) * 255 / 63) << 8 | ((c & 31) * 255 / 31);
-    // los colores de OSM («red», «yellow»…) son puros: se apagan a tonos de pintura de fachada reales
-    const C = osmColor._c || (osmColor._c = new THREE.Color()), H = {}; C.setHex(hx).getHSL(H);
-    C.setHSL(H.h, Math.min(H.s, .38) * (H.l > .8 ? .6 : 1), cl(H.l, .32, .86)); return C.getHex(); }
+  if (b.col) { const c = b.col; return muteCol(((c >> 11) * 255 / 31) << 16 | (((c >> 5) & 63) * 255 / 63) << 8 | ((c & 31) * 255 / 31)); }
   const r = osmHash(b.id * 7 + 3), pk = a => a[Math.floor(r * a.length)], st = b.st;
   if (b.cls === 6 || b.cls === 7) return pk([0xe6dcc8, 0xd8ccb4, 0xcfc3a8, 0xe9e1d0]);   // piedra de Colmenar / granito
   return st === 2 || st === 11 ? pk([0xa95b3b, 0x9c4f32, 0xb36a45, 0x8e4a30]) : st === 8 ? pk([0xe8e2d4, 0xd9d0bd, 0xcfc4ae]) : st === 9 ? pk([0xf2f0ea, 0xe6e4dc, 0xd8dcdc]) : st === 10 ? pk([0xe8c98a, 0xdcb07a, 0xe9d4a8, 0xd99d7a]) : st === 4 ? pk([0x8fa4b8, 0x7d8e9e, 0x9fb2c2, 0x6f8494]) : st === 3 ? pk([0xd8d8d2, 0xb9b4aa, 0xcfc6b5, 0x9aa1a6]) : st === 7 ? pk([0xc9b9a0, 0xb8a888, 0xd4c8b0, 0xa89a84]) : pk(OSM_FC);
@@ -24443,8 +24443,8 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
         vec2 cs=vec2(cw,fhc); bool hasW=cw>.1&&vTopD>.85&&!roofF&&fhc>1.6&&(st!=4.||!fl||shop>.5);
         vec2 fwv=fwidth(vFu); float lod=smoothstep(.06,.25,max(fwv.x,fwv.y));
         float inside=step(R.x,f.x)*step(f.x,R.y)*step(R.z,f.y)*step(f.y,R.w);
-        float lr=hh(cell*1.37+sd*3.); float litP=st>2.5&&st<4.5?.35-.17*uNight:.42; float lit=step(lr,litP);
-        vec3 lc=mix(vec3(1.,.74,.42),vec3(.85,.92,1.),step(.78,hh(cell+3.1))); if(st>2.5&&st<4.5)lc=mix(vec3(1.,.9,.74),vec3(.86,.9,.92),step(.5,hh(cell*.37+sd)))*.75;
+        float lr=hh(cell*1.37+sd*3.); bool offi=st>2.5&&st<4.5||st==9.; float litP=offi?.35-.17*uNight:.42-.1*uNight; float lit=step(lr,litP);
+        vec3 lc=mix(vec3(1.,.74,.42),vec3(.85,.92,1.),step(.78,hh(cell+3.1))); if(offi)lc=mix(vec3(1.,.9,.74),vec3(.86,.9,.92),step(.5,hh(cell*.37+sd)))*.75;
         float rsd=hh(cell*1.71+sd*13.);
         // contraventanas (abiertas a los lados o cerradas)
         bool shtSt=(st<1.5||st==8.||st==10.)&&!fl; float sw=(R.y-R.x)*.5;
