@@ -24387,9 +24387,9 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
         vec2 wm=vec2(vWp,vH); float n1=vn(wm*1.9),n2=vn(wm*8.),n3=vn(wm*.18);
         // ---- material de la pared
         if(st==2.||st==11.){ float row=floor(wm.y/.075),bx=(wm.x+mod(row,2.)*.12)/.24; float mort=max(step(fract(wm.y/.075),.15),step(fract(bx),.05));
-          c=wall*(.8+.32*hh(vec2(floor(bx),row)))*(.9+.1*n2); c=mix(c,vec3(.62,.58,.52),mort*.7*fadeF(wm.y/.075)); }
+          float bf=fadeF(wm.y/.075)*fadeF(bx); c=wall*(.8+.32*mix(.5,hh(vec2(floor(bx),row)),bf))*(.9+.1*n2); c=mix(c,vec3(.62,.58,.52),mort*.7*bf); }
         else if(st==8.||st==6.){ float row=floor(wm.y/.45),bx=(wm.x+mod(row,2.)*.35)/.7; float j=max(step(fract(wm.y/.45),.04),step(fract(bx),.025));
-          c=wall*(.9+.12*hh(vec2(floor(bx),row)))*(.93+.07*n2); c*=1.-j*.25*fadeF(wm.y/.45); }
+          c=wall*(.9+.12*mix(.5,hh(vec2(floor(bx),row)),fadeF(wm.y/.45)*fadeF(bx)))*(.93+.07*n2); c*=1.-j*.25*fadeF(wm.y/.45); }
         else if(st==3.||st==7.||st==9.||st==4.){ c=wall*(.92+.08*n2)*(.95+.05*n1); float pj=max(step(fract(wm.x/1.5),.012),step(fract(wm.y/1.05),.012)); c*=1.-pj*.12*fadeF(wm.x/1.5); }
         else c=wall*(.9+.1*n1+.06*n2)*mix(.88,1.05,n3);
         // churretes, suciedad de calle y variación por planta
