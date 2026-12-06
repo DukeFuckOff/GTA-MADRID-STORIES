@@ -118,7 +118,7 @@ function nrmTex(hc, k = 2) {
 }
 // colores de fachada puros («red», «yellow»…) → tonos de pintura de fachada reales
 const _mcC = new THREE.Color(), _mcH = {};
-function muteCol(hx) { _mcC.setHex(hx).getHSL(_mcH); _mcC.setHSL(_mcH.h, Math.min(_mcH.s, .4) * (_mcH.l > .8 ? .65 : 1), cl(_mcH.l, .3, .86)); return _mcC.getHex(); }
+function muteCol(hx) { _mcC.setHex(hx).getHSL(_mcH); _mcC.setHSL(_mcH.h, Math.min(_mcH.s, .3) * (_mcH.l > .8 ? .65 : 1), cl(_mcH.l, .3, .86)); return _mcC.getHex(); }
 function noiseFill(g, w, h, base, amp, n, sz = 2) {
   g.fillStyle = base; g.fillRect(0, 0, w, h);
   for (let i = 0; i < n; i++) { const v = Math.random() * amp * 2 - amp; g.fillStyle = v > 0 ? `rgba(255,255,255,${v})` : `rgba(0,0,0,${-v})`; g.fillRect(Math.random() * w, Math.random() * h, sz, sz); }
