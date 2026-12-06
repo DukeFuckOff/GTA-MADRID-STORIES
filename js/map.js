@@ -721,7 +721,7 @@ function groundMaterials() {
   MAT.markS = new THREE.MeshStandardMaterial({ map: TEX.solid, roughness: .7, depthWrite: false, transparent: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -6 });
   MAT.zebra = new THREE.MeshStandardMaterial({ map: TEX.zebra, transparent: true, roughness: .7, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -6 });
   MAT.granite = new THREE.MeshStandardMaterial({ map: TEX.granite, roughness: .85, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-  MAT.granite.color.setScalar(.72); MAT.walk.color.setScalar(.8);
+  MAT.granite.color.setScalar(.5); MAT.walk.color.setScalar(.8);
   if (TEX.walkN) { MAT.walk.normalMap = TEX.walkN; MAT.walk.normalScale.set(.9, .9); MAT.walk.color.setScalar(.86); }
   if (TEX.asphN) { MAT.asph.normalMap = TEX.asphN; MAT.asph.normalScale.set(.35, .35); }
   MAT.grass = new THREE.MeshStandardMaterial({ map: TEX.grass, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
