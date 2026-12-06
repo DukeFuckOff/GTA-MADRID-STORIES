@@ -795,7 +795,7 @@ function buildGround() {
   // textura de usos del suelo (1px = 8 m) para el terreno, con sombreado del relieve
   const S = 4, W = Math.ceil((MAP.x1 - MAP.x0) / S), H = Math.ceil((MAP.z1 - MAP.z0) / S);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), img = g.createImageData(W, H);
-  const COL = { [M_FREE]: [112, 108, 98], [M_ROAD]: [70, 72, 76], [M_WALK]: [160, 156, 148], [M_PARK]: [86, 118, 58], [M_WATER]: [40, 70, 80], [M_PLAZA]: [184, 174, 156], [M_BLD]: [120, 116, 110], [M_RES]: [150, 146, 138], [M_AIR]: [104, 104, 100], [M_FIELD]: [128, 126, 86], [M_PATH]: [146, 122, 86] };
+  const COL = { [M_FREE]: [112, 108, 98], [M_ROAD]: [70, 72, 76], [M_WALK]: [128, 124, 118], [M_PARK]: [86, 118, 58], [M_WATER]: [40, 70, 80], [M_PLAZA]: [140, 132, 118], [M_BLD]: [120, 116, 110], [M_RES]: [150, 146, 138], [M_AIR]: [104, 104, 100], [M_FIELD]: [128, 126, 86], [M_PATH]: [146, 122, 86] };
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const x = MAP.x0 + i * S + 4, z = MAP.z0 + j * S + 4, v = mGet(x, z), k = (j * W + i) * 4, n = (hash2(i, j) - .5) * 14;
     let C = COL[v] || COL[0];
