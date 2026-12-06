@@ -75,7 +75,7 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
       float fk=fract(rs*13.); rc=fk<.5?vec3(.45,.28,.15)*(.8+.25*mix(.5,hh(vec2(floor(hp.z*4.),floor(hp.x*1.3+hp.z*4.))),fadeF(hp.z*4.))):fk<.8?vec3(.62,.58,.52)*(.9+.1*mix(.5,hh(floor(hp.xz*3.)),fadeF(hp.x*3.)*fadeF(hp.z*3.))):vec3(.75,.72,.66)*(.85+.15*mix(.5,step(.5,fract(hp.x*1.5+.25*step(.5,fract(hp.z*1.5)))),fadeF(hp.x*1.5)*fadeF(hp.z*1.5)));
       if(shopK>.5)rc=vec3(.7,.7,.68);
     } else { rc=vec3(.92,.91,.88); // techo con su lámpara
-      float dl=length(hp.xz-vec2(cw*.5,-D*.45)); rc+=lc*lit*1.6*smoothstep(.35,.1,dl); if(shopK>.5||st>2.5&&st<4.5){float fz=fadeF(hp.z*.8)*fadeF(hp.x*.5);float tube=pow(.5+.5*cos(hp.z*5.03),8.)*smoothstep(.1,.3,fract(hp.x*.5))*smoothstep(.9,.7,fract(hp.x*.5));rc+=vec3(1.)*lit*mix(.12,1.1*tube,fz);} }
+      float dl=length(hp.xz-vec2(cw*.5,-D*.45)); rc+=lc*lit*1.6*smoothstep(.35,.1,dl); if(shopK>.5||st>2.5&&st<4.5){float fz=fadeF(hp.z*.8)*fadeF(hp.x*.5);float tube=pow(.5+.5*cos(hp.z*5.03),8.)*smoothstep(.1,.3,fract(hp.x*.5))*smoothstep(.9,.7,fract(hp.x*.5));rc+=lc*lit*mix(.1,.8*tube,fz);} }
   } else if(t==tt.x){ rc=wc*.82;
     if(fract(rs*29.)>.55&&hp.y<2.1&&hp.z<-1.&&hp.z>-1.9)rc=vec3(.42,.3,.2); // puerta
   } else { rc=wc; float fx=hp.x/cw;
@@ -92,7 +92,7 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
   vec3 day=rc*.3*(1.-.06*t)*(1.-uNight*.9);
   vec3 ni=rc*lc*lf*1.05*lit*uNight;
   // tele encendida en los pisos a oscuras
-  if(lit<.5&&rs>.82&&shopK<.5)ni+=vec3(.25,.35,.7)*(.55+.45*sin(uTime*6.+rs*40.)*sin(uTime*2.3+rs*9.))*.35*uNight*smoothstep(-D+.3,-D+3.,hp.z)*(.4+.6*step(-D+.05,-hp.z));
+  if(lit<.5&&rs>.82&&shopK<.5&&(st<2.5||st>4.5))ni+=vec3(.25,.35,.7)*(.55+.45*sin(uTime*6.+rs*40.)*sin(uTime*2.3+rs*9.))*.35*uNight*smoothstep(-D+.3,-D+3.,hp.z)*(.4+.6*step(-D+.05,-hp.z));
   return day+ni+rc*lit*.25*(1.-uNight)*step(2.5,st)*step(st,4.5);
 }`)
       .replace('#include <map_fragment>', `
@@ -122,8 +122,8 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
         vec2 cs=vec2(cw,fhc); bool hasW=cw>.1&&vTopD>.85&&!roofF&&fhc>1.6&&(st!=4.||!fl||shop>.5);
         vec2 fwv=fwidth(vFu); float lod=smoothstep(.06,.25,max(fwv.x,fwv.y));
         float inside=step(R.x,f.x)*step(f.x,R.y)*step(R.z,f.y)*step(f.y,R.w);
-        float lr=hh(cell*1.37+sd*3.); float litP=st>2.5&&st<4.5?.35:.42; float lit=step(lr,litP);
-        vec3 lc=mix(vec3(1.,.74,.42),vec3(.85,.92,1.),step(.78,hh(cell+3.1))); if(st>2.5&&st<4.5)lc=vec3(.9,.95,1.);
+        float lr=hh(cell*1.37+sd*3.); float litP=st>2.5&&st<4.5?.35-.17*uNight:.42; float lit=step(lr,litP);
+        vec3 lc=mix(vec3(1.,.74,.42),vec3(.85,.92,1.),step(.78,hh(cell+3.1))); if(st>2.5&&st<4.5)lc=mix(vec3(1.,.9,.74),vec3(.86,.9,.92),step(.5,hh(cell*.37+sd)))*.75;
         float rsd=hh(cell*1.71+sd*13.);
         // contraventanas (abiertas a los lados o cerradas)
         bool shtSt=(st<1.5||st==8.||st==10.)&&!fl; float sw=(R.y-R.x)*.5;
@@ -158,7 +158,7 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
               float lvl=rsd<.45?0.:(rsd-.45)/.55*.9; if(kind==1.||st==4.)lvl=0.;
               float cr=hh(cell+sd*5.); if(uDbg==4.){cr=0.;lvl=0.;} vec3 pcol=rsd>.88?vec3(.6,.5,.36):(sd>.66?vec3(.24,.36,.27):(sd>.33?vec3(.8,.76,.68):vec3(.45,.33,.22)));
               vec3 rm=room(pg,cell,sd,cw,fhc,tv,kind,st,lit,lc); if(uDbg==7.)rm=vec3(.1);
-              if(lod>.5)rm=mix(rm,vec3(.06,.07,.08)*(1.-uNight)+lc*lit*uNight*.9,lod);
+              if(lod>.5)rm=mix(rm,vec3(.06,.07,.08)*(1.-uNight)+lc*lit*uNight*.55,lod);
               if(gp.y>1.-lvl){ c=pcol*(.78+.22*sq(gm.y*14.))*(.85+.15*n1); gEm=lc*lit*uNight*.04*sq(gm.y*14.); if(gp.y<1.-lvl+.03)c*=.6; }
               else if(cr>.55&&kind!=1.&&st!=3.&&st!=4.&&(gp.x<.24||gp.x>.76)){ vec3 cc=pal(fract(cr*17.))*.9; c=cc*(.8+.2*sin(gm.x*40.)*fadeF(gm.x*6.4)); gEm=cc*lc*lit*uNight*.35; }
               else { float cosT=tz/max(dist,.01), F=.06+.8*pow(1.-cosT,5.); c=vec3(.02); gl=1.; gEm=rm*(1.-F);

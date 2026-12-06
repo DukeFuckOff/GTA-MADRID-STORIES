@@ -665,17 +665,37 @@ function genStreetProps() {
 const NIGHTU = { value: 0 }, SHUTU = { value: 0 };
 const TEX = {};
 function makeTextures() {
+  { const N = 512, hc = document.createElement('canvas'); hc.width = hc.height = N; const hg = hc.getContext('2d');
+    hg.fillStyle = '#808080'; hg.fillRect(0, 0, N, N);
+    for (let i = 0; i < 60000; i++) { const v = rnd(70, 200) | 0; hg.fillStyle = `rgb(${v},${v},${v})`; hg.fillRect(rnd(0, N), rnd(0, N), rnd(1, 3), rnd(1, 3)); } // grava del aglomerado
+    hg.strokeStyle = '#3a3a3a'; hg.lineWidth = 2; for (let i = 0; i < 10; i++) { hg.beginPath(); let x = rnd(0, N), y = rnd(0, N); hg.moveTo(x, y); for (let k = 0; k < 8; k++) { x += rnd(-30, 30); y += rnd(-30, 30); hg.lineTo(x, y); } hg.stroke(); } // grietas
+    TEX.asphN = nrmTex(hc, 1.6); }
   TEX.asph = canvasTex(256, 256, (g, w, h) => {
     noiseFill(g, w, h, '#3a3c40', .09, 9000, 1);
     for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(0,0,0,${rnd(.05, .14)})`; g.beginPath(); g.ellipse(rnd(0, w), rnd(0, h), rnd(4, 22), rnd(3, 12), rnd(0, 3), 0, TAU); g.fill(); }
     g.strokeStyle = 'rgba(20,20,20,.35)'; g.lineWidth = 1; for (let i = 0; i < 6; i++) { g.beginPath(); let x = rnd(0, w), y = rnd(0, h); g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += rnd(-20, 20); y += rnd(-20, 20); g.lineTo(x, y); } g.stroke(); }
   });
-  TEX.walk = canvasTex(256, 256, (g, w, h) => { // baldosa madrileña
-    noiseFill(g, w, h, '#a9a49b', .06, 5000, 1);
-    g.strokeStyle = 'rgba(60,55,50,.35)'; g.lineWidth = 2;
-    for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * 32, 0); g.lineTo(i * 32, h); g.stroke(); g.beginPath(); g.moveTo(0, i * 32); g.lineTo(w, i * 32); g.stroke(); }
-    g.fillStyle = 'rgba(0,0,0,.05)'; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) if ((i + j) % 3 === 0) g.fillRect(i * 32 + 2, j * 32 + 2, 28, 28);
-  });
+  // baldosa madrileña de cuatro pastillas (gris, con juntas, manchas y piezas cambiadas) + su relieve
+  { const N = 512, T = 64, hc = document.createElement('canvas'); hc.width = hc.height = N; const hg = hc.getContext('2d');
+    hg.fillStyle = '#808080'; hg.fillRect(0, 0, N, N);
+    TEX.walk = canvasTex(N, N, (g, w, h) => {
+      noiseFill(g, w, h, '#9d9890', .05, 14000, 1);
+      for (let i = 0; i < N / T; i++) for (let j = 0; j < N / T; j++) {
+        const x = i * T, y = j * T, tv = rnd(-12, 12) + (Math.random() < .06 ? rnd(-30, 18) : 0);
+        g.fillStyle = tv > 0 ? `rgba(255,250,240,${tv / 120})` : `rgba(20,18,15,${-tv / 110})`; g.fillRect(x + 2, y + 2, T - 4, T - 4);
+        hg.fillStyle = '#8a8a8a'; hg.fillRect(x + 2, y + 2, T - 4, T - 4);
+        for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const px = x + 7 + a * 27, py = y + 7 + b * 27, ps = 23;
+          g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(px, py, ps, ps);
+          g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(px, py + ps - 2, ps, 2); g.fillRect(px + ps - 2, py, 2, ps);
+          hg.fillStyle = '#b4b4b4'; hg.fillRect(px, py, ps, ps); }
+        if (Math.random() < .04) { g.strokeStyle = 'rgba(30,28,25,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + rnd(0, T), y); g.lineTo(x + rnd(0, T), y + T); g.stroke(); }
+      }
+      g.strokeStyle = 'rgba(55,50,45,.55)'; g.lineWidth = 3;
+      for (let i = 0; i <= N / T; i++) { g.beginPath(); g.moveTo(i * T, 0); g.lineTo(i * T, h); g.stroke(); g.beginPath(); g.moveTo(0, i * T); g.lineTo(w, i * T); g.stroke(); }
+      for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(30,25,20,${rnd(.03, .1)})`; g.beginPath(); g.ellipse(rnd(0, w), rnd(0, h), rnd(6, 40), rnd(5, 28), rnd(0, 3), 0, TAU); g.fill(); } // manchas (chicles, café, lluvia)
+      for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(40,38,35,${rnd(.2, .4)})`; g.beginPath(); g.arc(rnd(0, w), rnd(0, h), rnd(1, 2.5), 0, TAU); g.fill(); }
+    });
+    TEX.walkN = nrmTex(hc, 2.2); }
   TEX.granite = canvasTex(256, 256, (g, w, h) => { noiseFill(g, w, h, '#bdb5a8', .08, 9000, 1); g.strokeStyle = 'rgba(80,70,60,.25)'; g.lineWidth = 1.5; for (let j = 0; j < 8; j++) { g.beginPath(); g.moveTo(0, j * 32); g.lineTo(w, j * 32); g.stroke(); for (let i = 0; i < 5; i++) { const x = i * 64 + (j % 2) * 32; g.beginPath(); g.moveTo(x, j * 32); g.lineTo(x, j * 32 + 32); g.stroke(); } } });
   TEX.grass = canvasTex(512, 512, (g, w, h) => { // césped: manchas grandes + briznas
     g.fillStyle = '#4a6a2c'; g.fillRect(0, 0, w, h);
@@ -702,6 +722,8 @@ function groundMaterials() {
   MAT.zebra = new THREE.MeshStandardMaterial({ map: TEX.zebra, transparent: true, roughness: .7, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -6 });
   MAT.granite = new THREE.MeshStandardMaterial({ map: TEX.granite, roughness: .85, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   MAT.granite.color.setScalar(.72); MAT.walk.color.setScalar(.8);
+  if (TEX.walkN) { MAT.walk.normalMap = TEX.walkN; MAT.walk.normalScale.set(.9, .9); MAT.walk.color.setScalar(.86); }
+  if (TEX.asphN) { MAT.asph.normalMap = TEX.asphN; MAT.asph.normalScale.set(.7, .7); }
   MAT.grass = new THREE.MeshStandardMaterial({ map: TEX.grass, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   MAT.water = new THREE.MeshStandardMaterial({ color: 0x2a5052, roughness: .05, metalness: .15, envMapIntensity: 1.6, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
   MAT.water.onBeforeCompile = s => {

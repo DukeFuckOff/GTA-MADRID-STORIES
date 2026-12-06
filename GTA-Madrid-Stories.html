@@ -592,6 +592,17 @@ function canvasTex(w, h, fn, rep, srgb = true) {
   if (srgb) t.encoding = THREE.sRGBEncoding;
   return t;
 }
+// mapa de normales a partir de un canvas de alturas (gris): da relieve real a baldosas, asfalto…
+function nrmTex(hc, k = 2) {
+  const w = hc.width, h = hc.height, src = hc.getContext('2d').getImageData(0, 0, w, h).data;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), out = g.createImageData(w, h), o = out.data;
+  const H = (x, y) => src[(((y + h) % h) * w + ((x + w) % w)) * 4] / 255;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = (H(x - 1, y) - H(x + 1, y)) * k, dy = (H(x, y - 1) - H(x, y + 1)) * k, l = Math.hypot(dx, dy, 1), i = (y * w + x) * 4;
+    o[i] = (dx / l * .5 + .5) * 255; o[i + 1] = (-dy / l * .5 + .5) * 255; o[i + 2] = (1 / l * .5 + .5) * 255; o[i + 3] = 255; }
+  g.putImageData(out, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+}
 function noiseFill(g, w, h, base, amp, n, sz = 2) {
   g.fillStyle = base; g.fillRect(0, 0, w, h);
   for (let i = 0; i < n; i++) { const v = Math.random() * amp * 2 - amp; g.fillStyle = v > 0 ? `rgba(255,255,255,${v})` : `rgba(0,0,0,${-v})`; g.fillRect(Math.random() * w, Math.random() * h, sz, sz); }
@@ -1043,9 +1054,9 @@ function skyUpdate(dt) {
   const PY = typeof hAt === 'function' && !G.inside ? hAt(P.x, P.z) : 0;
   sun.position.set(P.x + ld.x * 400, Math.max(40, ld.y * 400) + PY, P.z + ld.z * 400);
   sun.target.position.set(P.x, PY, P.z); sun.target.updateMatrixWorld();
-  if (up) { sun.color.setRGB(1, .93 - SKY.dusk * .35, .84 - SKY.dusk * .5); sun.intensity = SKY.interior ? 0 : 2.4 * smooth(-.05, .2, sh) * (1 - wv.ovc * .8); }
+  if (up) { sun.color.setRGB(1, .93 - SKY.dusk * .35, .84 - SKY.dusk * .5); sun.intensity = SKY.interior ? 0 : 2.9 * smooth(-.05, .2, sh) * (1 - wv.ovc * .8); }
   else { sun.color.setRGB(.55, .65, 1); sun.intensity = SKY.interior ? 0 : .3 * smooth(-.05, .3, SKY.moonD.y); }
-  hemi.intensity = SKY.interior ? .32 : (.08 + .95 * SKY.day + .1 * SKY.dusk + .19 * SKY.night) * (1 - wv.ovc * .25) + wv.flash * 1.1; // de noche: resplandor naranja de la ciudad
+  hemi.intensity = SKY.interior ? .32 : (.08 + .5 * SKY.day + .1 * SKY.dusk + .19 * SKY.night) * (1 - wv.ovc * .25) + wv.flash * 1.1; // de noche: resplandor naranja de la ciudad
   hemi.color.setRGB(.7 + .2 * SKY.day, .72 + .2 * SKY.day, .8 + .14 * SKY.day);
   hemi.groundColor.setRGB(.36 + .16 * SKY.day + .3 * SKY.night, .33 + .15 * SKY.day + .12 * SKY.night, .3 + .12 * SKY.day - .08 * SKY.night);
   ren.toneMappingExposure = SKY.interior ? 1 : .86 + SKY.night * .3;
@@ -14752,17 +14763,37 @@ function genStreetProps() {
 const NIGHTU = { value: 0 }, SHUTU = { value: 0 };
 const TEX = {};
 function makeTextures() {
+  { const N = 512, hc = document.createElement('canvas'); hc.width = hc.height = N; const hg = hc.getContext('2d');
+    hg.fillStyle = '#808080'; hg.fillRect(0, 0, N, N);
+    for (let i = 0; i < 60000; i++) { const v = rnd(70, 200) | 0; hg.fillStyle = `rgb(${v},${v},${v})`; hg.fillRect(rnd(0, N), rnd(0, N), rnd(1, 3), rnd(1, 3)); } // grava del aglomerado
+    hg.strokeStyle = '#3a3a3a'; hg.lineWidth = 2; for (let i = 0; i < 10; i++) { hg.beginPath(); let x = rnd(0, N), y = rnd(0, N); hg.moveTo(x, y); for (let k = 0; k < 8; k++) { x += rnd(-30, 30); y += rnd(-30, 30); hg.lineTo(x, y); } hg.stroke(); } // grietas
+    TEX.asphN = nrmTex(hc, 1.6); }
   TEX.asph = canvasTex(256, 256, (g, w, h) => {
     noiseFill(g, w, h, '#3a3c40', .09, 9000, 1);
     for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(0,0,0,${rnd(.05, .14)})`; g.beginPath(); g.ellipse(rnd(0, w), rnd(0, h), rnd(4, 22), rnd(3, 12), rnd(0, 3), 0, TAU); g.fill(); }
     g.strokeStyle = 'rgba(20,20,20,.35)'; g.lineWidth = 1; for (let i = 0; i < 6; i++) { g.beginPath(); let x = rnd(0, w), y = rnd(0, h); g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += rnd(-20, 20); y += rnd(-20, 20); g.lineTo(x, y); } g.stroke(); }
   });
-  TEX.walk = canvasTex(256, 256, (g, w, h) => { // baldosa madrileña
-    noiseFill(g, w, h, '#a9a49b', .06, 5000, 1);
-    g.strokeStyle = 'rgba(60,55,50,.35)'; g.lineWidth = 2;
-    for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * 32, 0); g.lineTo(i * 32, h); g.stroke(); g.beginPath(); g.moveTo(0, i * 32); g.lineTo(w, i * 32); g.stroke(); }
-    g.fillStyle = 'rgba(0,0,0,.05)'; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) if ((i + j) % 3 === 0) g.fillRect(i * 32 + 2, j * 32 + 2, 28, 28);
-  });
+  // baldosa madrileña de cuatro pastillas (gris, con juntas, manchas y piezas cambiadas) + su relieve
+  { const N = 512, T = 64, hc = document.createElement('canvas'); hc.width = hc.height = N; const hg = hc.getContext('2d');
+    hg.fillStyle = '#808080'; hg.fillRect(0, 0, N, N);
+    TEX.walk = canvasTex(N, N, (g, w, h) => {
+      noiseFill(g, w, h, '#9d9890', .05, 14000, 1);
+      for (let i = 0; i < N / T; i++) for (let j = 0; j < N / T; j++) {
+        const x = i * T, y = j * T, tv = rnd(-12, 12) + (Math.random() < .06 ? rnd(-30, 18) : 0);
+        g.fillStyle = tv > 0 ? `rgba(255,250,240,${tv / 120})` : `rgba(20,18,15,${-tv / 110})`; g.fillRect(x + 2, y + 2, T - 4, T - 4);
+        hg.fillStyle = '#8a8a8a'; hg.fillRect(x + 2, y + 2, T - 4, T - 4);
+        for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const px = x + 7 + a * 27, py = y + 7 + b * 27, ps = 23;
+          g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(px, py, ps, ps);
+          g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(px, py + ps - 2, ps, 2); g.fillRect(px + ps - 2, py, 2, ps);
+          hg.fillStyle = '#b4b4b4'; hg.fillRect(px, py, ps, ps); }
+        if (Math.random() < .04) { g.strokeStyle = 'rgba(30,28,25,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + rnd(0, T), y); g.lineTo(x + rnd(0, T), y + T); g.stroke(); }
+      }
+      g.strokeStyle = 'rgba(55,50,45,.55)'; g.lineWidth = 3;
+      for (let i = 0; i <= N / T; i++) { g.beginPath(); g.moveTo(i * T, 0); g.lineTo(i * T, h); g.stroke(); g.beginPath(); g.moveTo(0, i * T); g.lineTo(w, i * T); g.stroke(); }
+      for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(30,25,20,${rnd(.03, .1)})`; g.beginPath(); g.ellipse(rnd(0, w), rnd(0, h), rnd(6, 40), rnd(5, 28), rnd(0, 3), 0, TAU); g.fill(); } // manchas (chicles, café, lluvia)
+      for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(40,38,35,${rnd(.2, .4)})`; g.beginPath(); g.arc(rnd(0, w), rnd(0, h), rnd(1, 2.5), 0, TAU); g.fill(); }
+    });
+    TEX.walkN = nrmTex(hc, 2.2); }
   TEX.granite = canvasTex(256, 256, (g, w, h) => { noiseFill(g, w, h, '#bdb5a8', .08, 9000, 1); g.strokeStyle = 'rgba(80,70,60,.25)'; g.lineWidth = 1.5; for (let j = 0; j < 8; j++) { g.beginPath(); g.moveTo(0, j * 32); g.lineTo(w, j * 32); g.stroke(); for (let i = 0; i < 5; i++) { const x = i * 64 + (j % 2) * 32; g.beginPath(); g.moveTo(x, j * 32); g.lineTo(x, j * 32 + 32); g.stroke(); } } });
   TEX.grass = canvasTex(512, 512, (g, w, h) => { // césped: manchas grandes + briznas
     g.fillStyle = '#4a6a2c'; g.fillRect(0, 0, w, h);
@@ -14789,6 +14820,8 @@ function groundMaterials() {
   MAT.zebra = new THREE.MeshStandardMaterial({ map: TEX.zebra, transparent: true, roughness: .7, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -6 });
   MAT.granite = new THREE.MeshStandardMaterial({ map: TEX.granite, roughness: .85, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   MAT.granite.color.setScalar(.72); MAT.walk.color.setScalar(.8);
+  if (TEX.walkN) { MAT.walk.normalMap = TEX.walkN; MAT.walk.normalScale.set(.9, .9); MAT.walk.color.setScalar(.86); }
+  if (TEX.asphN) { MAT.asph.normalMap = TEX.asphN; MAT.asph.normalScale.set(.7, .7); }
   MAT.grass = new THREE.MeshStandardMaterial({ map: TEX.grass, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   MAT.water = new THREE.MeshStandardMaterial({ color: 0x2a5052, roughness: .05, metalness: .15, envMapIntensity: 1.6, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
   MAT.water.onBeforeCompile = s => {
@@ -16237,7 +16270,10 @@ function osmRects(b) {
 }
 const OSM_FC = [0xe9dcbf, 0xdcc196, 0xd7a685, 0xc6825e, 0xeee9df, 0xcdc8bf, 0xe3cf98, 0xd9b8a0, 0xbfae8e, 0xe7d3b8, 0xc4c9c4, 0xd3936c, 0xf0e6d2, 0xe8d8b0];
 function osmColor(b) {
-  if (b.col) { const c = b.col; return ((c >> 11) * 255 / 31) << 16 | (((c >> 5) & 63) * 255 / 63) << 8 | ((c & 31) * 255 / 31); }
+  if (b.col) { const c = b.col, hx = ((c >> 11) * 255 / 31) << 16 | (((c >> 5) & 63) * 255 / 63) << 8 | ((c & 31) * 255 / 31);
+    // los colores de OSM («red», «yellow»…) son puros: se apagan a tonos de pintura de fachada reales
+    const C = osmColor._c || (osmColor._c = new THREE.Color()), H = {}; C.setHex(hx).getHSL(H);
+    C.setHSL(H.h, Math.min(H.s, .38) * (H.l > .8 ? .6 : 1), cl(H.l, .32, .86)); return C.getHex(); }
   const r = osmHash(b.id * 7 + 3), pk = a => a[Math.floor(r * a.length)], st = b.st;
   if (b.cls === 6 || b.cls === 7) return pk([0xe6dcc8, 0xd8ccb4, 0xcfc3a8, 0xe9e1d0]);   // piedra de Colmenar / granito
   return st === 2 || st === 11 ? pk([0xa95b3b, 0x9c4f32, 0xb36a45, 0x8e4a30]) : st === 8 ? pk([0xe8e2d4, 0xd9d0bd, 0xcfc4ae]) : st === 9 ? pk([0xf2f0ea, 0xe6e4dc, 0xd8dcdc]) : st === 10 ? pk([0xe8c98a, 0xdcb07a, 0xe9d4a8, 0xd99d7a]) : st === 4 ? pk([0x8fa4b8, 0x7d8e9e, 0x9fb2c2, 0x6f8494]) : st === 3 ? pk([0xd8d8d2, 0xb9b4aa, 0xcfc6b5, 0x9aa1a6]) : st === 7 ? pk([0xc9b9a0, 0xb8a888, 0xd4c8b0, 0xa89a84]) : pk(OSM_FC);
@@ -24360,7 +24396,7 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
       float fk=fract(rs*13.); rc=fk<.5?vec3(.45,.28,.15)*(.8+.25*mix(.5,hh(vec2(floor(hp.z*4.),floor(hp.x*1.3+hp.z*4.))),fadeF(hp.z*4.))):fk<.8?vec3(.62,.58,.52)*(.9+.1*mix(.5,hh(floor(hp.xz*3.)),fadeF(hp.x*3.)*fadeF(hp.z*3.))):vec3(.75,.72,.66)*(.85+.15*mix(.5,step(.5,fract(hp.x*1.5+.25*step(.5,fract(hp.z*1.5)))),fadeF(hp.x*1.5)*fadeF(hp.z*1.5)));
       if(shopK>.5)rc=vec3(.7,.7,.68);
     } else { rc=vec3(.92,.91,.88); // techo con su lámpara
-      float dl=length(hp.xz-vec2(cw*.5,-D*.45)); rc+=lc*lit*1.6*smoothstep(.35,.1,dl); if(shopK>.5||st>2.5&&st<4.5){float fz=fadeF(hp.z*.8)*fadeF(hp.x*.5);float tube=pow(.5+.5*cos(hp.z*5.03),8.)*smoothstep(.1,.3,fract(hp.x*.5))*smoothstep(.9,.7,fract(hp.x*.5));rc+=vec3(1.)*lit*mix(.12,1.1*tube,fz);} }
+      float dl=length(hp.xz-vec2(cw*.5,-D*.45)); rc+=lc*lit*1.6*smoothstep(.35,.1,dl); if(shopK>.5||st>2.5&&st<4.5){float fz=fadeF(hp.z*.8)*fadeF(hp.x*.5);float tube=pow(.5+.5*cos(hp.z*5.03),8.)*smoothstep(.1,.3,fract(hp.x*.5))*smoothstep(.9,.7,fract(hp.x*.5));rc+=lc*lit*mix(.1,.8*tube,fz);} }
   } else if(t==tt.x){ rc=wc*.82;
     if(fract(rs*29.)>.55&&hp.y<2.1&&hp.z<-1.&&hp.z>-1.9)rc=vec3(.42,.3,.2); // puerta
   } else { rc=wc; float fx=hp.x/cw;
@@ -24377,7 +24413,7 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
   vec3 day=rc*.3*(1.-.06*t)*(1.-uNight*.9);
   vec3 ni=rc*lc*lf*1.05*lit*uNight;
   // tele encendida en los pisos a oscuras
-  if(lit<.5&&rs>.82&&shopK<.5)ni+=vec3(.25,.35,.7)*(.55+.45*sin(uTime*6.+rs*40.)*sin(uTime*2.3+rs*9.))*.35*uNight*smoothstep(-D+.3,-D+3.,hp.z)*(.4+.6*step(-D+.05,-hp.z));
+  if(lit<.5&&rs>.82&&shopK<.5&&(st<2.5||st>4.5))ni+=vec3(.25,.35,.7)*(.55+.45*sin(uTime*6.+rs*40.)*sin(uTime*2.3+rs*9.))*.35*uNight*smoothstep(-D+.3,-D+3.,hp.z)*(.4+.6*step(-D+.05,-hp.z));
   return day+ni+rc*lit*.25*(1.-uNight)*step(2.5,st)*step(st,4.5);
 }`)
       .replace('#include <map_fragment>', `
@@ -24407,8 +24443,8 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
         vec2 cs=vec2(cw,fhc); bool hasW=cw>.1&&vTopD>.85&&!roofF&&fhc>1.6&&(st!=4.||!fl||shop>.5);
         vec2 fwv=fwidth(vFu); float lod=smoothstep(.06,.25,max(fwv.x,fwv.y));
         float inside=step(R.x,f.x)*step(f.x,R.y)*step(R.z,f.y)*step(f.y,R.w);
-        float lr=hh(cell*1.37+sd*3.); float litP=st>2.5&&st<4.5?.35:.42; float lit=step(lr,litP);
-        vec3 lc=mix(vec3(1.,.74,.42),vec3(.85,.92,1.),step(.78,hh(cell+3.1))); if(st>2.5&&st<4.5)lc=vec3(.9,.95,1.);
+        float lr=hh(cell*1.37+sd*3.); float litP=st>2.5&&st<4.5?.35-.17*uNight:.42; float lit=step(lr,litP);
+        vec3 lc=mix(vec3(1.,.74,.42),vec3(.85,.92,1.),step(.78,hh(cell+3.1))); if(st>2.5&&st<4.5)lc=mix(vec3(1.,.9,.74),vec3(.86,.9,.92),step(.5,hh(cell*.37+sd)))*.75;
         float rsd=hh(cell*1.71+sd*13.);
         // contraventanas (abiertas a los lados o cerradas)
         bool shtSt=(st<1.5||st==8.||st==10.)&&!fl; float sw=(R.y-R.x)*.5;
@@ -24443,7 +24479,7 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
               float lvl=rsd<.45?0.:(rsd-.45)/.55*.9; if(kind==1.||st==4.)lvl=0.;
               float cr=hh(cell+sd*5.); if(uDbg==4.){cr=0.;lvl=0.;} vec3 pcol=rsd>.88?vec3(.6,.5,.36):(sd>.66?vec3(.24,.36,.27):(sd>.33?vec3(.8,.76,.68):vec3(.45,.33,.22)));
               vec3 rm=room(pg,cell,sd,cw,fhc,tv,kind,st,lit,lc); if(uDbg==7.)rm=vec3(.1);
-              if(lod>.5)rm=mix(rm,vec3(.06,.07,.08)*(1.-uNight)+lc*lit*uNight*.9,lod);
+              if(lod>.5)rm=mix(rm,vec3(.06,.07,.08)*(1.-uNight)+lc*lit*uNight*.55,lod);
               if(gp.y>1.-lvl){ c=pcol*(.78+.22*sq(gm.y*14.))*(.85+.15*n1); gEm=lc*lit*uNight*.04*sq(gm.y*14.); if(gp.y<1.-lvl+.03)c*=.6; }
               else if(cr>.55&&kind!=1.&&st!=3.&&st!=4.&&(gp.x<.24||gp.x>.76)){ vec3 cc=pal(fract(cr*17.))*.9; c=cc*(.8+.2*sin(gm.x*40.)*fadeF(gm.x*6.4)); gEm=cc*lc*lit*uNight*.35; }
               else { float cosT=tz/max(dist,.01), F=.06+.8*pow(1.-cosT,5.); c=vec3(.02); gl=1.; gEm=rm*(1.-F);
