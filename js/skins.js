@@ -49,7 +49,13 @@ function skinLoaders() {
   return Promise.all([tryAll('examples/js/loaders/GLTFLoader.js', () => THREE.GLTFLoader), tryAll('examples/js/utils/SkeletonUtils.js', () => THREE.SkeletonUtils)]).then(() => !!(THREE.GLTFLoader && THREE.SkeletonUtils));
 }
 function loadSkins() { return skinLoaders().then(ok => ok ? loadSkins2() : false); }
+// GLTFLoader (r147) rellena los morphs "sparse" cuantizados con setX(), que vuelve a normalizar el entero
+// y lo satura a ±1 m (por eso las complexiones salían rotas). Mientras se cargan los modelos se escribe el valor crudo.
+let SKIN_RAWSET = 0;
+(() => { const P = THREE.BufferAttribute.prototype; for (const [f, o] of [['setX', 0], ['setY', 1], ['setZ', 2], ['setW', 3]]) { const f0 = P[f];
+  P[f] = function (i, v) { if (SKIN_RAWSET && this.normalized && !(this.array instanceof Float32Array)) { this.array[i * this.itemSize + o] = v; return this; } return f0.call(this, i, v); }; } })();
 function loadSkins2() {
+  SKIN_RAWSET++;
   const firstMesh = g => { let m = null; g && g.scene.traverse(o => { if (!m && o.isSkinnedMesh) m = o; }); return m; };
   const jobs = [
     skinFetch('base_body.glb').then(g => { SKIN.base = g; }),
@@ -61,7 +67,7 @@ function loadSkins2() {
   return Promise.all(jobs).then(() => {
     if (!SKIN.base || !SKIN.joints || !SKIN.catalog || !SKIN.cloth.tshirt || !SKIN.cloth.jeans) return false;
     skinPresets(); SKIN.ok = true; return true;
-  }).catch(e => { console.warn('skins', e); return false; });
+  }).catch(e => { console.warn('skins', e); return false; }).finally(() => { SKIN_RAWSET--; });
 }
 // ---------------------------------------------------------------------
 //  complexiones: valores de los deslizadores de MakeHuman
@@ -88,12 +94,15 @@ function skinInfluences(v) {
   for (const [a0, a1, b0, b1] of ax) for (const a of [a0, a1]) for (const b of [b0, b1]) out['corr_' + a + '__' + b] = (out[a] || 0) * (out[b] || 0);
   return out;
 }
+const SKIN_LIVE = ['blink_left', 'blink_right', 'look_left', 'look_right', 'look_up', 'look_down'], _snz = new WeakMap();
+const SKIN_LIVE_BAD = a => { let m = 0; for (let i = 0; i < a.count; i += 7) m = Math.max(m, Math.abs(a.getX(i)), Math.abs(a.getY(i)), Math.abs(a.getZ(i))); return m > .2; };
+function skinNZ(a) { if (!a) return false; if (_snz.has(a)) return _snz.get(a); let nz = false; const r = a.array; for (let i = 0; i < r.length; i++) if (r[i] !== 0) { nz = true; break; } _snz.set(a, nz); return nz; }
 // hornea los morphs en una geometría nueva (sin morphs → mucho más ligera en GPU)
-function skinBake(src, inf) {
+function skinBake(src, inf, dict0) {
   const g = new THREE.BufferGeometry(), P = src.attributes.position, N = src.attributes.normal, n = P.count;
   const pos = new Float32Array(n * 3), nor = N ? new Float32Array(n * 3) : null;
   for (let i = 0; i < n; i++) { pos[i * 3] = P.getX(i); pos[i * 3 + 1] = P.getY(i); pos[i * 3 + 2] = P.getZ(i); if (nor) { nor[i * 3] = N.getX(i); nor[i * 3 + 1] = N.getY(i); nor[i * 3 + 2] = N.getZ(i); } }
-  const MA = src.morphAttributes || {}, dict = src.morphTargetDictionary || {}, rel = src.morphTargetsRelative !== false;
+  const MA = src.morphAttributes || {}, dict = dict0 || src.morphTargetDictionary || (src.userData.targetNames ? Object.fromEntries(src.userData.targetNames.map((n, i) => [n, i])) : {}), rel = src.morphTargetsRelative !== false;
   if (MA.position) for (const name in dict) {
     const w = inf[name]; if (!w) continue; const k = dict[name], MP = MA.position[k], MN = MA.normal && MA.normal[k];
     for (let i = 0; i < n; i++) {
@@ -106,6 +115,9 @@ function skinBake(src, inf) {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); if (nor) g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
   for (const k in src.attributes) if (k !== 'position' && k !== 'normal') g.setAttribute(k, src.attributes[k]);
   if (src.index) g.setIndex(src.index); for (const gr of src.groups) g.addGroup(gr.start, gr.count, gr.materialIndex);
+  // se conservan vivos los morphs de la cara: parpadeo y mirada (el resto va horneado)
+  if (MA.position) { const mp = [], mn = []; for (const nm of SKIN_LIVE) { const k = dict[nm]; if (k == null || !skinNZ(MA.position[k]) || SKIN_LIVE_BAD(MA.position[k])) continue; MA.position[k].name = nm; mp.push(MA.position[k]); if (MA.normal && MA.normal[k]) { MA.normal[k].name = nm; mn.push(MA.normal[k]); } }
+    if (mp.length) { g.morphAttributes.position = mp; if (mn.length === mp.length) g.morphAttributes.normal = mn; g.morphTargetsRelative = rel; } }
   g.computeBoundingSphere(); return g;
 }
 // piel oculta bajo la ropa (atributo de zonas del cuerpo)
@@ -115,6 +127,7 @@ function skinZoneGeo(geo, mask) {
   const idx = geo.index.array, out = [];
   for (let i = 0; i < idx.length; i += 3) { const a = idx[i], b = idx[i + 1], c = idx[i + 2]; if ((z.getX(a) & mask) && (z.getX(b) & mask) && (z.getX(c) & mask)) continue; out.push(a, b, c); }
   const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(out); g.boundingSphere = geo.boundingSphere;
+  g.morphAttributes = geo.morphAttributes; g.morphTargetsRelative = geo.morphTargetsRelative;
   for (const gr of geo.groups) g.addGroup(0, out.length, gr.materialIndex);
   return C[mask] = g;
 }
@@ -132,12 +145,32 @@ function skinMat(m, hex, key) {
   if (hex != null) { c.color.set(hex); c.color.multiplyScalar(gain); }
   c.envMapIntensity = .55;
   const n = (m.name || '') + ' ' + key;
-  if (/Skin/i.test(m.name)) { c.roughness = .52; c.metalness = 0; c.sheen = .35; c.sheenRoughness = .45; c.sheenColor = new THREE.Color(0xff7a5c); c.envMapIntensity = .45; }
+  if (/Skin/i.test(m.name)) { c.roughness = .63; c.metalness = 0; c.specularIntensity = .45; c.sheen = .55; c.sheenRoughness = .6; c.sheenColor = new THREE.Color(0xc24a32); c.envMapIntensity = .32; skinSkinShader(c); }
   else if (/Iris|Cornea|Eye(?!brow|lash)/i.test(m.name)) { c.roughness = .15; c.clearcoat = 1; c.clearcoatRoughness = .05; c.envMapIntensity = .9; }
   else if (/Teeth/i.test(m.name)) { c.roughness = .3; c.clearcoat = .4; }
-  else if (/^h_|Eyebrow|Eyelash/.test(key) || /^h/.test(key)) { c.roughness = .42; c.sheen = .6; c.sheenRoughness = .3; c.sheenColor = c.color.clone().lerp(new THREE.Color(0xffffff), .35); }
+  else if (/^h_|Eyebrow|Eyelash/.test(key) || /^h/.test(key)) { c.roughness = .6; c.specularIntensity = .3; c.envMapIntensity = .25; c.sheen = .3; c.sheenRoughness = .5; c.sheenColor = c.color.clone().multiplyScalar(.8); if (/^h_/.test(key)) c.color.multiplyScalar(.82); }
   else if (/^c_/.test(key)) { const leather = /shoes|boots/.test(key), denim = /jeans/.test(key); c.roughness = leather ? .45 : .88; c.metalness = 0; if (!leather) { c.sheen = denim ? .35 : .6; c.sheenRoughness = .8; c.sheenColor = c.color.clone().lerp(new THREE.Color(0xffffff), .25); } else c.clearcoat = .3; }
   return SKIN_MATS[kk] = c;
+}
+// piel: luz que atraviesa (terminador rojizo y suave) y micro-variación de poros → nada de plástico
+function skinSkinShader(c) {
+  c.onBeforeCompile = sh => {
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  { vec2 q = vUv * 1400.; float n = fract(sin(dot(floor(q), vec2(12.9898, 78.233))) * 43758.5453); roughnessFactor = clamp(roughnessFactor * (.86 + .28 * n), .3, 1.); }')
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n  reflectedLight.directDiffuse *= vec3(1.07, .965, .93); reflectedLight.indirectDiffuse += diffuseColor.rgb * reflectedLight.indirectDiffuse * vec3(.35, .06, .02);');
+  };
+  c.customProgramCacheKey = () => 'skinSSS';
+}
+// pelo: raíces más oscuras, puntas más claras y mechones con tonos distintos
+function skinHairShader(m, hmax) {
+  m.onBeforeCompile = sh => {
+    sh.uniforms.hMax = { value: m.userData.hmax || .05 };
+    sh.vertexShader = 'attribute float _cchair;\nvarying float vHairD;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHairD = _cchair;');
+    sh.fragmentShader = 'uniform float hMax;\nvarying float vHairD;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  { float hd = clamp(vHairD / hMax, 0., 1.); float st = fract(sin(floor(vUv.x * 90.) * 91.7 + floor(vUv.y * 6.) * 7.3) * 4375.85);
+    diffuseColor.rgb *= mix(.8, 1.1, smoothstep(0., .5, hd)) * (.88 + .24 * st); }`);
+  };
+  m.customProgramCacheKey = () => 'hair';
 }
 const SKIN_TONES = ['#f1c7a8', '#e3b08c', '#d29b76', '#c08a64', '#a5714f', '#8a5c3e', '#6e4630'];
 const SKIN_EYES = ['#4a2f19', '#3a2414', '#5a4020', '#4a6a8a', '#3d6a4a', '#6a7a6a'];
@@ -177,9 +210,9 @@ function attachSkin(H, L) {
   let body = null; const skinned = [];
   root.traverse(o => {
     if (!o.isSkinnedMesh) return; skinned.push(o);
-    const key = o.name; PR.geo[key] = PR.geo[key] || skinBake(o.geometry, PR.inf);
+    const key = o.name; PR.geo[key] = PR.geo[key] || skinBake(o.geometry, PR.inf, o.morphTargetDictionary);
     o.geometry = o.name === 'Body' ? skinZoneGeo(PR.geo[key], mask) : PR.geo[key];
-    o.morphTargetInfluences = undefined; o.morphTargetDictionary = undefined;
+    o.morphTargetInfluences = undefined; o.morphTargetDictionary = undefined; o.updateMorphTargets();
     const tint = m => /Skin/.test(m.name) ? skinMat(m, toneHex, 'sk' + toneHex) : /Eyebrow|Eyelash/.test(m.name) ? skinMat(m, hairHex, 'h' + hairHex) : /Iris/.test(m.name) ? skinMat(m, eyeHex, 'e' + eyeHex) : skinMat(m, null, 'n');
     o.material = Array.isArray(o.material) ? o.material.map(tint) : tint(o.material);
     o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
@@ -191,7 +224,7 @@ function attachSkin(H, L) {
   for (const o of skinned) o.bind(o.skeleton, o.bindMatrix);
   // --- prendas y pelo, atados al mismo esqueleto ---
   const add = (tpl, key, hex) => {
-    PR.geo[key] = PR.geo[key] || skinBake(tpl.geometry, PR.inf);
+    PR.geo[key] = PR.geo[key] || skinBake(tpl.geometry, PR.inf, tpl.morphTargetDictionary);
     const m = new THREE.SkinnedMesh(PR.geo[key], skinMat(tpl.material, hex, key + hex));
     m.name = key; m.position.copy(tpl.position); m.quaternion.copy(tpl.quaternion); m.scale.copy(tpl.scale);
     body.parent.add(m); m.bind(new THREE.Skeleton(body.skeleton.bones, tpl.skeleton.boneInverses.map(x => x.clone())), tpl.bindMatrix);
@@ -199,7 +232,7 @@ function attachSkin(H, L) {
   };
   for (const [id, col] of outfit) add(SKIN.cloth[id], 'c_' + id, hexOf(col));
   const hid = skinHair(L); let hairMesh = null; if (hid && SKIN.hair[hid]) hairMesh = add(SKIN.hair[hid], 'h_' + hid, hairHex);
-  if (hairMesh) { const hm = hairMesh.material; if (!hm.userData.fixed) { hm.side = THREE.DoubleSide; hm.alphaTest = Math.max(.4, hm.alphaTest || 0); hm.transparent = false; hm.depthWrite = true; hm.userData.fixed = 1; } }
+  if (hairMesh) { const hm = hairMesh.material; if (!hm.userData.fixed) { hm.side = THREE.DoubleSide; hm.alphaTest = .22; hm.alphaToCoverage = true; hm.transparent = false; hm.depthWrite = true; hm.userData.fixed = 1; const a = hairMesh.geometry.attributes._cchair; if (a) { let mx = 0; for (let i = 0; i < a.count; i++) mx = Math.max(mx, a.getX(i)); hm.userData.hmax = Math.max(.01, mx); skinHairShader(hm); } } }
   // --- esqueleto ajustado a la complexión (sidecar de articulaciones) ---
   skinFitSkeleton(root, skinned, PR);
   // --- calibración: orientación, pose de reposo procedural y escala ---
@@ -242,6 +275,7 @@ function attachSkin(H, L) {
   // recorte por frustum con una esfera holgada (la pose cambia) y lista para LOD/sombras
   for (const o of skinned) { o.frustumCulled = true; const g = o.geometry; if (!g.userData.bsBig) { if (!g.boundingSphere) g.computeBoundingSphere(); g.boundingSphere = g.boundingSphere.clone(); g.boundingSphere.radius *= 1.7; g.userData.bsBig = 1; } }
   H.skinMeshes = skinned;
+  H.face = skinned.filter(o => o.morphTargetDictionary && o.morphTargetInfluences && o.morphTargetInfluences.length).map(m => ({ m, d: m.morphTargetDictionary }));
   H.skin = { root: fix, order, kind: fem ? 'woman' : 'man', fingers, curl: { l: -1, r: -1 } };
   return true;
 }

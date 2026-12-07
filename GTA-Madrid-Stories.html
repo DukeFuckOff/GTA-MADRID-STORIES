@@ -17261,38 +17261,67 @@ function orientHand(hand, dirW, upW) {
 }
 const _aim = new THREE.Vector3(), _up = new THREE.Vector3(), _tg = new THREE.Vector3(), _pl = new THREE.Vector3(), _rt = new THREE.Vector3(), _fg = new THREE.Vector3();
 // s: { mode, spd, ph, run, air, wclass, aim, pitch, yawOff, punch, swing, fire, reload, hands, cower, talk, phone, carry, seat:{wheel:[..]}, lean }
-function animHuman(H, s, dt) { animHumanProc(H, s, dt); H.st = s; if (H.skin) skinSync(H); }
+function animHuman(H, s, dt) { if (typeof lifeLook === 'function') lifeLook(H, s, dt); animHumanProc(H, s, dt); H.st = s; if (H.skin) { skinSync(H); if (typeof lifeFace === 'function') lifeFace(H, s, dt); } }
+// zancada (dos pasos) según velocidad, como en la gente real
+const sstep = x => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); };
+function strideLen(sp) { return cl(.45 + .75 * sp - .03 * sp * sp, .55, 4.6); }
+function gaitDims(H) { const B = H.b; return { a: B.knL.position.length(), b: B.ftL.position.length(), ty: B.thL.position.y, ank: Math.max(.05, .94 + B.thL.position.y - B.knL.position.length() - B.ftL.position.length()), toe: .12 }; }
 function animHumanProc(H, s, dt) {
   const B = H.b, k = damp(14, dt), kf = damp(22, dt); H.t += dt;
   const sp = s.spd || 0, amp = cl(sp / 1.5, 0, 1), run = cl((sp - 2.6) / 3.2, 0, 1), ph = s.ph || 0, t = H.t;
   const wA = amp * (1 - run * .6), rA = run;
-  let hy = .94, hx = 0, hry = 0, hrz = 0, spx = 0, spy = 0, chx = 0, chy = 0, chz = 0, hdx = 0, hdy = s.lookY || 0, nkx = 0;
+  let hy = .94, hx = 0, hry = 0, hrz = 0, spx = 0, spy = 0, chx = 0, chy = 0, chz = 0, hdx = -(H.lkP || 0), hdy = (s.lookY || 0) + (H.lkY || 0), nkx = 0;
   let tL = 0, tR = 0, tLz = .02, tRz = -.02, kL = .05, kR = .05, fL = 0, fR = 0;
   let aL = [.06, 0, .1], aR = [.06, 0, -.1], eL = -.12, eR = -.12, hLr = [0, 0, 0], hRr = [0, 0, 0];
   let ikMode = null;
-  const mode = s.mode || 'loco';
+  const mode = s.mode || 'loco'; if (mode !== 'loco') H.body.position.x = 0;
   if (mode === 'loco') {
-    const sw = Math.sin(ph), cw = Math.cos(ph);
-    const A = .42 * wA + .78 * rA;
-    tL = -sw * A - .12 * rA; tR = sw * A - .12 * rA;
-    kL = .06 + Math.max(0, cw) * (.75 * wA + 1.55 * rA) + .1 * rA; kR = .06 + Math.max(0, -cw) * (.75 * wA + 1.55 * rA) + .1 * rA;
-    fL = -(tL + kL) * .7 + .15 * Math.max(0, -cw) * amp; fR = -(tR + kR) * .7 + .15 * Math.max(0, cw) * amp;
-    hy = .94 - (1 - Math.abs(cw)) * (.035 * wA + .05 * rA) - .05 * rA + Math.abs(cw) * .01 * amp;
-    hry = -sw * (.11 * wA + .14 * rA); chy = sw * (.2 * wA + .26 * rA); hrz = cw * .045 * wA;
-    spx = .04 * wA + .24 * rA; hdx = -spx * .7;
-    const aA = .38 * wA + .85 * rA;
-    aL = [sw * aA, 0, .07 + .1 * rA]; aR = [-sw * aA, 0, -.07 - .1 * rA];
-    eL = -.18 - .25 * wA - 1.25 * rA - Math.max(0, -sw) * .3 * rA; eR = -.18 - .25 * wA - 1.25 * rA - Math.max(0, sw) * .3 * rA;
+    // ---- marcha con pies plantados: cada pie sigue una trayectoria (apoyo → despegue → vuelo → talón)
+    //      y la pierna se resuelve con IK, así no patinan y la rodilla/tobillo se doblan como en la realidad
+    const GD = H.gait || (H.gait = gaitDims(H)), p0 = ((ph / TAU) % 1 + 1) % 1, Ls = strideLen(sp) * cl(sp / .25, 0, 1);
+    const beta = .61 - .33 * run, half = Ls * beta / 2, fOff = -.02 - .15 * run;
+    const foot = (p, o) => {
+      if (p < beta) { const u = p / beta; o.f = half * (1 - 2 * u) + fOff; o.st = 1; o.u = u;
+        o.pt = u < .16 ? -.24 * (1 - u / .16) * (1 - run * .7) : u > .58 ? (.6 - .2 * run) * sstep((u - .58) / .42) : 0; }
+      else { const v = (p - beta) / (1 - beta); o.st = 0; o.u = v;
+        // andar: arco bajo; correr: el talón sube hacia el glúteo, la rodilla tira hacia delante y el pie baja bajo el cuerpo
+        const fw = -half * Math.cos(PI * v) + fOff, yw = .09 * Math.sin(PI * Math.pow(v, .75));
+        let fr = fw, yr = yw;
+        if (run > 0) { const Lg = GD.a + GD.b, K = [[0, -half + fOff, 0], [.34, -.3 * Lg, .5 * Lg], [.7, .16 * Lg, .3 * Lg], [1, half + fOff, 0]];
+          let i = 0; while (i < 2 && v > K[i + 1][0]) i++; const q = sstep((v - K[i][0]) / (K[i + 1][0] - K[i][0]));
+          fr = lerp(K[i][1], K[i + 1][1], q); yr = lerp(K[i][2], K[i + 1][2], q); }
+        o.f = lerp(fw, fr, run); o.swy = lerp(yw, yr, run) * amp;
+        o.pt = lerp(.6 - .2 * run, -.24 * (1 - run * .7), sstep(v)) * (1 - .5 * run * Math.sin(PI * v)); }
+      o.y = GD.ank + (o.pt > 0 ? GD.toe * Math.sin(o.pt) : -o.pt * .03) + (o.st ? 0 : o.swy);
+      return o; };
+    const FL = foot(p0, H._fl || (H._fl = {})), FR = foot((p0 + .5) % 1, H._fr || (H._fr = {}));
+    // cadera: péndulo al andar (alta en apoyo medio), compresión al correr; nunca por encima de lo que alcanzan las piernas
+    const Lr = (GD.a + GD.b) * (.985 + .01 * run);
+    let hyD = .94 - .012 * wA - .025 * rA;
+    for (const F of [FL, FR]) if (F.st) hyD -= .045 * rA * Math.sin(PI * F.u); else if (!FL.st && !FR.st) hyD += .0;
+    let lim = 9; for (const F of [FL, FR]) if (F.st) lim = Math.min(lim, F.y + Math.sqrt(Math.max(.01, Lr * Lr - F.f * F.f)) - GD.ty);
+    hy = amp > .02 ? Math.min(hyD, lim) : .94;
+    const leg = (F) => { const d = hy + GD.ty - F.y, D = cl(Math.hypot(F.f, d), .2, (GD.a + GD.b) * .999), ph2 = Math.atan2(F.f, d);
+      const al = Math.acos(cl((GD.a * GD.a + D * D - GD.b * GD.b) / (2 * GD.a * D), -1, 1)), kn = PI - Math.acos(cl((GD.a * GD.a + GD.b * GD.b - D * D) / (2 * GD.a * GD.b), -1, 1));
+      const th = -(ph2 + al); return [th, kn, F.pt - (th + kn)]; };
+    if (amp > .02) { [tL, kL, fL] = leg(FL); [tR, kR, fR] = leg(FR); }
+    // tronco: pelvis gira con la pierna que avanza, hombros al revés, brazos contrarios a las piernas
+    const c = Math.cos(TAU * p0), ca = Math.cos(TAU * (p0 - .05)), s2 = Math.sin(TAU * p0);
+    hry = -c * (.1 * wA + .13 * rA); chy = c * (.19 * wA + .3 * rA); hrz = s2 * .03 * wA;
+    H.body.position.x = lerp(H.body.position.x, (FL.st && !FR.st ? 1 : FR.st && !FL.st ? -1 : 0) * .018 * wA, damp(6, dt));
+    spx = .03 * wA + .26 * rA; hdx = -spx * .75 + Math.sin(TAU * p0 * 2) * .015 * amp; hdy -= (hry + chy) * .8;
+    const aA = .3 * wA + .7 * rA;
+    aL = [ca * aA - .02 * wA - .06 * rA, 0, .06 + .08 * rA]; aR = [-ca * aA - .02 * wA - .06 * rA, 0, -.06 - .08 * rA];
+    eL = -.14 - .12 * wA - Math.max(0, -ca) * .3 * wA - 1.5 * rA - Math.max(0, -ca) * .25 * rA; eR = -.14 - .12 * wA - Math.max(0, ca) * .3 * wA - 1.5 * rA - Math.max(0, ca) * .25 * rA;
     if (amp < .1) { // reposo: respiración, peso, mirar alrededor
-      const br = Math.sin(t * 1.7) * .012; chx = br; hrz = Math.sin(t * .35) * .02; hx = 0; tL = .02 + Math.sin(t * .35) * .02; tR = -.01;
-      hdy += Math.sin(t * .23 + H.hs * 9) * .35 * (s.lookAround === false ? 0 : 1); hdx += Math.sin(t * .17) * .05;
+      const br = 0; H.body.position.x *= .9; hrz = Math.sin(t * .35) * .02; hx = 0; tL = .02 + Math.sin(t * .35) * .02; tR = -.01;
+      hdy += Math.sin(t * .23 + H.hs * 9) * .35 * (s.lookAround === false ? 0 : 1) * (1 - (H.lkW || 0)); hdx += Math.sin(t * .17) * .05;
       aL = [.04 + br, 0, .1]; aR = [.04 - br, 0, -.1]; eL = -.15; eR = -.15;
     }
     // inclinación en las curvas, aterrizaje y respiración agitada
     const tl = cl(-(s.turn || 0) * sp * .012, -.22, .22); hrz += tl; chz = (chz || 0) - tl * .5;
     if (s.land > 0) { const q = Math.sin(s.land / .5 * PI); hy -= .12 * q; kL += .6 * q; kR += .6 * q; tL -= .35 * q; tR -= .35 * q; spx += .15 * q; }
     if ((s.tired || 0) > .6 && amp < .3) { const br = Math.sin(t * 6) * .03 * s.tired; chx += br; spx += .06 * s.tired; hdx += br * .5; }
-    spx += .08 * rA; // carrera más inclinada hacia delante
     if (s.air) { tL = -.75; tR = .1; kL = 1.1; kR = .55; fL = -.2; fR = .2; aL = [-.5, 0, .6]; aR = [-.3, 0, -.6]; eL = -.6; eR = -.6; hy = .94; spx = .05; }
     if (s.crouch) { hy = .62; tL = -1.25; tR = -1.1; kL = 2.0; kR = 2.0; fL = -.65; fR = -.85; spx = .35; hdx = -.25; }
   } else if (mode === 'swim') {
@@ -17347,11 +17376,16 @@ function animHumanProc(H, s, dt) {
     else if (wc === 1 && !s.aim) { const swg = Math.sin(ph) * (.22 * wA + .5 * rA); aR = [-.22 + swg, 0, -.12]; eR = -.45 - .7 * rA; hRr = [-.35, 0, 0]; }
     else if (wc === 1 || wc === 2) ikMode = 'gun';
   }
+  // respiración: siempre, más rápida y honda si corre o está cansado
+  { const rate = .27 + .5 * run + .25 * amp + .6 * (s.tired || 0) * (mode === 'loco' ? 1 : 0); H.brp = ((H.brp || 0) + dt * TAU * rate) % TAU;
+    const inh = Math.sin(H.brp), dep = mode === 'dead' ? 0 : .014 + .02 * run + .015 * (s.tired || 0);
+    chx -= inh * dep; spx -= inh * dep * .4; hdx += inh * dep * .9; if (!s.aim) { aL[2] += inh * dep * .5; aR[2] -= inh * dep * .5; } }
   // aplicar
-  B.hips.position.y += (hy - B.hips.position.y) * kf;
+  B.hips.position.y += (hy - B.hips.position.y) * (mode === 'loco' && amp > .1 ? damp(40, dt) : kf);
   lr(B.hips, hx, hry, hrz, k); lr(B.spine, spx * .5, spy, 0, k); lr(B.chest, spx * .5 + chx + (s.pitch && ikMode === 'gun' ? -s.pitch * .25 : 0), chy + (ikMode === 'gun' && wc === 2 ? .45 : 0), chz, k);
   lr(B.neck, nkx, hdy * .4, 0, k); lr(B.head, hdx + (ikMode === 'gun' ? -s.pitch * .5 : 0), hdy * .6 - (ikMode === 'gun' && wc === 2 ? .45 : 0), 0, k);
-  lr(B.thL, tL, 0, tLz, k); lr(B.thR, tR, 0, tRz, k); lr(B.knL, kL, 0, 0, k); lr(B.knR, kR, 0, 0, k); lr(B.ftL, fL, 0, 0, k); lr(B.ftR, fR, 0, 0, k);
+  const kl = mode === 'loco' && amp > .1 && !s.air ? damp(45, dt) : k;
+  lr(B.thL, tL, 0, tLz, kl); lr(B.thR, tR, 0, tRz, kl); lr(B.knL, kL, 0, 0, kl); lr(B.knR, kR, 0, 0, kl); lr(B.ftL, fL, 0, 0, kl); lr(B.ftR, fR, 0, 0, kl);
   if (!ikMode) {
     lr(B.shL, aL[0], aL[1], aL[2], k); lr(B.shR, aR[0], aR[1], aR[2], k); lr(B.elL, eL, 0, 0, k); lr(B.elR, eR, 0, 0, k);
     lr(B.hL, hLr[0], hLr[1], hLr[2], k); lr(B.hR, hRr[0], hRr[1], hRr[2], k);
@@ -17456,7 +17490,13 @@ function skinLoaders() {
   return Promise.all([tryAll('examples/js/loaders/GLTFLoader.js', () => THREE.GLTFLoader), tryAll('examples/js/utils/SkeletonUtils.js', () => THREE.SkeletonUtils)]).then(() => !!(THREE.GLTFLoader && THREE.SkeletonUtils));
 }
 function loadSkins() { return skinLoaders().then(ok => ok ? loadSkins2() : false); }
+// GLTFLoader (r147) rellena los morphs "sparse" cuantizados con setX(), que vuelve a normalizar el entero
+// y lo satura a ±1 m (por eso las complexiones salían rotas). Mientras se cargan los modelos se escribe el valor crudo.
+let SKIN_RAWSET = 0;
+(() => { const P = THREE.BufferAttribute.prototype; for (const [f, o] of [['setX', 0], ['setY', 1], ['setZ', 2], ['setW', 3]]) { const f0 = P[f];
+  P[f] = function (i, v) { if (SKIN_RAWSET && this.normalized && !(this.array instanceof Float32Array)) { this.array[i * this.itemSize + o] = v; return this; } return f0.call(this, i, v); }; } })();
 function loadSkins2() {
+  SKIN_RAWSET++;
   const firstMesh = g => { let m = null; g && g.scene.traverse(o => { if (!m && o.isSkinnedMesh) m = o; }); return m; };
   const jobs = [
     skinFetch('base_body.glb').then(g => { SKIN.base = g; }),
@@ -17468,7 +17508,7 @@ function loadSkins2() {
   return Promise.all(jobs).then(() => {
     if (!SKIN.base || !SKIN.joints || !SKIN.catalog || !SKIN.cloth.tshirt || !SKIN.cloth.jeans) return false;
     skinPresets(); SKIN.ok = true; return true;
-  }).catch(e => { console.warn('skins', e); return false; });
+  }).catch(e => { console.warn('skins', e); return false; }).finally(() => { SKIN_RAWSET--; });
 }
 // ---------------------------------------------------------------------
 //  complexiones: valores de los deslizadores de MakeHuman
@@ -17495,12 +17535,15 @@ function skinInfluences(v) {
   for (const [a0, a1, b0, b1] of ax) for (const a of [a0, a1]) for (const b of [b0, b1]) out['corr_' + a + '__' + b] = (out[a] || 0) * (out[b] || 0);
   return out;
 }
+const SKIN_LIVE = ['blink_left', 'blink_right', 'look_left', 'look_right', 'look_up', 'look_down'], _snz = new WeakMap();
+const SKIN_LIVE_BAD = a => { let m = 0; for (let i = 0; i < a.count; i += 7) m = Math.max(m, Math.abs(a.getX(i)), Math.abs(a.getY(i)), Math.abs(a.getZ(i))); return m > .2; };
+function skinNZ(a) { if (!a) return false; if (_snz.has(a)) return _snz.get(a); let nz = false; const r = a.array; for (let i = 0; i < r.length; i++) if (r[i] !== 0) { nz = true; break; } _snz.set(a, nz); return nz; }
 // hornea los morphs en una geometría nueva (sin morphs → mucho más ligera en GPU)
-function skinBake(src, inf) {
+function skinBake(src, inf, dict0) {
   const g = new THREE.BufferGeometry(), P = src.attributes.position, N = src.attributes.normal, n = P.count;
   const pos = new Float32Array(n * 3), nor = N ? new Float32Array(n * 3) : null;
   for (let i = 0; i < n; i++) { pos[i * 3] = P.getX(i); pos[i * 3 + 1] = P.getY(i); pos[i * 3 + 2] = P.getZ(i); if (nor) { nor[i * 3] = N.getX(i); nor[i * 3 + 1] = N.getY(i); nor[i * 3 + 2] = N.getZ(i); } }
-  const MA = src.morphAttributes || {}, dict = src.morphTargetDictionary || {}, rel = src.morphTargetsRelative !== false;
+  const MA = src.morphAttributes || {}, dict = dict0 || src.morphTargetDictionary || (src.userData.targetNames ? Object.fromEntries(src.userData.targetNames.map((n, i) => [n, i])) : {}), rel = src.morphTargetsRelative !== false;
   if (MA.position) for (const name in dict) {
     const w = inf[name]; if (!w) continue; const k = dict[name], MP = MA.position[k], MN = MA.normal && MA.normal[k];
     for (let i = 0; i < n; i++) {
@@ -17513,6 +17556,9 @@ function skinBake(src, inf) {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); if (nor) g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
   for (const k in src.attributes) if (k !== 'position' && k !== 'normal') g.setAttribute(k, src.attributes[k]);
   if (src.index) g.setIndex(src.index); for (const gr of src.groups) g.addGroup(gr.start, gr.count, gr.materialIndex);
+  // se conservan vivos los morphs de la cara: parpadeo y mirada (el resto va horneado)
+  if (MA.position) { const mp = [], mn = []; for (const nm of SKIN_LIVE) { const k = dict[nm]; if (k == null || !skinNZ(MA.position[k]) || SKIN_LIVE_BAD(MA.position[k])) continue; MA.position[k].name = nm; mp.push(MA.position[k]); if (MA.normal && MA.normal[k]) { MA.normal[k].name = nm; mn.push(MA.normal[k]); } }
+    if (mp.length) { g.morphAttributes.position = mp; if (mn.length === mp.length) g.morphAttributes.normal = mn; g.morphTargetsRelative = rel; } }
   g.computeBoundingSphere(); return g;
 }
 // piel oculta bajo la ropa (atributo de zonas del cuerpo)
@@ -17522,6 +17568,7 @@ function skinZoneGeo(geo, mask) {
   const idx = geo.index.array, out = [];
   for (let i = 0; i < idx.length; i += 3) { const a = idx[i], b = idx[i + 1], c = idx[i + 2]; if ((z.getX(a) & mask) && (z.getX(b) & mask) && (z.getX(c) & mask)) continue; out.push(a, b, c); }
   const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(out); g.boundingSphere = geo.boundingSphere;
+  g.morphAttributes = geo.morphAttributes; g.morphTargetsRelative = geo.morphTargetsRelative;
   for (const gr of geo.groups) g.addGroup(0, out.length, gr.materialIndex);
   return C[mask] = g;
 }
@@ -17539,12 +17586,32 @@ function skinMat(m, hex, key) {
   if (hex != null) { c.color.set(hex); c.color.multiplyScalar(gain); }
   c.envMapIntensity = .55;
   const n = (m.name || '') + ' ' + key;
-  if (/Skin/i.test(m.name)) { c.roughness = .52; c.metalness = 0; c.sheen = .35; c.sheenRoughness = .45; c.sheenColor = new THREE.Color(0xff7a5c); c.envMapIntensity = .45; }
+  if (/Skin/i.test(m.name)) { c.roughness = .63; c.metalness = 0; c.specularIntensity = .45; c.sheen = .55; c.sheenRoughness = .6; c.sheenColor = new THREE.Color(0xc24a32); c.envMapIntensity = .32; skinSkinShader(c); }
   else if (/Iris|Cornea|Eye(?!brow|lash)/i.test(m.name)) { c.roughness = .15; c.clearcoat = 1; c.clearcoatRoughness = .05; c.envMapIntensity = .9; }
   else if (/Teeth/i.test(m.name)) { c.roughness = .3; c.clearcoat = .4; }
-  else if (/^h_|Eyebrow|Eyelash/.test(key) || /^h/.test(key)) { c.roughness = .42; c.sheen = .6; c.sheenRoughness = .3; c.sheenColor = c.color.clone().lerp(new THREE.Color(0xffffff), .35); }
+  else if (/^h_|Eyebrow|Eyelash/.test(key) || /^h/.test(key)) { c.roughness = .6; c.specularIntensity = .3; c.envMapIntensity = .25; c.sheen = .3; c.sheenRoughness = .5; c.sheenColor = c.color.clone().multiplyScalar(.8); if (/^h_/.test(key)) c.color.multiplyScalar(.82); }
   else if (/^c_/.test(key)) { const leather = /shoes|boots/.test(key), denim = /jeans/.test(key); c.roughness = leather ? .45 : .88; c.metalness = 0; if (!leather) { c.sheen = denim ? .35 : .6; c.sheenRoughness = .8; c.sheenColor = c.color.clone().lerp(new THREE.Color(0xffffff), .25); } else c.clearcoat = .3; }
   return SKIN_MATS[kk] = c;
+}
+// piel: luz que atraviesa (terminador rojizo y suave) y micro-variación de poros → nada de plástico
+function skinSkinShader(c) {
+  c.onBeforeCompile = sh => {
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  { vec2 q = vUv * 1400.; float n = fract(sin(dot(floor(q), vec2(12.9898, 78.233))) * 43758.5453); roughnessFactor = clamp(roughnessFactor * (.86 + .28 * n), .3, 1.); }')
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n  reflectedLight.directDiffuse *= vec3(1.07, .965, .93); reflectedLight.indirectDiffuse += diffuseColor.rgb * reflectedLight.indirectDiffuse * vec3(.35, .06, .02);');
+  };
+  c.customProgramCacheKey = () => 'skinSSS';
+}
+// pelo: raíces más oscuras, puntas más claras y mechones con tonos distintos
+function skinHairShader(m, hmax) {
+  m.onBeforeCompile = sh => {
+    sh.uniforms.hMax = { value: m.userData.hmax || .05 };
+    sh.vertexShader = 'attribute float _cchair;\nvarying float vHairD;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHairD = _cchair;');
+    sh.fragmentShader = 'uniform float hMax;\nvarying float vHairD;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  { float hd = clamp(vHairD / hMax, 0., 1.); float st = fract(sin(floor(vUv.x * 90.) * 91.7 + floor(vUv.y * 6.) * 7.3) * 4375.85);
+    diffuseColor.rgb *= mix(.8, 1.1, smoothstep(0., .5, hd)) * (.88 + .24 * st); }`);
+  };
+  m.customProgramCacheKey = () => 'hair';
 }
 const SKIN_TONES = ['#f1c7a8', '#e3b08c', '#d29b76', '#c08a64', '#a5714f', '#8a5c3e', '#6e4630'];
 const SKIN_EYES = ['#4a2f19', '#3a2414', '#5a4020', '#4a6a8a', '#3d6a4a', '#6a7a6a'];
@@ -17584,9 +17651,9 @@ function attachSkin(H, L) {
   let body = null; const skinned = [];
   root.traverse(o => {
     if (!o.isSkinnedMesh) return; skinned.push(o);
-    const key = o.name; PR.geo[key] = PR.geo[key] || skinBake(o.geometry, PR.inf);
+    const key = o.name; PR.geo[key] = PR.geo[key] || skinBake(o.geometry, PR.inf, o.morphTargetDictionary);
     o.geometry = o.name === 'Body' ? skinZoneGeo(PR.geo[key], mask) : PR.geo[key];
-    o.morphTargetInfluences = undefined; o.morphTargetDictionary = undefined;
+    o.morphTargetInfluences = undefined; o.morphTargetDictionary = undefined; o.updateMorphTargets();
     const tint = m => /Skin/.test(m.name) ? skinMat(m, toneHex, 'sk' + toneHex) : /Eyebrow|Eyelash/.test(m.name) ? skinMat(m, hairHex, 'h' + hairHex) : /Iris/.test(m.name) ? skinMat(m, eyeHex, 'e' + eyeHex) : skinMat(m, null, 'n');
     o.material = Array.isArray(o.material) ? o.material.map(tint) : tint(o.material);
     o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
@@ -17598,7 +17665,7 @@ function attachSkin(H, L) {
   for (const o of skinned) o.bind(o.skeleton, o.bindMatrix);
   // --- prendas y pelo, atados al mismo esqueleto ---
   const add = (tpl, key, hex) => {
-    PR.geo[key] = PR.geo[key] || skinBake(tpl.geometry, PR.inf);
+    PR.geo[key] = PR.geo[key] || skinBake(tpl.geometry, PR.inf, tpl.morphTargetDictionary);
     const m = new THREE.SkinnedMesh(PR.geo[key], skinMat(tpl.material, hex, key + hex));
     m.name = key; m.position.copy(tpl.position); m.quaternion.copy(tpl.quaternion); m.scale.copy(tpl.scale);
     body.parent.add(m); m.bind(new THREE.Skeleton(body.skeleton.bones, tpl.skeleton.boneInverses.map(x => x.clone())), tpl.bindMatrix);
@@ -17606,7 +17673,7 @@ function attachSkin(H, L) {
   };
   for (const [id, col] of outfit) add(SKIN.cloth[id], 'c_' + id, hexOf(col));
   const hid = skinHair(L); let hairMesh = null; if (hid && SKIN.hair[hid]) hairMesh = add(SKIN.hair[hid], 'h_' + hid, hairHex);
-  if (hairMesh) { const hm = hairMesh.material; if (!hm.userData.fixed) { hm.side = THREE.DoubleSide; hm.alphaTest = Math.max(.4, hm.alphaTest || 0); hm.transparent = false; hm.depthWrite = true; hm.userData.fixed = 1; } }
+  if (hairMesh) { const hm = hairMesh.material; if (!hm.userData.fixed) { hm.side = THREE.DoubleSide; hm.alphaTest = .22; hm.alphaToCoverage = true; hm.transparent = false; hm.depthWrite = true; hm.userData.fixed = 1; const a = hairMesh.geometry.attributes._cchair; if (a) { let mx = 0; for (let i = 0; i < a.count; i++) mx = Math.max(mx, a.getX(i)); hm.userData.hmax = Math.max(.01, mx); skinHairShader(hm); } } }
   // --- esqueleto ajustado a la complexión (sidecar de articulaciones) ---
   skinFitSkeleton(root, skinned, PR);
   // --- calibración: orientación, pose de reposo procedural y escala ---
@@ -17649,6 +17716,7 @@ function attachSkin(H, L) {
   // recorte por frustum con una esfera holgada (la pose cambia) y lista para LOD/sombras
   for (const o of skinned) { o.frustumCulled = true; const g = o.geometry; if (!g.userData.bsBig) { if (!g.boundingSphere) g.computeBoundingSphere(); g.boundingSphere = g.boundingSphere.clone(); g.boundingSphere.radius *= 1.7; g.userData.bsBig = 1; } }
   H.skinMeshes = skinned;
+  H.face = skinned.filter(o => o.morphTargetDictionary && o.morphTargetInfluences && o.morphTargetInfluences.length).map(m => ({ m, d: m.morphTargetDictionary }));
   H.skin = { root: fix, order, kind: fem ? 'woman' : 'man', fingers, curl: { l: -1, r: -1 } };
   return true;
 }
@@ -17706,6 +17774,66 @@ function skinsArrived() {
     } catch (e) { console.warn('skins npc', e); }
   }
 }
+
+</script>
+<script>
+// ===== js/lifelike.js =====
+// =====================================================================
+//  PERSONAS VIVAS: mirada (cabeza + ojos con sacádicos) y parpadeo
+//  - la gente de la calle te mira cuando pasas cerca o le hablas
+//  - el jugador gira la cabeza hacia donde mira la cámara o hacia quien tiene al lado
+//  - los ojos se adelantan a la cabeza, tiemblan con micro-sacádicos y parpadean
+// =====================================================================
+const _lkA = new THREE.Vector3(), _lkB = new THREE.Vector3(), _lkD = new THREE.Vector3();
+function lifeLook(H, s, dt) {
+  const L = H.life || (H.life = { hy: 0, hp: 0, w: 0, ey: 0, ep: 0, t: rnd(0, 5), tgt: null, tt: 0 });
+  H.lkY = L.hy; H.lkP = L.hp; H.lkW = L.w;
+  if (!H.root.parent || typeof player === 'undefined' || !player.H) return;
+  const mode = s.mode || 'loco', busy = s.aim || s.punch > 0 || s.swing > 0 || s.dance || s.phone || mode === 'dead' || mode === 'sleep' || mode === 'swim' || mode === 'cower' || mode === 'bike' || mode === 'moto';
+  H.root.getWorldPosition(_lkA); const hh = 1.58 * (H.hs || 1); _lkA.y += hh;
+  let want = false, yaw = 0, pit = 0;
+  const pd = _lkB.set(player.x, 0, player.z).distanceTo(_lkD.set(_lkA.x, 0, _lkA.z));
+  if (!busy && (H === player.H || pd < 14)) {
+    // objetivo: refrescado cada poco (no cada fotograma)
+    L.tt -= dt;
+    if (L.tt <= 0) { L.tt = rnd(.3, .7); L.tgt = null;
+      if (H === player.H) {
+        let best = 4.5; for (const n of PEDS) { if (n.dead || !n.H || !n.H.root.parent || n.H === H) continue; const d = Math.hypot(n.x - player.x, n.z - player.z); if (d < best) { const a = Math.atan2(n.x - player.x, n.z - player.z) - H.root.rotation.y; if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 1.6) { best = d; L.tgt = n.H; } } }
+        L.cam = !L.tgt && !player.veh && !G.cut;
+      } else if (pd < 7 && !player.dead) L.tgt = player.H;
+      else if (pd < 14 && Math.random() < .02) L.tgt = player.H; // a veces echan un vistazo de lejos
+    }
+    if (L.tgt && L.tgt.root.parent) { L.tgt.root.getWorldPosition(_lkB); _lkB.y += 1.58 * (L.tgt.hs || 1); want = true; }
+    else if (H === player.H && L.cam && typeof cam !== 'undefined') { cam.getWorldDirection(_lkD); _lkB.copy(_lkA).addScaledVector(_lkD, 10); want = true; }
+    if (want) { _lkD.subVectors(_lkB, _lkA); const a = Math.atan2(_lkD.x, _lkD.z) - H.root.rotation.y; yaw = Math.atan2(Math.sin(a), Math.cos(a)); pit = Math.atan2(_lkD.y, Math.hypot(_lkD.x, _lkD.z));
+      if (Math.abs(yaw) > 1.9) want = false; }
+  }
+  // la cabeza gira despacio y no del todo; los ojos completan el giro
+  const hyT = want ? cl(yaw, -1.05, 1.05) * .8 : 0, hpT = want ? cl(pit, -.5, .5) * .6 : 0, k = damp(want ? 3.2 : 2, dt);
+  L.hy += (hyT - L.hy) * k; L.hp += (hpT - L.hp) * k; L.w += ((want ? 1 : 0) - L.w) * damp(3, dt);
+  L.ey = want ? cl(yaw - L.hy, -.55, .55) : 0; L.ep = want ? cl(pit - L.hp, -.4, .4) : 0;
+  H.lkY = L.hy; H.lkP = L.hp; H.lkW = L.w;
+}
+function lifeFace(H, s, dt) {
+  const F = H.face, L = H.life; if (!F || !L) return;
+  const d = cam.position.distanceTo(H.root.getWorldPosition(_lkA));
+  if (d > 30) { if (!L.off) { L.off = 1; for (const f of F) f.m.morphTargetInfluences.fill(0); } return; } L.off = 0;
+  // parpadeo: ~cada 2-6 s, a veces doble; cerrado al dormir, entornado al morir
+  L.bt = (L.bt ?? rnd(.5, 4)) - dt;
+  if (L.bt <= 0) { L.bk = .17; L.bt = Math.random() < .18 ? .3 : rnd(2, 6); }
+  let bl = 0; if (L.bk > 0) { L.bk -= dt; const u = 1 - L.bk / .17; bl = u < .35 ? u / .35 : Math.max(0, 1 - (u - .35) / .65); }
+  const mode = s.mode; if (mode === 'sleep') bl = 1; else if (mode === 'dead') bl = .8; else if (s.cower) bl = Math.max(bl, .5);
+  // micro-sacádicos: saltos rápidos de la mirada, pequeños
+  L.sq = (L.sq ?? 1) - dt; if (L.sq <= 0) { L.sq = rnd(.35, 2.2); L.sx = rnd(-.09, .09); L.sy = rnd(-.06, .06); if (!L.w || L.w < .3) { L.sx *= 3; L.sy *= 2; } }
+  const tx = cl(L.ey + (L.sx || 0), -.55, .55), ty = cl(L.ep + (L.sy || 0), -.4, .4), k = Math.min(1, dt * 25);
+  L.gx = (L.gx || 0) + (tx - (L.gx || 0)) * k; L.gy = (L.gy || 0) + (ty - (L.gy || 0)) * k;
+  bl = Math.min(1, bl + Math.max(0, -L.gy) * .45); // al mirar abajo bajan los párpados
+  const lx = L.gx / .7, ly = L.gy / .5;
+  for (const f of F) { const I = f.m.morphTargetInfluences, D = f.d;
+    if (D.blink_left != null) I[D.blink_left] = bl; if (D.blink_right != null) I[D.blink_right] = bl;
+    if (D.look_left != null) { I[D.look_left] = Math.max(0, lx * LIFE_EYE_SIGN); I[D.look_right] = Math.max(0, -lx * LIFE_EYE_SIGN); I[D.look_up] = Math.max(0, ly); I[D.look_down] = Math.max(0, -ly); } }
+}
+let LIFE_EYE_SIGN = 1;
 
 </script>
 <script>
@@ -19990,7 +20118,7 @@ function updateNPC(n, dt) {
   if (!n.story && n.role === 'civ' && n.st !== 'cower') for (const v of VEHS) { if (v === player.veh) continue; if (Math.abs(v.x - n.x) > 12 || Math.abs(v.z - n.z) > 12) continue; const vs = hyp(v.vx, v.vz); if (vs < 6) continue; const dx = n.x - v.x, dz = n.z - v.z, f = fw(v.h), fwd = dx * f[0] + dz * f[1], lat = dx * -f[1] + dz * f[0]; if (fwd > 0 && fwd < vs * 1.2 && Math.abs(lat) < 2) { n.x += -f[1] * Math.sign(lat || 1) * dt * 6; n.z += f[0] * Math.sign(lat || 1) * dt * 6; sp = Math.max(sp, 4); if (n.st === 'walk') n.st = 'wander'; } }
   // separación entre peatones y con el jugador
   if (dpl < 3 && !player.veh) { const dx = n.x - player.x, dz = n.z - player.z, d = hyp(dx, dz); if (d < .65 && d > .01) { n.x = player.x + dx / d * .65; n.z = player.z + dz / d * .65; } }
-  n.spd = lerp(n.spd, sp, damp(8, dt)); n.ph += n.spd * dt * TAU / cl(.9 + n.spd * .36, 1.4, 4.2);
+  n.spd = lerp(n.spd, sp, damp(8, dt)); n.ph += n.spd * dt * TAU / strideLen(n.spd);
   s.spd = n.spd; s.ph = n.ph;
   R.position.set(n.x, (n.y || 0) + hAt(n.x, n.z), n.z); R.rotation.y = n.h; R.rotation.x = 0;
   // LOD de animación
@@ -20931,7 +21059,7 @@ function updatePlayer(dt) {
   if (player.firing && !UI.blocking() && !player.carry) playerFire(w);
   player.fireT = Math.max(0, player.fireT - dt);
   // animación
-  player.ph = (player.ph || 0) + spd * dt * TAU / cl(.9 + spd * .36, 1.4, 4.2); // zancada realista según velocidad
+  player.ph = (player.ph || 0) + spd * dt * TAU / strideLen(spd); // zancada realista según velocidad
   if (spd > .5 && !air && !swim && Math.floor(player.ph / PI) !== player.lastStep) { player.lastStep = Math.floor(player.ph / PI); AU.step(spd > 4); }
   R.position.set(player.x, player.y + hAt(player.x, player.z), player.z); R.rotation.y = player.h; R.rotation.x = 0;
   const S = PS; S.mode = 'loco'; S.spd = spd; S.ph = player.ph; S.air = air; S.wclass = player.wcls; S.aim = player.aiming || (player.firing && player.wcls > 0 && player.wcls < 3) || G.T - (player.shotT || -9) < .5;

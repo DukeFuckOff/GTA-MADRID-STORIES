@@ -289,38 +289,67 @@ function orientHand(hand, dirW, upW) {
 }
 const _aim = new THREE.Vector3(), _up = new THREE.Vector3(), _tg = new THREE.Vector3(), _pl = new THREE.Vector3(), _rt = new THREE.Vector3(), _fg = new THREE.Vector3();
 // s: { mode, spd, ph, run, air, wclass, aim, pitch, yawOff, punch, swing, fire, reload, hands, cower, talk, phone, carry, seat:{wheel:[..]}, lean }
-function animHuman(H, s, dt) { animHumanProc(H, s, dt); H.st = s; if (H.skin) skinSync(H); }
+function animHuman(H, s, dt) { if (typeof lifeLook === 'function') lifeLook(H, s, dt); animHumanProc(H, s, dt); H.st = s; if (H.skin) { skinSync(H); if (typeof lifeFace === 'function') lifeFace(H, s, dt); } }
+// zancada (dos pasos) según velocidad, como en la gente real
+const sstep = x => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); };
+function strideLen(sp) { return cl(.45 + .75 * sp - .03 * sp * sp, .55, 4.6); }
+function gaitDims(H) { const B = H.b; return { a: B.knL.position.length(), b: B.ftL.position.length(), ty: B.thL.position.y, ank: Math.max(.05, .94 + B.thL.position.y - B.knL.position.length() - B.ftL.position.length()), toe: .12 }; }
 function animHumanProc(H, s, dt) {
   const B = H.b, k = damp(14, dt), kf = damp(22, dt); H.t += dt;
   const sp = s.spd || 0, amp = cl(sp / 1.5, 0, 1), run = cl((sp - 2.6) / 3.2, 0, 1), ph = s.ph || 0, t = H.t;
   const wA = amp * (1 - run * .6), rA = run;
-  let hy = .94, hx = 0, hry = 0, hrz = 0, spx = 0, spy = 0, chx = 0, chy = 0, chz = 0, hdx = 0, hdy = s.lookY || 0, nkx = 0;
+  let hy = .94, hx = 0, hry = 0, hrz = 0, spx = 0, spy = 0, chx = 0, chy = 0, chz = 0, hdx = -(H.lkP || 0), hdy = (s.lookY || 0) + (H.lkY || 0), nkx = 0;
   let tL = 0, tR = 0, tLz = .02, tRz = -.02, kL = .05, kR = .05, fL = 0, fR = 0;
   let aL = [.06, 0, .1], aR = [.06, 0, -.1], eL = -.12, eR = -.12, hLr = [0, 0, 0], hRr = [0, 0, 0];
   let ikMode = null;
-  const mode = s.mode || 'loco';
+  const mode = s.mode || 'loco'; if (mode !== 'loco') H.body.position.x = 0;
   if (mode === 'loco') {
-    const sw = Math.sin(ph), cw = Math.cos(ph);
-    const A = .42 * wA + .78 * rA;
-    tL = -sw * A - .12 * rA; tR = sw * A - .12 * rA;
-    kL = .06 + Math.max(0, cw) * (.75 * wA + 1.55 * rA) + .1 * rA; kR = .06 + Math.max(0, -cw) * (.75 * wA + 1.55 * rA) + .1 * rA;
-    fL = -(tL + kL) * .7 + .15 * Math.max(0, -cw) * amp; fR = -(tR + kR) * .7 + .15 * Math.max(0, cw) * amp;
-    hy = .94 - (1 - Math.abs(cw)) * (.035 * wA + .05 * rA) - .05 * rA + Math.abs(cw) * .01 * amp;
-    hry = -sw * (.11 * wA + .14 * rA); chy = sw * (.2 * wA + .26 * rA); hrz = cw * .045 * wA;
-    spx = .04 * wA + .24 * rA; hdx = -spx * .7;
-    const aA = .38 * wA + .85 * rA;
-    aL = [sw * aA, 0, .07 + .1 * rA]; aR = [-sw * aA, 0, -.07 - .1 * rA];
-    eL = -.18 - .25 * wA - 1.25 * rA - Math.max(0, -sw) * .3 * rA; eR = -.18 - .25 * wA - 1.25 * rA - Math.max(0, sw) * .3 * rA;
+    // ---- marcha con pies plantados: cada pie sigue una trayectoria (apoyo → despegue → vuelo → talón)
+    //      y la pierna se resuelve con IK, así no patinan y la rodilla/tobillo se doblan como en la realidad
+    const GD = H.gait || (H.gait = gaitDims(H)), p0 = ((ph / TAU) % 1 + 1) % 1, Ls = strideLen(sp) * cl(sp / .25, 0, 1);
+    const beta = .61 - .33 * run, half = Ls * beta / 2, fOff = -.02 - .15 * run;
+    const foot = (p, o) => {
+      if (p < beta) { const u = p / beta; o.f = half * (1 - 2 * u) + fOff; o.st = 1; o.u = u;
+        o.pt = u < .16 ? -.24 * (1 - u / .16) * (1 - run * .7) : u > .58 ? (.6 - .2 * run) * sstep((u - .58) / .42) : 0; }
+      else { const v = (p - beta) / (1 - beta); o.st = 0; o.u = v;
+        // andar: arco bajo; correr: el talón sube hacia el glúteo, la rodilla tira hacia delante y el pie baja bajo el cuerpo
+        const fw = -half * Math.cos(PI * v) + fOff, yw = .09 * Math.sin(PI * Math.pow(v, .75));
+        let fr = fw, yr = yw;
+        if (run > 0) { const Lg = GD.a + GD.b, K = [[0, -half + fOff, 0], [.34, -.3 * Lg, .5 * Lg], [.7, .16 * Lg, .3 * Lg], [1, half + fOff, 0]];
+          let i = 0; while (i < 2 && v > K[i + 1][0]) i++; const q = sstep((v - K[i][0]) / (K[i + 1][0] - K[i][0]));
+          fr = lerp(K[i][1], K[i + 1][1], q); yr = lerp(K[i][2], K[i + 1][2], q); }
+        o.f = lerp(fw, fr, run); o.swy = lerp(yw, yr, run) * amp;
+        o.pt = lerp(.6 - .2 * run, -.24 * (1 - run * .7), sstep(v)) * (1 - .5 * run * Math.sin(PI * v)); }
+      o.y = GD.ank + (o.pt > 0 ? GD.toe * Math.sin(o.pt) : -o.pt * .03) + (o.st ? 0 : o.swy);
+      return o; };
+    const FL = foot(p0, H._fl || (H._fl = {})), FR = foot((p0 + .5) % 1, H._fr || (H._fr = {}));
+    // cadera: péndulo al andar (alta en apoyo medio), compresión al correr; nunca por encima de lo que alcanzan las piernas
+    const Lr = (GD.a + GD.b) * (.985 + .01 * run);
+    let hyD = .94 - .012 * wA - .025 * rA;
+    for (const F of [FL, FR]) if (F.st) hyD -= .045 * rA * Math.sin(PI * F.u); else if (!FL.st && !FR.st) hyD += .0;
+    let lim = 9; for (const F of [FL, FR]) if (F.st) lim = Math.min(lim, F.y + Math.sqrt(Math.max(.01, Lr * Lr - F.f * F.f)) - GD.ty);
+    hy = amp > .02 ? Math.min(hyD, lim) : .94;
+    const leg = (F) => { const d = hy + GD.ty - F.y, D = cl(Math.hypot(F.f, d), .2, (GD.a + GD.b) * .999), ph2 = Math.atan2(F.f, d);
+      const al = Math.acos(cl((GD.a * GD.a + D * D - GD.b * GD.b) / (2 * GD.a * D), -1, 1)), kn = PI - Math.acos(cl((GD.a * GD.a + GD.b * GD.b - D * D) / (2 * GD.a * GD.b), -1, 1));
+      const th = -(ph2 + al); return [th, kn, F.pt - (th + kn)]; };
+    if (amp > .02) { [tL, kL, fL] = leg(FL); [tR, kR, fR] = leg(FR); }
+    // tronco: pelvis gira con la pierna que avanza, hombros al revés, brazos contrarios a las piernas
+    const c = Math.cos(TAU * p0), ca = Math.cos(TAU * (p0 - .05)), s2 = Math.sin(TAU * p0);
+    hry = -c * (.1 * wA + .13 * rA); chy = c * (.19 * wA + .3 * rA); hrz = s2 * .03 * wA;
+    H.body.position.x = lerp(H.body.position.x, (FL.st && !FR.st ? 1 : FR.st && !FL.st ? -1 : 0) * .018 * wA, damp(6, dt));
+    spx = .03 * wA + .26 * rA; hdx = -spx * .75 + Math.sin(TAU * p0 * 2) * .015 * amp; hdy -= (hry + chy) * .8;
+    const aA = .3 * wA + .7 * rA;
+    aL = [ca * aA - .02 * wA - .06 * rA, 0, .06 + .08 * rA]; aR = [-ca * aA - .02 * wA - .06 * rA, 0, -.06 - .08 * rA];
+    eL = -.14 - .12 * wA - Math.max(0, -ca) * .3 * wA - 1.5 * rA - Math.max(0, -ca) * .25 * rA; eR = -.14 - .12 * wA - Math.max(0, ca) * .3 * wA - 1.5 * rA - Math.max(0, ca) * .25 * rA;
     if (amp < .1) { // reposo: respiración, peso, mirar alrededor
-      const br = Math.sin(t * 1.7) * .012; chx = br; hrz = Math.sin(t * .35) * .02; hx = 0; tL = .02 + Math.sin(t * .35) * .02; tR = -.01;
-      hdy += Math.sin(t * .23 + H.hs * 9) * .35 * (s.lookAround === false ? 0 : 1); hdx += Math.sin(t * .17) * .05;
+      const br = 0; H.body.position.x *= .9; hrz = Math.sin(t * .35) * .02; hx = 0; tL = .02 + Math.sin(t * .35) * .02; tR = -.01;
+      hdy += Math.sin(t * .23 + H.hs * 9) * .35 * (s.lookAround === false ? 0 : 1) * (1 - (H.lkW || 0)); hdx += Math.sin(t * .17) * .05;
       aL = [.04 + br, 0, .1]; aR = [.04 - br, 0, -.1]; eL = -.15; eR = -.15;
     }
     // inclinación en las curvas, aterrizaje y respiración agitada
     const tl = cl(-(s.turn || 0) * sp * .012, -.22, .22); hrz += tl; chz = (chz || 0) - tl * .5;
     if (s.land > 0) { const q = Math.sin(s.land / .5 * PI); hy -= .12 * q; kL += .6 * q; kR += .6 * q; tL -= .35 * q; tR -= .35 * q; spx += .15 * q; }
     if ((s.tired || 0) > .6 && amp < .3) { const br = Math.sin(t * 6) * .03 * s.tired; chx += br; spx += .06 * s.tired; hdx += br * .5; }
-    spx += .08 * rA; // carrera más inclinada hacia delante
     if (s.air) { tL = -.75; tR = .1; kL = 1.1; kR = .55; fL = -.2; fR = .2; aL = [-.5, 0, .6]; aR = [-.3, 0, -.6]; eL = -.6; eR = -.6; hy = .94; spx = .05; }
     if (s.crouch) { hy = .62; tL = -1.25; tR = -1.1; kL = 2.0; kR = 2.0; fL = -.65; fR = -.85; spx = .35; hdx = -.25; }
   } else if (mode === 'swim') {
@@ -375,11 +404,16 @@ function animHumanProc(H, s, dt) {
     else if (wc === 1 && !s.aim) { const swg = Math.sin(ph) * (.22 * wA + .5 * rA); aR = [-.22 + swg, 0, -.12]; eR = -.45 - .7 * rA; hRr = [-.35, 0, 0]; }
     else if (wc === 1 || wc === 2) ikMode = 'gun';
   }
+  // respiración: siempre, más rápida y honda si corre o está cansado
+  { const rate = .27 + .5 * run + .25 * amp + .6 * (s.tired || 0) * (mode === 'loco' ? 1 : 0); H.brp = ((H.brp || 0) + dt * TAU * rate) % TAU;
+    const inh = Math.sin(H.brp), dep = mode === 'dead' ? 0 : .014 + .02 * run + .015 * (s.tired || 0);
+    chx -= inh * dep; spx -= inh * dep * .4; hdx += inh * dep * .9; if (!s.aim) { aL[2] += inh * dep * .5; aR[2] -= inh * dep * .5; } }
   // aplicar
-  B.hips.position.y += (hy - B.hips.position.y) * kf;
+  B.hips.position.y += (hy - B.hips.position.y) * (mode === 'loco' && amp > .1 ? damp(40, dt) : kf);
   lr(B.hips, hx, hry, hrz, k); lr(B.spine, spx * .5, spy, 0, k); lr(B.chest, spx * .5 + chx + (s.pitch && ikMode === 'gun' ? -s.pitch * .25 : 0), chy + (ikMode === 'gun' && wc === 2 ? .45 : 0), chz, k);
   lr(B.neck, nkx, hdy * .4, 0, k); lr(B.head, hdx + (ikMode === 'gun' ? -s.pitch * .5 : 0), hdy * .6 - (ikMode === 'gun' && wc === 2 ? .45 : 0), 0, k);
-  lr(B.thL, tL, 0, tLz, k); lr(B.thR, tR, 0, tRz, k); lr(B.knL, kL, 0, 0, k); lr(B.knR, kR, 0, 0, k); lr(B.ftL, fL, 0, 0, k); lr(B.ftR, fR, 0, 0, k);
+  const kl = mode === 'loco' && amp > .1 && !s.air ? damp(45, dt) : k;
+  lr(B.thL, tL, 0, tLz, kl); lr(B.thR, tR, 0, tRz, kl); lr(B.knL, kL, 0, 0, kl); lr(B.knR, kR, 0, 0, kl); lr(B.ftL, fL, 0, 0, kl); lr(B.ftR, fR, 0, 0, kl);
   if (!ikMode) {
     lr(B.shL, aL[0], aL[1], aL[2], k); lr(B.shR, aR[0], aR[1], aR[2], k); lr(B.elL, eL, 0, 0, k); lr(B.elR, eR, 0, 0, k);
     lr(B.hL, hLr[0], hLr[1], hLr[2], k); lr(B.hR, hRr[0], hRr[1], hRr[2], k);

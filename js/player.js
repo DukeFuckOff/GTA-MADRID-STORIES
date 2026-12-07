@@ -441,7 +441,7 @@ function updatePlayer(dt) {
   if (player.firing && !UI.blocking() && !player.carry) playerFire(w);
   player.fireT = Math.max(0, player.fireT - dt);
   // animación
-  player.ph = (player.ph || 0) + spd * dt * TAU / cl(.9 + spd * .36, 1.4, 4.2); // zancada realista según velocidad
+  player.ph = (player.ph || 0) + spd * dt * TAU / strideLen(spd); // zancada realista según velocidad
   if (spd > .5 && !air && !swim && Math.floor(player.ph / PI) !== player.lastStep) { player.lastStep = Math.floor(player.ph / PI); AU.step(spd > 4); }
   R.position.set(player.x, player.y + hAt(player.x, player.z), player.z); R.rotation.y = player.h; R.rotation.x = 0;
   const S = PS; S.mode = 'loco'; S.spd = spd; S.ph = player.ph; S.air = air; S.wclass = player.wcls; S.aim = player.aiming || (player.firing && player.wcls > 0 && player.wcls < 3) || G.T - (player.shotT || -9) < .5;
