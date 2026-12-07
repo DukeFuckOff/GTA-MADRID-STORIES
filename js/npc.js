@@ -121,7 +121,7 @@ function updateNPC(n, dt) {
   else switch (n.st) {
     case 'walk': {
       const P = n.path; if (!P) { n.st = 'idle'; break; }
-      sp = n.walkSp || (n.walkSp = rnd(1.15, 1.6));
+      sp = n.walkSp || (n.walkSp = rnd(1.15, 1.6) * (1 - Math.max(0, ((n.H && n.H.look.age) || 0) - .55) * .9));
       P.t += P.dir * sp * dt;
       const p = sidewalkPos(P.e, P.side, P.t, P.off);
       n.h += ad(n.h, Math.atan2(p[0] - n.x, p[1] - n.z)) * Math.min(1, dt * 6);
@@ -141,9 +141,9 @@ function updateNPC(n, dt) {
       if (n.face != null) n.h += ad(n.h, n.face) * Math.min(1, dt * 5);
       if (n.t <= 0 && !n.story && n.role === 'civ' && !n.stay) { const ne = nearestEdge(n.x, n.z, e => e.sw > 0); if (ne && ne.d < 40) pedStartOnEdge(n, ne.e, ((n.x - ne.x) * -ne.e.uz + (n.z - ne.z) * ne.e.ux) > 0 ? 1 : -1, ne.t, ri(2) ? 1 : -1); else { n.st = 'wander'; n.t = rnd(4, 10); } }
       break; }
-    case 'wander': { n.t -= dt; sp = 1.3; if (Math.random() < dt * .3) n.h += rnd(-1, 1); moveFree(n, sp, dt); if (n.t <= 0) { n.st = 'idle'; n.t = rnd(2, 5); n.act = pick(['stand', 'phone', 'talk']); } break; }
+    case 'wander': { n.t -= dt; sp = 1.3 * (1 - Math.max(0, ((n.H && n.H.look.age) || 0) - .55) * .9); if (Math.random() < dt * .3) n.h += rnd(-1, 1); moveFree(n, sp, dt); if (n.t <= 0) { n.st = 'idle'; n.t = rnd(2, 5); n.act = pick(['stand', 'phone', 'talk']); } break; }
     case 'flee': {
-      n.t -= dt; sp = 5.6; n.h += ad(n.h, Math.atan2(n.x - n.fx, n.z - n.fz)) * Math.min(1, dt * 5); s.hands = n.t > 4 && Math.random() < .002 ? true : s.hands;
+      n.t -= dt; sp = 5.6 * (1 - Math.max(0, ((n.H && n.H.look.age) || 0) - .5) * 1.1); n.h += ad(n.h, Math.atan2(n.x - n.fx, n.z - n.fz)) * Math.min(1, dt * 5); s.hands = n.t > 4 && Math.random() < .002 ? true : s.hands;
       moveFree(n, sp, dt); if (n.t <= 0) { n.st = 'wander'; n.t = rnd(5, 10); }
       break; }
     case 'cower': { n.t -= dt; s.mode = 'cower'; if (n.t <= 0) { n.st = n.role === 'clerk' ? 'idle' : 'flee'; n.t = 6; n.fx = player.x; n.fz = player.z; } break; }

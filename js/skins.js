@@ -74,14 +74,15 @@ function loadSkins2() {
 // ---------------------------------------------------------------------
 const SKIN_FACE = ['nose_width', 'nose_length', 'nose_height', 'jaw_width', 'chin', 'cheekbones', 'eye_size', 'eye_spacing', 'eye_tilt', 'lips', 'mouth_width', 'ear_size', 'forehead'];
 function skinPresets() {
-  const R = mulberry(777), r = (a, b) => a + R() * (b - a);
-  const M = [[-.25, -.35, .15, .25], [.05, 0, .05, 0], [.3, .5, -.15, -.15], [.65, .15, -.3, -.3], [-.1, -.1, .55, .35], [.45, -.25, -.1, .15], [.15, .3, .3, .1], [-.3, .15, -.2, -.25]];
-  const F = [[-.3, -.4, -.2, .1], [.05, 0, -.1, 0], [.3, .45, -.25, -.2], [.65, .15, -.35, -.3], [-.15, -.25, .15, .35], [.4, .25, -.2, .05], [.1, -.1, 0, -.25], [-.2, .2, -.15, .15]];
-  for (const [sex, list] of [[1, M], [-1, F]]) list.forEach(([age, weight, muscle, height]) => {
-    const v = { gender: sex, age, weight, muscle, height, proportions: r(.1, .6), breastSize: sex < 0 ? r(.15, .6) : 0, breastFirmness: r(.3, .6) };
-    for (const f of SKIN_FACE) v[f] = r(-.55, .55);
+  // 22 complexiones por sexo, repartidas por edad (de ~20 a ~85 años) y con rasgos de cara muy distintos
+  const R = mulberry(777), r = (a, b) => a + R() * (b - a), N = 22;
+  for (const sex of [1, -1]) for (let i = 0; i < N; i++) {
+    const age = -.15 + 1.07 * i / (N - 1) + r(-.03, .03), old = Math.max(0, age - .45);
+    const v = { gender: sex * r(.85, 1), age, weight: cl(r(-.45, .55) + old * .3, -.5, .7), muscle: r(-.35, .45) - old * .4, height: r(-.4, .4) - old * .3, proportions: r(0, .7),
+      breastSize: sex < 0 ? r(.1, .65) : 0, breastFirmness: r(.2, .7) - old * .5 };
+    for (const f of SKIN_FACE) v[f] = r(-.75, .75);
     SKIN.presets.push({ sex: sex > 0 ? 0 : 1, v, inf: skinInfluences(v), geo: {} });
-  });
+  }
 }
 function skinInfluences(v) {
   const out = {}, put = (neg, pos, x, sc = 1) => { x = cl(x || 0, -1, 1); out[neg] = x < 0 ? -x * sc : 0; out[pos] = x > 0 ? x * sc : 0; };
@@ -154,12 +155,53 @@ function skinMat(m, hex, key) {
 }
 // piel: luz que atraviesa (terminador rojizo y suave) y micro-variación de poros → nada de plástico
 function skinSkinShader(c) {
+  // rasgos de cada persona (la cara en la textura de MakeHuman está girada: u hacia la barbilla, v a los lados, centro v=.515)
+  const U = c.userData.face = { fA: { value: new THREE.Vector4(0, 0, 0, 0) }, fB: { value: new THREE.Vector4(0, 0, 0, 0) }, fC: { value: new THREE.Vector4(0, 0, 0, 0) },
+    beardC: { value: new THREE.Color(0x221810) }, lipC: { value: new THREE.Color(0x9a3040) }, shadC: { value: new THREE.Color(0x6a5060) } };
   c.onBeforeCompile = sh => {
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  { vec2 q = vUv * 1400.; float n = fract(sin(dot(floor(q), vec2(12.9898, 78.233))) * 43758.5453); roughnessFactor = clamp(roughnessFactor * (.86 + .28 * n), .3, 1.); }')
+    Object.assign(sh.uniforms, U);
+    sh.fragmentShader = 'uniform vec4 fA, fB, fC; uniform vec3 beardC, lipC, shadC;\nfloat fh(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\nfloat fe(vec2 d) { return 1. - smoothstep(0., 1., length(d)); }\n' + sh.fragmentShader
+      .replace('#include <map_fragment>', `#include <map_fragment>
+  {
+    vec3 col = diffuseColor.rgb; float lum = dot(col, vec3(.3, .59, .11));
+    // tono propio: más rojizo, más oliva o más pálido
+    col *= vec3(1. + fC.x * .06, 1. + fC.y * .05, 1. - fC.x * .03 - fC.y * .05);
+    float a = vUv.x, b = abs(vUv.y - .515);
+    if (a > .76 && a < 1. && b < .2) {
+      float n1 = fh(floor(vUv * 1500.)), n2 = fh(floor(vUv * 700.) + 3.1);
+      // barba: bigote, mentón y mandíbula hasta las patillas (sin los labios)
+      float top = .874 - 1.15 * b * b, lip = fe(vec2((a - .914) / .009, b / .026));
+      float bm = smoothstep(top - .003, top + .006, a) * fe(vec2((a - .936) / .082, b / .145)) * (1. - lip);
+      if (fB.w > .5 && fB.w < 1.5) bm *= fe(vec2((a - .925) / .07, b / .035)) * 1.4;           // perilla
+      if (fB.w > 1.5) bm *= fe(vec2((a - .896) / .014, b / .045)) * 1.4;                        // bigote
+      bm = clamp(bm, 0., 1.);
+      vec3 bh = beardC / max(dot(beardC, vec3(.3, .59, .11)), .04); col = mix(col, col * (.42 + .38 * n1) * (bh * .2 + .8), clamp(bm * fA.x, 0., 1.));                                                 // sombra de afeitado / barba de 3 días
+      col = mix(col, beardC * (.22 + .85 * n2), clamp(bm * fA.y * (.55 + .5 * n2), 0., 1.));    // barba poblada
+      // labios: más color, y pintalabios a veces
+      col *= mix(vec3(1.), vec3(1.05, .9, .92), lip * .8);
+      col = mix(col, lipC * (.75 + .5 * lum), lip * fB.x);
+      // colorete natural en las mejillas
+      float ch = fe(vec2((a - .866) / .024, (b - .068) / .032));
+      col *= mix(vec3(1.), vec3(1.07, .91, .9), ch * fA.z);
+      // ojeras (más con la edad) y sombra de ojos
+      float ue = fe(vec2((a - .851) / .0075, (b - .037) / .018));
+      col *= 1. - ue * (.07 + .16 * fB.z) * vec3(.85, 1., .95);
+      float es = fe(vec2((a - .831) / .0085, (b - .037) / .021));
+      col = mix(col, shadC * col * 1.6, es * fB.y);
+      // pecas en nariz y mejillas
+      float fr = step(.9, fh(floor(vUv * 900.))) * fe(vec2((a - .862) / .03, b / .1));
+      col = mix(col, col * vec3(.72, .55, .45), fr * fA.w);
+      // arrugas y piel más apagada con los años
+      float wr = fh(floor(vec2(vUv.x * 2600., vUv.y * 260.)));
+      col *= 1. - fB.z * .1 * wr * (fe(vec2((a - .84) / .02, (b - .06) / .03)) + fe(vec2((a - .78) / .03, b / .1)) + fe(vec2((a - .885) / .02, (b - .045) / .02)));
+    }
+    col = mix(col, vec3(dot(col, vec3(.3, .59, .11))), fB.z * .12);
+    diffuseColor.rgb = col;
+  }`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  { vec2 q = vUv * 1400.; float n = fract(sin(dot(floor(q), vec2(12.9898, 78.233))) * 43758.5453); roughnessFactor = clamp(roughnessFactor * (.86 + .28 * n) + fB.z * .08, .3, 1.); }')
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n  reflectedLight.directDiffuse *= vec3(1.07, .965, .93); reflectedLight.indirectDiffuse += diffuseColor.rgb * reflectedLight.indirectDiffuse * vec3(.35, .06, .02);');
   };
-  c.customProgramCacheKey = () => 'skinSSS';
+  c.customProgramCacheKey = () => 'skinSSS2';
 }
 // pelo: raíces más oscuras, puntas más claras y mechones con tonos distintos
 function skinHairShader(m, hmax) {
@@ -199,23 +241,46 @@ function skinHair(L) {
 }
 let SKIN_PALM = 1; // signo de la normal de la palma (calibrado visualmente)
 const _bone = (root, n) => { let f = null; root.traverse(o => { if (!f && o.isBone && o.name === n) f = o; }); return f; };
+// tono de piel continuo a partir del color elegido (no solo 7 tonos), con matiz propio de cada persona
+const _lum = c => { const k = new THREE.Color(c); return k.r * .3 + k.g * .59 + k.b * .11; };
+function skinFaceParams(L, PR) {
+  const seed = (L.fseed = L.fseed ?? ((hash2((L.skin | 0) ^ (L.hairC | 0), (L.topC | 0) + (L.preset | 0) * 7) * 1e6) | 0)), R = mulberry(seed), r = (a, b) => a + R() * (b - a);
+  const ls = SKINS.map(_lum), l = _lum(L.skin); let t = 0;
+  for (let i = 0; i < ls.length - 1; i++) { const a = ls[i], b = ls[i + 1]; if (l <= a && l >= b) { t = i + (a - l) / (a - b); break; } if (l < b) t = i + 1; }
+  const i0 = Math.min(5, t | 0), f = t - i0, c = new THREE.Color(SKIN_TONES[i0]).lerp(new THREE.Color(SKIN_TONES[i0 + 1]), f);
+  c.multiplyScalar(r(.95, 1.05)); const q = 24, qh = x => Math.round(x * q) / q; c.setRGB(qh(c.r), qh(c.g), qh(c.b));
+  const age = PR.v.age, fem = !!L.sex, light = t < 2.2, br = L.beard || 'none';
+  const shave = fem ? 0 : br === 'stubble' ? r(.6, .85) : br === 'full' ? .6 : br === 'goatee' || br === 'stache' ? .3 : r(.12, .35) * (_lum(L.hairC) < .25 ? 1 : .45);
+  return { tone: '#' + c.getHexString(), t,
+    fA: [shave, fem ? 0 : br === 'full' ? r(.75, .95) : br === 'goatee' || br === 'stache' ? r(.7, .9) : 0, fem ? r(.45, .9) : r(.15, .45), light && R() < .2 ? r(.4, .9) : 0],
+    fB: [fem && R() < .4 ? r(.3, .6) : 0, fem && R() < .3 ? r(.15, .35) : 0, cl((age - .1) / .8, 0, 1), br === 'goatee' ? 1 : br === 'stache' ? 2 : 0],
+    fC: [r(-1, 1), r(-1, 1), 0, 0],
+    beardC: new THREE.Color(L.hairC).multiplyScalar(_lum(L.hairC) > .45 ? .5 : .75), lipC: new THREE.Color([0x9a2030, 0xb0405a, 0x8a4a48, 0xc05060, 0x6a2030][(R() * 5) | 0]), shadC: new THREE.Color([0x6a5060, 0x5a4a40, 0x6a6a7a, 0x7a5040][(R() * 4) | 0]) };
+}
+function skinFaceMat(base, FP) {
+  const m = base.clone(); m.userData = {}; skinSkinShader(m); const U = m.userData.face;
+  U.fA.value.set(...FP.fA); U.fB.value.set(...FP.fB); U.fC.value.set(...FP.fC); U.beardC.value.copy(FP.beardC); U.lipC.value.copy(FP.lipC); U.shadC.value.copy(FP.shadC);
+  return m;
+}
 function attachSkin(H, L) {
   if (!SKIN.ok) return false;
   const fem = L.sex ? 1 : 0, list = SKIN.presets.filter(p => p.sex === fem);
-  if (L.preset == null || !list[L.preset]) L.preset = (hash2((L.topC | 0) + (L.legC | 0) * 3, (L.skin | 0) + (L.hairC | 0)) * list.length) | 0;
+  if (L.preset == null || !list[L.preset]) { const hh = hash2((L.topC | 0) + (L.legC | 0) * 3, (L.skin | 0) + (L.hairC | 0));
+    if (L.age != null) { const near = list.map((p, i) => [Math.abs(p.v.age - L.age), i]).sort((x, y) => x[0] - y[0]).slice(0, 3); L.preset = near[(hh * 3) | 0][1]; }
+    else L.preset = (hh * list.length) | 0; }
   const PR = list[L.preset % list.length];
   // --- clonar el cuerpo y hornear su complexión ---
   const root = THREE.SkeletonUtils.clone(SKIN.base.scene), fix = new THREE.Group(); fix.add(root);
   const outfit = skinOutfit(L), cat = SKIN.catalog; let mask = 0;
   for (const [id] of outfit) { const it = cat.items.find(i => i.id === id); for (const z of (it && it.hidesBodyZones) || []) mask |= cat.bodyZones[z] || 0; }
-  const toneHex = SKIN_TONES[cl(SKINS.indexOf(L.skin), 0, 6)] || SKIN_TONES[1], hairHex = hexOf(L.hairC), eyeHex = SKIN_EYES[(hash2(L.skin | 0, L.topC | 0) * SKIN_EYES.length) | 0];
+  const FP = skinFaceParams(L, PR), toneHex = FP.tone, hairHex = hexOf(L.hairC), eyeHex = L.eye ? hexOf(L.eye) : SKIN_EYES[(hash2(L.skin | 0, L.topC | 0) * (FP.t > 2.3 ? 3 : SKIN_EYES.length)) | 0];
   let body = null; const skinned = [];
   root.traverse(o => {
     if (!o.isSkinnedMesh) return; skinned.push(o);
     const key = o.name; PR.geo[key] = PR.geo[key] || skinBake(o.geometry, PR.inf, o.morphTargetDictionary);
     o.geometry = o.name === 'Body' ? skinZoneGeo(PR.geo[key], mask) : PR.geo[key];
     o.morphTargetInfluences = undefined; o.morphTargetDictionary = undefined; o.updateMorphTargets();
-    const tint = m => /Skin/.test(m.name) ? skinMat(m, toneHex, 'sk' + toneHex) : /Eyebrow|Eyelash/.test(m.name) ? skinMat(m, hairHex, 'h' + hairHex) : /Iris/.test(m.name) ? skinMat(m, eyeHex, 'e' + eyeHex) : skinMat(m, null, 'n');
+    const tint = m => /Skin/.test(m.name) ? skinFaceMat(skinMat(m, toneHex, 'sk' + toneHex), FP) : /Eyebrow|Eyelash/.test(m.name) ? skinMat(m, hairHex, 'h' + hairHex) : /Iris/.test(m.name) ? skinMat(m, eyeHex, 'e' + eyeHex) : skinMat(m, null, 'n');
     o.material = Array.isArray(o.material) ? o.material.map(tint) : tint(o.material);
     o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
     if (o.name === 'Body') body = o;

@@ -13,11 +13,18 @@ const LEGC = [0x1b2631, 0x2e4053, 0x3b3b3b, 0x6e5a3a, 0x283d63, 0x7f8c8d, 0x1f1f
 const TOPS = ['tee', 'tee', 'shirt', 'hoodie', 'jacket', 'polo', 'tank', 'suit', 'coat'];
 const LEGS = ['jeans', 'jeans', 'trousers', 'tracksuit', 'shorts', 'skirt'];
 const HAIRS = ['short', 'short', 'buzz', 'long', 'pony', 'curly', 'mohawk', 'bald', 'side'];
+const wpick = w => { let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < w.length; i++) if ((r -= w[i]) < 0) return i; return w.length - 1; };
 function randomLook(sex = ri(2), kind = 'civ') {
-  const o = { sex, skin: pick(SKINS), hairC: pick(HAIRC), hair: sex ? pick(['long', 'pony', 'long', 'bob', 'curly', 'bun']) : pick(HAIRS), beard: !sex && Math.random() < .35 ? pick(['full', 'goatee', 'stache', 'stubble']) : 'none',
+  // Madrid: sobre todo pieles claras y morenas, también más oscuras; tono algo distinto en cada persona
+  const ti = Math.min(6, wpick([.16, .24, .24, .15, .09, .07, .05])), skin = new THREE.Color(SKINS[ti]).lerp(new THREE.Color(SKINS[Math.min(6, ti + 1)]), Math.random() * .6).getHex();
+  const ra = Math.random(), age = ra < .3 ? rnd(-.15, .1) : ra < .7 ? rnd(.1, .45) : ra < .9 ? rnd(.45, .7) : rnd(.7, .92);
+  const o = { sex, age, skin, hairC: pick(HAIRC), hair: sex ? pick(['long', 'pony', 'long', 'bob', 'curly', 'bun']) : pick(HAIRS), beard: !sex && Math.random() < .35 ? pick(['full', 'goatee', 'stache', 'stubble']) : 'none',
     top: pick(TOPS), topC: pick(TOPC), top2: pick(TOPC), legs: sex ? pick(['jeans', 'skirt', 'trousers', 'jeans', 'leggings']) : pick(['jeans', 'jeans', 'trousers', 'tracksuit', 'shorts']), legC: pick(LEGC),
     shoe: pick(['sneaker', 'sneaker', 'boot', 'formal']), shoeC: pick([0x222222, 0xf2f2f2, 0x5a3a1c, 0x1a2a4a, 0x8a1a1a]), hat: Math.random() < .12 ? pick(['cap', 'beanie']) : null, glasses: Math.random() < .15 ? 1 : 0, fat: rnd(.92, 1.18), hs: rnd(.94, 1.06) * (sex ? .95 : 1) };
-  if (kind === 'cop') Object.assign(o, { top: 'police', topC: 0x101a33, legs: 'trousers', legC: 0x101a33, shoe: 'boot', shoeC: 0x111111, hat: 'police', hair: sex ? 'bun' : 'short', glasses: 0, beard: Math.random() < .3 ? 'stubble' : 'none' });
+  if (age > .45 && Math.random() < (age - .35) * 1.5) o.hairC = pick([0x8a8a8a, 0xb4b2ae, 0xd6d4cf, 0x6e6a66, 0x9a948c]);
+  if (!sex && age > .45 && Math.random() < (age - .3) * .7) o.hair = pick(['bald', 'buzz', 'short']);
+  if (age > .6) { o.top = pick(['coat', 'shirt', 'jacket', 'polo', 'suit']); o.hat = Math.random() < .2 ? 'cap' : null; }
+  if (kind === 'cop') Object.assign(o, { top: 'police', topC: 0x101a33, legs: 'trousers', legC: 0x101a33, shoe: 'boot', shoeC: 0x111111, hat: 'police', hair: sex ? 'bun' : 'short', glasses: 0, age: Math.min(age, .4), hairC: pick(HAIRC.slice(0, 5)), beard: Math.random() < .3 ? 'stubble' : 'none' });
   if (kind === 'clerk') Object.assign(o, { top: 'polo', hat: null });
   if (kind === 'gang') Object.assign(o, { top: pick(['hoodie', 'tank', 'jacket']), topC: pick([0x111111, 0x8a1a1a, 0x1a1a3a]), legs: 'tracksuit', legC: 0x111111, hat: pick(['cap', 'beanie', null]) });
   if (o.top === 'suit') { o.legs = 'trousers'; o.legC = o.topC; o.shoe = 'formal'; }
@@ -404,6 +411,9 @@ function animHumanProc(H, s, dt) {
     else if (wc === 1 && !s.aim) { const swg = Math.sin(ph) * (.22 * wA + .5 * rA); aR = [-.22 + swg, 0, -.12]; eR = -.45 - .7 * rA; hRr = [-.35, 0, 0]; }
     else if (wc === 1 || wc === 2) ikMode = 'gun';
   }
+  // forma de andar de cada uno: braceo, postura (los mayores, encorvados) y balanceo
+  const GP = H.gp || (H.gp = (() => { const old = Math.max(0, (H.look.age || 0) - .55); return { arm: rnd(.75, 1.25) * (1 - old * .7), lean: rnd(-.03, .06) + old * .3, sway: rnd(.6, 1.4) }; })());
+  if (mode === 'loco' && !s.crouch && !s.air) { spx += GP.lean; hdx -= GP.lean * .7; if (amp > .1 && !wc) { aL[0] = aL[0] * GP.arm; aR[0] = aR[0] * GP.arm; } hry *= GP.sway; hrz *= GP.sway; }
   // respiración: siempre, más rápida y honda si corre o está cansado
   { const rate = .27 + .5 * run + .25 * amp + .6 * (s.tired || 0) * (mode === 'loco' ? 1 : 0); H.brp = ((H.brp || 0) + dt * TAU * rate) % TAU;
     const inh = Math.sin(H.brp), dep = mode === 'dead' ? 0 : .014 + .02 * run + .015 * (s.tired || 0);
