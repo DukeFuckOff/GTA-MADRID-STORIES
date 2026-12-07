@@ -54,3 +54,37 @@ function lifeFace(H, s, dt) {
     if (D.look_left != null) { I[D.look_left] = Math.max(0, lx * LIFE_EYE_SIGN); I[D.look_right] = Math.max(0, -lx * LIFE_EYE_SIGN); I[D.look_up] = Math.max(0, ly); I[D.look_down] = Math.max(0, -ly); } }
 }
 let LIFE_EYE_SIGN = 1;
+// ---------------------------------------------------------------------
+//  FÍSICAS DEL PELO (solo calidad Ultra): un muelle amortiguado por persona.
+//  Las puntas se quedan atrás al girar, correr o frenar, caen al inclinar la cabeza y se mecen con la brisa.
+// ---------------------------------------------------------------------
+const _hrp = new THREE.Vector3(), _hrq = new THREE.Quaternion(), _hrg = new THREE.Vector3(), _hrs = new THREE.Vector3(), _hrT = new THREE.Vector3();
+const hairPhysOn = () => typeof QUAL !== 'undefined' && CFG.quality >= QUAL.length - 1 && !CFG.cb;
+function lifeHair(H, dt) {
+  let P = H.hairP;
+  if (P === undefined) { const m = (H.skinMeshes || []).find(o => /^h_/.test(o.name)); P = H.hairP = null;
+    if (m && m.material.userData.hu) { const hmax = m.material.userData.hmax || .05, mat = m.material.clone(); mat.userData.hmax = hmax; skinHairShader(mat); m.material = mat;
+      P = H.hairP = { m, u: mat.userData.hu, amp: cl(hmax / .3, .12, 1), x: new THREE.Vector3(), v: new THREE.Vector3(), p: null, pv: new THREE.Vector3(), on: 0, t: rnd(0, 9) }; } }
+  if (!P) return;
+  const on = hairPhysOn() && dt > 0 && dt < .1 && cam.position.distanceTo(H.root.getWorldPosition(_hrp)) < 25;
+  if (!on) { if (P.on) { P.on = 0; P.u.value.set(0, 0, 0); P.x.set(0, 0, 0); P.v.set(0, 0, 0); P.p = null; } return; }
+  P.on = 1; P.t += dt;
+  // punto detrás y debajo de la cabeza: su aceleración recoge tanto el movimiento como los giros
+  const hd = H.b.head; hd.getWorldQuaternion(_hrq); hd.getWorldPosition(_hrp).add(_hrT.set(0, -.12, -.1).applyQuaternion(_hrq));
+  if (!P.p) { P.p = _hrp.clone(); P.pv.set(0, 0, 0); }
+  const vel = _hrT.copy(_hrp).sub(P.p).divideScalar(dt), acc = _hrs.copy(vel).sub(P.pv).divideScalar(dt); P.p.copy(_hrp); P.pv.copy(vel);
+  acc.clampLength(0, 25);
+  // gravedad relativa: el pelo está modelado con la cabeza recta; si se inclina, cae hacia el suelo
+  _hrg.set(0, 1, 0).applyQuaternion(_hrq); const grav = _hrg.set(-_hrg.x, 1 - _hrg.y, -_hrg.z).multiplyScalar(-.09);
+  const breeze = Math.sin(P.t * 1.3) * .006 + Math.sin(P.t * 3.1) * .003;
+  // muelle: k rígido, c amortiguado; la inercia empuja las puntas contra la aceleración de la cabeza
+  const k = 90, c = 11, X = P.x, V = P.v, n = Math.ceil(dt / (1 / 120)), h = dt / n;
+  for (let i = 0; i < n; i++) {
+    V.x += (-k * (X.x - grav.x - breeze) - c * V.x - acc.x * .3) * h; V.y += (-k * (X.y - grav.y) - c * V.y - acc.y * .22) * h; V.z += (-k * (X.z - grav.z) - c * V.z - acc.z * .3) * h;
+    X.addScaledVector(V, h);
+  }
+  X.clampLength(0, .09);
+  // a espacio local de la malla (la piel se calcula ahí)
+  P.m.getWorldQuaternion(_hrq).invert(); P.m.getWorldScale(_hrs);
+  P.u.value.copy(X).multiplyScalar(P.amp).applyQuaternion(_hrq).divide(_hrs);
+}

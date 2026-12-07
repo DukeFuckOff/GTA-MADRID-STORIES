@@ -163,9 +163,11 @@ function skinSkinShader(c) {
 }
 // pelo: raíces más oscuras, puntas más claras y mechones con tonos distintos
 function skinHairShader(m, hmax) {
+  m.userData.hu = { value: new THREE.Vector3() }; // desplazamiento de las puntas (físicas del pelo, solo Ultra)
   m.onBeforeCompile = sh => {
-    sh.uniforms.hMax = { value: m.userData.hmax || .05 };
-    sh.vertexShader = 'attribute float _cchair;\nvarying float vHairD;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHairD = _cchair;');
+    sh.uniforms.hMax = { value: m.userData.hmax || .05 }; sh.uniforms.hOff = m.userData.hu;
+    sh.vertexShader = 'attribute float _cchair;\nvarying float vHairD;\nuniform vec3 hOff;\nuniform float hMax;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHairD = _cchair;')
+      .replace('#include <skinning_vertex>', '#include <skinning_vertex>\n  { float hw = clamp(_cchair / hMax, 0., 1.); transformed += hOff * hw * hw; }');
     sh.fragmentShader = 'uniform float hMax;\nvarying float vHairD;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
   { float hd = clamp(vHairD / hMax, 0., 1.); float st = fract(sin(floor(vUv.x * 90.) * 91.7 + floor(vUv.y * 6.) * 7.3) * 4375.85);
     diffuseColor.rgb *= mix(.8, 1.1, smoothstep(0., .5, hd)) * (.88 + .24 * st); }`);

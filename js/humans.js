@@ -289,7 +289,7 @@ function orientHand(hand, dirW, upW) {
 }
 const _aim = new THREE.Vector3(), _up = new THREE.Vector3(), _tg = new THREE.Vector3(), _pl = new THREE.Vector3(), _rt = new THREE.Vector3(), _fg = new THREE.Vector3();
 // s: { mode, spd, ph, run, air, wclass, aim, pitch, yawOff, punch, swing, fire, reload, hands, cower, talk, phone, carry, seat:{wheel:[..]}, lean }
-function animHuman(H, s, dt) { if (typeof lifeLook === 'function') lifeLook(H, s, dt); animHumanProc(H, s, dt); H.st = s; if (H.skin) { skinSync(H); if (typeof lifeFace === 'function') lifeFace(H, s, dt); } }
+function animHuman(H, s, dt) { if (typeof lifeLook === 'function') lifeLook(H, s, dt); animHumanProc(H, s, dt); H.st = s; if (H.skin) { skinSync(H); if (typeof lifeFace === 'function') { lifeFace(H, s, dt); lifeHair(H, dt); } } }
 // zancada (dos pasos) según velocidad, como en la gente real
 const sstep = x => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); };
 function strideLen(sp) { return cl(.45 + .75 * sp - .03 * sp * sp, .55, 4.6); }
