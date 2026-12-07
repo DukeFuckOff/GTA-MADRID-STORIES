@@ -14161,7 +14161,10 @@ function hAt(x, z) {
   const fx = (x - MAP.x0) / TER.S, fz = (z - MAP.z0) / TER.S;
   if (fx < 0 || fz < 0 || fx >= TER.W - 1 || fz >= TER.H - 1) return 0;
   const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, W = TER.W, h = TER.h, k = j * W + i;
-  return (h[k] * (1 - u) + h[k + 1] * u) * (1 - v) + (h[k + W] * (1 - u) + h[k + W + 1] * u) * v;
+  // misma triangulación que la malla del terreno (PlaneGeometry: diagonal de (i,j+1) a (i+1,j)); con bilineal el suelo
+  // visible y el físico no coincidían (hasta metros en laderas) → tierra que tapaba calles y se podía atravesar
+  if (u + v <= 1) return h[k] + (h[k + 1] - h[k]) * u + (h[k + W] - h[k]) * v;
+  return h[k + W + 1] + (h[k + W] - h[k + W + 1]) * (1 - u) + (h[k + 1] - h[k + W + 1]) * (1 - v);
 }
 function slopeAt(x, z, hx, hz, d = 2) { return (hAt(x + hx * d, z + hz * d) - hAt(x - hx * d, z - hz * d)) / (2 * d); }
 function buildTerrain() {
@@ -14189,6 +14192,13 @@ function buildTerrain() {
     const k = j * W + i, f = 1 - smooth(60, 260, bd);
     if (f > 0) h[k] = lerp(h[k], lv, f);
   }
+  // El Retiro: lomas suaves (sube hacia el este como el real) en vez de una mesa plana
+  { const RP = PARKS.find(p => p[0] === 'El Retiro'); if (RP) { const P = RP[1].map(q => LL(q[0], q[1]));
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of P) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
+    const dEdge = (x, z) => { let d = 1e9; for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1], t = cl(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz), 0, 1); d = Math.min(d, hyp(a[0] + dx * t - x, a[1] + dz * t - z)); } return d; };
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = MAP.x0 + i * S, z = MAP.z0 + j * S; if (x < x0 || x > x1 || z < z0 || z > z1 || !pip(x, z, P)) continue;
+      const f = smooth(20, 110, dEdge(x, z)), u = (x - x0) / (x1 - x0);
+      h[j * W + i] += f * (2.6 * Math.sin(x / 83 + 1.3) * Math.cos(z / 97 - .4) + 1.4 * Math.sin((x + z) / 47) * Math.sin((x - z) / 61) + 4.5 * (u - .4)); } } }
   { const [px, pz] = LL(PRISON.lat, PRISON.lon), lv = hAtRaw(h, W, px, pz); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = MAP.x0 + i * S, z = MAP.z0 + j * S, e = Math.max(Math.abs(x - px) / (PRISON.W / 2 + 60), Math.abs(z - pz) / (PRISON.D / 2 + 60)); if (e < 1.8) h[j * W + i] = lerp(lv, h[j * W + i], smooth(1, 1.8, e)); } }
   // lagos planos, aeropuerto llano y bordes del mapa a 0
   for (const [n, la, lo, w, d] of LAKES) { const [lx, lz] = LL(la, lo), lv = hAtRaw(h, W, lx, lz); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = MAP.x0 + i * S, z = MAP.z0 + j * S, e = hyp((x - lx) / (w / 2 + 40), (z - lz) / (d / 2 + 40)); if (e < 1.6) h[j * W + i] = lerp(lv, h[j * W + i], smooth(1, 1.6, e)); } }
@@ -14738,6 +14748,12 @@ function genStreetProps() {
     const big = p.n === 'Casa de Campo', pine = big || p.k === 'f', area = (x1 - x0) * (z1 - z0), n = p.osm ? Math.min(pine ? 2500 : 900, area / (pine ? 140 : p.k === 'g' ? 600 : 220)) : Math.min(big ? 7000 : 1500, area / (big ? 260 : 160));
     for (let i = 0; i < n; i++) { const x = srnd(x0, x1), z = srnd(z0, z1); if (mGet(x, z) === M_PARK && pip(x, z, p.P)) WORLD.trees.push({ x, z, s: srnd(.8, 1.6), k: pine ? (SR() < .7 ? 1 : 2) : sri(3) }); }
   }
+  // El Retiro: bosque denso de castaños, olmos, plátanos, pinos y cedros (antes 900 árboles en 1,2 km²: un césped pelado)
+  { const RP = PARKS.find(p => p[0] === 'El Retiro'); if (RP) { const P = RP[1].map(q => LL(q[0], q[1])); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of P) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
+    let n = 0; for (let x = x0; x < x1; x += 11) for (let z = z0; z < z1; z += 11) { if (SR() > .62) continue; const tx = x + srnd(-4.5, 4.5), tz = z + srnd(-4.5, 4.5); if (mGet(tx, tz) !== M_PARK || !pip(tx, tz, P)) continue;
+      let ok = true; for (const [ox, oz] of [[2.5, 0], [-2.5, 0], [0, 2.5], [0, -2.5]]) if (mGet(tx + ox, tz + oz) !== M_PARK) ok = false; if (!ok) continue;
+      const r = SR(); WORLD.trees.push({ x: tx, z: tz, s: srnd(1.05, 1.9), k: r < .55 ? 0 : r < .78 ? 1 : 2 }); n++; }
+    console.log('Árboles del Retiro:', n); } }
   // Madrid Río
   for (let i = 0; i < 1400; i++) { const k = sri(WORLD.river.length - 1), a = WORLD.river[k], b = WORLD.river[k + 1], t = SR(), x = a[0] + (b[0] - a[0]) * t + srnd(-50, 50), z = a[1] + (b[1] - a[1]) * t + srnd(-50, 50); if (mGet(x, z) === M_PARK) WORLD.trees.push({ x, z, s: srnd(.7, 1.3), k: sri(3) }); }
   // campo exterior: encinas dispersas
@@ -14829,7 +14845,7 @@ function groundMaterials() {
   if (TEX.walkN) { MAT.walk.normalMap = TEX.walkN; MAT.walk.normalScale.set(.9, .9); MAT.walk.color.setScalar(.86); }
   if (TEX.asphN) { MAT.asph.normalMap = TEX.asphN; MAT.asph.normalScale.set(.35, .35); }
   MAT.grass = new THREE.MeshStandardMaterial({ map: TEX.grass, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-  MAT.water = new THREE.MeshStandardMaterial({ color: 0x2a5052, roughness: .05, metalness: .15, envMapIntensity: 1.6, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
+  MAT.water = new THREE.MeshStandardMaterial({ color: 0x33463a, roughness: .09, metalness: .1, envMapIntensity: .9, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
   MAT.water.onBeforeCompile = s => {
     s.uniforms.uT = SKYU.time;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.)).xyz;');
@@ -14932,15 +14948,20 @@ function buildGround() {
   const outer = new THREE.Mesh(og, new THREE.MeshStandardMaterial({ map: TEX.field, roughness: 1, color: 0x9a9a6e }));
   outer.position.set(1500, -.6, -2500); outer.receiveShadow = true; scene.add(outer);
   // agua: río (sigue el fondo del valle) y lagos
-  const RV = WORLD.river, rg = new CB(800);
+  const RV = WORLD.river, rg = new CB(800), rw = new CB(800);
   for (let i = 0; i < RV.length - 1; i++) {
     const a = RV[i], b = RV[i + 1], L = hyp(b[0] - a[0], b[1] - a[1]), ang = -Math.atan2(b[1] - a[1], b[0] - a[0]);
     quadS(rg, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, L + 34, 34, ang, .05);
-    for (const s of [-1, 1]) { const nx = -(b[1] - a[1]) / L * s, nz = (b[0] - a[0]) / L * s; boxS(rg, (a[0] + b[0]) / 2 + nx * 17.5, (a[1] + b[1]) / 2 + nz * 17.5, L + 2, 1.1, 1.2, Math.atan2(-(b[1] - a[1]), b[0] - a[0]), .3); }
+    for (const s of [-1, 1]) { const nx = -(b[1] - a[1]) / L * s, nz = (b[0] - a[0]) / L * s, rot = Math.atan2(-(b[1] - a[1]), b[0] - a[0]), mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+      boxS(rw, mx + nx * 17.6, mz + nz * 17.6, L + 2, 1.5, .55, rot, .2);   // pretil de granito
+      boxS(rw, mx + nx * 17.6, mz + nz * 17.6, L + 2, .12, .8, rot, .99);   // albardilla
+      quadS(rw, mx + nx * 16.6, mz + nz * 16.6, L + 2, 1.6, rot, .07); }   // escollera a ras del agua
   }
   for (const l of WORLD.lakes) rg.k(l.x, l.z).add(new THREE.CircleGeometry(.5, 40), 0xffffff, l.x, .08, l.z, -PI / 2, 0, 0, l.w, l.d, 1);
   for (const w of WORLD.waterPolys || []) rg.k(w.P[0][0], w.P[0][1]).add(new THREE.ShapeGeometry(new THREE.Shape(w.P.map(q => new THREE.Vector2(q[0], -q[1])))), 0xffffff, 0, .1, 0, -PI / 2, 0, 0, 1, 1, 1);
   rg.meshes(MAT.water);
+  rw.meshes(new THREE.MeshStandardMaterial({ map: TEX.granite, color: 0xc9c0b0, roughness: .9 }), { shadow: true });
+  if (typeof riverFootbridges === 'function') riverFootbridges();
   // calles peatonales (granito)
   const pl = new CB();
   for (const p of WORLD.pedPolys) for (let i = 0; i < p.P.length - 1; i++) { const a = p.P[i], b = p.P[i + 1], L = hyp(b[0] - a[0], b[1] - a[1]); quadS(pl, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, L + p.w, p.w, -Math.atan2(b[1] - a[1], b[0] - a[0]), .07); }
@@ -16284,7 +16305,7 @@ function osmColor(b) {
   if (b.col) { const c = b.col; return muteCol(((c >> 11) * 255 / 31) << 16 | (((c >> 5) & 63) * 255 / 63) << 8 | ((c & 31) * 255 / 31)); }
   const r = osmHash(b.id * 7 + 3), pk = a => a[Math.floor(r * a.length)], st = b.st;
   if (b.cls === 6 || b.cls === 7) return pk([0xe6dcc8, 0xd8ccb4, 0xcfc3a8, 0xe9e1d0]);   // piedra de Colmenar / granito
-  return st === 2 || st === 11 ? pk([0xa95b3b, 0x9c4f32, 0xb36a45, 0x8e4a30]) : st === 8 ? pk([0xe8e2d4, 0xd9d0bd, 0xcfc4ae]) : st === 9 ? pk([0xf2f0ea, 0xe6e4dc, 0xd8dcdc]) : st === 10 ? pk([0xe8c98a, 0xdcb07a, 0xe9d4a8, 0xd99d7a]) : st === 4 ? pk([0x8fa4b8, 0x7d8e9e, 0x9fb2c2, 0x6f8494]) : st === 3 ? pk([0xd8d8d2, 0xb9b4aa, 0xcfc6b5, 0x9aa1a6]) : st === 7 ? pk([0xc9b9a0, 0xb8a888, 0xd4c8b0, 0xa89a84]) : pk(OSM_FC);
+  return st === 2 || st === 11 ? pk([0xbd7450, 0xb0663f, 0xc4805a, 0xa86244]) : st === 8 ? pk([0xe8e2d4, 0xd9d0bd, 0xcfc4ae]) : st === 9 ? pk([0xf2f0ea, 0xe6e4dc, 0xd8dcdc]) : st === 10 ? pk([0xe8c98a, 0xdcb07a, 0xe9d4a8, 0xd99d7a]) : st === 4 ? pk([0x8fa4b8, 0x7d8e9e, 0x9fb2c2, 0x6f8494]) : st === 3 ? pk([0xd8d8d2, 0xb9b4aa, 0xcfc6b5, 0x9aa1a6]) : st === 7 ? pk([0xc9b9a0, 0xb8a888, 0xd4c8b0, 0xa89a84]) : pk(OSM_FC);
 }
 // medianeras: una pared marcada como oculta solo se oculta si de verdad hay un vecino colocado detrás
 // (si el vecino se quitó —monumento, calzada, agua— o es más bajo, la casa se quedaba abierta: "solo fachada")
@@ -16316,11 +16337,24 @@ function osmPlaceBuildings() {
   const inLm = (x, z) => lm.some(q => { const dx = x - q[0], dz = z - q[1], a = dx * q[4] - dz * q[5], b = dx * q[5] + dz * q[4]; return Math.abs(a) < q[2] && Math.abs(b) < q[3]; });
   let nSkip = [0, 0, 0, 0], nRect = 0;
   OSMB.list = [];
+  // contornos de manzana entera que se solapan con los edificios de dentro (multipolígonos, centros comerciales…):
+  // pared encima de pared → z-fighting, losas negras y molduras cruzando la calle. Si dentro hay 2+ edificios, fuera.
+  { const G = new Map(), CS = 40, key = (i, j) => i * 100003 + j, ctr = b => [(b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2];
+    for (const b of OSMB.B) { const [x, z] = ctr(b), k = key(Math.floor(x / CS), Math.floor(z / CS)); let a = G.get(k); if (!a) G.set(k, a = []); a.push(b); }
+    const inR = (R, x, z) => { let c = false; for (let i = 0, j = R.length / 2 - 1; i < R.length / 2; j = i++) { const xi = R[i * 2], zi = R[i * 2 + 1], xj = R[j * 2], zj = R[j * 2 + 1]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+    let nBlk = 0;
+    for (const b of OSMB.B) { if ((b.x1 - b.x0) * (b.z1 - b.z0) < 1500 || b.cls === 11) continue; let cnt = 0;
+      for (let i = Math.floor(b.x0 / CS); i <= Math.floor(b.x1 / CS) && cnt < 2; i++) for (let j = Math.floor(b.z0 / CS); j <= Math.floor(b.z1 / CS) && cnt < 2; j++) for (const o of G.get(key(i, j)) || []) { if (o === b || o.mh > 2.5) continue; const [x, z] = ctr(o); if ((o.x1 - o.x0) * (o.z1 - o.z0) < (b.x1 - b.x0) * (b.z1 - b.z0) * .6 && inR(b.rings[0], x, z)) cnt++; }
+      if (cnt >= 2) { b.blockOutline = 1; nBlk++; } }
+    console.log('Contornos de manzana solapados quitados:', nBlk); }
   for (const b of OSMB.B) {
+    if (b.blockOutline) continue;
     // área y centroide
     let A = 0, cx = 0, cz = 0; const R = b.rings[0], n = R.length / 2;
     for (let i = 0, k = n - 1; i < n; k = i++) { const cr = R[k * 2] * R[i * 2 + 1] - R[i * 2] * R[k * 2 + 1]; A += cr; cx += (R[k * 2] + R[i * 2]) * cr; cz += (R[k * 2 + 1] + R[i * 2 + 1]) * cr; }
     cx /= 3 * A || 1; cz /= 3 * A || 1; A = Math.abs(A / 2); b.cx = cx; b.cz = cz; b.area = A;
+    // tiras finísimas (muros, fachadas sueltas mal cartografiadas): dan losas negras y z-fighting con la manzana
+    { let P = 0; for (let i = 0, k = n - 1; i < n; k = i++) P += hyp(R[i * 2] - R[k * 2], R[i * 2 + 1] - R[k * 2 + 1]); if (b.cls !== 11 && b.cls !== 10 && b.h > 4 && 2 * A / (P || 1) < 2.6) { nSkip[0]++; continue; } }
     // monumentos hechos a mano: su edificio real no se duplica
     if (inLm(cx, cz) || inLm((b.x0 * 3 + b.x1) / 4, cz) || inLm((b.x0 + b.x1 * 3) / 4, cz)) { nSkip[0]++; continue; }
     // celdas que ocupa (máscara de 4 m)
@@ -24501,9 +24535,11 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
         vec3 cWall=c;
         // ---- huecos
         bool fl=vFu.y<1.; vec4 R=winR(st); float dep=winD(st), kind=0.;
-        if(fl){ if(shop>.5){R=vec4(.05,.95,.0,.82);dep=.3;kind=1.;} else if(hh(vec2(cell.x,sd*31.))<.22){R=vec4(.27,.73,0.,.8);dep=.32;kind=2.;} else {R.z=max(R.z,.32);kind=3.;} }
+        float kr=hh(vec2(cell.x*.73+3.,sd*17.));
+        if(fl){ if(shop>.5&&kr<.14){R=vec4(.27,.73,0.,.8);dep=.32;kind=2.;} // portal de vecinos entre los locales
+          else if(shop>.5){R=vec4(.05,.95,.0,.82);dep=.3;kind=kr<.36?4.:kr<.44?5.:kr<.5?6.:1.;} else if(hh(vec2(cell.x,sd*31.))<.22){R=vec4(.27,.73,0.,.8);dep=.32;kind=2.;} else {R.z=max(R.z,.32);kind=3.;} }
         vec2 cs=vec2(cw,fhc); bool hasW=cw>.1&&vTopD>.85&&!roofF&&fhc>1.6&&(st!=4.||!fl||shop>.5);
-        vec2 fwv=fwidth(vFu); float lod=smoothstep(.06,.25,max(fwv.x,fwv.y));
+        vec2 fwv=fwidth(vFu); float lod=smoothstep(.018,.09,max(fwv.x,fwv.y)); // antes .06-.25: interiores con detalle de 1-2 px → ruido
         float inside=step(R.x,f.x)*step(f.x,R.y)*step(R.z,f.y)*step(f.y,R.w);
         float lr=hh(cell*1.37+sd*3.); bool offi=st>2.5&&st<4.5||st==9.; float litP=offi?.35-.17*uNight:.42-.1*uNight; float lit=step(lr,litP);
         vec3 lc=mix(vec3(1.,.74,.42),vec3(.85,.92,1.),step(.78,hh(cell+3.1))); if(offi)lc=mix(vec3(1.,.9,.74),vec3(.86,.9,.92),step(.5,hh(cell*.37+sd)))*.75;
@@ -24513,7 +24549,7 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
         if(hasW&&shtSt&&rsd>.18&&inside<.5&&f.y>R.z&&f.y<R.w&&(f.x>R.x-sw&&f.x<R.x||f.x>R.y&&f.x<R.y+sw)){ c=(sd>.5?vec3(.16,.27,.18):vec3(.36,.24,.15))*(.75+.25*sqK(f.y*fhc*9.,9.))*(.9+.1*n2); }
         if(hasW&&inside>.5){
           if(shtSt&&rsd<.1){ c=(sd>.5?vec3(.16,.27,.18):vec3(.36,.24,.15))*(.75+.25*sqK(f.y*fhc*9.,9.))*(1.-.4*step(abs(f.x-(R.x+R.y)*.5),.006)); }
-          else if(kind==1.&&hh(cell*.91+sd)<uShut*.92){ // cierre metálico de la tienda (con algún grafiti)
+          else if((kind==1.||kind>3.5)&&hh(cell*.91+sd)<uShut*(kind==4.?.2:.92)){ // cierre metálico de la tienda (con algún grafiti)
             float gr=vn(vec2(vWp*.7,vH*1.3)+sd*30.); vec3 gc=mix(vec3(.85,.2,.4),vec3(.2,.6,.9),hh(cell+sd)); c=vec3(.5,.51,.52)*(.8+.2*sqK(vH*14.,14.))*(.85+.2*n2); c=mix(c,gc*.7,smoothstep(.62,.7,gr)*.8); }
           else {
           vec3 tv=vTV; float tz=max(tv.z,.03); vec2 pg=f-(tv.xy/tz)*dep/cs; if(uDbg!=5.)pg=mix(pg,f,lod);
@@ -24531,17 +24567,17 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
               if(abs(gm.x-wsz.x*.5)<.06&&abs(gm.y-1.05)<.03)c=vec3(.7,.6,.3);
             } else {
               // carpintería
-              float fwM=kind==1.?.07:.055, fr=max(max(lnAA(gm.x,fwM),lnAA(wsz.x-gm.x,fwM)),max(lnAA(gm.y,fwM),lnAA(wsz.y-gm.y,fwM)));
+              float fwM=(kind==1.||kind>3.5)?.07:.055, fr=max(max(lnAA(gm.x,fwM),lnAA(wsz.x-gm.x,fwM)),max(lnAA(gm.y,fwM),lnAA(wsz.y-gm.y,fwM)));
               if(st!=4.&&kind!=1.)fr=max(fr,lnAA(abs(gm.x-wsz.x*.5),.03));
               if(st==6.)fr=max(fr,lnAA(abs(fract(gp.x*3.)-.5)*wsz.x/3.,.035)); if(st==3.)fr=max(fr,lnAA(abs(fract(gm.x/1.25+.5)-.5)*1.25,.025));
               if((st<1.5||st==8.||st==11.)&&kind==0.)fr=max(fr,lnAA(abs(gp.y-.74)*wsz.y,.025));
-              if(st==4.)fr=max(fr,lnAA(abs(gp.y-.12)*wsz.y,.015)); if(kind==1.)fr=max(fr,lnAA(abs(gm.x-wsz.x*.5),.04)*step(gp.y,.98));
-              vec3 frc=st==10.?vec3(.32,.2,.11):(st==3.||st==4.||st==7.||st==9.||kind==1.)?vec3(.15,.16,.17):(sd>.7?vec3(.35,.22,.12):vec3(.86,.85,.82));
+              if(st==4.)fr=max(fr,lnAA(abs(gp.y-.12)*wsz.y,.015)); if((kind==1.||kind>3.5))fr=max(fr,lnAA(abs(gm.x-wsz.x*.5),.04)*step(gp.y,.98));
+              vec3 frc=kind==4.?vec3(.22,.12,.06):kind==5.?vec3(.9,.9,.88):st==10.?vec3(.32,.2,.11):(st==3.||st==4.||st==7.||st==9.||(kind==1.||kind>3.5))?vec3(.15,.16,.17):(sd>.7?vec3(.35,.22,.12):vec3(.86,.85,.82));
               // persiana enrollable y cortinas
-              float lvl=rsd<.45?0.:(rsd-.45)/.55*.9; if(kind==1.||st==4.)lvl=0.;
+              float lvl=rsd<.45?0.:(rsd-.45)/.55*.9; if((kind==1.||kind>3.5)||st==4.)lvl=0.;
               float cr=hh(cell+sd*5.); if(uDbg==4.){cr=0.;lvl=0.;} vec3 pcol=rsd>.88?vec3(.6,.5,.36):(sd>.66?vec3(.24,.36,.27):(sd>.33?vec3(.8,.76,.68):vec3(.45,.33,.22)));
               vec3 rm=room(pg,cell,sd,cw,fhc,tv,kind,st,lit,lc); if(uDbg==7.)rm=vec3(.1);
-              if(lod>.5)rm=mix(rm,vec3(.06,.07,.08)*(1.-uNight)+lc*lit*uNight*.35,lod);
+              rm=mix(rm,vec3(.06,.07,.08)*(1.-uNight)+lc*lit*uNight*.35,lod);
               if(gp.y>1.-lvl){ c=pcol*(.78+.22*sqK(gm.y*14.,14.))*(.85+.15*n1); gEm=lc*lit*uNight*.04*sqK(gm.y*14.,14.); if(gp.y<1.-lvl+.03)c*=.6; }
               else if(cr>.55&&kind!=1.&&st!=3.&&st!=4.&&(gp.x<.24||gp.x>.76)){ vec3 cc=pal(fract(cr*17.))*.9; c=cc*(.8+.2*sin(gm.x*40.)*fadeK(6.4)); gEm=cc*lc*lit*uNight*.35; }
               else { float cosT=tz/max(dist,.01), F=.06+.8*pow(1.-cosT,5.); c=vec3(.02); gl=1.; gEm=rm*(1.-F);
@@ -24554,7 +24590,7 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
                 if(cr>.88&&kind!=1.)gEm=mix(gEm,vec3(.9,.88,.82)*(.22*(1.-uNight)+lc*lit*uNight*.6),.6); }  // visillo
               if(uDbg==6.)frc=vec3(1.,0.,0.);
               c=mix(c,frc,fr); gEm*=1.-fr; gl*=1.-fr;
-              if(kind==1.&&gl>.5)gEm+=vec3(1.,.95,.85)*.35*(1.-uShut*.9);
+              if((kind==1.||kind>3.5)&&gl>.5)gEm+=(kind==4.?vec3(1.,.72,.4)*.5:vec3(1.,.95,.85)*.35)*(1.-uShut*(kind==4.?.25:.9));
             }
           }
           // rejas de la planta baja
@@ -24564,12 +24600,22 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
           }
         }
         // rótulo encima del escaparate
-        if(hasW&&kind==1.&&f.y>.84&&f.y<.98&&f.x>.04&&f.x<.96){ vec3 sc=pal(hh(cell+sd*3.)); sc=hh(cell*2.+sd)>.5?sc*.35:sc; c=sc;
+        if(hasW&&kind==4.&&f.y>.84&&f.y<.98&&f.x>.04&&f.x<.96){ // BAR: rótulo con letras de verdad
+          float bv=hh(cell*1.3+sd); vec3 bg=bv<.33?vec3(.45,.06,.05):bv<.66?vec3(.05,.22,.12):vec3(.06,.06,.07); c=bg*(.9+.1*n2);
+          vec2 tp=vec2((f.x-.5)*cw/(.057*fhc)+1.875,(f.y-.865)/.095); float gi=floor(tp.x/1.25);
+          if(tp.y>0.&&tp.y<1.&&gi>=0.&&gi<3.){ vec2 q=vec2(fract(tp.x/1.25)*1.25,tp.y); if(q.x<1.){ float bx=floor(q.x*3.),by=floor(q.y*5.);
+            float code=gi<.5?27566.:gi<1.5?23530.:23470.; float bit=mod(floor(code/exp2(14.-(by*3.+bx))),2.);
+            if(bit>.5){c=vec3(.97,.95,.9);gEm=vec3(1.,.85,.6)*uNight*.8;} } } }
+        else if(hasW&&kind==5.&&f.y>.84&&f.y<.98&&f.x>.04&&f.x<.96){ // farmacia: rótulo verde con cruz luminosa
+          c=vec3(.06,.38,.16); vec2 cp=vec2((f.x-.5)*cw,(f.y-.91)*fhc); float cx=max(step(abs(cp.x),.17)*step(abs(cp.y),.055),step(abs(cp.x),.055)*step(abs(cp.y),.17));
+          if(cx>.5){c=vec3(.2,1.,.35);gEm=vec3(.15,.9,.3)*(.6+.6*uNight);} }
+        else if(hasW&&kind==6.&&f.y>.84&&f.y<.98&&f.x>.04&&f.x<.96){ c=vec3(.08,.14,.32); vec2 tp=vec2((f.x-.1)*cw*3.2,(f.y-.86)/.1); if(tp.y>.2&&tp.y<.8&&f.x>.15&&f.x<.85&&fract(tp.x)<.7&&hh(floor(vec2(tp.x,1.))+cell)>.25)c=vec3(.95,.8,.2); } // banco / estanco
+        else if(hasW&&(kind==1.||kind>3.5)&&f.y>.84&&f.y<.98&&f.x>.04&&f.x<.96){ vec3 sc=pal(hh(cell+sd*3.)); sc=hh(cell*2.+sd)>.5?sc*.35:sc; c=sc;
           vec2 tp=vec2((f.x-.1)*cw*3.2,(f.y-.86)/.1); if(tp.y>.15&&tp.y<.85&&f.x>.1&&f.x<.9&&hh(floor(vec2(tp.x,0.))+cell)>.3&&fract(tp.x)<.75){c=vec3(.95);gEm=vec3(.9,.85,.7)*uNight*step(.4,hh(cell+sd*9.));} }
         // marco de piedra del portal
         if(hasW&&kind==2.&&inside<.5&&f.y<R.w+.06&&f.x>R.x-.05&&f.x<R.y+.05)c=wall*1.15*(.9+.1*n2);
         // zócalo de granito
-        if(vH<.85&&!roofF&&!(inside>.5&&(kind==1.||kind==2.))){c=vec3(.36,.35,.33)*(.75+.35*n2)*(.85+.15*vn(wm*20.));gl=0.;gEm=vec3(0.);}
+        if(vH<.85&&!roofF&&!(inside>.5&&((kind==1.||kind>3.5)||kind==2.))){c=vec3(.36,.35,.33)*(.75+.35*n2)*(.85+.15*vn(wm*20.));gl=0.;gEm=vec3(0.);}
         // azoteas: grava, tela asfáltica o teja
         if(roofF){float rk=hh(vec2(vSd*17.3,vI.z));vec3 rc=rk<.42?vec3(.30,.12,.075):(rk<.8?vec3(.15,.145,.14):vec3(.27,.26,.245));c=rc*(.8+.2*hh(floor(vFu*3.)))*(.85+.25*n3)*(.9+.1*hh(floor(wm*12.)));gl=0.;gEm=vec3(0.);}
         if(uDbg==1.)gEm=vec3(0.);if(uDbg==2.)c=cWall;if(uDbg==3.){c=cWall;gEm=vec3(0.);gl=0.;}
@@ -26250,6 +26296,7 @@ function boatBuildGeo() {
   const floor = new THREE.ShapeGeometry(new THREE.Shape(ring(inn))).rotateX(-PI / 2).translate(0, .1, 0);
   const keel = new THREE.ShapeGeometry(new THREE.Shape(ring(out))).rotateX(PI / 2);
   BOAT.geo = { wall, floor, keel };
+  BOAT.geo.mask = new THREE.ShapeGeometry(new THREE.Shape(ring(inn))).rotateX(-PI / 2).translate(0, .37, 0);
   const g = BOAT.geo;
   g.stripe = new THREE.ExtrudeGeometry((() => { const s = new THREE.Shape(ring(out.map(p => [p[0] + .01, p[1] * 1.003]))); s.holes.push(new THREE.Path(ring(out.map(p => [p[0] - .02, p[1] * .995])))); return s; })(), { depth: .09, bevelEnabled: false, curveSegments: 4 }).rotateX(-PI / 2).translate(0, .38, 0);
   g.seat = new THREE.BoxGeometry(1.15, .05, .3); g.shaft = new THREE.CylinderGeometry(.022, .026, 2.5, 6).rotateZ(PI / 2).translate(.7, 0, 0);
@@ -26278,6 +26325,9 @@ function boatMake(x, z, h, i) {
   const cv = document.createElement('canvas'); cv.width = 64; cv.height = 32; const c2 = cv.getContext('2d'); c2.fillStyle = '#fff'; c2.font = 'bold 26px Arial'; c2.textAlign = 'center'; c2.fillText(String(17 + i * 3), 32, 26);
   const tex = new THREE.CanvasTexture(cv); const nm = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
   for (const s of [1, -1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(.36, .18), nm); p.position.set(s * .5, .22, 1.25); p.rotation.y = s * (PI / 2 - .35); hull.add(p); }
+  // tapa invisible a la altura de la borda: escribe profundidad para que el agua no se pinte dentro del casco
+  hull.traverse(o => { o.renderOrder = -2; });
+  const mk = new THREE.Mesh(g.mask, BOAT.maskMat || (BOAT.maskMat = new THREE.MeshBasicMaterial({ colorWrite: false }))); mk.position.y = -.12; mk.renderOrder = -1; hull.add(mk);
   G0.position.set(x, hAt(x, z) + .1, z); G0.rotation.y = h; scene.add(G0);
   return { G: G0, hull, oars, x, z, h, spd: 0, rot: 0, ph: rnd(0, TAU), row: 0, bob: rnd(0, TAU), grips: [new THREE.Vector3(), new THREE.Vector3()] };
 }
@@ -26335,7 +26385,7 @@ function boatBoard(b) {
   if (player.veh || player.boat) return;
   if (b.moored && !b.paid && !boatOpen()) { notify('🔒 El embarcadero está cerrado. Abre de 10:00 a 20:30.'); return; }
   if (b.moored && !b.paid) { if (player.cash < BOAT.price) { notify('Alquilar una barca cuesta ' + BOAT.price + ' €. No te llega.'); return; } addMoney(-BOAT.price); notify('🚣 Barca alquilada (' + BOAT.price + ' €). <b>W/S</b> remar · <b>A/D</b> girar · <b>E</b> bajar en la orilla'); }
-  b.paid = 1; b.moored = 0; player.boat = b; player.sitB = null; player.crouch = false; player.vx = player.vz = player.vy = 0;
+  b.paid = 1; b.moored = 0; player.boat = b; player.H.root.traverse(o => { o.renderOrder = -2; }); player.sitB = null; player.crouch = false; player.vx = player.vz = player.vy = 0;
   if (typeof AU !== 'undefined' && AU.noise) AU.noise(.3, .08, 500, 'lowpass', .8);
 }
 function boatLeave() {
@@ -26343,7 +26393,7 @@ function boatLeave() {
   // buscar orilla cerca
   let land = null, ld = 1e9;
   for (let r = 1.5; r <= 7 && !land; r += .75) for (let k = 0; k < 24; k++) { const a = k / 24 * TAU, x = b.x + Math.sin(a) * r, z = b.z + Math.cos(a) * r, m = mGet(x, z); if (m !== M_WATER && m !== M_BLD && bAt(x, z, .35, 1) < 0 && r < ld) { ld = r; land = [x, z]; } }
-  player.boat = null; b.spd = 0; b.rot = 0;
+  player.boat = null; b.spd = 0; b.rot = 0; player.H.root.traverse(o => { o.renderOrder = 0; });
   if (land) { player.x = land[0]; player.z = land[1]; player.y = 0; notify('Has bajado de la barca.'); }
   else { player.x = b.x + Math.cos(b.h) * 1.4; player.z = b.z - Math.sin(b.h) * 1.4; player.y = -1.32; if (typeof swimSplash === 'function') swimSplash(player.x, player.z, 2); notify('💦 ¡Al agua! Nada hasta la orilla.'); }
   player.H.root.rotation.set(0, player.h, 0);
@@ -26370,7 +26420,7 @@ function boatNPC(dt) {
   const open = boatOpen(), near = BOAT.dock && hyp(player.x - BOAT.cx, player.z - BOAT.cz) < 520 && open;
   for (const b of BOAT.npc) b.G.visible = open;
   for (const b of BOAT.npc) {
-    if (near && !b.H) { try { b.H = makeHuman(randomLook(ri(2))); scene.add(b.H.root); b.H.root.traverse(m => { if (m.isMesh) m.castShadow = true; }); } catch (e) { b.H = null; } if (ri(3) === 0) b.H2 = 1; }
+    if (near && !b.H) { try { b.H = makeHuman(randomLook(ri(2))); scene.add(b.H.root); b.H.root.traverse(m => { m.renderOrder = -2; if (m.isMesh) m.castShadow = true; }); } catch (e) { b.H = null; } if (ri(3) === 0) b.H2 = 1; }
     if (!near && b.H) { scene.remove(b.H.root); if (typeof disposeHuman === 'function') disposeHuman(b.H); b.H = null; }
     if (!near) continue;
     b.wait = (b.wait || 0) - dt;
@@ -26413,6 +26463,72 @@ function boatNPC(dt) {
       if (c === 'Space' || c === 'Tab' || c === 'KeyR' || c === 'KeyG' || c === 'KeyC' || c === 'ControlLeft' || /^Digit[0-59]$/.test(c)) return;
     }
     return _ok(c);
+  };
+}
+
+</script>
+<script>
+// ===== js/realism.js =====
+// =====================================================================
+//  realism.js — detalles de realismo del mundo
+//  · Pasarelas peatonales sobre el Manzanares (Madrid Río), con arco blanco
+//  · Plano cercano de la cámara dinámico: menos z-fighting en suelos y fachadas
+// =====================================================================
+
+// ---------- pasarelas de Madrid Río ----------
+function riverFootbridges() {
+  const RV = WORLD.river; if (!RV || RV.length < 2) return;
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .35 });
+  let acc = 250, n = 0;
+  for (let i = 0; i < RV.length - 1; i++) {
+    const a = RV[i], b = RV[i + 1], L = hyp(b[0] - a[0], b[1] - a[1]); if (L < 1) continue;
+    const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, nx = -uz, nz = ux;
+    for (let t = 0; t < L; t += 10) {
+      acc += 10; if (acc < 520) continue;
+      const x = a[0] + ux * t, z = a[1] + uz * t;
+      if (hAt(x, z) > 5) continue; // solo el tramo encauzado de Madrid Río (fondo del valle)
+      const ne = nearestEdge(x, z); if (ne && ne.d < 90) continue; // ya hay un puente de calle al lado
+      acc = 0; n++;
+      const g = new GB(), W = 4.2, SPAN = 46, SEG = 12, white = 0xeeeeea, deckC = 0x8a7a66, rail = 0x9aa0a6;
+      const yAt = s => .45 + 1.9 * (1 - (2 * s / SPAN) ** 2); // tablero ligeramente arqueado
+      for (let k = 0; k < SEG; k++) {
+        const s0 = -SPAN / 2 + k * SPAN / SEG, s1 = s0 + SPAN / SEG, sm = (s0 + s1) / 2, y0 = yAt(s0), y1 = yAt(s1), ang = Math.atan2(y1 - y0, s1 - s0), len = Math.hypot(s1 - s0, y1 - y0) + .05;
+        g.add(GEO.box, deckC, sm, (y0 + y1) / 2, 0, 0, 0, ang, len, .3, W);                       // tablero de madera
+        g.add(GEO.box, white, sm, (y0 + y1) / 2 - .3, 0, 0, 0, ang, len, .35, W * .7);            // viga cajón
+        for (const sd of [-1, 1]) {
+          g.add(GEO.box, rail, sm, (y0 + y1) / 2 + 1.05, sd * (W / 2 - .05), 0, 0, ang, len, .06, .06); // pasamanos
+          g.add(GEO.box, rail, sm, (y0 + y1) / 2 + .55, sd * (W / 2 - .05), 0, 0, ang, len, .03, .03);
+          g.add(GEO.box, rail, s0, y0 + .55, sd * (W / 2 - .05), 0, 0, 0, .05, 1.1, .05);         // balaustres
+        }
+        // arco blanco y tirantes
+        const A = s => 2.4 + 7.5 * (1 - (2 * s / SPAN) ** 2), a0 = A(s0), a1 = A(s1), aa = Math.atan2(a1 - a0, s1 - s0);
+        for (const sd of [-1, 1]) {
+          g.add(GEO.box, white, sm, (a0 + a1) / 2, sd * (W / 2 + .15), 0, 0, aa, Math.hypot(s1 - s0, a1 - a0) + .1, .35, .3);
+          if (k > 0) g.add(GEO.box, 0xcfd2d4, s0, (a0 + y0) / 2, sd * (W / 2 + .1), 0, 0, 0, .04, a0 - y0, .04);
+        }
+      }
+      for (const sd of [-1, 1]) g.add(GEO.box, 0xd8d2c4, sd * (SPAN / 2 + 1.5), .2, 0, 0, 0, 0, 3.4, .5, W + 1); // estribos
+      const m = new THREE.Mesh(g.build(), mat); m.castShadow = true; m.receiveShadow = true;
+      m.position.set(x, hAt(x, z), z); m.rotation.y = Math.atan2(-nz, nx); m.userData.abs = 1; scene.add(m);
+      CHUNKS.push({ m, x, z, r: 40 });
+      // se puede cruzar andando (losas finas: por debajo sigue habiendo río)
+      for (let k = 0; k < SEG; k++) { const sm = -SPAN / 2 + (k + .5) * SPAN / SEG, top = yAt(sm) + .15; bAdd(x + nx * sm, z + nz * sm, SPAN / SEG + .2, W, Math.atan2(-nz, nx), .3, top + .1, { virt: 1, bridge: 1 }); }
+    }
+  }
+  console.log('Pasarelas de Madrid Río:', n);
+}
+
+// ---------- plano cercano dinámico ----------
+// con near = 0.08 y far = 5000 la precisión del z-buffer a 50-300 m es pésima → parpadeo entre
+// aceras, calzada, fachadas y tejados. A pie en tercera persona no hace falta ver nada a 8 cm.
+{
+  const _uc = updateCamera;
+  updateCamera = function (dt) {
+    _uc(dt);
+    const v = player.veh, fp = player.camMode === 1;
+    let nr = fp ? (v ? .12 : .08) : G.inside ? .1 : v ? (v.d.air ? 1.2 : .5) : player.boat ? .3 : .3;
+    if (!fp && !G.inside && cam.position.y - hAt(cam.position.x, cam.position.z) > 60) nr = 1.5;
+    if (Math.abs(cam.near - nr) > .001) { cam.near = nr; cam.updateProjectionMatrix(); }
   };
 }
 

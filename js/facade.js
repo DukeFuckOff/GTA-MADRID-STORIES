@@ -119,9 +119,11 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
         vec3 cWall=c;
         // ---- huecos
         bool fl=vFu.y<1.; vec4 R=winR(st); float dep=winD(st), kind=0.;
-        if(fl){ if(shop>.5){R=vec4(.05,.95,.0,.82);dep=.3;kind=1.;} else if(hh(vec2(cell.x,sd*31.))<.22){R=vec4(.27,.73,0.,.8);dep=.32;kind=2.;} else {R.z=max(R.z,.32);kind=3.;} }
+        float kr=hh(vec2(cell.x*.73+3.,sd*17.));
+        if(fl){ if(shop>.5&&kr<.14){R=vec4(.27,.73,0.,.8);dep=.32;kind=2.;} // portal de vecinos entre los locales
+          else if(shop>.5){R=vec4(.05,.95,.0,.82);dep=.3;kind=kr<.36?4.:kr<.44?5.:kr<.5?6.:1.;} else if(hh(vec2(cell.x,sd*31.))<.22){R=vec4(.27,.73,0.,.8);dep=.32;kind=2.;} else {R.z=max(R.z,.32);kind=3.;} }
         vec2 cs=vec2(cw,fhc); bool hasW=cw>.1&&vTopD>.85&&!roofF&&fhc>1.6&&(st!=4.||!fl||shop>.5);
-        vec2 fwv=fwidth(vFu); float lod=smoothstep(.06,.25,max(fwv.x,fwv.y));
+        vec2 fwv=fwidth(vFu); float lod=smoothstep(.018,.09,max(fwv.x,fwv.y)); // antes .06-.25: interiores con detalle de 1-2 px → ruido
         float inside=step(R.x,f.x)*step(f.x,R.y)*step(R.z,f.y)*step(f.y,R.w);
         float lr=hh(cell*1.37+sd*3.); bool offi=st>2.5&&st<4.5||st==9.; float litP=offi?.35-.17*uNight:.42-.1*uNight; float lit=step(lr,litP);
         vec3 lc=mix(vec3(1.,.74,.42),vec3(.85,.92,1.),step(.78,hh(cell+3.1))); if(offi)lc=mix(vec3(1.,.9,.74),vec3(.86,.9,.92),step(.5,hh(cell*.37+sd)))*.75;
@@ -131,7 +133,7 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
         if(hasW&&shtSt&&rsd>.18&&inside<.5&&f.y>R.z&&f.y<R.w&&(f.x>R.x-sw&&f.x<R.x||f.x>R.y&&f.x<R.y+sw)){ c=(sd>.5?vec3(.16,.27,.18):vec3(.36,.24,.15))*(.75+.25*sqK(f.y*fhc*9.,9.))*(.9+.1*n2); }
         if(hasW&&inside>.5){
           if(shtSt&&rsd<.1){ c=(sd>.5?vec3(.16,.27,.18):vec3(.36,.24,.15))*(.75+.25*sqK(f.y*fhc*9.,9.))*(1.-.4*step(abs(f.x-(R.x+R.y)*.5),.006)); }
-          else if(kind==1.&&hh(cell*.91+sd)<uShut*.92){ // cierre metálico de la tienda (con algún grafiti)
+          else if((kind==1.||kind>3.5)&&hh(cell*.91+sd)<uShut*(kind==4.?.2:.92)){ // cierre metálico de la tienda (con algún grafiti)
             float gr=vn(vec2(vWp*.7,vH*1.3)+sd*30.); vec3 gc=mix(vec3(.85,.2,.4),vec3(.2,.6,.9),hh(cell+sd)); c=vec3(.5,.51,.52)*(.8+.2*sqK(vH*14.,14.))*(.85+.2*n2); c=mix(c,gc*.7,smoothstep(.62,.7,gr)*.8); }
           else {
           vec3 tv=vTV; float tz=max(tv.z,.03); vec2 pg=f-(tv.xy/tz)*dep/cs; if(uDbg!=5.)pg=mix(pg,f,lod);
@@ -149,17 +151,17 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
               if(abs(gm.x-wsz.x*.5)<.06&&abs(gm.y-1.05)<.03)c=vec3(.7,.6,.3);
             } else {
               // carpintería
-              float fwM=kind==1.?.07:.055, fr=max(max(lnAA(gm.x,fwM),lnAA(wsz.x-gm.x,fwM)),max(lnAA(gm.y,fwM),lnAA(wsz.y-gm.y,fwM)));
+              float fwM=(kind==1.||kind>3.5)?.07:.055, fr=max(max(lnAA(gm.x,fwM),lnAA(wsz.x-gm.x,fwM)),max(lnAA(gm.y,fwM),lnAA(wsz.y-gm.y,fwM)));
               if(st!=4.&&kind!=1.)fr=max(fr,lnAA(abs(gm.x-wsz.x*.5),.03));
               if(st==6.)fr=max(fr,lnAA(abs(fract(gp.x*3.)-.5)*wsz.x/3.,.035)); if(st==3.)fr=max(fr,lnAA(abs(fract(gm.x/1.25+.5)-.5)*1.25,.025));
               if((st<1.5||st==8.||st==11.)&&kind==0.)fr=max(fr,lnAA(abs(gp.y-.74)*wsz.y,.025));
-              if(st==4.)fr=max(fr,lnAA(abs(gp.y-.12)*wsz.y,.015)); if(kind==1.)fr=max(fr,lnAA(abs(gm.x-wsz.x*.5),.04)*step(gp.y,.98));
-              vec3 frc=st==10.?vec3(.32,.2,.11):(st==3.||st==4.||st==7.||st==9.||kind==1.)?vec3(.15,.16,.17):(sd>.7?vec3(.35,.22,.12):vec3(.86,.85,.82));
+              if(st==4.)fr=max(fr,lnAA(abs(gp.y-.12)*wsz.y,.015)); if((kind==1.||kind>3.5))fr=max(fr,lnAA(abs(gm.x-wsz.x*.5),.04)*step(gp.y,.98));
+              vec3 frc=kind==4.?vec3(.22,.12,.06):kind==5.?vec3(.9,.9,.88):st==10.?vec3(.32,.2,.11):(st==3.||st==4.||st==7.||st==9.||(kind==1.||kind>3.5))?vec3(.15,.16,.17):(sd>.7?vec3(.35,.22,.12):vec3(.86,.85,.82));
               // persiana enrollable y cortinas
-              float lvl=rsd<.45?0.:(rsd-.45)/.55*.9; if(kind==1.||st==4.)lvl=0.;
+              float lvl=rsd<.45?0.:(rsd-.45)/.55*.9; if((kind==1.||kind>3.5)||st==4.)lvl=0.;
               float cr=hh(cell+sd*5.); if(uDbg==4.){cr=0.;lvl=0.;} vec3 pcol=rsd>.88?vec3(.6,.5,.36):(sd>.66?vec3(.24,.36,.27):(sd>.33?vec3(.8,.76,.68):vec3(.45,.33,.22)));
               vec3 rm=room(pg,cell,sd,cw,fhc,tv,kind,st,lit,lc); if(uDbg==7.)rm=vec3(.1);
-              if(lod>.5)rm=mix(rm,vec3(.06,.07,.08)*(1.-uNight)+lc*lit*uNight*.35,lod);
+              rm=mix(rm,vec3(.06,.07,.08)*(1.-uNight)+lc*lit*uNight*.35,lod);
               if(gp.y>1.-lvl){ c=pcol*(.78+.22*sqK(gm.y*14.,14.))*(.85+.15*n1); gEm=lc*lit*uNight*.04*sqK(gm.y*14.,14.); if(gp.y<1.-lvl+.03)c*=.6; }
               else if(cr>.55&&kind!=1.&&st!=3.&&st!=4.&&(gp.x<.24||gp.x>.76)){ vec3 cc=pal(fract(cr*17.))*.9; c=cc*(.8+.2*sin(gm.x*40.)*fadeK(6.4)); gEm=cc*lc*lit*uNight*.35; }
               else { float cosT=tz/max(dist,.01), F=.06+.8*pow(1.-cosT,5.); c=vec3(.02); gl=1.; gEm=rm*(1.-F);
@@ -172,7 +174,7 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
                 if(cr>.88&&kind!=1.)gEm=mix(gEm,vec3(.9,.88,.82)*(.22*(1.-uNight)+lc*lit*uNight*.6),.6); }  // visillo
               if(uDbg==6.)frc=vec3(1.,0.,0.);
               c=mix(c,frc,fr); gEm*=1.-fr; gl*=1.-fr;
-              if(kind==1.&&gl>.5)gEm+=vec3(1.,.95,.85)*.35*(1.-uShut*.9);
+              if((kind==1.||kind>3.5)&&gl>.5)gEm+=(kind==4.?vec3(1.,.72,.4)*.5:vec3(1.,.95,.85)*.35)*(1.-uShut*(kind==4.?.25:.9));
             }
           }
           // rejas de la planta baja
@@ -182,12 +184,22 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
           }
         }
         // rótulo encima del escaparate
-        if(hasW&&kind==1.&&f.y>.84&&f.y<.98&&f.x>.04&&f.x<.96){ vec3 sc=pal(hh(cell+sd*3.)); sc=hh(cell*2.+sd)>.5?sc*.35:sc; c=sc;
+        if(hasW&&kind==4.&&f.y>.84&&f.y<.98&&f.x>.04&&f.x<.96){ // BAR: rótulo con letras de verdad
+          float bv=hh(cell*1.3+sd); vec3 bg=bv<.33?vec3(.45,.06,.05):bv<.66?vec3(.05,.22,.12):vec3(.06,.06,.07); c=bg*(.9+.1*n2);
+          vec2 tp=vec2((f.x-.5)*cw/(.057*fhc)+1.875,(f.y-.865)/.095); float gi=floor(tp.x/1.25);
+          if(tp.y>0.&&tp.y<1.&&gi>=0.&&gi<3.){ vec2 q=vec2(fract(tp.x/1.25)*1.25,tp.y); if(q.x<1.){ float bx=floor(q.x*3.),by=floor(q.y*5.);
+            float code=gi<.5?27566.:gi<1.5?23530.:23470.; float bit=mod(floor(code/exp2(14.-(by*3.+bx))),2.);
+            if(bit>.5){c=vec3(.97,.95,.9);gEm=vec3(1.,.85,.6)*uNight*.8;} } } }
+        else if(hasW&&kind==5.&&f.y>.84&&f.y<.98&&f.x>.04&&f.x<.96){ // farmacia: rótulo verde con cruz luminosa
+          c=vec3(.06,.38,.16); vec2 cp=vec2((f.x-.5)*cw,(f.y-.91)*fhc); float cx=max(step(abs(cp.x),.17)*step(abs(cp.y),.055),step(abs(cp.x),.055)*step(abs(cp.y),.17));
+          if(cx>.5){c=vec3(.2,1.,.35);gEm=vec3(.15,.9,.3)*(.6+.6*uNight);} }
+        else if(hasW&&kind==6.&&f.y>.84&&f.y<.98&&f.x>.04&&f.x<.96){ c=vec3(.08,.14,.32); vec2 tp=vec2((f.x-.1)*cw*3.2,(f.y-.86)/.1); if(tp.y>.2&&tp.y<.8&&f.x>.15&&f.x<.85&&fract(tp.x)<.7&&hh(floor(vec2(tp.x,1.))+cell)>.25)c=vec3(.95,.8,.2); } // banco / estanco
+        else if(hasW&&(kind==1.||kind>3.5)&&f.y>.84&&f.y<.98&&f.x>.04&&f.x<.96){ vec3 sc=pal(hh(cell+sd*3.)); sc=hh(cell*2.+sd)>.5?sc*.35:sc; c=sc;
           vec2 tp=vec2((f.x-.1)*cw*3.2,(f.y-.86)/.1); if(tp.y>.15&&tp.y<.85&&f.x>.1&&f.x<.9&&hh(floor(vec2(tp.x,0.))+cell)>.3&&fract(tp.x)<.75){c=vec3(.95);gEm=vec3(.9,.85,.7)*uNight*step(.4,hh(cell+sd*9.));} }
         // marco de piedra del portal
         if(hasW&&kind==2.&&inside<.5&&f.y<R.w+.06&&f.x>R.x-.05&&f.x<R.y+.05)c=wall*1.15*(.9+.1*n2);
         // zócalo de granito
-        if(vH<.85&&!roofF&&!(inside>.5&&(kind==1.||kind==2.))){c=vec3(.36,.35,.33)*(.75+.35*n2)*(.85+.15*vn(wm*20.));gl=0.;gEm=vec3(0.);}
+        if(vH<.85&&!roofF&&!(inside>.5&&((kind==1.||kind>3.5)||kind==2.))){c=vec3(.36,.35,.33)*(.75+.35*n2)*(.85+.15*vn(wm*20.));gl=0.;gEm=vec3(0.);}
         // azoteas: grava, tela asfáltica o teja
         if(roofF){float rk=hh(vec2(vSd*17.3,vI.z));vec3 rc=rk<.42?vec3(.30,.12,.075):(rk<.8?vec3(.15,.145,.14):vec3(.27,.26,.245));c=rc*(.8+.2*hh(floor(vFu*3.)))*(.85+.25*n3)*(.9+.1*hh(floor(wm*12.)));gl=0.;gEm=vec3(0.);}
         if(uDbg==1.)gEm=vec3(0.);if(uDbg==2.)c=cWall;if(uDbg==3.){c=cWall;gEm=vec3(0.);gl=0.;}

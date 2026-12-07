@@ -128,7 +128,7 @@ function osmColor(b) {
   if (b.col) { const c = b.col; return muteCol(((c >> 11) * 255 / 31) << 16 | (((c >> 5) & 63) * 255 / 63) << 8 | ((c & 31) * 255 / 31)); }
   const r = osmHash(b.id * 7 + 3), pk = a => a[Math.floor(r * a.length)], st = b.st;
   if (b.cls === 6 || b.cls === 7) return pk([0xe6dcc8, 0xd8ccb4, 0xcfc3a8, 0xe9e1d0]);   // piedra de Colmenar / granito
-  return st === 2 || st === 11 ? pk([0xa95b3b, 0x9c4f32, 0xb36a45, 0x8e4a30]) : st === 8 ? pk([0xe8e2d4, 0xd9d0bd, 0xcfc4ae]) : st === 9 ? pk([0xf2f0ea, 0xe6e4dc, 0xd8dcdc]) : st === 10 ? pk([0xe8c98a, 0xdcb07a, 0xe9d4a8, 0xd99d7a]) : st === 4 ? pk([0x8fa4b8, 0x7d8e9e, 0x9fb2c2, 0x6f8494]) : st === 3 ? pk([0xd8d8d2, 0xb9b4aa, 0xcfc6b5, 0x9aa1a6]) : st === 7 ? pk([0xc9b9a0, 0xb8a888, 0xd4c8b0, 0xa89a84]) : pk(OSM_FC);
+  return st === 2 || st === 11 ? pk([0xbd7450, 0xb0663f, 0xc4805a, 0xa86244]) : st === 8 ? pk([0xe8e2d4, 0xd9d0bd, 0xcfc4ae]) : st === 9 ? pk([0xf2f0ea, 0xe6e4dc, 0xd8dcdc]) : st === 10 ? pk([0xe8c98a, 0xdcb07a, 0xe9d4a8, 0xd99d7a]) : st === 4 ? pk([0x8fa4b8, 0x7d8e9e, 0x9fb2c2, 0x6f8494]) : st === 3 ? pk([0xd8d8d2, 0xb9b4aa, 0xcfc6b5, 0x9aa1a6]) : st === 7 ? pk([0xc9b9a0, 0xb8a888, 0xd4c8b0, 0xa89a84]) : pk(OSM_FC);
 }
 // medianeras: una pared marcada como oculta solo se oculta si de verdad hay un vecino colocado detrás
 // (si el vecino se quitó —monumento, calzada, agua— o es más bajo, la casa se quedaba abierta: "solo fachada")
@@ -160,11 +160,24 @@ function osmPlaceBuildings() {
   const inLm = (x, z) => lm.some(q => { const dx = x - q[0], dz = z - q[1], a = dx * q[4] - dz * q[5], b = dx * q[5] + dz * q[4]; return Math.abs(a) < q[2] && Math.abs(b) < q[3]; });
   let nSkip = [0, 0, 0, 0], nRect = 0;
   OSMB.list = [];
+  // contornos de manzana entera que se solapan con los edificios de dentro (multipolígonos, centros comerciales…):
+  // pared encima de pared → z-fighting, losas negras y molduras cruzando la calle. Si dentro hay 2+ edificios, fuera.
+  { const G = new Map(), CS = 40, key = (i, j) => i * 100003 + j, ctr = b => [(b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2];
+    for (const b of OSMB.B) { const [x, z] = ctr(b), k = key(Math.floor(x / CS), Math.floor(z / CS)); let a = G.get(k); if (!a) G.set(k, a = []); a.push(b); }
+    const inR = (R, x, z) => { let c = false; for (let i = 0, j = R.length / 2 - 1; i < R.length / 2; j = i++) { const xi = R[i * 2], zi = R[i * 2 + 1], xj = R[j * 2], zj = R[j * 2 + 1]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+    let nBlk = 0;
+    for (const b of OSMB.B) { if ((b.x1 - b.x0) * (b.z1 - b.z0) < 1500 || b.cls === 11) continue; let cnt = 0;
+      for (let i = Math.floor(b.x0 / CS); i <= Math.floor(b.x1 / CS) && cnt < 2; i++) for (let j = Math.floor(b.z0 / CS); j <= Math.floor(b.z1 / CS) && cnt < 2; j++) for (const o of G.get(key(i, j)) || []) { if (o === b || o.mh > 2.5) continue; const [x, z] = ctr(o); if ((o.x1 - o.x0) * (o.z1 - o.z0) < (b.x1 - b.x0) * (b.z1 - b.z0) * .6 && inR(b.rings[0], x, z)) cnt++; }
+      if (cnt >= 2) { b.blockOutline = 1; nBlk++; } }
+    console.log('Contornos de manzana solapados quitados:', nBlk); }
   for (const b of OSMB.B) {
+    if (b.blockOutline) continue;
     // área y centroide
     let A = 0, cx = 0, cz = 0; const R = b.rings[0], n = R.length / 2;
     for (let i = 0, k = n - 1; i < n; k = i++) { const cr = R[k * 2] * R[i * 2 + 1] - R[i * 2] * R[k * 2 + 1]; A += cr; cx += (R[k * 2] + R[i * 2]) * cr; cz += (R[k * 2 + 1] + R[i * 2 + 1]) * cr; }
     cx /= 3 * A || 1; cz /= 3 * A || 1; A = Math.abs(A / 2); b.cx = cx; b.cz = cz; b.area = A;
+    // tiras finísimas (muros, fachadas sueltas mal cartografiadas): dan losas negras y z-fighting con la manzana
+    { let P = 0; for (let i = 0, k = n - 1; i < n; k = i++) P += hyp(R[i * 2] - R[k * 2], R[i * 2 + 1] - R[k * 2 + 1]); if (b.cls !== 11 && b.cls !== 10 && b.h > 4 && 2 * A / (P || 1) < 2.6) { nSkip[0]++; continue; } }
     // monumentos hechos a mano: su edificio real no se duplica
     if (inLm(cx, cz) || inLm((b.x0 * 3 + b.x1) / 4, cz) || inLm((b.x0 + b.x1 * 3) / 4, cz)) { nSkip[0]++; continue; }
     // celdas que ocupa (máscara de 4 m)

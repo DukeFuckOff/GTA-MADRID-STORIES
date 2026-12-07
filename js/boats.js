@@ -61,6 +61,7 @@ function boatBuildGeo() {
   const floor = new THREE.ShapeGeometry(new THREE.Shape(ring(inn))).rotateX(-PI / 2).translate(0, .1, 0);
   const keel = new THREE.ShapeGeometry(new THREE.Shape(ring(out))).rotateX(PI / 2);
   BOAT.geo = { wall, floor, keel };
+  BOAT.geo.mask = new THREE.ShapeGeometry(new THREE.Shape(ring(inn))).rotateX(-PI / 2).translate(0, .37, 0);
   const g = BOAT.geo;
   g.stripe = new THREE.ExtrudeGeometry((() => { const s = new THREE.Shape(ring(out.map(p => [p[0] + .01, p[1] * 1.003]))); s.holes.push(new THREE.Path(ring(out.map(p => [p[0] - .02, p[1] * .995])))); return s; })(), { depth: .09, bevelEnabled: false, curveSegments: 4 }).rotateX(-PI / 2).translate(0, .38, 0);
   g.seat = new THREE.BoxGeometry(1.15, .05, .3); g.shaft = new THREE.CylinderGeometry(.022, .026, 2.5, 6).rotateZ(PI / 2).translate(.7, 0, 0);
@@ -89,6 +90,9 @@ function boatMake(x, z, h, i) {
   const cv = document.createElement('canvas'); cv.width = 64; cv.height = 32; const c2 = cv.getContext('2d'); c2.fillStyle = '#fff'; c2.font = 'bold 26px Arial'; c2.textAlign = 'center'; c2.fillText(String(17 + i * 3), 32, 26);
   const tex = new THREE.CanvasTexture(cv); const nm = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
   for (const s of [1, -1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(.36, .18), nm); p.position.set(s * .5, .22, 1.25); p.rotation.y = s * (PI / 2 - .35); hull.add(p); }
+  // tapa invisible a la altura de la borda: escribe profundidad para que el agua no se pinte dentro del casco
+  hull.traverse(o => { o.renderOrder = -2; });
+  const mk = new THREE.Mesh(g.mask, BOAT.maskMat || (BOAT.maskMat = new THREE.MeshBasicMaterial({ colorWrite: false }))); mk.position.y = -.12; mk.renderOrder = -1; hull.add(mk);
   G0.position.set(x, hAt(x, z) + .1, z); G0.rotation.y = h; scene.add(G0);
   return { G: G0, hull, oars, x, z, h, spd: 0, rot: 0, ph: rnd(0, TAU), row: 0, bob: rnd(0, TAU), grips: [new THREE.Vector3(), new THREE.Vector3()] };
 }
@@ -146,7 +150,7 @@ function boatBoard(b) {
   if (player.veh || player.boat) return;
   if (b.moored && !b.paid && !boatOpen()) { notify('🔒 El embarcadero está cerrado. Abre de 10:00 a 20:30.'); return; }
   if (b.moored && !b.paid) { if (player.cash < BOAT.price) { notify('Alquilar una barca cuesta ' + BOAT.price + ' €. No te llega.'); return; } addMoney(-BOAT.price); notify('🚣 Barca alquilada (' + BOAT.price + ' €). <b>W/S</b> remar · <b>A/D</b> girar · <b>E</b> bajar en la orilla'); }
-  b.paid = 1; b.moored = 0; player.boat = b; player.sitB = null; player.crouch = false; player.vx = player.vz = player.vy = 0;
+  b.paid = 1; b.moored = 0; player.boat = b; player.H.root.traverse(o => { o.renderOrder = -2; }); player.sitB = null; player.crouch = false; player.vx = player.vz = player.vy = 0;
   if (typeof AU !== 'undefined' && AU.noise) AU.noise(.3, .08, 500, 'lowpass', .8);
 }
 function boatLeave() {
@@ -154,7 +158,7 @@ function boatLeave() {
   // buscar orilla cerca
   let land = null, ld = 1e9;
   for (let r = 1.5; r <= 7 && !land; r += .75) for (let k = 0; k < 24; k++) { const a = k / 24 * TAU, x = b.x + Math.sin(a) * r, z = b.z + Math.cos(a) * r, m = mGet(x, z); if (m !== M_WATER && m !== M_BLD && bAt(x, z, .35, 1) < 0 && r < ld) { ld = r; land = [x, z]; } }
-  player.boat = null; b.spd = 0; b.rot = 0;
+  player.boat = null; b.spd = 0; b.rot = 0; player.H.root.traverse(o => { o.renderOrder = 0; });
   if (land) { player.x = land[0]; player.z = land[1]; player.y = 0; notify('Has bajado de la barca.'); }
   else { player.x = b.x + Math.cos(b.h) * 1.4; player.z = b.z - Math.sin(b.h) * 1.4; player.y = -1.32; if (typeof swimSplash === 'function') swimSplash(player.x, player.z, 2); notify('💦 ¡Al agua! Nada hasta la orilla.'); }
   player.H.root.rotation.set(0, player.h, 0);
@@ -181,7 +185,7 @@ function boatNPC(dt) {
   const open = boatOpen(), near = BOAT.dock && hyp(player.x - BOAT.cx, player.z - BOAT.cz) < 520 && open;
   for (const b of BOAT.npc) b.G.visible = open;
   for (const b of BOAT.npc) {
-    if (near && !b.H) { try { b.H = makeHuman(randomLook(ri(2))); scene.add(b.H.root); b.H.root.traverse(m => { if (m.isMesh) m.castShadow = true; }); } catch (e) { b.H = null; } if (ri(3) === 0) b.H2 = 1; }
+    if (near && !b.H) { try { b.H = makeHuman(randomLook(ri(2))); scene.add(b.H.root); b.H.root.traverse(m => { m.renderOrder = -2; if (m.isMesh) m.castShadow = true; }); } catch (e) { b.H = null; } if (ri(3) === 0) b.H2 = 1; }
     if (!near && b.H) { scene.remove(b.H.root); if (typeof disposeHuman === 'function') disposeHuman(b.H); b.H = null; }
     if (!near) continue;
     b.wait = (b.wait || 0) - dt;

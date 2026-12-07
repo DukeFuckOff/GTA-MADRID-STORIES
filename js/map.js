@@ -60,7 +60,10 @@ function hAt(x, z) {
   const fx = (x - MAP.x0) / TER.S, fz = (z - MAP.z0) / TER.S;
   if (fx < 0 || fz < 0 || fx >= TER.W - 1 || fz >= TER.H - 1) return 0;
   const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, W = TER.W, h = TER.h, k = j * W + i;
-  return (h[k] * (1 - u) + h[k + 1] * u) * (1 - v) + (h[k + W] * (1 - u) + h[k + W + 1] * u) * v;
+  // misma triangulación que la malla del terreno (PlaneGeometry: diagonal de (i,j+1) a (i+1,j)); con bilineal el suelo
+  // visible y el físico no coincidían (hasta metros en laderas) → tierra que tapaba calles y se podía atravesar
+  if (u + v <= 1) return h[k] + (h[k + 1] - h[k]) * u + (h[k + W] - h[k]) * v;
+  return h[k + W + 1] + (h[k + W] - h[k + W + 1]) * (1 - u) + (h[k + 1] - h[k + W + 1]) * (1 - v);
 }
 function slopeAt(x, z, hx, hz, d = 2) { return (hAt(x + hx * d, z + hz * d) - hAt(x - hx * d, z - hz * d)) / (2 * d); }
 function buildTerrain() {
@@ -88,6 +91,13 @@ function buildTerrain() {
     const k = j * W + i, f = 1 - smooth(60, 260, bd);
     if (f > 0) h[k] = lerp(h[k], lv, f);
   }
+  // El Retiro: lomas suaves (sube hacia el este como el real) en vez de una mesa plana
+  { const RP = PARKS.find(p => p[0] === 'El Retiro'); if (RP) { const P = RP[1].map(q => LL(q[0], q[1]));
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of P) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
+    const dEdge = (x, z) => { let d = 1e9; for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1], t = cl(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz), 0, 1); d = Math.min(d, hyp(a[0] + dx * t - x, a[1] + dz * t - z)); } return d; };
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = MAP.x0 + i * S, z = MAP.z0 + j * S; if (x < x0 || x > x1 || z < z0 || z > z1 || !pip(x, z, P)) continue;
+      const f = smooth(20, 110, dEdge(x, z)), u = (x - x0) / (x1 - x0);
+      h[j * W + i] += f * (2.6 * Math.sin(x / 83 + 1.3) * Math.cos(z / 97 - .4) + 1.4 * Math.sin((x + z) / 47) * Math.sin((x - z) / 61) + 4.5 * (u - .4)); } } }
   { const [px, pz] = LL(PRISON.lat, PRISON.lon), lv = hAtRaw(h, W, px, pz); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = MAP.x0 + i * S, z = MAP.z0 + j * S, e = Math.max(Math.abs(x - px) / (PRISON.W / 2 + 60), Math.abs(z - pz) / (PRISON.D / 2 + 60)); if (e < 1.8) h[j * W + i] = lerp(lv, h[j * W + i], smooth(1, 1.8, e)); } }
   // lagos planos, aeropuerto llano y bordes del mapa a 0
   for (const [n, la, lo, w, d] of LAKES) { const [lx, lz] = LL(la, lo), lv = hAtRaw(h, W, lx, lz); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = MAP.x0 + i * S, z = MAP.z0 + j * S, e = hyp((x - lx) / (w / 2 + 40), (z - lz) / (d / 2 + 40)); if (e < 1.6) h[j * W + i] = lerp(lv, h[j * W + i], smooth(1, 1.6, e)); } }
@@ -637,6 +647,12 @@ function genStreetProps() {
     const big = p.n === 'Casa de Campo', pine = big || p.k === 'f', area = (x1 - x0) * (z1 - z0), n = p.osm ? Math.min(pine ? 2500 : 900, area / (pine ? 140 : p.k === 'g' ? 600 : 220)) : Math.min(big ? 7000 : 1500, area / (big ? 260 : 160));
     for (let i = 0; i < n; i++) { const x = srnd(x0, x1), z = srnd(z0, z1); if (mGet(x, z) === M_PARK && pip(x, z, p.P)) WORLD.trees.push({ x, z, s: srnd(.8, 1.6), k: pine ? (SR() < .7 ? 1 : 2) : sri(3) }); }
   }
+  // El Retiro: bosque denso de castaños, olmos, plátanos, pinos y cedros (antes 900 árboles en 1,2 km²: un césped pelado)
+  { const RP = PARKS.find(p => p[0] === 'El Retiro'); if (RP) { const P = RP[1].map(q => LL(q[0], q[1])); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of P) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
+    let n = 0; for (let x = x0; x < x1; x += 11) for (let z = z0; z < z1; z += 11) { if (SR() > .62) continue; const tx = x + srnd(-4.5, 4.5), tz = z + srnd(-4.5, 4.5); if (mGet(tx, tz) !== M_PARK || !pip(tx, tz, P)) continue;
+      let ok = true; for (const [ox, oz] of [[2.5, 0], [-2.5, 0], [0, 2.5], [0, -2.5]]) if (mGet(tx + ox, tz + oz) !== M_PARK) ok = false; if (!ok) continue;
+      const r = SR(); WORLD.trees.push({ x: tx, z: tz, s: srnd(1.05, 1.9), k: r < .55 ? 0 : r < .78 ? 1 : 2 }); n++; }
+    console.log('Árboles del Retiro:', n); } }
   // Madrid Río
   for (let i = 0; i < 1400; i++) { const k = sri(WORLD.river.length - 1), a = WORLD.river[k], b = WORLD.river[k + 1], t = SR(), x = a[0] + (b[0] - a[0]) * t + srnd(-50, 50), z = a[1] + (b[1] - a[1]) * t + srnd(-50, 50); if (mGet(x, z) === M_PARK) WORLD.trees.push({ x, z, s: srnd(.7, 1.3), k: sri(3) }); }
   // campo exterior: encinas dispersas
@@ -728,7 +744,7 @@ function groundMaterials() {
   if (TEX.walkN) { MAT.walk.normalMap = TEX.walkN; MAT.walk.normalScale.set(.9, .9); MAT.walk.color.setScalar(.86); }
   if (TEX.asphN) { MAT.asph.normalMap = TEX.asphN; MAT.asph.normalScale.set(.35, .35); }
   MAT.grass = new THREE.MeshStandardMaterial({ map: TEX.grass, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-  MAT.water = new THREE.MeshStandardMaterial({ color: 0x2a5052, roughness: .05, metalness: .15, envMapIntensity: 1.6, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
+  MAT.water = new THREE.MeshStandardMaterial({ color: 0x33463a, roughness: .09, metalness: .1, envMapIntensity: .9, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
   MAT.water.onBeforeCompile = s => {
     s.uniforms.uT = SKYU.time;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.)).xyz;');
@@ -831,15 +847,20 @@ function buildGround() {
   const outer = new THREE.Mesh(og, new THREE.MeshStandardMaterial({ map: TEX.field, roughness: 1, color: 0x9a9a6e }));
   outer.position.set(1500, -.6, -2500); outer.receiveShadow = true; scene.add(outer);
   // agua: río (sigue el fondo del valle) y lagos
-  const RV = WORLD.river, rg = new CB(800);
+  const RV = WORLD.river, rg = new CB(800), rw = new CB(800);
   for (let i = 0; i < RV.length - 1; i++) {
     const a = RV[i], b = RV[i + 1], L = hyp(b[0] - a[0], b[1] - a[1]), ang = -Math.atan2(b[1] - a[1], b[0] - a[0]);
     quadS(rg, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, L + 34, 34, ang, .05);
-    for (const s of [-1, 1]) { const nx = -(b[1] - a[1]) / L * s, nz = (b[0] - a[0]) / L * s; boxS(rg, (a[0] + b[0]) / 2 + nx * 17.5, (a[1] + b[1]) / 2 + nz * 17.5, L + 2, 1.1, 1.2, Math.atan2(-(b[1] - a[1]), b[0] - a[0]), .3); }
+    for (const s of [-1, 1]) { const nx = -(b[1] - a[1]) / L * s, nz = (b[0] - a[0]) / L * s, rot = Math.atan2(-(b[1] - a[1]), b[0] - a[0]), mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+      boxS(rw, mx + nx * 17.6, mz + nz * 17.6, L + 2, 1.5, .55, rot, .2);   // pretil de granito
+      boxS(rw, mx + nx * 17.6, mz + nz * 17.6, L + 2, .12, .8, rot, .99);   // albardilla
+      quadS(rw, mx + nx * 16.6, mz + nz * 16.6, L + 2, 1.6, rot, .07); }   // escollera a ras del agua
   }
   for (const l of WORLD.lakes) rg.k(l.x, l.z).add(new THREE.CircleGeometry(.5, 40), 0xffffff, l.x, .08, l.z, -PI / 2, 0, 0, l.w, l.d, 1);
   for (const w of WORLD.waterPolys || []) rg.k(w.P[0][0], w.P[0][1]).add(new THREE.ShapeGeometry(new THREE.Shape(w.P.map(q => new THREE.Vector2(q[0], -q[1])))), 0xffffff, 0, .1, 0, -PI / 2, 0, 0, 1, 1, 1);
   rg.meshes(MAT.water);
+  rw.meshes(new THREE.MeshStandardMaterial({ map: TEX.granite, color: 0xc9c0b0, roughness: .9 }), { shadow: true });
+  if (typeof riverFootbridges === 'function') riverFootbridges();
   // calles peatonales (granito)
   const pl = new CB();
   for (const p of WORLD.pedPolys) for (let i = 0; i < p.P.length - 1; i++) { const a = p.P[i], b = p.P[i + 1], L = hyp(b[0] - a[0], b[1] - a[1]); quadS(pl, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, L + p.w, p.w, -Math.atan2(b[1] - a[1], b[0] - a[0]), .07); }
