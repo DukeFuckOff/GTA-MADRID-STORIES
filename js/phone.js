@@ -31,6 +31,7 @@ function phoneRender() {
   let body = '';
   if (PHONE.app === 'home') {
     const apps = [['mision', '📋', 'Misión'], ['taxi', '🚕', 'Taxi'], ['uber', '🚘', 'Uber'], ['trabajos', '💼', 'Trabajos'], ['chirp', '🐦', 'Chirp'], ['bolsa', '📈', 'Bolsa'], ['props', '🏠', 'Propiedades'], ['skills', '💪', 'Habilidades'], ['abogado', '⚖️', 'Abogado'], ['foto', '📷', 'Cámara'], ['tiempo', W.ic, 'Tiempo'], ['banco', '🏦', 'Banco'], ['metro', '🚇', 'Metro'], ['mapa', '🗺️', 'Mapa'], ['carreras', '🏁', 'Carreras'], ...PHONE_EXTRA, ['ajustes', '⚙️', 'Ajustes']];
+    { const i = apps.findIndex(a => a[0] === 'online'); if (i > 0) apps.unshift(...apps.splice(i, 1)); } // el online, lo primero
     body = `<div class="ph-clock">${hh}</div><div class="ph-date">${W.ic} ${W.n} · Madrid</div><div class="ph-grid">${apps.map(([k, ic, n]) => `<div class="ph-app" data-a="${k}"><i>${ic}</i><span>${n}</span></div>`).join('')}</div>
       <div class="ph-note">${M ? '📋 ' + M.title : G.mode === 'story' ? '📋 Sin misión activa' : '🎮 Modo libre'}</div>`;
   } else if (PHONE.app === 'mision') {
