@@ -14515,8 +14515,11 @@ async function generateMap(progress) {
   const RV = riverPts(); WORLD.river = RV;
   for (let i = 0; i < RV.length - 1; i++) fillCapsule(RV[i][0], RV[i][1], RV[i + 1][0], RV[i + 1][1], 55, M_PARK, v => v !== M_WATER);
   for (let i = 0; i < RV.length - 1; i++) fillCapsule(RV[i][0], RV[i][1], RV[i + 1][0], RV[i + 1][1], 17, M_WATER);
-  for (const [n, la, lo, w, d] of LAKES) { const [x, z] = LL(la, lo); WORLD.lakes.push({ n, x, z, w, d }); const P = []; for (let k = 0; k < 24; k++) { const a = k / 24 * TAU; P.push([x + Math.cos(a) * w / 2, z + Math.sin(a) * d / 2]); } fillPoly(P, M_WATER); }
   osmWater(); // osmbld.js: lagos y estanques reales
+  // lagos aproximados a mano: solo si OSM no trae ya un lago real cerca (antes salía el de la Casa de Campo repetido)
+  for (const [n, la, lo, w, d] of LAKES) { const [x, z] = LL(la, lo);
+    if ((WORLD.waterPolys || []).some(q => { let cx = 0, cz = 0; for (const p of q.P) { cx += p[0]; cz += p[1]; } cx /= q.P.length; cz /= q.P.length; return pip(x, z, q.P) || hyp(cx - x, cz - z) < 450 && q.P.length > 8; })) continue;
+    WORLD.lakes.push({ n, x, z, w, d }); const P = []; for (let k = 0; k < 24; k++) { const a = k / 24 * TAU; P.push([x + Math.cos(a) * w / 2, z + Math.sin(a) * d / 2]); } fillPoly(P, M_WATER); }
   parkPaths();
   await tick(.08, 'Trazando Gran Vía, Castellana y el Paseo del Prado…');
   // glorietas
@@ -14921,8 +14924,13 @@ function buildGround() {
   drapeY(pg, -.02); pg.computeVertexNormals();
   const ground = new THREE.Mesh(pg, gm); ground.receiveShadow = true; scene.add(ground);
   // campo exterior
-  const outer = new THREE.Mesh(new THREE.PlaneGeometry(60000, 60000).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: TEX.field, roughness: 1, color: 0x9a9a6e }));
-  TEX.field.repeat.set(1200, 1200); outer.position.set(1500, -.6, -2500); outer.receiveShadow = true; scene.add(outer);
+  // (anillo con hueco del tamaño del mapa: si fuese un plano entero taparía las zonas bajas, p. ej. Madrid Río a -17 m)
+  const osh = new THREE.Shape([new THREE.Vector2(-30000, -30000), new THREE.Vector2(30000, -30000), new THREE.Vector2(30000, 30000), new THREE.Vector2(-30000, 30000)]);
+  const ix0 = MAP.x0 + 30 - 1500, ix1 = MAP.x1 - 30 - 1500, iz0 = -(MAP.z1 - 30 + 2500), iz1 = -(MAP.z0 + 30 + 2500);
+  osh.holes.push(new THREE.Path([new THREE.Vector2(ix0, iz0), new THREE.Vector2(ix0, iz1), new THREE.Vector2(ix1, iz1), new THREE.Vector2(ix1, iz0)]));
+  const og = new THREE.ShapeGeometry(osh).rotateX(-PI / 2), ouv = og.attributes.uv; for (let i = 0; i < ouv.count; i++) ouv.setXY(i, ouv.getX(i) / 50, ouv.getY(i) / 50);
+  const outer = new THREE.Mesh(og, new THREE.MeshStandardMaterial({ map: TEX.field, roughness: 1, color: 0x9a9a6e }));
+  outer.position.set(1500, -.6, -2500); outer.receiveShadow = true; scene.add(outer);
   // agua: río (sigue el fondo del valle) y lagos
   const RV = WORLD.river, rg = new CB(800);
   for (let i = 0; i < RV.length - 1; i++) {
@@ -15142,9 +15150,9 @@ function buildBuildingMeshes() {
   }
   // tejados abuhardillados y maquinaria en azoteas
   const roofs = WORLD.bList.filter(b => b.roof && !b.noRender && b.w > 8), mansard = new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-.5, 0), new THREE.Vector2(.5, 0), new THREE.Vector2(.36, 1), new THREE.Vector2(-.36, 1)]), { depth: 1, bevelEnabled: false }).translate(0, 0, -.5);
-  const rm = new THREE.InstancedMesh(mansard, new THREE.MeshStandardMaterial({ color: 0x8a5a44, roughness: .85 }), roofs.length);
+  const rm = new THREE.InstancedMesh(mansard, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .85 }), roofs.length);
   const rc = new THREE.Color();
-  roofs.forEach((b, i) => { o.position.set(b.x, b.y0 + b.h, b.z); o.rotation.set(0, b.rot, 0); o.scale.set(b.w - .4, 2.6, b.d - .4); o.updateMatrix(); rm.setMatrixAt(i, o.matrix); rm.setColorAt(i, rc.setHex(SR() < .45 ? 0x5d6066 : spick([0x9a5c40, 0x8a5038, 0xa86a4c]))); });
+  roofs.forEach((b, i) => { o.position.set(b.x, b.y0 + b.h, b.z); o.rotation.set(0, b.rot, 0); o.scale.set(b.w - .4, 2.6, b.d - .4); o.updateMatrix(); rm.setMatrixAt(i, o.matrix); rm.setColorAt(i, rc.setHex(SR() < .45 ? 0x6c7178 : spick([0x9a5c40, 0x8a5038, 0xa86a4c]))); });
   rm.castShadow = true; rm.receiveShadow = true; rm.frustumCulled = false; scene.add(rm);
   const flat = WORLD.bList.filter(b => !b.roof && !b.noRender && b.w > 10 && SR() < .5), acs = [];
   for (const b of flat) { const n = 1 + sri(3); for (let k = 0; k < n; k++) { const lx = srnd(-b.w * .35, b.w * .35), lz = srnd(-b.d * .35, b.d * .35), c = Math.cos(b.rot), s = Math.sin(b.rot); acs.push([b.x + lx * c + lz * s, b.y0 + b.h, b.z - lx * s + lz * c, srnd(1.2, 3.5), srnd(1, 2.2), srnd(1.2, 3), b.rot]); } }
@@ -16278,11 +16286,35 @@ function osmColor(b) {
   if (b.cls === 6 || b.cls === 7) return pk([0xe6dcc8, 0xd8ccb4, 0xcfc3a8, 0xe9e1d0]);   // piedra de Colmenar / granito
   return st === 2 || st === 11 ? pk([0xa95b3b, 0x9c4f32, 0xb36a45, 0x8e4a30]) : st === 8 ? pk([0xe8e2d4, 0xd9d0bd, 0xcfc4ae]) : st === 9 ? pk([0xf2f0ea, 0xe6e4dc, 0xd8dcdc]) : st === 10 ? pk([0xe8c98a, 0xdcb07a, 0xe9d4a8, 0xd99d7a]) : st === 4 ? pk([0x8fa4b8, 0x7d8e9e, 0x9fb2c2, 0x6f8494]) : st === 3 ? pk([0xd8d8d2, 0xb9b4aa, 0xcfc6b5, 0x9aa1a6]) : st === 7 ? pk([0xc9b9a0, 0xb8a888, 0xd4c8b0, 0xa89a84]) : pk(OSM_FC);
 }
+// medianeras: una pared marcada como oculta solo se oculta si de verdad hay un vecino colocado detrás
+// (si el vecino se quitó —monumento, calzada, agua— o es más bajo, la casa se quedaba abierta: "solo fachada")
+function osmFixPartyWalls() {
+  const CS = 50, grid = new Map(), key = (x, z) => Math.floor(x / CS) * 100003 + Math.floor(z / CS);
+  for (const b of OSMB.list) { if (b.mh > 1 || b.cls === 11) continue; for (let i = Math.floor(b.x0 / CS); i <= Math.floor(b.x1 / CS); i++) for (let j = Math.floor(b.z0 / CS); j <= Math.floor(b.z1 / CS); j++) { const k = i * 100003 + j; let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(b); } }
+  const inRing = (R, x, z) => { let c = false; const n = R.length / 2; for (let i = 0, j = n - 1; i < n; j = i++) { const xi = R[i * 2], zi = R[i * 2 + 1], xj = R[j * 2], zj = R[j * 2 + 1]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+  const topAt = (self, x, z) => { const a = grid.get(key(x, z)); if (!a) return null; let t = null; for (const o of a) { if (o === self || x < o.x0 || x > o.x1 || z < o.z0 || z > o.z1) continue; if (!inRing(o.rings[0], x, z)) continue; let hole = false; for (let r = 1; r < o.rings.length; r++) if (inRing(o.rings[r], x, z)) { hole = true; break; } if (hole) continue; const tp = o.base + o.h; if (t === null || tp > t) t = tp; } return t; };
+  let nOpen = 0, nLow = 0;
+  for (const b of OSMB.list) {
+    const yM = b.base + b.mh, yT = b.base + b.h;
+    b.rings.forEach((R, ri) => {
+      const n = R.length / 2, H = b.hid[ri];
+      for (let i = 0; i < n; i++) {
+        if (!H[i]) continue;
+        const ax = R[i * 2], az = R[i * 2 + 1], bx = R[((i + 1) % n) * 2], bz = R[((i + 1) % n) * 2 + 1], L = hyp(bx - ax, bz - az); if (L < .05) continue;
+        const nx = (bz - az) / L, nz = -(bx - ax) / L; let nTop = 1e9;
+        for (const t of L > 6 ? [.15, .5, .85] : [.5]) { const tp = topAt(b, ax + (bx - ax) * t + nx * .6, az + (bz - az) * t + nz * .6); if (tp === null) { nTop = -1e9; break; } nTop = Math.min(nTop, tp); }
+        if (nTop <= yM + .3) { H[i] = 0; nOpen++; }                                   // no hay vecino: pared entera
+        else if (nTop < yT - .3) { const hv = Math.max(1, Math.min(254, Math.round((nTop - yM) / .5))); if (H[i] === 255 || hv < H[i]) { H[i] = hv; nLow++; } } // vecino más bajo: se ve la parte de arriba
+      }
+    });
+  }
+  console.log('Medianeras corregidas: abiertas', nOpen, 'más bajas', nLow);
+}
 function osmPlaceBuildings() {
   if (!OSMB.ok) return;
   const lm = (WORLD.lmOrig || []).concat(WORLD.lmRects || []);
   const inLm = (x, z) => lm.some(q => { const dx = x - q[0], dz = z - q[1], a = dx * q[4] - dz * q[5], b = dx * q[5] + dz * q[4]; return Math.abs(a) < q[2] && Math.abs(b) < q[3]; });
-  let nSkip = [0, 0, 0], nRect = 0;
+  let nSkip = [0, 0, 0, 0], nRect = 0;
   OSMB.list = [];
   for (const b of OSMB.B) {
     // área y centroide
@@ -16292,10 +16324,15 @@ function osmPlaceBuildings() {
     // monumentos hechos a mano: su edificio real no se duplica
     if (inLm(cx, cz) || inLm((b.x0 * 3 + b.x1) / 4, cz) || inLm((b.x0 + b.x1 * 3) / 4, cz)) { nSkip[0]++; continue; }
     // celdas que ocupa (máscara de 4 m)
-    let cRes = 0, cRoad = 0, cAll = 0;
-    scanRings(b.rings, MAP.R, MAP.x0, MAP.z0, (i, j) => { if (i < 0 || j < 0 || i >= MAP.W || j >= MAP.H) return; const v = MK[j * MAP.W + i]; cAll++; if (v === M_RES) cRes++; else if (v === M_ROAD) cRoad++; });
+    let cRes = 0, cRoad = 0, cAll = 0, cWat = 0, cPark = 0;
+    scanRings(b.rings, MAP.R, MAP.x0, MAP.z0, (i, j) => { if (i < 0 || j < 0 || i >= MAP.W || j >= MAP.H) return; const v = MK[j * MAP.W + i]; cAll++; if (v === M_RES) cRes++; else if (v === M_ROAD) cRoad++; else if (v === M_WATER) cWat++; else if (v === M_PARK || v === M_PATH) cPark++; });
     if (cRes > Math.max(1, cAll * .08)) { nSkip[1]++; continue; }            // tiendas / monumentos del juego
     if (b.mh < 3.5 && b.cls !== 11 && cRoad > Math.max(2, cAll * .12)) { nSkip[2]++; continue; } // encima de la calzada
+    if (cWat > cAll * .35) { nSkip[3]++; continue; }                         // dentro de un estanque o del río
+    // pabellones y monumentos de los parques (Retiro, Casa de Campo…): sin pisos ni ventanas de bloque de viviendas
+    if (cAll && cPark > cAll * .5 && b.cls !== 11 && b.cls !== 10 && b.cls !== 13) {
+      b.mon = 1; b.st = 8; if (b.est) b.h = Math.min(b.h, b.area > 600 ? 12 : 7.5); if (cWat > cAll * .04) b.h = Math.min(b.h, 4.5); // embarcaderos y quioscos a la orilla
+    }
     // base: punto más bajo del terreno bajo la huella
     let base = 1e9; const st = Math.max(1, Math.floor(n / 14));
     for (let k = 0; k < n; k += st) base = Math.min(base, hAt(R[k * 2], R[k * 2 + 1])); base = Math.min(base, hAt(cx, cz)) - .3;
@@ -16305,7 +16342,8 @@ function osmPlaceBuildings() {
     if (b.cls !== 11 || b.mh > 2) for (const [x, z, w, d, rot] of osmRects(b)) { if (w < .6 || d < .6) continue; bAdd(x, z, w, d, rot, b.h - b.mh, b.mh, b, base); nRect++; }
     OSMB.list.push(b);
   }
-  console.log('OSM colocados', OSMB.list.length, 'saltados (monumento, tienda, calzada)', nSkip, 'colisiones', nRect);
+  osmFixPartyWalls();
+  console.log('OSM colocados', OSMB.list.length, 'saltados (monumento, tienda, calzada, agua)', nSkip, 'colisiones', nRect);
 }
 
 // ---------------- malla (compacta: indexada, atributos de 8 bits y sin copia en RAM tras subirla a la GPU) ----------------
@@ -16359,7 +16397,7 @@ function osmBuildMeshes() {
       col.setHex(osmColor(b)).convertSRGBToLinear(); const c = [col.r * 255 | 0, col.g * 255 | 0, col.b * 255 | 0];
       const sd = Math.floor(osmHash(b.id) * 61 + .5), base = b.base, yT = base + b.h, yM = base + b.mh;
       const FL = fdFloors(b), fh = FL.fh, par = FL.par, fh10 = Math.min(255, Math.round(fh * 10)), yTop = yT + par;
-      const street = b.mh < 1 && b.h > 5.5 && (b.cls <= 1 || b.cls === 3 || b.cls === 9), center = hyp(b.cx, b.cz) < 2600;
+      const street = !b.mon && b.mh < 1 && b.h > 5.5 && (b.cls <= 1 || b.cls === 3 || b.cls === 9), center = hyp(b.cx, b.cz) < 2600;
       x0 = Math.min(x0, b.x0); x1 = Math.max(x1, b.x1); z0 = Math.min(z0, b.z0); z1 = Math.max(z1, b.z1); hmax = Math.max(hmax, yT + b.rh);
       // paredes
       b.rings.forEach((R, ri) => {
@@ -16375,7 +16413,7 @@ function osmBuildMeshes() {
           const mv = mGet((ax + bx) / 2 + nx * 4, (az + bz) / 2 + nz * 4), onSt = ri === 0 && hv === 0 && (mv === M_WALK || mv === M_ROAD || mv === M_PLAZA);
           const shop = street && onSt && osmHash(b.id * 31 + i) < (center ? .75 : .45) ? 1 : 0, inf = [b.st, shop, fh10, sd];
           // ventanas que encajan en la pared: n celdas enteras (u en celdas, con desfase entero por pared)
-          const nW = fdWallN(L, b.st), cwW = nW ? L / nW : 0, uo = nW ? Math.floor(osmHash(b.id * 3 + i * 7 + ri) * 8) : 0; // desfase pequeño: los varyings grandes pierden precisión y salen puntitos
+          const nW = b.mon ? 0 : fdWallN(L, b.st), cwW = nW ? L / nW : 0, uo = nW ? Math.floor(osmHash(b.id * 3 + i * 7 + ri) * 8) : 0; // desfase pequeño: los varyings grandes pierden precisión y salen puntitos
           const a0 = F.v(ax, yb, az, nx, 0, nz, c, inf, uo, hb / fh, yTop - yb, cwW), b0 = F.v(bx, yb, bz, nx, 0, nz, c, inf, uo + nW, hb / fh, yTop - yb, cwW);
           const b1 = F.v(bx, yTop, bz, nx, 0, nz, c, inf, uo + nW, (b.h + par) / fh, 0, cwW), a1 = F.v(ax, yTop, az, nx, 0, nz, c, inf, uo, (b.h + par) / fh, 0, cwW);
           F.t(a0, b0, b1, nx, 0, nz); F.t(a0, b1, a1, nx, 0, nz); tris += 2;
@@ -17216,6 +17254,13 @@ function animHumanProc(H, s, dt) {
     spx += .08 * rA; // carrera más inclinada hacia delante
     if (s.air) { tL = -.75; tR = .1; kL = 1.1; kR = .55; fL = -.2; fR = .2; aL = [-.5, 0, .6]; aR = [-.3, 0, -.6]; eL = -.6; eR = -.6; hy = .94; spx = .05; }
     if (s.crouch) { hy = .62; tL = -1.25; tR = -1.1; kL = 2.0; kR = 2.0; fL = -.65; fR = -.85; spx = .35; hdx = -.25; }
+  } else if (mode === 'swim') {
+    // a braza, hundido hasta los hombros: pataleo de rana y brazada; parado, se mantiene a flote "pedaleando"
+    const st = t * (s.run ? 7 : 4.4) + H.hs * 9, mv = cl(sp / 1.2, 0, 1), c = Math.sin(st), sc = Math.cos(st);
+    tL = -.35 + c * .35; tR = -.35 - c * .35; tLz = .18; tRz = -.18; kL = .5 + Math.max(0, sc) * .7; kR = .5 + Math.max(0, -sc) * .7; fL = .45; fR = .45;
+    spx = .2 + .6 * mv; hdx = -spx * .95; hy = .94;
+    if (mv > .1) { aL = [-1.5 - c * .35, 0, .3 + sc * .6]; aR = [-1.5 - c * .35, 0, -.3 - sc * .6]; eL = -.2 - Math.max(0, c) * 1.0; eR = eL; chx = -c * .06; }
+    else { const q = Math.sin(t * 2.3); aL = [-.3, 0, .95 + q * .3]; aR = [-.3, 0, -.95 - q * .3]; eL = -.7; eR = -.7; hdy += Math.sin(t * .4) * .3; }
   } else if (mode === 'seat' || mode === 'moto') {
     const m = mode === 'moto';
     hy = s.seatY != null ? s.seatY : .52;
@@ -18782,7 +18827,7 @@ function integrateVehicle(v, dt) {
   let hit = false, nnx = 0, nnz = 0;
   for (let i = 0; i < n; i++) {
     const o = (i / (n - 1) - .5) * (d.L - d.W); let cx = nx + f[0] * o, cz = nz + f[1] * o;
-    const id = v.tun ? -1 : bAt(cx, cz, r, v.y + .5);
+    let id = v.tun ? -1 : bAt(cx, cz, r, v.y + .5); if (id >= 0 && BLD.info[id] && BLD.info[id].tunGate && v === player.veh) id = -1; // el coche del jugador puede bajar a cualquier rampa
     if (id >= 0) { const N = bPush(id, cx, cz, r); if (N) { nx += N.x * N.pen; nz += N.z * N.pen; nnx += N.x; nnz += N.z; hit = true; } }
     const ro = v.tun ? null : roundHit(cx, cz, r); if (ro) { const dx = cx - ro.x, dz = cz - ro.z, dl = hyp(dx, dz) || 1, pen = ro.r + r - dl; nx += dx / dl * pen; nz += dz / dl * pen; nnx += dx / dl; nnz += dz / dl; hit = true; }
     const m = v.tun ? 0 : mGet(cx, cz); if (m === M_WATER) { const dl = hyp(v.vx, v.vz) || 1; nx = v.x - v.vx / dl * .05; nz = v.z - v.vz / dl * .05; nnx -= v.vx / dl; nnz -= v.vz / dl; hit = true; }
@@ -20742,12 +20787,15 @@ function respawnPlayer() {
 // ---------------------------------------------------------------------
 //  suelo y colisiones a pie
 // ---------------------------------------------------------------------
+const SWIM_Y = -1.32;
 function groundAt(x, z, y) {
   if (G.inside) return 0;
   const t = bTop(x, z); if (t > 0 && y >= t - .4) return t;
   // vehículos (subirse al techo)
   const ih = islandH(x, z); if (ih) return ih;
-  return mGet(x, z) === M_WALK ? .14 : 0;
+  const m = mGet(x, z);
+  if (m === M_WATER) return SWIM_Y; // nadando: hundido hasta los hombros
+  return m === M_WALK ? .14 : 0;
 }
 function resolvePlayer(nx, nz) {
   const r = .32;
@@ -20761,7 +20809,6 @@ function resolvePlayer(nx, nz) {
     const id = bAt(nx, nz, r, player.y + .2); if (id >= 0) { const N = bPush(id, nx, nz, r); if (N) { nx += N.x * N.pen; nz += N.z * N.pen; } }
   }
   const ro = roundHit(nx, nz, r); if (ro) { const dx = nx - ro.x, dz = nz - ro.z, d = hyp(dx, dz) || 1; nx = ro.x + dx / d * (ro.r + r); nz = ro.z + dz / d * (ro.r + r); }
-  if (mGet(nx, nz) === M_WATER && player.y < 1) return [player.x, player.z];
   for (const v of VEHS) {
     if (v.dead && false) continue; if (Math.abs(v.x - nx) > v.d.L || Math.abs(v.z - nz) > v.d.L) continue; if (player.y > v.y + (v.d.H || 1.5) - .2) continue;
     if (v.d.cls === 'plane' || v.d.cls === 'heli') { const rr = v.d.cls === 'heli' ? 1.4 : v.d.L * .12; const dx = nx - v.x, dz = nz - v.z, d = hyp(dx, dz); if (d < rr + r) { nx = v.x + dx / d * (rr + r); nz = v.z + dz / d * (rr + r); } continue; }
@@ -20806,14 +20853,20 @@ function updatePlayer(dt) {
   const fp = player.camMode === 1;
   let ix = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0), iz = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0);
   if (UI.blocking()) ix = iz = 0;
+  // ----- nadar (río, estanques y lagos) -----
+  const swim = !G.inside && !player.chute && mGet(player.x, player.z) === M_WATER && player.y < .5;
+  if (swim !== !!player.swim) { player.swim = swim; if (swim) { swimSplash(player.x, player.z, 1); if (player.crouch) player.crouch = false; } else swimSplash(player.x, player.z, .4); }
+  if (swim) { player.aiming = false; player.firing = false; player.crouch = false; player.carry = null; }
   const sprint = keys.ShiftLeft && !player.aiming && !player.crouch && player.stamina > .05 && iz >= 0 && (ix || iz);
   const sy = Math.sin(player.yaw), cy = Math.cos(player.yaw), mx = sy * iz - cy * ix, mz = cy * iz + sy * ix, ml = hyp(mx, mz);
   let tsp = ml ? (sprint ? 8.8 : player.crouch ? 1.6 : player.aiming ? 2.4 : (keys.AltLeft ? 1.7 : 4.9)) : 0;
   if (player.carry && player.carry.heavy) tsp = Math.min(tsp, 3);
+  if (swim && ml) tsp = sprint ? 3.1 : 1.8; // a braza / a crol
+  if (swim && ml && G.T - (player.swimFx || 0) > .45) { player.swimFx = G.T; swimSplash(player.x + Math.sin(player.h) * .6, player.z + Math.cos(player.h) * .6, sprint ? .5 : .25); }
   if (player.chute && ml) tsp = 7;
-  player.stamina = cl(player.stamina + (sprint ? -dt * .05 * (1 - (player.skills ? player.skills.stamina : 0) * .006) : dt * .16), 0, 1);
+  player.stamina = cl(player.stamina + (sprint ? -dt * (swim ? .11 : .05) * (1 - (player.skills ? player.skills.stamina : 0) * .006) : dt * (swim ? .05 : .16)), 0, 1);
   const air = player.y > groundAt(player.x, player.z, player.y) + .08;
-  const acc = player.chute ? 1.5 : air ? 2 : sprint ? 9 : 13;
+  const acc = player.chute ? 1.5 : swim ? 2.2 : air ? 2 : sprint ? 9 : 13;
   player.vx += ((ml ? mx / ml * tsp : 0) - player.vx) * Math.min(1, dt * acc); player.vz += ((ml ? mz / ml * tsp : 0) - player.vz) * Math.min(1, dt * acc);
   if (player.rag) { const r = player.rag; r.t -= dt; player.vx = r.vx; player.vz = r.vz; if (r.t <= 0) player.rag = null; r.vx *= Math.exp(-dt * 3); r.vz *= Math.exp(-dt * 3); }
   let [nx, nz] = resolvePlayer(player.x + player.vx * dt, player.z + player.vz * dt);
@@ -20824,7 +20877,7 @@ function updatePlayer(dt) {
   player.y += player.vy * dt;
   if (player.y <= g && (player.chute || player.chuteReady)) { closeChute(); }
   if (player.y <= g && player.vy < -4) player.landT = cl(-player.vy / 14, .15, .5);
-  if (player.y <= g) { if (player.vy < -11) hurtPlayer((-player.vy - 11) * 9); player.y = g; player.vy = 0; }
+  if (player.y <= g) { if (player.vy < -11 && !swim) hurtPlayer((-player.vy - 11) * 9); else if (swim && player.vy < -6) swimSplash(player.x, player.z, 2); player.y = g; player.vy = 0; }
   // orientación
   const spd = hyp(player.vx, player.vz); let th = player.h;
   const combat = player.aiming || fp || (player.firing && player.wcls > 0) || G.T - (player.shotT || -9) < .8 || player.punchT > 0 || player.swingT > 0;
@@ -20838,7 +20891,7 @@ function updatePlayer(dt) {
   player.fireT = Math.max(0, player.fireT - dt);
   // animación
   player.ph = (player.ph || 0) + spd * dt * TAU / cl(.9 + spd * .36, 1.4, 4.2); // zancada realista según velocidad
-  if (spd > .5 && !air && Math.floor(player.ph / PI) !== player.lastStep) { player.lastStep = Math.floor(player.ph / PI); AU.step(spd > 4); }
+  if (spd > .5 && !air && !swim && Math.floor(player.ph / PI) !== player.lastStep) { player.lastStep = Math.floor(player.ph / PI); AU.step(spd > 4); }
   R.position.set(player.x, player.y + hAt(player.x, player.z), player.z); R.rotation.y = player.h; R.rotation.x = 0;
   const S = PS; S.mode = 'loco'; S.spd = spd; S.ph = player.ph; S.air = air; S.wclass = player.wcls; S.aim = player.aiming || (player.firing && player.wcls > 0 && player.wcls < 3) || G.T - (player.shotT || -9) < .5;
   S.pitch = player.pitch; S.yawOff = ad(player.h, player.yaw); S.punch = player.punchT; S.punchSide = player.punchSide; S.swing = player.swingT; S.fire = player.fireT;
@@ -20848,6 +20901,7 @@ function updatePlayer(dt) {
   player.landT = Math.max(0, (player.landT || 0) - dt); S.land = player.landT; S.tired = 1 - player.stamina;
   S.reload = player.reloadT > 0; S.crouch = player.crouch; S.carry = !!(player.carry && player.carry.box); S.bags = player.bags; S.hands = false; S.talk = false; S.phone = false; S.lookY = 0;
   if (player.wcls === 0 && player.aimHeld) S.aim = true;
+  if (swim) { S.mode = 'swim'; S.air = false; S.aim = false; S.land = 0; S.run = sprint; }
   animHuman(H, S, dt);
   if (player.carry && player.carry.mesh) { H.b.chest.updateWorldMatrix(true, false); }
 }
@@ -20963,6 +21017,13 @@ function updateCamera(dt) {
   if (sh > .001) { cam.position.x += rnd(-sh, sh); cam.position.y += rnd(-sh, sh); }
   camFov += (fov - camFov) * Math.min(1, dt * 10);
   cam.fov = camFov; cam.updateProjectionMatrix();
+}
+
+// salpicadura y chapoteo al nadar
+function swimSplash(x, z, k) {
+  const y = GY(x, z) + .1;
+  for (let i = 0; i < 6 + k * 10; i++) PFX.emit(x + rnd(-.4, .4), y, z + rnd(-.4, .4), rnd(-1.4, 1.4) * k, rnd(1.2, 3.2) * Math.min(1.4, .6 + k * .5), rnd(-1.4, 1.4) * k, rnd(.12, .3), .1, .08, .82, .9, .96, .75, 9.8, .6);
+  if (AU.ctx) AU.noise(.25 + k * .15, Math.min(.5, .08 + k * .12), 900 + Math.random() * 500, 'bandpass', 1.2);
 }
 
 </script>
@@ -24038,7 +24099,7 @@ function catsUpdate(dt) {
 //  · Se conducen: el coche baja de capa (no choca con lo de arriba), las
 //    paredes lo contienen y en los nudos subterráneos pasa al ramal que toca
 // =====================================================================
-const TUN = { list: [], portals: [], ends: [], hole: new Set(), CEIL: 6.0 };
+const TUN = { list: [], portals: [], ends: [], hole: new Set(), CEIL: 6.0, GATE: { tunGate: 1, virt: 1 } };
 const tunSmooth = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
 function tunDepth(T, s) {
   let k = 1;
@@ -24098,7 +24159,7 @@ function tunReserve() {
     // pretiles invisibles para que nadie se caiga a la zanja (los coches del túnel los ignoran)
     for (let s = Math.max(s0, 9); s < s1 - 1; s += 6) {
       const [x, z, ux, uz] = tunPoint(T, Math.min(s + 3, s1)), rot = Math.atan2(-uz, ux);
-      bAdd(x, z, 6.4, T.w + .8, rot, 1.3, 0, null);
+      bAdd(x, z, 6.4, T.w + .8, rot, 1.3, 0, TUN.GATE);
     }
   }
 }
@@ -24234,13 +24295,13 @@ function tunPunchGround(img, W, H) {
 // ---------------- conducción ----------------
 function tunEnter(v) {
   if (v.d.air || v.tun) return;
-  const sp = hyp(v.vx, v.vz); if (sp < .5) return;
+  // basta con estar dentro de la zanja de una rampa (da igual el ángulo, la velocidad o si vas marcha atrás):
+  // antes había que entrar casi recto y rápido o te comías el pretil invisible
   for (const p of TUN.portals) {
-    if (Math.abs(p.x - v.x) > 16 || Math.abs(p.z - v.z) > 16) continue;
+    if (Math.abs(p.x - v.x) > 110 || Math.abs(p.z - v.z) > 110) continue;
     const T = p.T, pr = tunProj(T, v.x, v.z);
-    const inS = p.e === 0 ? pr.s > -1 && pr.s < 10 : pr.s > T.L - 10 && pr.s < T.L + 1;
-    const dir = (v.vx * pr.ux + v.vz * pr.uz) / sp * (p.e === 0 ? 1 : -1);
-    if (inS && Math.abs(pr.lat) < T.w / 2 - .4 && dir > .4) { v.tun = { T, s: pr.s, dy: 0, gr: 0 }; if (v === player.veh) UI.toast('🚇 ' + T.name); return; }
+    const inS = p.e === 0 ? pr.s > -1.5 && pr.s < T.cA + 1 : pr.s > T.cB - 1 && pr.s < T.L + 1.5;
+    if (inS && Math.abs(pr.lat) < T.w / 2 + .3) { v.tun = { T, s: pr.s, dy: 0, gr: 0 }; if (v === player.veh) UI.toast('🚇 ' + T.name); return; }
   }
 }
 function tunStep(v, dt) {
@@ -24572,7 +24633,7 @@ function fdBuildCell(list, cx, cz) {
         if (b.h > 6 && st !== 4) { const [x, z] = P(WL / 2, .22); put('stone', x, yT - .12, z, th, WL + .3, .3, .44, lite); const [x2, z2] = P(WL / 2, .1); put('stone', x2, yT - .38, z2, th, WL + .1, .16, .2, wc);
           if (FL.par) { const [x3, z3] = P(WL / 2, 0); put('stone', x3, yT + FL.par + .04, z3, th, WL + .05, .08, .32, lite); } }
         if (ri > 0 && hv) continue; // patios: solo cornisa
-        const nW = fdWallN(WL, st); if (!nW) continue; const cw = WL / nW;
+        const nW = b.mon ? 0 : fdWallN(WL, st); if (!nW) continue; const cw = WL / nW;
         const ww = (w0[1] - w0[0]) * cw;
         // impostas
         if (old && WL > 3) for (let j = 1; j < FL.nF; j++) { const y = base + j * fh; if (y < yb + .5) continue; const [x, z] = P(WL / 2, .05); put('stone', x, y, z, th, WL, .15, .1, lite); }
@@ -26121,6 +26182,238 @@ function taconUpdate(dt) {
       if (keys.KeyH) taconPickUp(v, n);
     }
   }
+}
+
+</script>
+<script>
+// ===== js/boats.js =====
+// =====================================================================
+//  boats.js — barcas de remo del Estanque Grande del Retiro
+//  · Embarcadero con barcas amarradas: E para alquilar una (6 €) y remar
+//  · W/S remar adelante/atrás, A/D girar, E o F para bajar en la orilla
+//    (si estás lejos de la orilla te tiras al agua y sales nadando)
+//  · Otras barcas con gente remando tranquilamente por el estanque
+//  · Los remos entran y salen del agua con su chapoteo y la barca cabecea
+// =====================================================================
+const BOAT = { ok: false, pond: null, list: [], npc: [], cx: 0, cz: 0, price: 6, geo: null, mats: null, near: false };
+
+function boatPondInit() {
+  if (BOAT.ok || !WORLD.waterPolys) return;
+  BOAT.ok = true;
+  const [lx, lz] = LL(40.4180, -3.6835);
+  let best = null, bd = 1e9;
+  for (const w of WORLD.waterPolys) {
+    let cx = 0, cz = 0; for (const p of w.P) { cx += p[0]; cz += p[1]; } cx /= w.P.length; cz /= w.P.length;
+    const d = hyp(cx - lx, cz - lz) - (/Estanque Grande/i.test(w.n) ? 400 : 0);
+    if (d < bd) { bd = d; best = { w, cx, cz }; }
+  }
+  if (!best || bd > 500) return;
+  BOAT.pond = best.w; BOAT.cx = best.cx; BOAT.cz = best.cz;
+  // embarcadero: el tramo recto de orilla más al norte (el real está en la orilla norte)
+  const P = best.w.P; let dock = null, dd = 1e9;
+  for (let i = 0; i < P.length; i++) {
+    const A = P[i], B = P[(i + 1) % P.length], L = hyp(B[0] - A[0], B[1] - A[1]); if (L < 26) continue;
+    const mx = (A[0] + B[0]) / 2, mz = (A[1] + B[1]) / 2, sc = mz + Math.abs(mx - best.cx) * .35;
+    if (sc < dd) { let tx = (B[0] - A[0]) / L, tz = (B[1] - A[1]) / L, nx = -tz, nz = tx; if (nx * (best.cx - mx) + nz * (best.cz - mz) < 0) { nx = -nx; nz = -nz; } dd = sc; dock = { x: mx, z: mz, tx, tz, nx, nz, L }; }
+  }
+  if (!dock) return;
+  BOAT.dock = dock;
+  boatBuildGeo();
+  // muelle de madera a ras del agua a lo largo de la orilla, y barcas amarradas con la proa hacia el estanque
+  const { tx, tz, nx, nz } = dock, hd = Math.atan2(nx, nz), DL = Math.min(dock.L - 4, 24);
+  const wood = stdMat(0x7a5a3a, .9, 0), post = stdMat(0x5a4028, .9, 0);
+  const dk = new THREE.Mesh(new THREE.BoxGeometry(DL, .2, 2.4), wood); const px = dock.x + nx * 1.1, pz = dock.z + nz * 1.1, y = hAt(px, pz) + .3;
+  dk.position.set(px, y, pz); dk.rotation.y = Math.atan2(tx, tz) - PI / 2; dk.receiveShadow = true; dk.castShadow = true; scene.add(dk);
+  for (let o = -DL / 2 + .3; o <= DL / 2; o += 2) for (const s of [-.1, 2.2]) { const p = new THREE.Mesh(GEO.cyl, post); p.scale.set(.1, 1.3, .1); p.position.set(dock.x + tx * o + nx * s, y - .35, dock.z + tz * o + nz * s); scene.add(p); }
+  for (let k = 0; k < 9; k++) { const o = (k - 4) * 2.3, x = dock.x + tx * o + nx * 5, z = dock.z + tz * o + nz * 5; const b = boatMake(x, z, hd + rnd(-.06, .06), k); b.moored = 1; b.home = { x, z, h: b.h }; BOAT.list.push(b); }
+  // barcas con gente remando
+  for (let i = 0; i < 5; i++) { const p = boatRandPt(); if (!p) continue; const b = boatMake(p[0], p[1], rnd(0, TAU), 10 + i); b.npcB = 1; b.tx = p[0]; b.tz = p[1]; BOAT.list.push(b); BOAT.npc.push(b); }
+  console.log('Barcas del Retiro:', BOAT.list.length);
+}
+
+// agua navegable: celda de agua del estanque y no pegada a la orilla
+function boatWater(x, z) { return mGet(x, z) === M_WATER && (!BOAT.pond || pip(x, z, BOAT.pond.P)); }
+function boatFree(x, z, r) { for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; if (!boatWater(x + Math.sin(a) * r, z + Math.cos(a) * r)) return false; } return boatWater(x, z); }
+function boatRandPt() { for (let t = 0; t < 60; t++) { const x = BOAT.cx + rnd(-150, 150), z = BOAT.cz + rnd(-150, 150); if (boatFree(x, z, 7)) return [x, z]; } return null; }
+
+function boatBuildGeo() {
+  // casco: contorno con proa en punta, pared hueca + fondo
+  const L = 3.7, W = 1.36, out = [], inn = [];
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24, z = -L / 2 + t * L;
+    const w = W / 2 * (t < .75 ? Math.pow(Math.sin(Math.min(1, (t + .12) / .5) * PI / 2), .55) : Math.cos((t - .75) / .25 * PI / 2) * .97 + .03) * (t < .04 ? .86 : 1);
+    out.push([w, z]); inn.push([Math.max(.02, w - .07), z - (t > .9 ? .06 : t < .05 ? -.06 : 0)]);
+  }
+  const ring = a => { const r = a.map(p => new THREE.Vector2(p[0], -p[1])); for (let i = a.length - 1; i >= 0; i--) r.push(new THREE.Vector2(-a[i][0], -a[i][1])); return r; };
+  const sh = new THREE.Shape(ring(out)); sh.holes.push(new THREE.Path(ring(inn)));
+  const wall = new THREE.ExtrudeGeometry(sh, { depth: .5, bevelEnabled: false, curveSegments: 4 }).rotateX(-PI / 2);
+  const floor = new THREE.ShapeGeometry(new THREE.Shape(ring(inn))).rotateX(-PI / 2).translate(0, .1, 0);
+  const keel = new THREE.ShapeGeometry(new THREE.Shape(ring(out))).rotateX(PI / 2);
+  BOAT.geo = { wall, floor, keel };
+  const g = BOAT.geo;
+  g.stripe = new THREE.ExtrudeGeometry((() => { const s = new THREE.Shape(ring(out.map(p => [p[0] + .01, p[1] * 1.003]))); s.holes.push(new THREE.Path(ring(out.map(p => [p[0] - .02, p[1] * .995])))); return s; })(), { depth: .09, bevelEnabled: false, curveSegments: 4 }).rotateX(-PI / 2).translate(0, .38, 0);
+  g.seat = new THREE.BoxGeometry(1.15, .05, .3); g.shaft = new THREE.CylinderGeometry(.022, .026, 2.5, 6).rotateZ(PI / 2).translate(.7, 0, 0);
+  g.blade = new THREE.BoxGeometry(.55, .015, .15).translate(1.72, 0, 0); g.lock = new THREE.CylinderGeometry(.02, .02, .12, 5);
+  BOAT.mats = {
+    hull: [0x2f6fae, 0x2a5f99, 0x3576b8, 0x24548a].map(c => stdMat(c, .55, .05)), white: stdMat(0xf2f0ea, .5, 0), wood: stdMat(0x9a7046, .8, 0),
+    inner: stdMat(0xd9d4c8, .7, 0), oar: stdMat(0xb88a52, .65, 0), metal: stdMat(0x777777, .4, .7)
+  };
+}
+
+function boatMake(x, z, h, i) {
+  const G0 = new THREE.Group(), M = BOAT.mats, g = BOAT.geo;
+  const hull = new THREE.Group(); G0.add(hull);
+  const add = (geo, m, px, py, pz, par = hull) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); o.castShadow = true; o.receiveShadow = true; par.add(o); return o; };
+  add(g.wall, M.hull[i % 4], 0, -.12, 0); add(g.floor, M.inner, 0, -.12, 0); add(g.keel, M.hull[i % 4], 0, -.12, 0); add(g.stripe, M.white, 0, -.12, 0);
+  add(g.seat, M.wood, 0, .24, -.25); add(g.seat, M.wood, 0, .24, 1.0).scale.x = .7; add(g.seat, M.wood, 0, .24, -1.25).scale.x = .8;
+  const oars = [];
+  for (const s of [1, -1]) {
+    add(g.lock, M.metal, s * .62, .42, .2);
+    const piv = new THREE.Group(); piv.position.set(s * .62, .44, .2); piv.rotation.order = 'YXZ'; hull.add(piv);
+    const arm = new THREE.Group(); arm.scale.x = s; piv.add(arm);
+    add(g.shaft, M.oar, 0, 0, 0, arm); add(g.blade, M.oar, 0, 0, 0, arm);
+    oars.push({ s, piv });
+  }
+  // número pintado en la proa (como las de verdad)
+  const cv = document.createElement('canvas'); cv.width = 64; cv.height = 32; const c2 = cv.getContext('2d'); c2.fillStyle = '#fff'; c2.font = 'bold 26px Arial'; c2.textAlign = 'center'; c2.fillText(String(17 + i * 3), 32, 26);
+  const tex = new THREE.CanvasTexture(cv); const nm = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
+  for (const s of [1, -1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(.36, .18), nm); p.position.set(s * .5, .22, 1.25); p.rotation.y = s * (PI / 2 - .35); hull.add(p); }
+  G0.position.set(x, hAt(x, z) + .1, z); G0.rotation.y = h; scene.add(G0);
+  return { G: G0, hull, oars, x, z, h, spd: 0, rot: 0, ph: rnd(0, TAU), row: 0, bob: rnd(0, TAU), grips: [new THREE.Vector3(), new THREE.Vector3()] };
+}
+
+function boatAnimOars(b, dt, rowing, dir) {
+  if (rowing) b.ph += dt * 3.4 * (dir < 0 ? -1 : 1);
+  b.row = lerp(b.row, rowing ? 1 : 0, Math.min(1, dt * 3));
+  const sweep = -Math.cos(b.ph) * .55 * b.row, inW = Math.sin(b.ph) * (dir < 0 ? -1 : 1);
+  const tilt = b.row > .1 ? (inW > 0 ? .2 : .04) : .12;
+  for (const o of b.oars) { o.piv.rotation.y = lerp(o.piv.rotation.y, b.row < .1 ? o.s * (b.moored ? 1.45 : .9) : o.s * sweep, Math.min(1, dt * 8)); o.piv.rotation.z = lerp(o.piv.rotation.z, -o.s * tilt, Math.min(1, dt * 8)); }
+  // chapoteo al meter la pala
+  if (rowing && b.prevIn !== undefined && b.prevIn <= 0 && inW > 0 && hyp(b.x - player.x, b.z - player.z) < 60) {
+    for (const o of b.oars) { o.piv.updateWorldMatrix(true, false); const p = _bv.set(1.75 * o.s, 0, 0); o.piv.children[0].localToWorld(p); if (typeof PFX !== 'undefined') for (let k = 0; k < 5; k++) PFX.emit(p.x, b.G.position.y + .02, p.z, rnd(-.6, .6), rnd(.6, 1.6), rnd(-.6, .6), rnd(.4, .7), .08, .22, .82, .9, .95, .55, 9, 1.5); }
+    if (b === player.boat && typeof AU !== 'undefined' && AU.noise) AU.noise(.25, .05, 900, 'lowpass', .7);
+  }
+  b.prevIn = inW;
+}
+const _bv = new THREE.Vector3();
+
+function boatMove(b, dt, thrust, turn) {
+  b.spd += thrust * dt; b.spd *= Math.exp(-dt * (Math.abs(thrust) > 0 ? .6 : .55));
+  b.rot += (turn * (.5 + Math.min(1, Math.abs(b.spd) * .5)) - b.rot) * Math.min(1, dt * 2.5);
+  b.h += b.rot * dt;
+  const nx = b.x + Math.sin(b.h) * b.spd * dt, nz = b.z + Math.cos(b.h) * b.spd * dt;
+  const fx = nx + Math.sin(b.h) * 1.9 * Math.sign(b.spd || 1), fz = nz + Math.cos(b.h) * 1.9 * Math.sign(b.spd || 1);
+  if (boatWater(fx, fz) && boatWater(nx + Math.cos(b.h) * .7, nz - Math.sin(b.h) * .7) && boatWater(nx - Math.cos(b.h) * .7, nz + Math.sin(b.h) * .7)) { b.x = nx; b.z = nz; }
+  else { if (Math.abs(b.spd) > 1.2 && b === player.boat && typeof AU !== 'undefined' && AU.noise) AU.noise(.18, .12, 300, 'lowpass', 1); b.spd *= -.25; }
+  // choques entre barcas
+  for (const o of BOAT.list) { if (o === b || !o.G.visible) continue; const dx = b.x - o.x, dz = b.z - o.z, d = hyp(dx, dz); const rr = o.moored || b.moored ? 1.4 : 2.1; if (d < rr && d > .01) { const k = (rr - d) * .5; b.x += dx / d * k; b.z += dz / d * k; if (!o.moored) { o.x -= dx / d * k * .5; o.z -= dz / d * k * .5; } b.spd *= .9; } }
+}
+
+function boatPose(b, dt) {
+  b.bob += dt;
+  const y = hAt(b.x, b.z) + .1 + Math.sin(b.bob * 1.3) * .025;
+  b.G.position.set(b.x, y, b.z); b.G.rotation.y = b.h;
+  b.hull.rotation.x = Math.sin(b.bob * 1.1) * .012 - b.spd * .006; b.hull.rotation.z = Math.sin(b.bob * .9 + 1) * .015 + b.rot * .04;
+}
+
+function boatGrips(b) {
+  for (let k = 0; k < 2; k++) { const o = b.oars[k]; o.piv.updateWorldMatrix(true, false); b.grips[k === 0 ? 0 : 1].set(-.42 * o.s, .02, 0); o.piv.children[0].localToWorld(b.grips[k === 0 ? 0 : 1]); }
+  return b.grips;
+}
+
+function boatSeatHuman(H, b, dt, rowing) {
+  H.root.position.set(0, 0, 0);
+  b.hull.updateWorldMatrix(true, false);
+  const p = _bv.set(0, -.05, -.25); b.hull.localToWorld(p);
+  H.root.position.copy(p); H.root.rotation.set(0, b.h, 0);
+  animHuman(H, { mode: 'seat', wheel: boatGrips(b), seatY: .34, spd: 0, ph: 0 }, dt);
+}
+
+// ---------------- jugador ----------------
+function boatNearest(px, pz, r) { let best = null, bd = r; for (const b of BOAT.list) { if (b.npcB) continue; const d = hyp(b.x - px, b.z - pz); if (d < bd) { bd = d; best = b; } } return best; }
+function boatBoard(b) {
+  if (player.veh || player.boat) return;
+  if (b.moored && !b.paid && !boatOpen()) { notify('🔒 El embarcadero está cerrado. Abre de 10:00 a 20:30.'); return; }
+  if (b.moored && !b.paid) { if (player.cash < BOAT.price) { notify('Alquilar una barca cuesta ' + BOAT.price + ' €. No te llega.'); return; } addMoney(-BOAT.price); notify('🚣 Barca alquilada (' + BOAT.price + ' €). <b>W/S</b> remar · <b>A/D</b> girar · <b>E</b> bajar en la orilla'); }
+  b.paid = 1; b.moored = 0; player.boat = b; player.sitB = null; player.crouch = false; player.vx = player.vz = player.vy = 0;
+  if (typeof AU !== 'undefined' && AU.noise) AU.noise(.3, .08, 500, 'lowpass', .8);
+}
+function boatLeave() {
+  const b = player.boat; if (!b) return;
+  // buscar orilla cerca
+  let land = null, ld = 1e9;
+  for (let r = 1.5; r <= 7 && !land; r += .75) for (let k = 0; k < 24; k++) { const a = k / 24 * TAU, x = b.x + Math.sin(a) * r, z = b.z + Math.cos(a) * r, m = mGet(x, z); if (m !== M_WATER && m !== M_BLD && bAt(x, z, .35, 1) < 0 && r < ld) { ld = r; land = [x, z]; } }
+  player.boat = null; b.spd = 0; b.rot = 0;
+  if (land) { player.x = land[0]; player.z = land[1]; player.y = 0; notify('Has bajado de la barca.'); }
+  else { player.x = b.x + Math.cos(b.h) * 1.4; player.z = b.z - Math.sin(b.h) * 1.4; player.y = -1.32; if (typeof swimSplash === 'function') swimSplash(player.x, player.z, 2); notify('💦 ¡Al agua! Nada hasta la orilla.'); }
+  player.H.root.rotation.set(0, player.h, 0);
+}
+function boatPlayer(dt) {
+  const b = player.boat;
+  if (player.dead) { boatLeave(); return false; }
+  const up = keys.KeyW ? 1 : 0, dn = keys.KeyS ? 1 : 0, ix = (keys.KeyA ? 1 : 0) - (keys.KeyD ? 1 : 0);
+  const rowing = !!(up || dn || ix), dir = dn && !up ? -1 : 1;
+  const pull = Math.max(0, Math.sin(b.ph) * dir);
+  boatMove(b, dt, (up - dn) * (1.1 + pull * 1.6) * (keys.ShiftLeft ? 1.35 : 1), ix * .75);
+  boatAnimOars(b, dt, rowing, dir);
+  boatPose(b, dt);
+  player.x = b.x; player.z = b.z; player.y = .05; player.h = b.h; player.vx = player.vz = player.vy = 0;
+  if (rowing && keys.ShiftLeft) player.stamina = Math.max(0, player.stamina - dt * .06); else player.stamina = Math.min(1, player.stamina + dt * .04);
+  if (G.T - (player.lastMouse || 0) > 1.5) player.yaw += ad(player.yaw, b.h) * Math.min(1, dt * 1.5);
+  boatSeatHuman(player.H, b, dt, rowing);
+  return true;
+}
+
+// ---------------- NPC ----------------
+function boatOpen() { const h = G.hour == null ? 12 : G.hour; return h >= 10 && h < 20.5; }
+function boatNPC(dt) {
+  const open = boatOpen(), near = BOAT.dock && hyp(player.x - BOAT.cx, player.z - BOAT.cz) < 520 && open;
+  for (const b of BOAT.npc) b.G.visible = open;
+  for (const b of BOAT.npc) {
+    if (near && !b.H) { try { b.H = makeHuman(randomLook(ri(2))); scene.add(b.H.root); b.H.root.traverse(m => { if (m.isMesh) m.castShadow = true; }); } catch (e) { b.H = null; } if (ri(3) === 0) b.H2 = 1; }
+    if (!near && b.H) { scene.remove(b.H.root); if (typeof disposeHuman === 'function') disposeHuman(b.H); b.H = null; }
+    if (!near) continue;
+    b.wait = (b.wait || 0) - dt;
+    const dx = b.tx - b.x, dz = b.tz - b.z, d = hyp(dx, dz);
+    let rowing = false, thrust = 0, turn = 0;
+    if (b.wait > 0) { }
+    else if (d < 6 || b.stuck > 4) { const p = boatRandPt(); if (p) { b.tx = p[0]; b.tz = p[1]; } b.stuck = 0; if (ri(2)) b.wait = rnd(4, 14); }
+    else { const e = ad(b.h, Math.atan2(dx, dz)); turn = cl(e * 1.5, -1, 1) * .6; thrust = Math.abs(e) < 1 ? .9 + Math.max(0, Math.sin(b.ph)) * .9 : 0; rowing = true; }
+    const ox = b.x, oz = b.z;
+    boatMove(b, dt, thrust, turn);
+    if (rowing && hyp(b.x - ox, b.z - oz) < dt * .1) b.stuck = (b.stuck || 0) + dt;
+    boatAnimOars(b, dt, rowing, 1); boatPose(b, dt);
+    if (b.H) boatSeatHuman(b.H, b, dt, rowing);
+  }
+  // las amarradas solo cabecean
+  for (const b of BOAT.list) if (b.moored) { b.x += (b.home.x - b.x) * Math.min(1, dt); b.z += (b.home.z - b.z) * Math.min(1, dt); boatAnimOars(b, dt, false, 1); boatPose(b, dt); }
+  // las alquiladas que se quedan solas, a la deriva
+  for (const b of BOAT.list) if (!b.moored && !b.npcB && b !== player.boat) { boatMove(b, dt, 0, 0); boatAnimOars(b, dt, false, 1); boatPose(b, dt); }
+}
+
+// ---------------- enganches ----------------
+{
+  const _up = updatePlayer;
+  updatePlayer = function (dt) {
+    if (!BOAT.ok && WORLD.waterPolys) boatPondInit();
+    if (BOAT.dock) { const d = hyp(player.x - BOAT.cx, player.z - BOAT.cz); if (d < 700 || player.boat) boatNPC(dt); }
+    if (player.boat && !G.cut && !player.veh) { if (boatPlayer(dt)) return; }
+    return _up(dt);
+  };
+  const _ni = nearInteract;
+  nearInteract = function () {
+    if (player.boat) return { label: '🚣 Bajar de la barca', fn: boatLeave };
+    if (BOAT.dock && !G.inside && !player.veh && !player.sitB) { const b = boatNearest(player.x, player.z, 6.5); if (b) return { label: b.moored && !b.paid ? '🚣 Alquilar barca (' + BOAT.price + ' €)' : '🚣 Subir a la barca', fn: () => boatBoard(b) }; }
+    return _ni();
+  };
+  const _ok = onKey;
+  onKey = function (c) {
+    if (player.boat && !G.cut) {
+      if (c === 'KeyF' || c === 'KeyE') { boatLeave(); return; }
+      if (c === 'Space' || c === 'Tab' || c === 'KeyR' || c === 'KeyG' || c === 'KeyC' || c === 'ControlLeft' || /^Digit[0-59]$/.test(c)) return;
+    }
+    return _ok(c);
+  };
 }
 
 </script>

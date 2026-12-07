@@ -414,8 +414,11 @@ async function generateMap(progress) {
   const RV = riverPts(); WORLD.river = RV;
   for (let i = 0; i < RV.length - 1; i++) fillCapsule(RV[i][0], RV[i][1], RV[i + 1][0], RV[i + 1][1], 55, M_PARK, v => v !== M_WATER);
   for (let i = 0; i < RV.length - 1; i++) fillCapsule(RV[i][0], RV[i][1], RV[i + 1][0], RV[i + 1][1], 17, M_WATER);
-  for (const [n, la, lo, w, d] of LAKES) { const [x, z] = LL(la, lo); WORLD.lakes.push({ n, x, z, w, d }); const P = []; for (let k = 0; k < 24; k++) { const a = k / 24 * TAU; P.push([x + Math.cos(a) * w / 2, z + Math.sin(a) * d / 2]); } fillPoly(P, M_WATER); }
   osmWater(); // osmbld.js: lagos y estanques reales
+  // lagos aproximados a mano: solo si OSM no trae ya un lago real cerca (antes salía el de la Casa de Campo repetido)
+  for (const [n, la, lo, w, d] of LAKES) { const [x, z] = LL(la, lo);
+    if ((WORLD.waterPolys || []).some(q => { let cx = 0, cz = 0; for (const p of q.P) { cx += p[0]; cz += p[1]; } cx /= q.P.length; cz /= q.P.length; return pip(x, z, q.P) || hyp(cx - x, cz - z) < 450 && q.P.length > 8; })) continue;
+    WORLD.lakes.push({ n, x, z, w, d }); const P = []; for (let k = 0; k < 24; k++) { const a = k / 24 * TAU; P.push([x + Math.cos(a) * w / 2, z + Math.sin(a) * d / 2]); } fillPoly(P, M_WATER); }
   parkPaths();
   await tick(.08, 'Trazando Gran Vía, Castellana y el Paseo del Prado…');
   // glorietas
@@ -820,8 +823,13 @@ function buildGround() {
   drapeY(pg, -.02); pg.computeVertexNormals();
   const ground = new THREE.Mesh(pg, gm); ground.receiveShadow = true; scene.add(ground);
   // campo exterior
-  const outer = new THREE.Mesh(new THREE.PlaneGeometry(60000, 60000).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: TEX.field, roughness: 1, color: 0x9a9a6e }));
-  TEX.field.repeat.set(1200, 1200); outer.position.set(1500, -.6, -2500); outer.receiveShadow = true; scene.add(outer);
+  // (anillo con hueco del tamaño del mapa: si fuese un plano entero taparía las zonas bajas, p. ej. Madrid Río a -17 m)
+  const osh = new THREE.Shape([new THREE.Vector2(-30000, -30000), new THREE.Vector2(30000, -30000), new THREE.Vector2(30000, 30000), new THREE.Vector2(-30000, 30000)]);
+  const ix0 = MAP.x0 + 30 - 1500, ix1 = MAP.x1 - 30 - 1500, iz0 = -(MAP.z1 - 30 + 2500), iz1 = -(MAP.z0 + 30 + 2500);
+  osh.holes.push(new THREE.Path([new THREE.Vector2(ix0, iz0), new THREE.Vector2(ix0, iz1), new THREE.Vector2(ix1, iz1), new THREE.Vector2(ix1, iz0)]));
+  const og = new THREE.ShapeGeometry(osh).rotateX(-PI / 2), ouv = og.attributes.uv; for (let i = 0; i < ouv.count; i++) ouv.setXY(i, ouv.getX(i) / 50, ouv.getY(i) / 50);
+  const outer = new THREE.Mesh(og, new THREE.MeshStandardMaterial({ map: TEX.field, roughness: 1, color: 0x9a9a6e }));
+  outer.position.set(1500, -.6, -2500); outer.receiveShadow = true; scene.add(outer);
   // agua: río (sigue el fondo del valle) y lagos
   const RV = WORLD.river, rg = new CB(800);
   for (let i = 0; i < RV.length - 1; i++) {
@@ -1041,9 +1049,9 @@ function buildBuildingMeshes() {
   }
   // tejados abuhardillados y maquinaria en azoteas
   const roofs = WORLD.bList.filter(b => b.roof && !b.noRender && b.w > 8), mansard = new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-.5, 0), new THREE.Vector2(.5, 0), new THREE.Vector2(.36, 1), new THREE.Vector2(-.36, 1)]), { depth: 1, bevelEnabled: false }).translate(0, 0, -.5);
-  const rm = new THREE.InstancedMesh(mansard, new THREE.MeshStandardMaterial({ color: 0x8a5a44, roughness: .85 }), roofs.length);
+  const rm = new THREE.InstancedMesh(mansard, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .85 }), roofs.length);
   const rc = new THREE.Color();
-  roofs.forEach((b, i) => { o.position.set(b.x, b.y0 + b.h, b.z); o.rotation.set(0, b.rot, 0); o.scale.set(b.w - .4, 2.6, b.d - .4); o.updateMatrix(); rm.setMatrixAt(i, o.matrix); rm.setColorAt(i, rc.setHex(SR() < .45 ? 0x5d6066 : spick([0x9a5c40, 0x8a5038, 0xa86a4c]))); });
+  roofs.forEach((b, i) => { o.position.set(b.x, b.y0 + b.h, b.z); o.rotation.set(0, b.rot, 0); o.scale.set(b.w - .4, 2.6, b.d - .4); o.updateMatrix(); rm.setMatrixAt(i, o.matrix); rm.setColorAt(i, rc.setHex(SR() < .45 ? 0x6c7178 : spick([0x9a5c40, 0x8a5038, 0xa86a4c]))); });
   rm.castShadow = true; rm.receiveShadow = true; rm.frustumCulled = false; scene.add(rm);
   const flat = WORLD.bList.filter(b => !b.roof && !b.noRender && b.w > 10 && SR() < .5), acs = [];
   for (const b of flat) { const n = 1 + sri(3); for (let k = 0; k < n; k++) { const lx = srnd(-b.w * .35, b.w * .35), lz = srnd(-b.d * .35, b.d * .35), c = Math.cos(b.rot), s = Math.sin(b.rot); acs.push([b.x + lx * c + lz * s, b.y0 + b.h, b.z - lx * s + lz * c, srnd(1.2, 3.5), srnd(1, 2.2), srnd(1.2, 3), b.rot]); } }

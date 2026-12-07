@@ -614,7 +614,7 @@ function integrateVehicle(v, dt) {
   let hit = false, nnx = 0, nnz = 0;
   for (let i = 0; i < n; i++) {
     const o = (i / (n - 1) - .5) * (d.L - d.W); let cx = nx + f[0] * o, cz = nz + f[1] * o;
-    const id = v.tun ? -1 : bAt(cx, cz, r, v.y + .5);
+    let id = v.tun ? -1 : bAt(cx, cz, r, v.y + .5); if (id >= 0 && BLD.info[id] && BLD.info[id].tunGate && v === player.veh) id = -1; // el coche del jugador puede bajar a cualquier rampa
     if (id >= 0) { const N = bPush(id, cx, cz, r); if (N) { nx += N.x * N.pen; nz += N.z * N.pen; nnx += N.x; nnz += N.z; hit = true; } }
     const ro = v.tun ? null : roundHit(cx, cz, r); if (ro) { const dx = cx - ro.x, dz = cz - ro.z, dl = hyp(dx, dz) || 1, pen = ro.r + r - dl; nx += dx / dl * pen; nz += dz / dl * pen; nnx += dx / dl; nnz += dz / dl; hit = true; }
     const m = v.tun ? 0 : mGet(cx, cz); if (m === M_WATER) { const dl = hyp(v.vx, v.vz) || 1; nx = v.x - v.vx / dl * .05; nz = v.z - v.vz / dl * .05; nnx -= v.vx / dl; nnz -= v.vz / dl; hit = true; }

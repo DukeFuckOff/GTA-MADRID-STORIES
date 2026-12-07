@@ -7,7 +7,7 @@
 //  · Se conducen: el coche baja de capa (no choca con lo de arriba), las
 //    paredes lo contienen y en los nudos subterráneos pasa al ramal que toca
 // =====================================================================
-const TUN = { list: [], portals: [], ends: [], hole: new Set(), CEIL: 6.0 };
+const TUN = { list: [], portals: [], ends: [], hole: new Set(), CEIL: 6.0, GATE: { tunGate: 1, virt: 1 } };
 const tunSmooth = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
 function tunDepth(T, s) {
   let k = 1;
@@ -67,7 +67,7 @@ function tunReserve() {
     // pretiles invisibles para que nadie se caiga a la zanja (los coches del túnel los ignoran)
     for (let s = Math.max(s0, 9); s < s1 - 1; s += 6) {
       const [x, z, ux, uz] = tunPoint(T, Math.min(s + 3, s1)), rot = Math.atan2(-uz, ux);
-      bAdd(x, z, 6.4, T.w + .8, rot, 1.3, 0, null);
+      bAdd(x, z, 6.4, T.w + .8, rot, 1.3, 0, TUN.GATE);
     }
   }
 }
@@ -203,13 +203,13 @@ function tunPunchGround(img, W, H) {
 // ---------------- conducción ----------------
 function tunEnter(v) {
   if (v.d.air || v.tun) return;
-  const sp = hyp(v.vx, v.vz); if (sp < .5) return;
+  // basta con estar dentro de la zanja de una rampa (da igual el ángulo, la velocidad o si vas marcha atrás):
+  // antes había que entrar casi recto y rápido o te comías el pretil invisible
   for (const p of TUN.portals) {
-    if (Math.abs(p.x - v.x) > 16 || Math.abs(p.z - v.z) > 16) continue;
+    if (Math.abs(p.x - v.x) > 110 || Math.abs(p.z - v.z) > 110) continue;
     const T = p.T, pr = tunProj(T, v.x, v.z);
-    const inS = p.e === 0 ? pr.s > -1 && pr.s < 10 : pr.s > T.L - 10 && pr.s < T.L + 1;
-    const dir = (v.vx * pr.ux + v.vz * pr.uz) / sp * (p.e === 0 ? 1 : -1);
-    if (inS && Math.abs(pr.lat) < T.w / 2 - .4 && dir > .4) { v.tun = { T, s: pr.s, dy: 0, gr: 0 }; if (v === player.veh) UI.toast('🚇 ' + T.name); return; }
+    const inS = p.e === 0 ? pr.s > -1.5 && pr.s < T.cA + 1 : pr.s > T.cB - 1 && pr.s < T.L + 1.5;
+    if (inS && Math.abs(pr.lat) < T.w / 2 + .3) { v.tun = { T, s: pr.s, dy: 0, gr: 0 }; if (v === player.veh) UI.toast('🚇 ' + T.name); return; }
   }
 }
 function tunStep(v, dt) {

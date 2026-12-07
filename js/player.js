@@ -338,12 +338,15 @@ function respawnPlayer() {
 // ---------------------------------------------------------------------
 //  suelo y colisiones a pie
 // ---------------------------------------------------------------------
+const SWIM_Y = -1.32;
 function groundAt(x, z, y) {
   if (G.inside) return 0;
   const t = bTop(x, z); if (t > 0 && y >= t - .4) return t;
   // vehículos (subirse al techo)
   const ih = islandH(x, z); if (ih) return ih;
-  return mGet(x, z) === M_WALK ? .14 : 0;
+  const m = mGet(x, z);
+  if (m === M_WATER) return SWIM_Y; // nadando: hundido hasta los hombros
+  return m === M_WALK ? .14 : 0;
 }
 function resolvePlayer(nx, nz) {
   const r = .32;
@@ -357,7 +360,6 @@ function resolvePlayer(nx, nz) {
     const id = bAt(nx, nz, r, player.y + .2); if (id >= 0) { const N = bPush(id, nx, nz, r); if (N) { nx += N.x * N.pen; nz += N.z * N.pen; } }
   }
   const ro = roundHit(nx, nz, r); if (ro) { const dx = nx - ro.x, dz = nz - ro.z, d = hyp(dx, dz) || 1; nx = ro.x + dx / d * (ro.r + r); nz = ro.z + dz / d * (ro.r + r); }
-  if (mGet(nx, nz) === M_WATER && player.y < 1) return [player.x, player.z];
   for (const v of VEHS) {
     if (v.dead && false) continue; if (Math.abs(v.x - nx) > v.d.L || Math.abs(v.z - nz) > v.d.L) continue; if (player.y > v.y + (v.d.H || 1.5) - .2) continue;
     if (v.d.cls === 'plane' || v.d.cls === 'heli') { const rr = v.d.cls === 'heli' ? 1.4 : v.d.L * .12; const dx = nx - v.x, dz = nz - v.z, d = hyp(dx, dz); if (d < rr + r) { nx = v.x + dx / d * (rr + r); nz = v.z + dz / d * (rr + r); } continue; }
@@ -402,14 +404,20 @@ function updatePlayer(dt) {
   const fp = player.camMode === 1;
   let ix = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0), iz = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0);
   if (UI.blocking()) ix = iz = 0;
+  // ----- nadar (río, estanques y lagos) -----
+  const swim = !G.inside && !player.chute && mGet(player.x, player.z) === M_WATER && player.y < .5;
+  if (swim !== !!player.swim) { player.swim = swim; if (swim) { swimSplash(player.x, player.z, 1); if (player.crouch) player.crouch = false; } else swimSplash(player.x, player.z, .4); }
+  if (swim) { player.aiming = false; player.firing = false; player.crouch = false; player.carry = null; }
   const sprint = keys.ShiftLeft && !player.aiming && !player.crouch && player.stamina > .05 && iz >= 0 && (ix || iz);
   const sy = Math.sin(player.yaw), cy = Math.cos(player.yaw), mx = sy * iz - cy * ix, mz = cy * iz + sy * ix, ml = hyp(mx, mz);
   let tsp = ml ? (sprint ? 8.8 : player.crouch ? 1.6 : player.aiming ? 2.4 : (keys.AltLeft ? 1.7 : 4.9)) : 0;
   if (player.carry && player.carry.heavy) tsp = Math.min(tsp, 3);
+  if (swim && ml) tsp = sprint ? 3.1 : 1.8; // a braza / a crol
+  if (swim && ml && G.T - (player.swimFx || 0) > .45) { player.swimFx = G.T; swimSplash(player.x + Math.sin(player.h) * .6, player.z + Math.cos(player.h) * .6, sprint ? .5 : .25); }
   if (player.chute && ml) tsp = 7;
-  player.stamina = cl(player.stamina + (sprint ? -dt * .05 * (1 - (player.skills ? player.skills.stamina : 0) * .006) : dt * .16), 0, 1);
+  player.stamina = cl(player.stamina + (sprint ? -dt * (swim ? .11 : .05) * (1 - (player.skills ? player.skills.stamina : 0) * .006) : dt * (swim ? .05 : .16)), 0, 1);
   const air = player.y > groundAt(player.x, player.z, player.y) + .08;
-  const acc = player.chute ? 1.5 : air ? 2 : sprint ? 9 : 13;
+  const acc = player.chute ? 1.5 : swim ? 2.2 : air ? 2 : sprint ? 9 : 13;
   player.vx += ((ml ? mx / ml * tsp : 0) - player.vx) * Math.min(1, dt * acc); player.vz += ((ml ? mz / ml * tsp : 0) - player.vz) * Math.min(1, dt * acc);
   if (player.rag) { const r = player.rag; r.t -= dt; player.vx = r.vx; player.vz = r.vz; if (r.t <= 0) player.rag = null; r.vx *= Math.exp(-dt * 3); r.vz *= Math.exp(-dt * 3); }
   let [nx, nz] = resolvePlayer(player.x + player.vx * dt, player.z + player.vz * dt);
@@ -420,7 +428,7 @@ function updatePlayer(dt) {
   player.y += player.vy * dt;
   if (player.y <= g && (player.chute || player.chuteReady)) { closeChute(); }
   if (player.y <= g && player.vy < -4) player.landT = cl(-player.vy / 14, .15, .5);
-  if (player.y <= g) { if (player.vy < -11) hurtPlayer((-player.vy - 11) * 9); player.y = g; player.vy = 0; }
+  if (player.y <= g) { if (player.vy < -11 && !swim) hurtPlayer((-player.vy - 11) * 9); else if (swim && player.vy < -6) swimSplash(player.x, player.z, 2); player.y = g; player.vy = 0; }
   // orientación
   const spd = hyp(player.vx, player.vz); let th = player.h;
   const combat = player.aiming || fp || (player.firing && player.wcls > 0) || G.T - (player.shotT || -9) < .8 || player.punchT > 0 || player.swingT > 0;
@@ -434,7 +442,7 @@ function updatePlayer(dt) {
   player.fireT = Math.max(0, player.fireT - dt);
   // animación
   player.ph = (player.ph || 0) + spd * dt * TAU / cl(.9 + spd * .36, 1.4, 4.2); // zancada realista según velocidad
-  if (spd > .5 && !air && Math.floor(player.ph / PI) !== player.lastStep) { player.lastStep = Math.floor(player.ph / PI); AU.step(spd > 4); }
+  if (spd > .5 && !air && !swim && Math.floor(player.ph / PI) !== player.lastStep) { player.lastStep = Math.floor(player.ph / PI); AU.step(spd > 4); }
   R.position.set(player.x, player.y + hAt(player.x, player.z), player.z); R.rotation.y = player.h; R.rotation.x = 0;
   const S = PS; S.mode = 'loco'; S.spd = spd; S.ph = player.ph; S.air = air; S.wclass = player.wcls; S.aim = player.aiming || (player.firing && player.wcls > 0 && player.wcls < 3) || G.T - (player.shotT || -9) < .5;
   S.pitch = player.pitch; S.yawOff = ad(player.h, player.yaw); S.punch = player.punchT; S.punchSide = player.punchSide; S.swing = player.swingT; S.fire = player.fireT;
@@ -444,6 +452,7 @@ function updatePlayer(dt) {
   player.landT = Math.max(0, (player.landT || 0) - dt); S.land = player.landT; S.tired = 1 - player.stamina;
   S.reload = player.reloadT > 0; S.crouch = player.crouch; S.carry = !!(player.carry && player.carry.box); S.bags = player.bags; S.hands = false; S.talk = false; S.phone = false; S.lookY = 0;
   if (player.wcls === 0 && player.aimHeld) S.aim = true;
+  if (swim) { S.mode = 'swim'; S.air = false; S.aim = false; S.land = 0; S.run = sprint; }
   animHuman(H, S, dt);
   if (player.carry && player.carry.mesh) { H.b.chest.updateWorldMatrix(true, false); }
 }
@@ -559,4 +568,11 @@ function updateCamera(dt) {
   if (sh > .001) { cam.position.x += rnd(-sh, sh); cam.position.y += rnd(-sh, sh); }
   camFov += (fov - camFov) * Math.min(1, dt * 10);
   cam.fov = camFov; cam.updateProjectionMatrix();
+}
+
+// salpicadura y chapoteo al nadar
+function swimSplash(x, z, k) {
+  const y = GY(x, z) + .1;
+  for (let i = 0; i < 6 + k * 10; i++) PFX.emit(x + rnd(-.4, .4), y, z + rnd(-.4, .4), rnd(-1.4, 1.4) * k, rnd(1.2, 3.2) * Math.min(1.4, .6 + k * .5), rnd(-1.4, 1.4) * k, rnd(.12, .3), .1, .08, .82, .9, .96, .75, 9.8, .6);
+  if (AU.ctx) AU.noise(.25 + k * .15, Math.min(.5, .08 + k * .12), 900 + Math.random() * 500, 'bandpass', 1.2);
 }

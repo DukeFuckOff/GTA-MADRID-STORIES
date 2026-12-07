@@ -130,11 +130,35 @@ function osmColor(b) {
   if (b.cls === 6 || b.cls === 7) return pk([0xe6dcc8, 0xd8ccb4, 0xcfc3a8, 0xe9e1d0]);   // piedra de Colmenar / granito
   return st === 2 || st === 11 ? pk([0xa95b3b, 0x9c4f32, 0xb36a45, 0x8e4a30]) : st === 8 ? pk([0xe8e2d4, 0xd9d0bd, 0xcfc4ae]) : st === 9 ? pk([0xf2f0ea, 0xe6e4dc, 0xd8dcdc]) : st === 10 ? pk([0xe8c98a, 0xdcb07a, 0xe9d4a8, 0xd99d7a]) : st === 4 ? pk([0x8fa4b8, 0x7d8e9e, 0x9fb2c2, 0x6f8494]) : st === 3 ? pk([0xd8d8d2, 0xb9b4aa, 0xcfc6b5, 0x9aa1a6]) : st === 7 ? pk([0xc9b9a0, 0xb8a888, 0xd4c8b0, 0xa89a84]) : pk(OSM_FC);
 }
+// medianeras: una pared marcada como oculta solo se oculta si de verdad hay un vecino colocado detrás
+// (si el vecino se quitó —monumento, calzada, agua— o es más bajo, la casa se quedaba abierta: "solo fachada")
+function osmFixPartyWalls() {
+  const CS = 50, grid = new Map(), key = (x, z) => Math.floor(x / CS) * 100003 + Math.floor(z / CS);
+  for (const b of OSMB.list) { if (b.mh > 1 || b.cls === 11) continue; for (let i = Math.floor(b.x0 / CS); i <= Math.floor(b.x1 / CS); i++) for (let j = Math.floor(b.z0 / CS); j <= Math.floor(b.z1 / CS); j++) { const k = i * 100003 + j; let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(b); } }
+  const inRing = (R, x, z) => { let c = false; const n = R.length / 2; for (let i = 0, j = n - 1; i < n; j = i++) { const xi = R[i * 2], zi = R[i * 2 + 1], xj = R[j * 2], zj = R[j * 2 + 1]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+  const topAt = (self, x, z) => { const a = grid.get(key(x, z)); if (!a) return null; let t = null; for (const o of a) { if (o === self || x < o.x0 || x > o.x1 || z < o.z0 || z > o.z1) continue; if (!inRing(o.rings[0], x, z)) continue; let hole = false; for (let r = 1; r < o.rings.length; r++) if (inRing(o.rings[r], x, z)) { hole = true; break; } if (hole) continue; const tp = o.base + o.h; if (t === null || tp > t) t = tp; } return t; };
+  let nOpen = 0, nLow = 0;
+  for (const b of OSMB.list) {
+    const yM = b.base + b.mh, yT = b.base + b.h;
+    b.rings.forEach((R, ri) => {
+      const n = R.length / 2, H = b.hid[ri];
+      for (let i = 0; i < n; i++) {
+        if (!H[i]) continue;
+        const ax = R[i * 2], az = R[i * 2 + 1], bx = R[((i + 1) % n) * 2], bz = R[((i + 1) % n) * 2 + 1], L = hyp(bx - ax, bz - az); if (L < .05) continue;
+        const nx = (bz - az) / L, nz = -(bx - ax) / L; let nTop = 1e9;
+        for (const t of L > 6 ? [.15, .5, .85] : [.5]) { const tp = topAt(b, ax + (bx - ax) * t + nx * .6, az + (bz - az) * t + nz * .6); if (tp === null) { nTop = -1e9; break; } nTop = Math.min(nTop, tp); }
+        if (nTop <= yM + .3) { H[i] = 0; nOpen++; }                                   // no hay vecino: pared entera
+        else if (nTop < yT - .3) { const hv = Math.max(1, Math.min(254, Math.round((nTop - yM) / .5))); if (H[i] === 255 || hv < H[i]) { H[i] = hv; nLow++; } } // vecino más bajo: se ve la parte de arriba
+      }
+    });
+  }
+  console.log('Medianeras corregidas: abiertas', nOpen, 'más bajas', nLow);
+}
 function osmPlaceBuildings() {
   if (!OSMB.ok) return;
   const lm = (WORLD.lmOrig || []).concat(WORLD.lmRects || []);
   const inLm = (x, z) => lm.some(q => { const dx = x - q[0], dz = z - q[1], a = dx * q[4] - dz * q[5], b = dx * q[5] + dz * q[4]; return Math.abs(a) < q[2] && Math.abs(b) < q[3]; });
-  let nSkip = [0, 0, 0], nRect = 0;
+  let nSkip = [0, 0, 0, 0], nRect = 0;
   OSMB.list = [];
   for (const b of OSMB.B) {
     // área y centroide
@@ -144,10 +168,15 @@ function osmPlaceBuildings() {
     // monumentos hechos a mano: su edificio real no se duplica
     if (inLm(cx, cz) || inLm((b.x0 * 3 + b.x1) / 4, cz) || inLm((b.x0 + b.x1 * 3) / 4, cz)) { nSkip[0]++; continue; }
     // celdas que ocupa (máscara de 4 m)
-    let cRes = 0, cRoad = 0, cAll = 0;
-    scanRings(b.rings, MAP.R, MAP.x0, MAP.z0, (i, j) => { if (i < 0 || j < 0 || i >= MAP.W || j >= MAP.H) return; const v = MK[j * MAP.W + i]; cAll++; if (v === M_RES) cRes++; else if (v === M_ROAD) cRoad++; });
+    let cRes = 0, cRoad = 0, cAll = 0, cWat = 0, cPark = 0;
+    scanRings(b.rings, MAP.R, MAP.x0, MAP.z0, (i, j) => { if (i < 0 || j < 0 || i >= MAP.W || j >= MAP.H) return; const v = MK[j * MAP.W + i]; cAll++; if (v === M_RES) cRes++; else if (v === M_ROAD) cRoad++; else if (v === M_WATER) cWat++; else if (v === M_PARK || v === M_PATH) cPark++; });
     if (cRes > Math.max(1, cAll * .08)) { nSkip[1]++; continue; }            // tiendas / monumentos del juego
     if (b.mh < 3.5 && b.cls !== 11 && cRoad > Math.max(2, cAll * .12)) { nSkip[2]++; continue; } // encima de la calzada
+    if (cWat > cAll * .35) { nSkip[3]++; continue; }                         // dentro de un estanque o del río
+    // pabellones y monumentos de los parques (Retiro, Casa de Campo…): sin pisos ni ventanas de bloque de viviendas
+    if (cAll && cPark > cAll * .5 && b.cls !== 11 && b.cls !== 10 && b.cls !== 13) {
+      b.mon = 1; b.st = 8; if (b.est) b.h = Math.min(b.h, b.area > 600 ? 12 : 7.5); if (cWat > cAll * .04) b.h = Math.min(b.h, 4.5); // embarcaderos y quioscos a la orilla
+    }
     // base: punto más bajo del terreno bajo la huella
     let base = 1e9; const st = Math.max(1, Math.floor(n / 14));
     for (let k = 0; k < n; k += st) base = Math.min(base, hAt(R[k * 2], R[k * 2 + 1])); base = Math.min(base, hAt(cx, cz)) - .3;
@@ -157,7 +186,8 @@ function osmPlaceBuildings() {
     if (b.cls !== 11 || b.mh > 2) for (const [x, z, w, d, rot] of osmRects(b)) { if (w < .6 || d < .6) continue; bAdd(x, z, w, d, rot, b.h - b.mh, b.mh, b, base); nRect++; }
     OSMB.list.push(b);
   }
-  console.log('OSM colocados', OSMB.list.length, 'saltados (monumento, tienda, calzada)', nSkip, 'colisiones', nRect);
+  osmFixPartyWalls();
+  console.log('OSM colocados', OSMB.list.length, 'saltados (monumento, tienda, calzada, agua)', nSkip, 'colisiones', nRect);
 }
 
 // ---------------- malla (compacta: indexada, atributos de 8 bits y sin copia en RAM tras subirla a la GPU) ----------------
@@ -211,7 +241,7 @@ function osmBuildMeshes() {
       col.setHex(osmColor(b)).convertSRGBToLinear(); const c = [col.r * 255 | 0, col.g * 255 | 0, col.b * 255 | 0];
       const sd = Math.floor(osmHash(b.id) * 61 + .5), base = b.base, yT = base + b.h, yM = base + b.mh;
       const FL = fdFloors(b), fh = FL.fh, par = FL.par, fh10 = Math.min(255, Math.round(fh * 10)), yTop = yT + par;
-      const street = b.mh < 1 && b.h > 5.5 && (b.cls <= 1 || b.cls === 3 || b.cls === 9), center = hyp(b.cx, b.cz) < 2600;
+      const street = !b.mon && b.mh < 1 && b.h > 5.5 && (b.cls <= 1 || b.cls === 3 || b.cls === 9), center = hyp(b.cx, b.cz) < 2600;
       x0 = Math.min(x0, b.x0); x1 = Math.max(x1, b.x1); z0 = Math.min(z0, b.z0); z1 = Math.max(z1, b.z1); hmax = Math.max(hmax, yT + b.rh);
       // paredes
       b.rings.forEach((R, ri) => {
@@ -227,7 +257,7 @@ function osmBuildMeshes() {
           const mv = mGet((ax + bx) / 2 + nx * 4, (az + bz) / 2 + nz * 4), onSt = ri === 0 && hv === 0 && (mv === M_WALK || mv === M_ROAD || mv === M_PLAZA);
           const shop = street && onSt && osmHash(b.id * 31 + i) < (center ? .75 : .45) ? 1 : 0, inf = [b.st, shop, fh10, sd];
           // ventanas que encajan en la pared: n celdas enteras (u en celdas, con desfase entero por pared)
-          const nW = fdWallN(L, b.st), cwW = nW ? L / nW : 0, uo = nW ? Math.floor(osmHash(b.id * 3 + i * 7 + ri) * 8) : 0; // desfase pequeño: los varyings grandes pierden precisión y salen puntitos
+          const nW = b.mon ? 0 : fdWallN(L, b.st), cwW = nW ? L / nW : 0, uo = nW ? Math.floor(osmHash(b.id * 3 + i * 7 + ri) * 8) : 0; // desfase pequeño: los varyings grandes pierden precisión y salen puntitos
           const a0 = F.v(ax, yb, az, nx, 0, nz, c, inf, uo, hb / fh, yTop - yb, cwW), b0 = F.v(bx, yb, bz, nx, 0, nz, c, inf, uo + nW, hb / fh, yTop - yb, cwW);
           const b1 = F.v(bx, yTop, bz, nx, 0, nz, c, inf, uo + nW, (b.h + par) / fh, 0, cwW), a1 = F.v(ax, yTop, az, nx, 0, nz, c, inf, uo, (b.h + par) / fh, 0, cwW);
           F.t(a0, b0, b1, nx, 0, nz); F.t(a0, b1, a1, nx, 0, nz); tris += 2;

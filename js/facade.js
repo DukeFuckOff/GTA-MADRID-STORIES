@@ -251,7 +251,7 @@ function fdBuildCell(list, cx, cz) {
         if (b.h > 6 && st !== 4) { const [x, z] = P(WL / 2, .22); put('stone', x, yT - .12, z, th, WL + .3, .3, .44, lite); const [x2, z2] = P(WL / 2, .1); put('stone', x2, yT - .38, z2, th, WL + .1, .16, .2, wc);
           if (FL.par) { const [x3, z3] = P(WL / 2, 0); put('stone', x3, yT + FL.par + .04, z3, th, WL + .05, .08, .32, lite); } }
         if (ri > 0 && hv) continue; // patios: solo cornisa
-        const nW = fdWallN(WL, st); if (!nW) continue; const cw = WL / nW;
+        const nW = b.mon ? 0 : fdWallN(WL, st); if (!nW) continue; const cw = WL / nW;
         const ww = (w0[1] - w0[0]) * cw;
         // impostas
         if (old && WL > 3) for (let j = 1; j < FL.nF; j++) { const y = base + j * fh; if (y < yb + .5) continue; const [x, z] = P(WL / 2, .05); put('stone', x, y, z, th, WL, .15, .1, lite); }

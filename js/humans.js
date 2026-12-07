@@ -323,6 +323,13 @@ function animHumanProc(H, s, dt) {
     spx += .08 * rA; // carrera más inclinada hacia delante
     if (s.air) { tL = -.75; tR = .1; kL = 1.1; kR = .55; fL = -.2; fR = .2; aL = [-.5, 0, .6]; aR = [-.3, 0, -.6]; eL = -.6; eR = -.6; hy = .94; spx = .05; }
     if (s.crouch) { hy = .62; tL = -1.25; tR = -1.1; kL = 2.0; kR = 2.0; fL = -.65; fR = -.85; spx = .35; hdx = -.25; }
+  } else if (mode === 'swim') {
+    // a braza, hundido hasta los hombros: pataleo de rana y brazada; parado, se mantiene a flote "pedaleando"
+    const st = t * (s.run ? 7 : 4.4) + H.hs * 9, mv = cl(sp / 1.2, 0, 1), c = Math.sin(st), sc = Math.cos(st);
+    tL = -.35 + c * .35; tR = -.35 - c * .35; tLz = .18; tRz = -.18; kL = .5 + Math.max(0, sc) * .7; kR = .5 + Math.max(0, -sc) * .7; fL = .45; fR = .45;
+    spx = .2 + .6 * mv; hdx = -spx * .95; hy = .94;
+    if (mv > .1) { aL = [-1.5 - c * .35, 0, .3 + sc * .6]; aR = [-1.5 - c * .35, 0, -.3 - sc * .6]; eL = -.2 - Math.max(0, c) * 1.0; eR = eL; chx = -c * .06; }
+    else { const q = Math.sin(t * 2.3); aL = [-.3, 0, .95 + q * .3]; aR = [-.3, 0, -.95 - q * .3]; eL = -.7; eR = -.7; hdy += Math.sin(t * .4) * .3; }
   } else if (mode === 'seat' || mode === 'moto') {
     const m = mode === 'moto';
     hy = s.seatY != null ? s.seatY : .52;
