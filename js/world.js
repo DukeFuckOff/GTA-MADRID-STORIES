@@ -388,7 +388,13 @@ const SHOP_LIST = [
   ['bar', 'Bar Manolo', 'bar', 40.4160, -3.7058, 16, 16, 4], ['bar', 'Bar Casa Paco', 'bar', 40.4140, -3.6985, 16, 16, 5], ['bar', 'Bar La Castellana', 'bar', 40.4350, -3.6915, 16, 16, 8],
 ];
 const BANKS = [[40.4172, -3.7012], [40.4195, -3.7000], [40.4215, -3.7070], [40.4140, -3.7050], [40.4262, -3.6890], [40.4330, -3.6880], [40.4300, -3.7140], [40.4105, -3.6950], [40.4390, -3.7000], [40.4520, -3.6912], [40.4055, -3.7060], [40.4240, -3.6780], [40.4122, -3.7060], [40.4183, -3.7080], [40.4235, -3.7010], [40.4270, -3.6990], [40.4200, -3.6870], [40.4290, -3.6810], [40.4350, -3.6850], [40.4420, -3.7040], [40.4470, -3.6930], [40.4560, -3.6905], [40.4080, -3.6950], [40.4250, -3.7120], [40.4330, -3.7090], [40.4400, -3.6780]];
-const GAS_LIST = [[40.4150, -3.7190], [40.4395, -3.6735], [40.4050, -3.6815], [40.4470, -3.6990]];
+const GAS_LIST = [[40.4150, -3.7190], [40.4395, -3.6735], [40.4050, -3.6815], [40.4470, -3.6990],
+  [40.4306, -3.6880], [40.4560, -3.6895], [40.4230, -3.7150], [40.4000, -3.7020], [40.3960, -3.6850], [40.4280, -3.6700], [40.4170, -3.6680],
+  [40.4100, -3.6620], [40.4420, -3.7110], [40.4500, -3.7050], [40.4350, -3.7200], [40.3900, -3.7150], [40.4080, -3.7300], [40.4600, -3.6780],
+  [40.4380, -3.6560], [40.3990, -3.6700], [40.4640, -3.7000], [40.3850, -3.6950], [40.4460, -3.6600], [40.4200, -3.7330]];
+let GAS_TEX = null;
+function gasPriceTex() { if (GAS_TEX) return GAS_TEX; GAS_TEX = canvasTex(128, 512, (g, w, h) => { g.fillStyle = '#c8141a'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = 'bold 30px Arial'; g.textAlign = 'center'; g.fillText('⛽', w / 2, 52); g.font = 'bold 17px Arial'; g.fillText('GASOLINERA', w / 2, 88); g.fillText('24 H', w / 2, 110);
+  const rows = [['SP 95', '1,62'], ['SP 98', '1,78'], ['DIÉSEL', '1,55'], ['GLP', '0,99']]; rows.forEach((r, i) => { const y = 150 + i * 82; g.fillStyle = '#111'; g.fillRect(8, y, w - 16, 70); g.fillStyle = '#ddd'; g.font = 'bold 15px Arial'; g.fillText(r[0], w / 2, y + 20); g.fillStyle = '#ffb21a'; g.font = 'bold 32px monospace'; g.fillText(r[1], w / 2, y + 58); }); }); return GAS_TEX; }
 function addShop(brand, name, type, p, floors) {
   const id = SHOPS.length;
   addBuilding(p.x, p.z, p.w, p.d, p.rot, floors, { shop: 1, col: brand === 'mercadona' ? 0xefefe8 : undefined, info: { shop: id } });
@@ -433,6 +439,7 @@ function buildShopsAndPlaces() {
     s.repair = f.w(0, sgn * 1);
     DOORS.push({ kind: 'repair', x: s.repair[0], z: s.repair[1], r: 9, label: 'Reparar vehículo (300 €)' });
     const tot = new THREE.Mesh(GEO.boxB, stdMat(0xd4161c, .5)); const [tx, tz] = f.w(-18, -sgn * 13); tot.position.set(tx, 0, tz); tot.scale.set(1.2, 7, .5); tot.rotation.y = p.rot; scene.add(tot);
+    { const pm = new THREE.MeshBasicMaterial({ map: gasPriceTex() }); for (const sd of [-1, 1]) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 4.4), pm); pl.position.set(tx + Math.sin(p.rot) * sd * .26, 4.6, tz + Math.cos(p.rot) * sd * .26); pl.rotation.y = p.rot + (sd < 0 ? PI : 0); scene.add(pl); } }
   }
   // bancos con cajero
   BANKS.forEach(([la, lo], i) => {
@@ -604,16 +611,16 @@ const IN_BASE = { x: -40000, z: 40000 };
 const INT_LIGHTS = [];
 function initInteriorLights() { for (let i = 0; i < 2; i++) { const l = new THREE.PointLight(0xfff2dd, 0, 40, 1.6); scene.add(l); INT_LIGHTS.push(l); } }
 function buildInteriors() {
-  const types = ['super', 'armeria', 'ropa', 'pelu', 'gas', 'bar', 'house', 'club', 'casino', 'flor', 'regalos'];
+  const types = ['super', 'armeria', 'ropa', 'pelu', 'gas', 'bar', 'house', 'club', 'casino', 'flor', 'regalos', 'piso'];
   types.forEach((t, i) => INTERIORS[t] = makeInterior(t, IN_BASE.x + i * 120, IN_BASE.z));
 }
 function makeInterior(type, ox, oz) {
-  const DIM = { super: [26, 18], armeria: [14, 11], ropa: [22, 15], pelu: [12, 10], gas: [13, 10], bar: [16, 11], house: [14, 11], club: [22, 18], casino: [26, 20], flor: [11, 9], regalos: [13, 10] }[type];
+  const DIM = { super: [26, 18], armeria: [14, 11], ropa: [22, 15], pelu: [12, 10], gas: [13, 10], bar: [16, 11], house: [14, 11], club: [22, 18], casino: [26, 20], flor: [11, 9], regalos: [13, 10], piso: [13, 10] }[type];
   const [W, D] = DIM, H = type === 'super' ? 4.2 : type === 'club' || type === 'casino' ? 5 : 3.3, grp = new THREE.Group(); grp.position.set(ox, 0, oz); scene.add(grp);
   const I = { type, ox, oz, W, D, H, grp, boxes: [], props: {}, shelves: [] };
   const mb = new MB();
-  const wallC = { super: 0xf2f2ee, armeria: 0x4a3a2e, ropa: 0xf4f0ea, pelu: 0xe9e2d8, gas: 0xf0f0f0, bar: 0xb08a5e, house: 0xd8cbb0, club: 0x141018, casino: 0x3a1418, flor: 0xf2f6ee, regalos: 0xf4e4c8 }[type];
-  const floorT = canvasTex(256, 256, (g, w, h) => { const c1 = type === 'club' ? '#18161e' : type === 'casino' ? '#5a1820' : type === 'bar' ? '#6a4a30' : type === 'house' ? '#8a6a48' : type === 'armeria' ? '#3a3a3a' : '#d8d4cc', c2 = type === 'club' ? '#0e0c12' : type === 'casino' ? '#4a121a' : type === 'bar' || type === 'house' ? '#5a3c26' : type === 'armeria' ? '#2a2a2a' : '#c2bdb2'; const wood = type === 'house' || type === 'bar'; for (let i = 0; i < 8; i++) for (let j = 0; j < 16; j++) { g.fillStyle = wood ? (hash2(i * 7, j) > .5 ? c1 : c2) : ((i + (j >> 1)) % 2 ? c1 : c2); g.fillRect(i * 32 + (wood && j % 2 ? 16 : 0), j * 16, 32, 16); } g.strokeStyle = 'rgba(0,0,0,.25)'; for (let j = 0; j <= 16; j++) { g.beginPath(); g.moveTo(0, j * 16); g.lineTo(w, j * 16); g.stroke(); } }, [W / 4, D / 4]);
+  const wallC = { super: 0xf2f2ee, armeria: 0x4a3a2e, ropa: 0xf4f0ea, pelu: 0xe9e2d8, gas: 0xf0f0f0, bar: 0xb08a5e, house: 0xd8cbb0, club: 0x141018, casino: 0x3a1418, flor: 0xf2f6ee, regalos: 0xf4e4c8, piso: 0xefe9de }[type];
+  const floorT = canvasTex(256, 256, (g, w, h) => { const c1 = type === 'club' ? '#18161e' : type === 'casino' ? '#5a1820' : type === 'bar' ? '#6a4a30' : type === 'house' || type === 'piso' ? '#8a6a48' : type === 'armeria' ? '#3a3a3a' : '#d8d4cc', c2 = type === 'club' ? '#0e0c12' : type === 'casino' ? '#4a121a' : type === 'bar' || type === 'house' ? '#5a3c26' : type === 'armeria' ? '#2a2a2a' : '#c2bdb2'; const wood = type === 'house' || type === 'bar'; for (let i = 0; i < 8; i++) for (let j = 0; j < 16; j++) { g.fillStyle = wood ? (hash2(i * 7, j) > .5 ? c1 : c2) : ((i + (j >> 1)) % 2 ? c1 : c2); g.fillRect(i * 32 + (wood && j % 2 ? 16 : 0), j * 16, 32, 16); } g.strokeStyle = 'rgba(0,0,0,.25)'; for (let j = 0; j <= 16; j++) { g.beginPath(); g.moveTo(0, j * 16); g.lineTo(w, j * 16); g.stroke(); } }, [W / 4, D / 4]);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: floorT, roughness: .5, metalness: .05 })); floor.receiveShadow = true; grp.add(floor);
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D).rotateX(PI / 2), stdMat(type === 'club' ? 0x101014 : type === 'casino' ? 0x2a1a10 : 0xf4f4f0, .9)); ceil.position.y = H; grp.add(ceil);
   const wall = stdMat(wallC, .85);

@@ -316,6 +316,7 @@ const bigMap = {
     if (this.s < 3) { g.font = `700 ${13 * d}px Rajdhani`; g.fillStyle = 'rgba(255,255,255,.75)'; for (const [n, la, lo, r] of ZONES) { if (r > 700 && this.s < 1.2) continue; const [x, z] = LL(la, lo), [sx, sy] = this.w2s(x, z); g.fillText(n.toUpperCase(), sx, sy); } }
     for (const s of SHOPS) { const b = BLIPS.shop[s.type]; if (b) ic(s.x, s.z, b[0], b[1], 10); }
     if (this.s < 2.5) for (const a of ATMS) ic(a.x, a.z, '€', '#3d8bff', 7);
+    if (typeof PISOS !== 'undefined') for (const P of PISOS) if (P.x != null) { const st = player.pisos && player.pisos[P.id]; ic(P.x, P.z, '🏠', st && st.own ? '#6fd35f' : '#f2c200', 9); }
     if (typeof PROPS !== 'undefined') { for (const P of PROPS) if (P.x != null) ic(P.x, P.z, P.ic, player.props && player.props[P.id] ? '#6fd35f' : '#ddd', 10); const gp = garagePoint(); if (gp) ic(gp.x, gp.z, 'P', '#6fd35f', 9); }
     if (typeof METRO_EXITS !== 'undefined') { for (const m of METRO_EXITS) ic(m.x, m.z, 'M', '#e1251b', 9); if (this.s < 1.6 || (this.pick && this.pick.mode === 'bus')) for (const b of BUS_STOPS) ic(b.x, b.z, 'B', '#ff4040', this.pick ? 9 : 6); }
     ic(PLACES.airport.x, PLACES.airport.z, '✈', '#fff', 14); if (PLACES.house) ic(PLACES.house.x, PLACES.house.z, '⌂', '#6fd35f', 12);
