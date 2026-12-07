@@ -610,7 +610,7 @@ function genStreetProps() {
       const rx = -e.uz * side, rz = e.ux * side;
       // farolas
       // farolas: a ambos lados, enfrentadas en avenidas y al tresbolillo en calles (como en Madrid)
-      const lampSp = e.type === 'hw' ? 55 : e.type === 'mn' ? 46 : e.type === 'st' ? 40 : 32;
+      const lampSp = e.type === 'hw' ? 45 : e.type === 'mn' ? 33 : e.type === 'st' ? 28 : 25;
       if (e.len < 25 && SR() < .6) continue;
       if (e.type === 'hw' && side > 0) continue;
       if (e.type === 'mn' && e.w < 7 && side > 0) continue; // callejones: un solo lado
@@ -689,10 +689,12 @@ function makeTextures() {
     for (let i = 0; i < 60000; i++) { const v = rnd(70, 200) | 0; hg.fillStyle = `rgb(${v},${v},${v})`; hg.fillRect(rnd(0, N), rnd(0, N), rnd(1, 3), rnd(1, 3)); } // grava del aglomerado
     hg.strokeStyle = '#3a3a3a'; hg.lineWidth = 2; for (let i = 0; i < 10; i++) { hg.beginPath(); let x = rnd(0, N), y = rnd(0, N); hg.moveTo(x, y); for (let k = 0; k < 8; k++) { x += rnd(-30, 30); y += rnd(-30, 30); hg.lineTo(x, y); } hg.stroke(); } // grietas
     TEX.asphN = nrmTex(hc, 1.6); }
-  TEX.asph = canvasTex(256, 256, (g, w, h) => {
-    noiseFill(g, w, h, '#3a3c40', .09, 9000, 1);
-    for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(0,0,0,${rnd(.05, .14)})`; g.beginPath(); g.ellipse(rnd(0, w), rnd(0, h), rnd(4, 22), rnd(3, 12), rnd(0, 3), 0, TAU); g.fill(); }
-    g.strokeStyle = 'rgba(20,20,20,.35)'; g.lineWidth = 1; for (let i = 0; i < 6; i++) { g.beginPath(); let x = rnd(0, w), y = rnd(0, h); g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += rnd(-20, 20); y += rnd(-20, 20); g.lineTo(x, y); } g.stroke(); }
+  TEX.asph = canvasTex(512, 512, (g, w, h) => {
+    // aglomerado asfáltico: base gris con grava fina clara y oscura, manchitas sueltas y alguna grieta fina (sin manchones)
+    noiseFill(g, w, h, '#3b3d41', .07, 26000, 1);
+    for (let i = 0; i < 9000; i++) { const v = Math.random() < .5 ? 255 : 0; g.fillStyle = `rgba(${v},${v},${v},${rnd(.04, .12)})`; g.fillRect(rnd(0, w), rnd(0, h), rnd(.6, 1.6), rnd(.6, 1.6)); }
+    for (let i = 0; i < 22; i++) { g.fillStyle = `rgba(0,0,0,${rnd(.03, .07)})`; g.beginPath(); g.ellipse(rnd(0, w), rnd(0, h), rnd(3, 11), rnd(2, 7), rnd(0, 3), 0, TAU); g.fill(); }
+    g.strokeStyle = 'rgba(15,15,15,.28)'; g.lineWidth = .8; for (let i = 0; i < 4; i++) { g.beginPath(); let x = rnd(0, w), y = rnd(0, h); g.moveTo(x, y); for (let k = 0; k < 7; k++) { x += rnd(-14, 14); y += rnd(-14, 14); g.lineTo(x, y); } g.stroke(); }
   });
   // baldosa madrileña de cuatro pastillas (gris, con juntas, manchas y piezas cambiadas) + su relieve
   { const N = 512, T = 64, hc = document.createElement('canvas'); hc.width = hc.height = N; const hg = hc.getContext('2d');
@@ -1130,7 +1132,9 @@ function leafTex(kind) {
 }
 function treeParts(kind) {
   const R = mulberry(7 + kind * 13), r = (a, b) => a + R() * (b - a), bark = new GB(), pos = [], nor = [], uv = [], col = [];
-  const P = kind === 0 ? { h: 4.6, tr: .2, cy: 7.2, rx: 3.6, ry: 2.9, n: 54, s: 2.5, br: 5 } : kind === 1 ? { h: 7.4, tr: .24, cy: 8.6, rx: 4.4, ry: 1.7, n: 70, s: 2.6, br: 6 } : { h: 2.4, tr: .2, cy: 3.9, rx: 2.8, ry: 2.1, n: 38, s: 2.0, br: 4 };
+  const P = kind === 0 ? { h: 4.6, tr: .2, cy: 7.2, rx: 3.6, ry: 2.9, n: 125, s: 1.75, br: 7, cl: 9 } : kind === 1 ? { h: 7.4, tr: .24, cy: 8.6, rx: 4.4, ry: 1.7, n: 130, s: 1.8, br: 7, cl: 8 } : { h: 2.4, tr: .2, cy: 3.9, rx: 2.8, ry: 2.1, n: 85, s: 1.45, br: 5, cl: 7 };
+  // racimos: las hojas se agrupan alrededor de unos cuantos centros → copa con bultos y huecos, no una bola
+  const CL = []; for (let i = 0; i < P.cl; i++) { const u = r(-.6, 1), th = r(0, TAU), sx = Math.sqrt(1 - u * u), uu = kind === 1 ? Math.abs(u) * .9 - .2 : u; CL.push([sx * Math.cos(th) * r(.45, .85), uu * r(.45, .85), sx * Math.sin(th) * r(.45, .85)]); }
   const barkC = kind === 0 ? 0x9a8e7a : kind === 1 ? 0x6a4a34 : 0x5a4636;
   bark.add(new THREE.CylinderGeometry(P.tr * .75, P.tr * 1.25, P.h, 8, 3), barkC, 0, P.h / 2, 0);
   for (let i = 0; i < P.br; i++) { const a = i / P.br * TAU + r(-.3, .3), L = r(P.rx * .45, P.rx * .8), el = kind === 1 ? r(.15, .4) : r(.5, .9), q = new THREE.Vector3(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el));
@@ -1139,10 +1143,10 @@ function treeParts(kind) {
   // tarjetas de hojas repartidas por la copa (normales esféricas → iluminación suave)
   const v = new THREE.Vector3(), n = new THREE.Vector3(), ax = new THREE.Vector3(), ay = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   for (let i = 0; i < P.n; i++) {
-    const u = r(-1, 1), th = r(0, TAU), rr = Math.pow(r(.35, 1), .5), sx = Math.sqrt(1 - u * u);
-    const uu = kind === 1 ? Math.abs(u) * .9 - .2 : u; // pino piñonero: copa en sombrilla (más arriba que abajo)
-    n.set(sx * Math.cos(th), uu, sx * Math.sin(th)).normalize();
-    v.set(n.x * P.rx * rr, P.cy + (kind === 1 ? uu : u) * P.ry * rr, n.z * P.rx * rr);
+    const c0 = CL[i % P.cl], sp = .42;
+    const px = c0[0] + r(-sp, sp), py = c0[1] + r(-sp, sp) * .8, pz = c0[2] + r(-sp, sp), u = cl(py, -1, 1), rr = Math.min(1, Math.hypot(px, py, pz));
+    n.set(px, kind === 1 ? py * .6 : py, pz).normalize();
+    v.set(px * P.rx, P.cy + py * P.ry, pz * P.rx);
     ax.set(r(-1, 1), r(-1, 1), r(-1, 1)).normalize(); ay.crossVectors(ax, n.clone().add(new THREE.Vector3(r(-.5, .5), r(-.5, .5), r(-.5, .5))).normalize()).normalize(); ax.crossVectors(ay, n).normalize();
     if (kind === 1 && i % 3 === 0) { ay.copy(up).cross(n).normalize(); ax.crossVectors(ay, up).normalize(); }
     const s = P.s * r(.75, 1.25), sh = .75 + .25 * (u * .5 + .5) * rr, cc = [sh * r(.9, 1.05), sh * r(.95, 1.05), sh * r(.85, 1)];
@@ -1153,11 +1157,39 @@ function treeParts(kind) {
   const leaves = new THREE.BufferGeometry(); leaves.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); leaves.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); leaves.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); leaves.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   return { bark: bark.build(), leaves };
 }
+// estación del año según la fecha: los plátanos de sombra amarillean en otoño y se quedan medio pelados en invierno
+function treeSeason(kind) {
+  const d = new Date(), m = d.getMonth() + 1 + d.getDate() / 31;
+  if (kind !== 0) return { tint: kind === 1 ? [.95, 1, .9] : [.9, .95, .85], thin: 0, vari: .3 }; // pinos y encinas: siempre verdes
+  if (m >= 3.5 && m < 5) return { tint: [1.12, 1.15, .8], thin: .05, vari: .4 };   // primavera: verde claro, brotando
+  if (m >= 5 && m < 9.6) return { tint: [1, 1, 1], thin: 0, vari: .35 };           // verano
+  if (m >= 9.6 && m < 11) return { tint: [1.45, 1.05, .45], thin: .12, vari: .9 }; // otoño: amarillos y ocres
+  if (m >= 11 && m < 12.4) return { tint: [1.5, .92, .4], thin: .45, vari: 1 };   // otoño tardío
+  return { tint: [1.25, .82, .45], thin: .72, vari: .8 };                          // invierno: casi pelados, hojas secas
+}
 function leafMat(kind) {
   const m = new THREE.MeshStandardMaterial({ map: leafTex(kind), alphaTest: .45, side: THREE.DoubleSide, vertexColors: true, roughness: .85, metalness: 0, envMapIntensity: .6 });
   m.userData.depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafTex(kind), alphaTest: .45, side: THREE.DoubleSide });
   // translucidez: la luz atraviesa las hojas por detrás
-  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse += diffuseColor.rgb * 0.18;'); };
+  const SE = treeSeason(kind);
+  m.onBeforeCompile = s => {
+    s.uniforms.uT = SKYU.time; s.uniforms.sTint = { value: new THREE.Vector3(...SE.tint) }; s.uniforms.sThin = { value: SE.thin }; s.uniforms.sVar = { value: SE.vari };
+    // las copas se mecen con el viento (más arriba y en las puntas), cada árbol con su fase
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT;\nvarying float vPh;').replace('#include <begin_vertex>', `#include <begin_vertex>
+      float ph = 0.;
+      #ifdef USE_INSTANCING
+      ph = instanceMatrix[3].x * .37 + instanceMatrix[3].z * .23;
+      #endif
+      vPh = ph; float hk = max(0., position.y - 3.) * .05;
+      transformed.x += (sin(uT * 1.3 + ph) * .7 + sin(uT * 3.7 + ph * 2. + position.y) * .3) * hk;
+      transformed.z += (cos(uT * 1.1 + ph * 1.3) * .6 + sin(uT * 4.3 + position.x) * .25) * hk;`);
+    // estación: tono de la hoja (verde, amarillo, ocre) y copa más rala en invierno
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 sTint; uniform float sThin, sVar; varying float vPh;')
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        { float hc = fract(sin(dot(floor(vUv * 9.) + vPh, vec2(12.99, 78.23))) * 43758.5); if (hc < sThin) discard;
+          float tv = fract(sin(vPh * 7.13) * 4375.8); diffuseColor.rgb *= mix(vec3(1.), sTint, clamp(.92 + (tv - .5) * sVar + (hc - .5) * .45, 0., 1.2)); }`)
+      .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse += diffuseColor.rgb * 0.18;'); };
+  m.customProgramCacheKey = () => 'leaf' + kind;
   return m;
 }
 function instChunks(list, geo, mat, fn, CH = 600, shadow = true) {
@@ -1216,8 +1248,8 @@ function buildPropMeshes() {
   const placeL = (o, l) => { o.position.set(l.x, hAt(l.x, l.z) + .1, l.z); o.rotation.set(0, l.rot, 0); o.scale.setScalar(1); };
   for (const [ty, geo] of [[0, lampF], [3, lampD], [2, lampM], [1, lampH]]) instChunks(WORLD.lamps.filter(l => l.type === ty), geo, lm, placeL, 600, ty !== 1);
   // fuentes de luz de cada farola (posición, color y alcance según el tipo)
-  const LT = { 0: { col: 0xffb75e, y: 4.1, f: [[0, 0]], pool: 9, glass: 'fern' }, 3: { col: 0xffb75e, y: 4.66, f: [[0, -.95], [0, .95]], pool: 10, glass: 'fern' },
-    2: { col: 0xf3eee4, y: 7.58, f: [[1.75, 0]], pool: 12, glass: 'led' }, 1: { col: 0xffa347, y: 8.8, f: [[1.8, 0]], pool: 16, glass: 'sod' } };
+  const LT = { 0: { col: 0xffb75e, y: 4.1, f: [[0, 0]], pool: 17, glass: 'fern' }, 3: { col: 0xffb75e, y: 4.66, f: [[0, -.95], [0, .95]], pool: 18, glass: 'fern' },
+    2: { col: 0xf3eee4, y: 7.58, f: [[1.75, 0]], pool: 24, glass: 'led' }, 1: { col: 0xffa347, y: 8.8, f: [[1.8, 0]], pool: 30, glass: 'sod' } };
   WORLD.LT = LT;
   const bulbs = [];
   for (const l of WORLD.lamps) { const T = LT[l.type], fx = Math.sin(l.rot), fz = Math.cos(l.rot), g0 = hAt(l.x, l.z) + .1;
@@ -1233,7 +1265,8 @@ function buildPropMeshes() {
   instChunks(bulbs.filter(b => b.t === 2), gL, glassM.led, (o, b) => { o.position.set(b.x, b.y + .02, b.z); o.rotation.set(.05, b.rot, 0); o.scale.setScalar(1); }, 600, false);
   instChunks(bulbs.filter(b => b.t === 1), gS, glassM.sod, (o, b) => { o.position.set(b.x, b.y, b.z); o.rotation.set(0, 0, 0); o.scale.setScalar(1); }, 600, false);
   // charcos de luz en el suelo, del color de cada lámpara
-  const poolM = new THREE.MeshBasicMaterial({ map: GLOWTEX, color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -8 });
+  const POOLTEX = canvasTex(128, 128, (g, w, h) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(.3, 'rgba(255,255,255,.55)'); gr.addColorStop(.65, 'rgba(255,255,255,.18)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, null, false);
+  const poolM = new THREE.MeshBasicMaterial({ map: POOLTEX, color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -8 });
   WORLD.poolMat = poolM;
   const pc = new THREE.Color();
   instChunks(bulbs, new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), poolM, (o, b, i, im) => { const r = LT[b.t].pool; o.position.set(b.x, b.g + .25, b.z); o.rotation.set(0, b.rot, 0); o.scale.set(r, 1, r * (b.t === 2 || b.t === 1 ? 1.3 : 1)); im.setColorAt(i, pc.set(b.col).multiplyScalar(b.t === 2 ? .6 : .85)); }, 600, false);
@@ -1283,7 +1316,7 @@ let lampT = 0;
 function updateLampLights(dt) {
   const n = SKY.night, q = CFG.cb ? 1 : QUAL[CFG.quality].lamps;
   if (WORLD.bulbMats) { WORLD.bulbMats.fern.emissiveIntensity = n * 4; WORLD.bulbMats.led.emissiveIntensity = n * 5; WORLD.bulbMats.sod.emissiveIntensity = n * 3.5; }
-  if (WORLD.poolMat) WORLD.poolMat.opacity = n * .3;
+  if (WORLD.poolMat) WORLD.poolMat.opacity = n * (.62 + WX.rain * .3); // charcos de luz bien visibles (más con el suelo mojado)
   if (WORLD.halo) { WORLD.halo.visible = n > .05 && !G.inside; WORLD.halo.material.opacity = Math.min(1, n * .55 * (1 + (WX.fog + WX.rain) * .5)); }
   lampT -= dt; if (lampT > 0) return; lampT = .5;
   if (n < .05 || G.inside) { LAMP_LIGHTS.forEach(l => l.intensity = 0); return; }
@@ -1292,7 +1325,7 @@ function updateLampLights(dt) {
   near.sort((a, b) => a[0] - b[0]);
   // las luces siempre existen (así no se recompilan los sombreadores): solo se mueven y se apagan
   LAMP_LIGHTS.forEach((l, i) => { const b = i < q && near[i] && near[i][1];
-    if (b) { l.position.set(b.x, b.y - .45, b.z); l.color.setHex(b.col); l.distance = b.t === 0 ? 20 : b.t === 3 ? 23 : 26; l.intensity = n * (b.t === 2 ? 1.6 : 1.5); } else l.intensity = 0; });
+    if (b) { l.position.set(b.x, b.y - .45, b.z); l.color.setHex(b.col); l.distance = b.t === 0 ? 24 : b.t === 3 ? 27 : 32; l.intensity = n * (b.t === 2 ? 2.4 : 2.2); } else l.intensity = 0; });
 }
 
 // =====================================================================

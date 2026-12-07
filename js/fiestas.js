@@ -26,11 +26,15 @@ function garlands(edgeOk, every, perRow, h, makeCol, size = .09, geo = null) {
   const g = geo || new THREE.SphereGeometry(1, 6, 4), m = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.5, roughness: .4, side: geo ? THREE.DoubleSide : THREE.FrontSide });
   const im = new THREE.InstancedMesh(g, m, pts.length), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(size, size, size), col = new THREE.Color();
   pts.forEach((p, i) => { q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), p[4]); M4.compose(new THREE.Vector3(p[0], p[1], p[2]), q, sc); im.setMatrixAt(i, M4); im.setColorAt(i, col.setHex(makeCol(p[3], i))); });
-  im.instanceColor.needsUpdate = true; im.userData.abs = 1; im.frustumCulled = false; scene.add(im); return im;
+  im.instanceColor.needsUpdate = true; im.userData.abs = 1; im.frustumCulled = false; scene.add(im);
+  // cable del que cuelgan las luces (antes flotaban solas)
+  const wv = []; for (let i = 1; i < pts.length; i++) if (pts[i][3] > 0) { const a = pts[i - 1], b = pts[i]; wv.push(a[0], a[1] + size * .9, a[2], b[0], b[1] + size * .9, b[2]); }
+  if (wv.length) { const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wv, 3)); const w = new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: 0x1a1a1a })); w.frustumCulled = false; w.userData.abs = 1; im.add(w); w.matrixAutoUpdate = false; }
+  return im;
 }
 function buildNavidad() {
   const names = /Preciados|Gran V[ií]a|Carmen|Mayor|Alcal[aá]|Arenal|Fuencarral|Serrano|Montera|Atocha|Princesa|Goya|Ortega y Gasset|Hortaleza|Sol/i, [sx, sz] = LL(40.4169, -3.7035);
-  const lights = garlands(e => e.name && names.test(e.name) && hyp(RG.nodes[e.a].x - sx, RG.nodes[e.a].z - sz) < 3200, 18, 16, 8, (i, k) => (k % 7 === 0 ? 0xffd27a : i % 2 ? 0xfff2d0 : 0x9fd0ff));
+  const lights = garlands(e => e.name && names.test(e.name) && hyp(RG.nodes[e.a].x - sx, RG.nodes[e.a].z - sz) < 3200, 18, 16, 8, (i, k) => (k % 7 === 0 ? 0xffd27a : i % 2 ? 0xfff2d0 : 0x9fd0ff), .055);
   // árbol de Navidad de la Puerta del Sol
   const [tx0, tz0] = LL(40.41662, -3.70345), tx = tx0, tz = tz0, ty = hAt(tx, tz), tree = new THREE.Group(); tree.position.set(tx, ty, tz); scene.add(tree); tree.userData.abs = 1;
   const green = new THREE.MeshStandardMaterial({ color: 0x2a6a3a, roughness: .85, emissive: 0x0e2a16, emissiveIntensity: 1 });
@@ -88,7 +92,7 @@ function campanadas() { if (FIESTA.bells) return; FIESTA.bells = true; const y =
 // ---------------- bucle ----------------
 function fiestaUpdate(dt) {
   bigMapHook(); fwUpdate(dt); RASTRO.update && rastroUpdate();
-  if ((FIESTA.chkT = (FIESTA.chkT || 0) - dt) > 0) { if (FIESTA.navMats) for (const m of FIESTA.navMats) m.emissiveIntensity = .5 + SKY.night * 2.6; return; } FIESTA.chkT = 1;
+  if ((FIESTA.chkT = (FIESTA.chkT || 0) - dt) > 0) { if (FIESTA.navMats) { const on = cl((SKY.night - .25) / .3, 0, 1); for (const m of FIESTA.navMats) { m.emissiveIntensity = on * 3.1; if (!m.userData.c0) m.userData.c0 = m.color.clone(); m.color.copy(m.userData.c0).multiplyScalar(.35 + .65 * on); } } return; } FIESTA.chkT = 1;
   const k = fiestaKind(); if (k !== FIESTA.kind) { FIESTA.kind = k; fiestaBuild(k); fiestaVisible(k); if (k) notify({ navidad: '🎄 Madrid está de Navidad: luces en Preciados, Gran Vía y el árbol de Sol.', nochevieja: '🍇 Es Nochevieja: a las 00:00 hay campanadas en la Puerta del Sol.', sanisidro: '💃 Son las fiestas de San Isidro: verbena en la Pradera.', orgullo: '🏳️‍🌈 Es el Orgullo: Chueca está de fiesta.' }[k], 6); }
   const h = G.hour, [sx, sz] = LL(40.4169, -3.7035), dSol = hyp(player.x - sx, player.z - sz);
   let want = null;

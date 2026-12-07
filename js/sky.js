@@ -193,8 +193,8 @@ function skyUpdate(dt) {
   sun.position.set(P.x + ld.x * 400, Math.max(40, ld.y * 400) + PY, P.z + ld.z * 400);
   sun.target.position.set(P.x, PY, P.z); sun.target.updateMatrixWorld();
   if (up) { sun.color.setRGB(1, .93 - SKY.dusk * .35, .84 - SKY.dusk * .5); sun.intensity = SKY.interior ? 0 : 2.9 * smooth(-.05, .2, sh) * (1 - wv.ovc * .8); }
-  else { sun.color.setRGB(.55, .65, 1); sun.intensity = SKY.interior ? 0 : .3 * smooth(-.05, .3, SKY.moonD.y); }
-  hemi.intensity = SKY.interior ? .32 : (.08 + .68 * SKY.day + .1 * SKY.dusk + .19 * SKY.night) * (1 - wv.ovc * .25) + wv.flash * 1.1; // de noche: resplandor naranja de la ciudad
+  else { sun.color.setRGB(.55, .65, 1); sun.intensity = SKY.interior ? 0 : .13 * smooth(-.05, .3, SKY.moonD.y); } // en la ciudad la luna apenas marca sombras: manda el alumbrado
+  hemi.intensity = SKY.interior ? .32 : (.08 + .68 * SKY.day + .1 * SKY.dusk + .42 * SKY.night) * (1 - wv.ovc * .25) + wv.flash * 1.1; // de noche: resplandor naranja de la ciudad
   hemi.color.setRGB(.7 + .2 * SKY.day, .72 + .2 * SKY.day, .8 + .14 * SKY.day);
   hemi.groundColor.setRGB(.36 + .16 * SKY.day + .3 * SKY.night, .33 + .15 * SKY.day + .12 * SKY.night, .3 + .12 * SKY.day - .08 * SKY.night);
   ren.toneMappingExposure = SKY.interior ? 1 : .64 + SKY.night * .52 + SKY.dusk * .08;
