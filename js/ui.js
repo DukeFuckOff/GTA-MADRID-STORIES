@@ -186,6 +186,9 @@ const UI = {
     // zona
     this.zoneTick = (this.zoneTick || 0) - dt;
     if (this.zoneTick <= 0 && !G.inside) { this.zoneTick = 1; const z = zoneName(p.x, p.z); if (z !== this.lastZone) this.zone(z); const ne = nearestEdge(p.x, p.z); $('street').textContent = ne && ne.d < 25 ? ne.e.name : ''; }
+    this.stTick = (this.stTick || 0) - dt;
+    if (this.stTick <= 0) { this.stTick = .5; stTagUpd(p); }
+    if (STREET.tick && !G.inside) try { STREET.tick(); } catch (e) { console.error("P: plaq " + e.stack); STREET.tick = null; }
     this.zoneT -= dt; $('zoneBox').style.opacity = (this.zoneT > 0 || p.veh) && !p.veh ? 1 : p.veh ? .0 : 0;
     // aviso de interacción
     let pr = '';
@@ -403,3 +406,20 @@ function controlsView() {
   <h4>General</h4><kbd>M</kbd>Mapa / GPS · <kbd>J</kbd>Objetivo y estadísticas<br><kbd>Esc</kbd>Pausa · <kbd>Enter</kbd>Pasar diálogo · <kbd>Espacio</kbd>Saltar cinemática</div>`);
 }
 function creditsView() { card(`<img class="logoImg small" src="${LOGO_SMALL}" alt="GTA Madrid Stories" style="margin-bottom:10px"><h2>CRÉDITOS</h2><p style="font:600 17px Rajdhani;line-height:1.6;color:#ccc">Grand Theft Auto: Madrid Stories — un juego de fans hecho con three.js.<br>Madrid reconstruido con coordenadas reales (WGS84 → metros, origen en el Km 0 de la Puerta del Sol): Gran Vía, Castellana, Paseo del Prado, Retiro, Palacio Real, Plaza Mayor, Bernabéu, Cuatro Torres, Las Ventas, Barajas…<br>Calles y cauce del Manzanares: © colaboradores de OpenStreetMap (openstreetmap.org/copyright), licencia ODbL.<br>Personajes, vehículos, sonido y música 100% procedurales.<br><br>Todo parecido con personas reales es pura coincidencia. No robes cajeros en la vida real 🙏</p>`); }
+
+// calle en la que estás (esquina, encima del minimapa)
+function stTagUpd(p) {
+  const el = $('stTag'); if (!el) return;
+  let st = '', zn = '';
+  if (!G.inside && !G.cut) {
+    const x = p.veh ? p.veh.x : p.x, z = p.veh ? p.veh.z : p.z;
+    try { const ne = nearestEdge(x, z); if (ne && ne.d < (p.veh ? 30 : 38) && ne.e.name) st = ne.e.name; } catch (e) {}
+    try { zn = zoneName(x, z) || ''; } catch (e) {}
+    if (!st) { st = zn; zn = ''; }
+  }
+  const k = st + '|' + zn;
+  if (k === el.dataset.k) return;
+  el.dataset.k = k; el.classList.toggle('off', !st);
+  el.firstChild.textContent = st; el.lastChild.textContent = zn && zn !== st ? zn : '';
+  el.classList.remove('chg'); void el.offsetWidth; if (st) el.classList.add('chg');
+}

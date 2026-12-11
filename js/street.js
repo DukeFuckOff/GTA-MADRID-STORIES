@@ -54,40 +54,87 @@ function buildStreetDetail() {
   const near = (x, z, r) => bAt(x, z, r) >= 0 || roundHit(x, z, r);
   const walkOk = (x, z) => sideOk(x, z, .45);
   // ---------------- placas de calle en las esquinas ----------------
-  const cand = [];
+  // todas las esquinas de Madrid con su nombre real; se dibujan solo las cercanas (atlas dinámico)
+  // (se calcula en el primer tick: los edificios de OSM se registran después del mapa)
+  const C = [];
+  const facade = (x, z, rx, rz) => { // distancia hasta la fachada saliendo de (x,z) hacia (rx,rz)
+    for (let d = 0; d <= 9; d += .25) { const px = x + rx * d, pz = z + rz * d; if (bAt(px, pz, 0, 3) >= 0 || mGet(px, pz) === M_BLD) return d; }
+    return -1;
+  };
+  const genC = () => {
   for (const n of RG.nodes) {
-    if (n.e.length < 3) continue; const dSol = hyp(n.x, n.z); if (dSol > 4200) continue;
-    const used = new Set();
+    if (n.e.length < 2) continue;
+    if (n.e.length === 2) { const a = RG.edges[n.e[0]], b = RG.edges[n.e[1]]; if (!a.name || !b.name || a.name === b.name) continue; } // solo si cambia de nombre
+    const used = new Set(), dSol = hyp(n.x, n.z);
     for (const id of n.e) {
-      const e = RG.edges[id]; if (!e.name || e.type === 'hw' || e.type === 'ring' || used.has(e.name)) continue;
+      const e = RG.edges[id]; if (!e.name || e.type === 'hw' || e.type === 'ring' || used.has(e.name) || e.len < 12) continue;
       const sg = e.a === n.id ? 1 : -1, ux = e.ux * sg, uz = e.uz * sg;
       for (const side of [1, -1]) {
-        const rx = -uz * side, rz = ux * side, along = n.r + e.sw + 2.2, out = e.w / 2 + e.sw + .3;
-        const x = n.x + ux * along + rx * out, z = n.z + uz * along + rz * out;
-        if (mGet(x + rx * .9, z + rz * .9) !== M_BLD || !walkOk(x - rx * 1.2, z - rz * 1.2)) continue;
-        cand.push({ x: x - rx * .04, z: z - rz * .04, nx: -rx, nz: -rz, name: e.name, d: dSol, az: dSol < 1500 }); used.add(e.name); break;
+        const rx = -uz * side, rz = ux * side, along = (n.r || 0) + e.sw + 2.4, out = e.w / 2 + .4;
+        const x0 = n.x + ux * along + rx * out, z0 = n.z + uz * along + rz * out;
+        const d = facade(x0, z0, rx, rz); if (d < 0) continue;
+        const x = x0 + rx * (d - .06), z = z0 + rz * (d - .06);
+        C.push({ x, z, y: hAt(x, z) + 3.1, nx: -rx, nz: -rz, name: e.name, az: dSol < 1500 }); used.add(e.name); break;
       }
-      if (used.size >= 2) break;
+      if (used.size >= 3) break;
     }
   }
-  // un atlas con los nombres más cercanos a Sol (los de siempre, en azulejo)
-  const names = [...new Set(cand.sort((a, b) => a.d - b.d).map(c => c.name))].slice(0, 160), slot = new Map(names.map((n, i) => [n, i]));
-  const CW = 256, CH = 112, COLS = 8, ROWS = Math.ceil(names.length / COLS) || 1, AW = 2048, AH = Math.min(2048, 2 ** Math.ceil(Math.log2(ROWS * CH)));
-  if (names.length) {
-    const atlas = canvasTex(AW, AH, g => { g.clearRect(0, 0, AW, AH); names.forEach((n, i) => { const c = cand.find(q => q.name === n); drawPlaque(g, (i % COLS) * CW + 2, Math.floor(i / COLS) * CH + 2, CW - 4, CH - 4, n, c.az); }); }, null);
-    atlas.wrapS = atlas.wrapT = THREE.ClampToEdgeWrapping;
-    const P = [], N = [], U = [], I = []; let k = 0;
-    for (const c of cand) {
-      const s = slot.get(c.name); if (s == null) continue;
-      const w = c.az ? .95 : .9, h = w * CH / CW, y0 = hAt(c.x, c.z) + 3.1, tx = c.nz, tz = -c.nx; // tangente (derecha al mirar la placa)
-      const u0 = ((s % COLS) * CW + 2) / AW, u1 = ((s % COLS) * CW + CW - 2) / AW, v1 = 1 - (Math.floor(s / COLS) * CH + 2) / AH, v0 = 1 - (Math.floor(s / COLS) * CH + CH - 2) / AH;
-      for (const [a, b, uu, vv] of [[-1, -1, u0, v0], [1, -1, u1, v0], [1, 1, u1, v1], [-1, 1, u0, v1]]) { P.push(c.x + tx * a * w / 2, y0 + b * h / 2, c.z + tz * a * w / 2); N.push(c.nx, 0, c.nz); U.push(uu, vv); }
-      I.push(k, k + 1, k + 2, k, k + 2, k + 3); k += 4;
+  for (const c of C) { const k = Math.floor(c.x / PG) + ',' + Math.floor(c.z / PG); let l = pgrid.get(k); if (!l) pgrid.set(k, l = []); l.push(c); }
+  STREET.list = C; STREET.total = C.length;
+  };
+  const PG = 100, pgrid = new Map(); let gen = false;
+  // atlas 1024×2048: 4×18 = 72 nombres a la vez, LRU
+  const CW = 256, CH = 112, COLS = 4, ROWS = 18, AW = 1024, AH = 2048, NS = COLS * ROWS, MAXQ = 320;
+  const cv = document.createElement('canvas'); cv.width = AW; cv.height = AH; const g2 = cv.getContext('2d');
+  const atlas = new THREE.CanvasTexture(cv); atlas.anisotropy = 4; atlas.wrapS = atlas.wrapT = THREE.ClampToEdgeWrapping;
+  if (THREE.sRGBEncoding) atlas.encoding = THREE.sRGBEncoding;
+  const slotOf = new Map(), slotName = new Array(NS).fill(null), slotT = new Float64Array(NS);
+  const PA = new Float32Array(MAXQ * 12), NA = new Float32Array(MAXQ * 12), UA = new Float32Array(MAXQ * 8), IA = new Uint16Array(MAXQ * 6);
+  for (let q = 0; q < MAXQ; q++) { const k = q * 4; IA.set([k, k + 1, k + 2, k, k + 2, k + 3], q * 6); }
+  const geo = new THREE.BufferGeometry();
+  const pa = new THREE.BufferAttribute(PA, 3), na = new THREE.BufferAttribute(NA, 3), ua = new THREE.BufferAttribute(UA, 2);
+  for (const at of [pa, na, ua]) at.setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('position', pa); geo.setAttribute('normal', na); geo.setAttribute('uv', ua); geo.setIndex(new THREE.BufferAttribute(IA, 1)); geo.setDrawRange(0, 0);
+  const pm = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: atlas, roughness: .3, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2 }));
+  pm.frustumCulled = false; pm.receiveShadow = true; scene.add(pm);
+  let tick = 0, lx = 1e9, lz = 1e9;
+  STREET.tick = (force) => {
+    if (!gen) { gen = true; const t0 = performance.now(); genC(); STREET.genMs = performance.now() - t0; }
+    const cp = cam.position; tick++;
+    if (!force && hyp(cp.x - lx, cp.z - lz) < 6) return; lx = cp.x; lz = cp.z;
+    const R = 190, near = [];
+    const gx = Math.floor(cp.x / PG), gz = Math.floor(cp.z / PG), gr = Math.ceil(R / PG);
+    for (let i = gx - gr; i <= gx + gr; i++) for (let j = gz - gr; j <= gz + gr; j++) {
+      const l = pgrid.get(i + ',' + j); if (!l) continue;
+      for (const c of l) { const d = hyp(c.x - cp.x, c.z - cp.z); if (d < R) { c._d = d; near.push(c); } }
     }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I);
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: atlas, roughness: .25, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2 }));
-    m.receiveShadow = true; scene.add(m); STREET.plaques = k / 4; STREET.list = cand.filter(c => slot.has(c.name));
-  }
+    near.sort((a, b) => a._d - b._d);
+    let q = 0, drawn = 0; const now = tick;
+    for (const c of near) {
+      if (q >= MAXQ) break;
+      let s = slotOf.get(c.name);
+      if (s == null) {
+        if (drawn >= 24) continue; // no colapsar un frame: el resto entra en el siguiente
+        let best = 0, bt = Infinity; for (let i = 0; i < NS; i++) { if (slotName[i] === null) { best = i; bt = -1; break; } if (slotT[i] < bt) { bt = slotT[i]; best = i; } }
+        if (bt === now) break; // atlas lleno con nombres de este mismo frame
+        if (slotName[best] !== null) slotOf.delete(slotName[best]);
+        s = best; slotName[s] = c.name; slotOf.set(c.name, s);
+        const x0 = (s % COLS) * CW, y0 = Math.floor(s / COLS) * CH; g2.clearRect(x0, y0, CW, CH); drawPlaque(g2, x0 + 2, y0 + 2, CW - 4, CH - 4, c.name, c.az); drawn++;
+      }
+      slotT[s] = now;
+      const w = c.az ? .95 : .9, h = w * CH / CW, tx = c.nz, tz = -c.nx;
+      const u0 = ((s % COLS) * CW + 3) / AW, u1 = ((s % COLS) * CW + CW - 3) / AW, v1 = 1 - (Math.floor(s / COLS) * CH + 3) / AH, v0 = 1 - (Math.floor(s / COLS) * CH + CH - 3) / AH;
+      let k = 0;
+      for (const [a, b, uu, vv] of [[-1, -1, u0, v0], [1, -1, u1, v0], [1, 1, u1, v1], [-1, 1, u0, v1]]) {
+        const o = q * 12 + k * 3; PA[o] = c.x + tx * a * w / 2; PA[o + 1] = c.y + b * h / 2; PA[o + 2] = c.z + tz * a * w / 2;
+        NA[o] = c.nx; NA[o + 1] = 0; NA[o + 2] = c.nz; UA[q * 8 + k * 2] = uu; UA[q * 8 + k * 2 + 1] = vv; k++;
+      }
+      q++;
+    }
+    if (drawn) atlas.needsUpdate = true;
+    pa.needsUpdate = na.needsUpdate = ua.needsUpdate = true; geo.setDrawRange(0, q * 6); STREET.plaques = q;
+    if (drawn >= 24) lx = 1e9; // quedan nombres por dibujar: repetir pronto
+  };
   // ---------------- señales de tráfico ----------------
   const signs = { prohibida: [], ceda: [], peatones: [] };
   const put = (list, n, ex, ez, e, dx, dz) => { // señal a la derecha del conductor que avanza en (dx, dz) hacia el nodo n

@@ -186,7 +186,7 @@ vec3 room(vec2 pg,vec2 cell,float sd,float cw,float fhc,vec3 tv,float shopK,floa
         // rótulo encima del escaparate
         if(hasW&&kind==4.&&f.y>.84&&f.y<.98&&f.x>.04&&f.x<.96){ // BAR: rótulo con letras de verdad
           float bv=hh(cell*1.3+sd); vec3 bg=bv<.33?vec3(.45,.06,.05):bv<.66?vec3(.05,.22,.12):vec3(.06,.06,.07); c=bg*(.9+.1*n2);
-          vec2 tp=vec2((f.x-.5)*cw/(.057*fhc)+1.875,(f.y-.865)/.095); float gi=floor(tp.x/1.25);
+          vec2 tp=vec2((.5-f.x)*cw/(.057*fhc)+1.875,(f.y-.865)/.095); float gi=floor(tp.x/1.25);
           if(tp.y>0.&&tp.y<1.&&gi>=0.&&gi<3.){ vec2 q=vec2(fract(tp.x/1.25)*1.25,tp.y); if(q.x<1.){ float bx=floor(q.x*3.),by=floor(q.y*5.);
             float code=gi<.5?27566.:gi<1.5?23530.:23470.; float bit=mod(floor(code/exp2(14.-(by*3.+bx))),2.);
             if(bit>.5){c=vec3(.97,.95,.9);gEm=vec3(1.,.85,.6)*uNight*.8;} } } }

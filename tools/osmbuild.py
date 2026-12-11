@@ -168,7 +168,33 @@ def main(src, out):
             if x0 <= cx <= x1 and z0 <= cz <= z1 and pip(cx, cz, R): cover += q['A']
         p['skip'] = cover > p['A'] * .5
         if cover > 0 and not p['skip']: p['partial'] = 1
-    # alturas
+    # alturas: plantas conocidas de los vecinos (catastro) → estimación local para los que no tienen
+    KG = 80; known = defaultdict(list)
+    for p in polys:
+        if p.get('skip'): continue
+        tg = p['tags']
+        if tg.get('building') in ('house', 'detached', 'garage', 'garages', 'shed', 'roof', 'kiosk', 'church', 'service') and not p['part']: continue
+        lv = num(tg.get('building:levels')); hh = num(tg.get('height'))
+        if lv is None and hh is not None: lv = (hh - 1.2) / 3.3
+        if lv is None or lv < 1 or lv > 40 or p['A'] < 40: continue
+        cx = (p['bb'][0] + p['bb'][2]) / 2; cz = (p['bb'][1] + p['bb'][3]) / 2
+        known[(int(cx // KG), int(cz // KG))].append((cx, cz, lv, p['A']))
+    def nbr_lv(cx, cz):
+        for R in (1, 2, 4):
+            c = []
+            gi, gj = int(cx // KG), int(cz // KG)
+            for a in range(gi - R, gi + R + 1):
+                for b in range(gj - R, gj + R + 1):
+                    for (x, z, l, A) in known.get((a, b), ()):
+                        d = math.hypot(x - cx, z - cz)
+                        if d < KG * (R + .5): c.append((l, min(A, 800) ** .5 / (d + 25)))
+            if len(c) >= 3:
+                c.sort(); W = sum(w for l, w in c); acc = 0
+                for l, w in c:
+                    acc += w
+                    if acc >= W / 2: return l, len(c)
+        return None, 0
+    nbr_n = 0
     out_list = []
     for p in polys:
         if p.get('skip'): continue
@@ -192,7 +218,11 @@ def main(src, out):
                 est = 1
                 hv = hsh(p['id'])
                 if cls in (0, 1):
-                    lv = (7 if dc < 1800 else 6 if dc < 3500 else 5) + int(hv * 3) - 1
+                    nl, nn = nbr_lv(cx, cz)
+                    if nl is not None:
+                        nbr_n += 1
+                        lv = max(1, int(round(nl + (hv - .5) * (1.4 if nn > 6 else 2.2))))
+                    else: lv = (7 if dc < 1800 else 6 if dc < 3500 else 5) + int(hv * 3) - 1
                     if A < 60: lv = max(2, lv - 3)
                     if cls == 1 and A < 150: lv = min(lv, 3)
                 elif cls == 2: lv = 2
@@ -245,7 +275,7 @@ def main(src, out):
             rings.append(s)
         if not rings or len(rings[0]) < 3 or (len(p['rings']) and abs(area(rings[0])) < 6): continue
         out_list.append({'rings': rings, 'h': h, 'mh': mh, 'st': st, 'roof': roof, 'rh': rh, 'col': col, 'cls': cls, 'id': p['id'], 'est': est})
-    print('edificios', len(out_list))
+    print('vecinos', nbr_n); print('edificios', len(out_list), 'estimados', sum(o['est'] for o in out_list), 'cerca(<2km) est', sum(1 for o in out_list if o['est'] and math.hypot(*o['rings'][0][0])<2000), 'cerca total', sum(1 for o in out_list if math.hypot(*o['rings'][0][0])<2000))
     # medianeras: paredes coincidentes con otra pared antiparalela
     EG = 30; eg = defaultdict(list)
     for n, b in enumerate(out_list):
