@@ -413,3 +413,20 @@ button { font-family: var(--font); }
 #stTag.chg { animation: stchg .5s ease-out; }
 @keyframes stchg { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
 #zoneBox #street { display: none; } /* la calle ya sale fija encima del minimapa */
+/* móvil en vertical: menú en columna con scroll, los botones primero y nada encima */
+@media (max-width: 900px), (max-height: 500px) {
+  #menu { flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; background: rgba(4, 5, 9, .82); }
+  #mLeft, #mRight { flex: 0 0 auto; }
+  #mLeft { height: auto; overflow: visible; padding: 3vh 5vw 1vh; }
+  #logo .logoImg { max-height: 22vh; width: auto; max-width: 70vw; }
+  #mItems button { font-size: clamp(24px, 7.5vw, 38px); padding: 4px 0; }
+  #mRight { padding: 1vh 4vw 4vh; align-items: flex-start; }
+  .card { max-height: none; width: 100%; box-sizing: border-box; }
+}
+/* aviso para girar el móvil mientras juegas */
+#rotHint { display: none; }
+@media (orientation: portrait) and (pointer: coarse) {
+  body.playing #rotHint { display: flex; position: fixed; inset: 0; z-index: 90; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(4, 5, 9, .9); color: #fff; font: 700 22px var(--font); text-align: center; padding: 0 10vw; }
+  #rotHint i { font-style: normal; font-size: 64px; animation: rotph 1.6s ease-in-out infinite; }
+  @keyframes rotph { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+}
