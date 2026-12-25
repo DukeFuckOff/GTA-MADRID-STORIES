@@ -1,0 +1,173 @@
+package com.armpal.palos;
+
+import android.annotation.SuppressLint;
+import android.app.ActivityManager;
+import android.bluetooth.BluetoothAdapter;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
+import android.hardware.camera2.CameraCharacteristics;
+import android.hardware.camera2.CameraManager;
+import android.media.AudioManager;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
+import android.net.Uri;
+import android.net.wifi.WifiManager;
+import android.os.BatteryManager;
+import android.os.Build;
+import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.StatFs;
+import android.provider.MediaStore;
+import android.provider.Settings;
+import android.util.Base64;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import java.io.ByteArrayOutputStream;
+import java.text.Collator;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/** `window.Pal`: lo que la interfaz puede pedirle al móvil. */
+public class Bridge {
+    static volatile boolean torch;
+    final Context c; final Main main; final Edge edge;
+    final Handler ui = new Handler(Looper.getMainLooper());
+
+    Bridge(Context c, Main main, Edge edge) { this.c = c; this.main = main; this.edge = edge; }
+
+    @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
+    static WebView webView(Context c, Bridge b, String hash) {
+        WebView w = new WebView(c);
+        w.getSettings().setJavaScriptEnabled(true);
+        w.getSettings().setDomStorageEnabled(true);
+        w.getSettings().setTextZoom(100);
+        w.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
+        w.setVerticalScrollBarEnabled(false);
+        // solo se carga lo que va dentro del APK
+        w.setWebViewClient(new WebViewClient() {
+            @Override @SuppressWarnings("deprecation") public boolean shouldOverrideUrlLoading(WebView v, String u) { return true; }
+        });
+        w.addJavascriptInterface(b, "Pal");
+        w.loadUrl("file:///android_asset/index.html" + hash);
+        return w;
+    }
+
+    @JavascriptInterface public String status() {
+        JSONObject o = new JSONObject();
+        try {
+            Intent b = c.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            int pct = 0, temp = 0; boolean chg = false;
+            if (b != null) {
+                pct = Math.round(100f * b.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) / Math.max(1, b.getIntExtra(BatteryManager.EXTRA_SCALE, 100)));
+                temp = Math.round(b.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f);
+                chg = b.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
+            }
+            o.put("bat", pct).put("temp", temp).put("chg", chg);
+            NetworkInfo n = ((ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE)).getActiveNetworkInfo();
+            if (n == null || !n.isConnected()) o.put("net", "Sin red");
+            else if (n.getType() == ConnectivityManager.TYPE_WIFI) {
+                WifiManager w = (WifiManager) c.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                o.put("net", "WiFi").put("sig", WifiManager.calculateSignalLevel(w.getConnectionInfo().getRssi(), 5));
+            } else { String s = n.getSubtypeName(); o.put("net", "LTE".equals(s) ? "4G" : s == null || s.isEmpty() ? "Datos" : s); }
+            BluetoothAdapter bt = BluetoothAdapter.getDefaultAdapter();
+            boolean bon = false;
+            try { bon = bt != null && bt.isEnabled(); } catch (SecurityException e) { }
+            o.put("bt", bon);
+            ActivityManager.MemoryInfo m = new ActivityManager.MemoryInfo();
+            ((ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE)).getMemoryInfo(m);
+            o.put("ram", gb(m.totalMem - m.availMem) + " de " + gb(m.totalMem) + " GB");
+            StatFs f = new StatFs(Environment.getDataDirectory().getPath());
+            o.put("disk", gb(f.getTotalBytes() - f.getAvailableBytes()) + " de " + gb(f.getTotalBytes()) + " GB");
+            AudioManager a = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            o.put("vol", Math.round(100f * a.getStreamVolume(AudioManager.STREAM_MUSIC) / a.getStreamMaxVolume(AudioManager.STREAM_MUSIC)));
+            o.put("model", Build.MODEL).put("torch", torch).put("overOk", Main.overOk(c));
+            String on = Settings.Secure.getString(c.getContentResolver(), "enabled_notification_listeners");
+            o.put("notOk", on != null && on.contains(c.getPackageName() + "/")).put("nots", Notifs.list());
+        } catch (Exception e) { android.util.Log.e("PalOS", "status", e); }
+        return o.toString();
+    }
+    static String gb(long b) { return String.format(new Locale("es"), "%.1f", b / 1073741824.0); }
+
+    @JavascriptInterface public String apps() {
+        final PackageManager pm = c.getPackageManager();
+        List<ResolveInfo> l = pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0);
+        final Collator co = Collator.getInstance(new Locale("es"));
+        Collections.sort(l, new Comparator<ResolveInfo>() {
+            @Override public int compare(ResolveInfo a, ResolveInfo b) { return co.compare(a.loadLabel(pm).toString(), b.loadLabel(pm).toString()); }
+        });
+        JSONArray out = new JSONArray();
+        try {
+            for (ResolveInfo r : l) if (!r.activityInfo.packageName.equals(c.getPackageName()))
+                out.put(new JSONObject().put("p", new ComponentName(r.activityInfo.packageName, r.activityInfo.name).flattenToString()).put("n", r.loadLabel(pm).toString()));
+        } catch (Exception e) { }
+        return out.toString();
+    }
+    @JavascriptInterface public String icon(String comp) {
+        try {
+            Drawable d = c.getPackageManager().getActivityIcon(ComponentName.unflattenFromString(comp));
+            Bitmap b = Bitmap.createBitmap(112, 112, Bitmap.Config.ARGB_8888);
+            d.setBounds(0, 0, 112, 112);
+            d.draw(new Canvas(b));
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            b.compress(Bitmap.CompressFormat.PNG, 100, o);
+            return "data:image/png;base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
+        } catch (Exception e) { return ""; }
+    }
+
+    boolean start(Intent i) {
+        try { c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } catch (RuntimeException e) { return false; }
+    }
+    @JavascriptInterface public void open(String comp) {
+        start(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(ComponentName.unflattenFromString(comp)));
+    }
+    @JavascriptInterface public boolean launch(String k) {
+        if (k.equals("phone")) return start(new Intent(Intent.ACTION_DIAL));
+        if (k.equals("cam")) return start(new Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA));
+        String cat = k.equals("msg") ? Intent.CATEGORY_APP_MESSAGING : k.equals("music") ? Intent.CATEGORY_APP_MUSIC : Intent.CATEGORY_APP_BROWSER;
+        return start(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, cat));
+    }
+    @JavascriptInterface public void settings(String k) {
+        Uri me = Uri.parse("package:" + c.getPackageName());
+        if (k.equals("wifi")) start(new Intent(Settings.ACTION_WIFI_SETTINGS));
+        else if (k.equals("bt")) start(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
+        else if (k.equals("notok")) start(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
+        else if (k.equals("over")) { if (Build.VERSION.SDK_INT >= 23) start(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, me)); }
+        else if (k.equals("home")) start(new Intent(Settings.ACTION_HOME_SETTINGS));
+        else start(new Intent(Settings.ACTION_SETTINGS));
+    }
+    @JavascriptInterface public boolean torch(boolean on) {
+        if (Build.VERSION.SDK_INT < 23) return false;
+        try {
+            CameraManager m = (CameraManager) c.getSystemService(Context.CAMERA_SERVICE);
+            for (String id : m.getCameraIdList()) if (Boolean.TRUE.equals(m.getCameraCharacteristics(id).get(CameraCharacteristics.FLASH_INFO_AVAILABLE))) { m.setTorchMode(id, on); torch = on; return true; }
+        } catch (Exception e) { }
+        return false;
+    }
+    @JavascriptInterface public void volume(int v) {
+        AudioManager a = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+        try { a.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(v / 100f * a.getStreamMaxVolume(AudioManager.STREAM_MUSIC)), 0); } catch (SecurityException e) { }
+    }
+    @JavascriptInterface public void edge(boolean left, int y) {
+        c.getSharedPreferences("edge", 0).edit().putBoolean("left", left).putInt("y", y).apply();
+    }
+    @JavascriptInterface public void dim(final boolean dim, final boolean keep) {
+        if (main != null) ui.post(new Runnable() { @Override public void run() { main.dim(dim, keep); } });
+    }
+    @JavascriptInterface public void panelClosed() {
+        if (edge != null) ui.post(new Runnable() { @Override public void run() { edge.hidePanel(); } });
+    }
+    @JavascriptInterface public void rest() { start(new Intent(c, Main.class).putExtra("rest", true)); }
+}

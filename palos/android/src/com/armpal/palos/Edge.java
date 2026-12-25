@@ -1,0 +1,157 @@
+package com.armpal.palos;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.PixelFormat;
+import android.os.Build;
+import android.os.IBinder;
+import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.VelocityTracker;
+import android.view.View;
+import android.view.WindowManager;
+import android.webkit.WebView;
+import android.widget.FrameLayout;
+
+/** Pestaña en el borde + panel, dibujados por encima de cualquier app. */
+public class Edge extends Service {
+    static Edge me;
+    WindowManager wm;
+    FrameLayout grip, panel;
+    WebView web;
+    boolean gripOn, panelOn, left;
+    float dens;
+
+    static void refresh() { if (me != null) me.layout(); }
+
+    @Override public IBinder onBind(Intent i) { return null; }
+
+    @Override public int onStartCommand(Intent i, int f, int id) { return START_STICKY; }
+
+    @Override public void onCreate() {
+        super.onCreate();
+        foreground();
+        if (!Main.overOk(this)) { stopSelf(); return; }
+        me = this;
+        wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+        dens = getResources().getDisplayMetrics().density;
+
+        web = Bridge.webView(this, new Bridge(this, null, this), "#panel");
+        web.setBackgroundColor(Color.TRANSPARENT);
+        panel = new FrameLayout(this) {
+            @Override public boolean dispatchKeyEvent(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) { if (e.getAction() == KeyEvent.ACTION_UP) js("close()"); return true; }
+                return super.dispatchKeyEvent(e);
+            }
+        };
+        panel.addView(web);
+
+        grip = new FrameLayout(this);
+        View line = new View(this);
+        line.setBackgroundResource(R.drawable.grip);
+        grip.addView(line);
+        grip.setOnTouchListener(new Pull());
+        layout();
+    }
+
+    void foreground() {
+        Notification.Builder b;
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = new NotificationChannel("edge", "Panel lateral", NotificationManager.IMPORTANCE_MIN);
+            ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(ch);
+            b = new Notification.Builder(this, "edge");
+        } else b = new Notification.Builder(this).setPriority(Notification.PRIORITY_MIN);
+        int fl = Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0;
+        b.setSmallIcon(R.drawable.stat).setContentTitle("PalOS").setContentText("Panel lateral activo")
+            .setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, Main.class), fl));
+        startForeground(1, b.build());
+    }
+
+    WindowManager.LayoutParams params(int w, int h, int flags) {
+        int type = Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE;
+        return new WindowManager.LayoutParams(w, h, type, flags, PixelFormat.TRANSLUCENT);
+    }
+    int dp(float v) { return Math.round(v * dens); }
+
+    /** Coloca la pestaña, o la quita si PalOS está delante (ya pinta la suya). */
+    void layout() {
+        SharedPreferences s = getSharedPreferences("edge", 0);
+        left = s.getBoolean("left", false);
+        boolean want = !Main.front && !panelOn;
+        if (!want) { if (gripOn) { wm.removeView(grip); gripOn = false; } return; }
+        WindowManager.LayoutParams p = params(dp(22), dp(150), WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL);
+        p.gravity = Gravity.TOP | (left ? Gravity.LEFT : Gravity.RIGHT);
+        p.y = getResources().getDisplayMetrics().heightPixels * s.getInt("y", 34) / 100;
+        FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(dp(6), dp(90), Gravity.CENTER_VERTICAL | (left ? Gravity.LEFT : Gravity.RIGHT));
+        l.leftMargin = l.rightMargin = dp(3);
+        grip.getChildAt(0).setLayoutParams(l);
+        try { if (gripOn) wm.updateViewLayout(grip, p); else { wm.addView(grip, p); gripOn = true; } }
+        catch (RuntimeException e) { gripOn = false; stopSelf(); } // han quitado el permiso
+    }
+
+    void showPanel() {
+        if (panelOn) return;
+        WindowManager.LayoutParams p = params(-1, -1, 0);
+        p.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN;
+        try { wm.addView(panel, p); } catch (RuntimeException e) { stopSelf(); return; }
+        panelOn = true;
+        web.onResume();
+        js("start()");
+    }
+    void hidePanel() {
+        if (!panelOn) return;
+        panelOn = false;
+        web.onPause();
+        wm.removeView(panel);
+        layout();
+    }
+    void js(String c) { web.evaluateJavascript("window.PalUI&&PalUI." + c, null); }
+
+    /** El dedo manda: el panel lo sigue desde el primer milímetro. */
+    class Pull implements View.OnTouchListener {
+        float x0; boolean live; VelocityTracker vt;
+        @Override public boolean onTouch(View v, MotionEvent e) {
+            float d = (left ? e.getRawX() - x0 : x0 - e.getRawX()) / dens;
+            // el rastreador mide en coordenadas de pantalla, no de la pestaña
+            MotionEvent raw = MotionEvent.obtain(e);
+            raw.setLocation(e.getRawX(), e.getRawY());
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    x0 = e.getRawX(); live = false; vt = VelocityTracker.obtain(); vt.addMovement(raw); break;
+                case MotionEvent.ACTION_MOVE:
+                    if (vt != null) vt.addMovement(raw);
+                    if (!live && d > 6) { live = true; showPanel(); }
+                    if (live) js("drag(" + d + ")");
+                    break;
+                case MotionEvent.ACTION_UP: case MotionEvent.ACTION_CANCEL:
+                    if (live) {
+                        vt.addMovement(raw);
+                        vt.computeCurrentVelocity(1);
+                        js("drop(" + d + "," + (left ? 1 : -1) * vt.getXVelocity() / dens + ")");
+                        live = false;
+                    }
+                    if (vt != null) { vt.recycle(); vt = null; }
+                    if (panelOn) layout();
+            }
+            raw.recycle();
+            return true;
+        }
+    }
+
+    @Override public void onConfigurationChanged(android.content.res.Configuration c) { super.onConfigurationChanged(c); if (wm != null) layout(); }
+
+    @Override public void onDestroy() {
+        me = null;
+        if (gripOn) wm.removeView(grip);
+        if (panelOn) wm.removeView(panel);
+        if (web != null) web.destroy();
+        super.onDestroy();
+    }
+}
