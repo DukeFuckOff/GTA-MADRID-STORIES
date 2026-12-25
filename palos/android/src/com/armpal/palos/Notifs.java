@@ -15,6 +15,21 @@ public class Notifs extends NotificationListenerService {
     @Override public void onNotificationPosted(StatusBarNotification n) { me = this; }
     @Override public void onNotificationRemoved(StatusBarNotification n) { }
 
+    static boolean sale(StatusBarNotification n) {
+        android.os.Bundle e = n.getNotification().extras;
+        return !n.isOngoing() && (n.getNotification().flags & Notification.FLAG_GROUP_SUMMARY) == 0 && (e.getCharSequence(Notification.EXTRA_TITLE) != null || e.getCharSequence(Notification.EXTRA_TEXT) != null);
+    }
+    /** Pal se come los avisos: solo los que salen en el panel y se pueden quitar. */
+    static void clear() {
+        Notifs s = me;
+        if (s == null) return;
+        try {
+            StatusBarNotification[] all = s.getActiveNotifications();
+            int n = 0;
+            if (all != null) for (StatusBarNotification x : all) if (n < 12 && sale(x)) { n++; if (x.isClearable()) s.cancelNotification(x.getKey()); }
+        } catch (Exception e) { }
+    }
+
     static JSONArray list() {
         JSONArray out = new JSONArray();
         Notifs s = me;
@@ -23,7 +38,7 @@ public class Notifs extends NotificationListenerService {
             StatusBarNotification[] all = s.getActiveNotifications();
             if (all == null) return out;
             for (StatusBarNotification n : all) {
-                if (n.isOngoing() || out.length() >= 12 || (n.getNotification().flags & Notification.FLAG_GROUP_SUMMARY) != 0) continue;
+                if (out.length() >= 12 || !sale(n)) continue;
                 CharSequence t = n.getNotification().extras.getCharSequence(Notification.EXTRA_TITLE), x = n.getNotification().extras.getCharSequence(Notification.EXTRA_TEXT);
                 if (t == null && x == null) continue;
                 String app = n.getPackageName();

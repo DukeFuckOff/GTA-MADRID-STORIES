@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** El launcher: una WebView con PalOS a pantalla completa. */
-public class Main extends Activity {
+public class Main extends Activity implements android.hardware.SensorEventListener {
     static boolean front;
     static Main me;
     ValueCallback<Uri[]> photo;
@@ -35,9 +35,29 @@ public class Main extends Activity {
         me = this;
         Cloud.clean(this);
     }
+    // tapar la pantalla con la palma o la manga la duerme
+    boolean palma, oye;
+    final android.os.Handler reloj = new android.os.Handler();
+    final Runnable tapada = new Runnable() { @Override public void run() { if (front) js("palma()"); } };
+    void palma(boolean on) { palma = on; siente(); }
+    void siente() {
+        boolean q = palma && front;
+        if (q == oye) return;
+        android.hardware.SensorManager m = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE);
+        reloj.removeCallbacks(tapada);
+        if (!q) { m.unregisterListener(this); oye = false; return; }
+        android.hardware.Sensor s = m.getDefaultSensor(android.hardware.Sensor.TYPE_PROXIMITY);
+        if (s != null) oye = m.registerListener(this, s, android.hardware.SensorManager.SENSOR_DELAY_NORMAL);
+    }
+    @Override public void onAccuracyChanged(android.hardware.Sensor s, int a) { }
+    @Override public void onSensorChanged(android.hardware.SensorEvent e) {
+        reloj.removeCallbacks(tapada);
+        if (e.values[0] < Math.min(4f, e.sensor.getMaximumRange())) reloj.postDelayed(tapada, 700);
+    }
     @Override protected void onResume() {
         super.onResume();
         front = true;
+        siente();
         web.onResume();
         js("resume()");
         startEdge();
@@ -47,6 +67,7 @@ public class Main extends Activity {
     @Override protected void onPause() {
         super.onPause();
         front = false;
+        siente();
         web.onPause();
         Edge.refresh();
     }
@@ -62,7 +83,7 @@ public class Main extends Activity {
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
         try { startActivityForResult(i, release ? 3 : 2); } catch (RuntimeException e) { }
     }
-    static Intent oye() {
+    static Intent dictado() {
         return new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "es-ES").putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
     }

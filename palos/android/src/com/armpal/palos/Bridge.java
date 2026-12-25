@@ -137,6 +137,15 @@ public class Bridge {
     }
 
     volatile int[] desde; volatile long cuando;
+    /** Toque corto; nunca más de 80 ms. */
+    @JavascriptInterface public void vib(int ms) {
+        android.os.Vibrator v = (android.os.Vibrator) c.getSystemService(Context.VIBRATOR_SERVICE);
+        if (v != null && ms > 0) v.vibrate(Math.min(80, ms));
+    }
+    @JavascriptInterface public void clearNots() { Notifs.clear(); }
+    @JavascriptInterface public void palma(final boolean on) {
+        if (main != null) ui.post(new Runnable() { @Override public void run() { main.palma(on); } });
+    }
     /** El icono que se acaba de tocar: la siguiente app que se abra nace de ahí. */
     @JavascriptInterface public void from(double x, double y, double w, double h) {
         float d = c.getResources().getDisplayMetrics().density;
@@ -211,7 +220,7 @@ public class Bridge {
     @JavascriptInterface public void timer(double ms) { Timbre.set(c, (long) ms); }
     /** Dictado del propio móvil. Vuelve por PalUI.oido(). */
     @JavascriptInterface public boolean voice() {
-        final Intent i = Main.oye();
+        final Intent i = Main.dictado();
         if (main == null || i.resolveActivity(c.getPackageManager()) == null) return false;
         ui.post(new Runnable() { @Override public void run() { try { main.startActivityForResult(i, 4); } catch (RuntimeException e) { } } });
         return true;
