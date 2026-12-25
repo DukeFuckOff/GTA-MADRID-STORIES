@@ -65,7 +65,8 @@ body { --ln: var(--ink); --co: var(--lo); } #nb { z-index: 4; background: var(--
 #cr { flex: 1; overflow-y: auto; padding: 4px 20px 14px; display: grid; grid-template-columns: 1fr 1fr; grid-gap: 8px; align-content: start; } #cr > button { display: flex; align-items: center; text-align: left; min-height: 58px; padding: 6px 12px 6px 6px; border-radius: var(--rad); background: var(--bg); overflow: hidden; } #cr > button:first-child { box-shadow: 0 0 0 2px var(--ln); } #cr > button > span:last-child { min-width: 0; flex: 1; margin-left: 6px; } #cr b, #cr small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #cr b { font-size: 16px; font-weight: 600; } #cr small { font-size: 13px; opacity: .75; } #cr .gran { grid-column: 1 / 3; } #cr .gran b { font: var(--dw) 34px/1.15 var(--disp); }
 #cr > button .ap i { width: 42px; height: 42px; border-radius: 12px; } .ej { grid-column: 1 / 3; display: flex; flex-wrap: wrap; } .ej button { height: 42px; padding: 0 16px; margin: 0 8px 8px 0; border-radius: 21px; background: var(--bg); font-size: 15px; font-weight: 500; } .ult { grid-column: 1 / 3; display: flex; margin-top: 8px; } .ult .ap { width: 78px; } .ult .ap i { background: var(--bg) !important; } .ult .ap span { max-width: 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 3px; }
 /* el inicio se aleja cuando abres algo */
-#home { transition: transform .32s cubic-bezier(.2,.9,.25,1), opacity .2s, visibility 0s; } #home.lejos { transform: scale(.92); opacity: 0; visibility: hidden; transition: transform .32s cubic-bezier(.2,.9,.25,1), opacity .2s, visibility 0s .32s; } #navf { animation: sube .28s cubic-bezier(.2,.9,.25,1); } @keyframes sube { from { transform: translateY(40px); opacity: 0; } }
+#home { transform-origin: 50% 50%; } #home.lejos { visibility: hidden; } #view, #navf, .fant { z-index: 2; } #velo { background: #000; z-index: 1; pointer-events: none; will-change: opacity; } .fant { z-index: 1; pointer-events: none; }
+.capa { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; overflow: hidden; } .fuera { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 24px; } .fuera .ap i { width: 96px; height: 96px; border-radius: 28px; } .fuera svg.i { width: 46px; height: 46px; }
 .ap i, .k-w .c > button, #qk button, .big { transition: transform .14s; } .ap:active i { transform: scale(.88); opacity: 1 !important; } .k-w .c > button:active, .big:active { transform: scale(.97); }
 /* recientes en cartas, y el tiempo a dos columnas */
 .v-rec { padding-top: 4px !important; display: flex; } .cartas { display: flex; overflow-x: auto; margin: 0 -20px; padding: 4px 20px; align-items: stretch; scroll-snap-type: x proximity; } .carta { flex: none; width: 176px; height: 222px; margin-right: 12px; position: relative; scroll-snap-align: center; } .carta > button:first-child { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: 16px; text-align: left; border-radius: 24px; background: var(--tl); overflow: hidden; } .carta .ap { position: absolute; left: 14px; top: 14px; } .carta b { font: var(--dw) 21px/1.15 var(--disp); } .carta small { display: block; font-size: 14px; line-height: 1.3; max-height: 3.900em; overflow: hidden; margin-top: 4px; } .cx { position: absolute; right: 4px; top: 4px; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; } .cx svg.i { width: 20px; height: 20px; }
@@ -105,7 +106,7 @@ body { --ln: var(--ink); --co: var(--lo); } #nb { z-index: 4; background: var(--
 #ec label { display: block; font-weight: 600; margin-top: 10px; } #ec input[type=range] { width: 100%; height: 40px; margin: 0; background: none; -webkit-appearance: none; appearance: none; }
 #ec input::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; background: var(--g, var(--bg)); } #ec input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -8px; border-radius: 50%; background: var(--si); border: 4px solid var(--sh); }
 #ec input[type=text] { width: 100%; height: 48px; border-radius: 24px; border: 2px solid var(--si); background: none; color: inherit; padding: 0 16px; font: 600 17px var(--font); -webkit-user-select: text; user-select: text; }
-#navf { width: 100%; height: calc(100% - 46px); bottom: 46px; border: 0; background: var(--bg); }
+#navf { bottom: 46px; background: var(--bg); transform-origin: 0 0; will-change: transform; overflow: hidden; } #navi { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
 .in { display: block; width: 100%; height: 52px; border: 0; border-radius: 26px; padding: 0 18px; margin-top: 10px; background: var(--hi); color: var(--ink); font: 500 17px var(--font); -webkit-user-select: text; user-select: text; }
 .in::placeholder { color: inherit; opacity: .75; } .vb p { margin: 10px 0; } .vb .two { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 10px; }
 
@@ -146,7 +147,7 @@ body { --ln: var(--ink); --co: var(--lo); } #nb { z-index: 4; background: var(--
 .row small { display: block; font-size: 13.5px; opacity: .75; } .vb > .big { max-width: 320px; }
 
 /* apps */
-#view { bottom: 46px; background: var(--bg); display: flex; transform-origin: 0 0; will-change: transform; overflow: hidden; } .sal { pointer-events: none; }
+#view, .fant { bottom: 46px; background: var(--bg); display: flex; transform-origin: 0 0; will-change: transform; overflow: hidden; }
 .pane { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; background: var(--bg); } .dosp #p0 { flex: none; }
 #raya { position: absolute; top: 0; bottom: 0; width: 28px; margin-left: -14px; z-index: 2; cursor: col-resize; touch-action: none; } #raya::before { content: ''; position: absolute; left: 13px; top: 0; bottom: 0; width: 2px; background: var(--ln); } #raya::after { content: ''; position: absolute; left: 9px; top: 50%; width: 10px; height: 44px; margin-top: -22px; border-radius: 5px; background: var(--ln); }
 #view header { padding: 8px 14px 0 20px; display: flex; align-items: center; min-height: 48px; }
@@ -234,8 +235,9 @@ dt { font-weight: 500; } dd { margin: 0 0 0 12px; font-weight: 700; text-align: 
   <div id="sky" class="fill"><svg id="wall" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><img id="foto" alt="" hidden></div>
   <div id="veil" class="fill" hidden></div>
   <section id="home" class="fill"><div id="trk"></div><div id="som" hidden></div><div id="drg" hidden></div></section>
+  <div id="velo" class="fill" hidden></div>
   <section id="view" class="fill" hidden><div id="p0" class="pane"><header><h1></h1><div class="hb"></div></header><div class="vb"></div></div><div id="p1" class="pane" hidden><header><h1></h1><div class="hb"></div></header><div class="vb"></div></div><div id="raya" hidden></div></section>
-  <iframe id="navf" class="fill" title="Navegador" hidden></iframe>
+  <div id="navf" class="fill" hidden><iframe id="navi" title="Navegador"></iframe></div>
   <section id="cmd" aria-label="Pídeme algo" hidden><div id="ct"><input id="cq" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" maxlength="200" aria-label="Pídeme algo" placeholder="Busca, calcula, apunta…"><button id="cx" aria-label="Borrar" hidden></button><button id="mic" aria-label="Hablar"></button></div><div id="cr"></div></section>
   <div id="nb"><i id="hilo"></i><div id="viva"></div><div id="nav"></div><div id="der"><span id="st"></span><div id="dots"></div></div></div>
   <div id="fold" class="fill" hidden></div>

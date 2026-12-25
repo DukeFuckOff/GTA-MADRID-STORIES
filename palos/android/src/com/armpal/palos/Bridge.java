@@ -136,8 +136,16 @@ public class Bridge {
         } catch (Exception e) { return ""; }
     }
 
+    volatile int[] desde; volatile long cuando;
+    /** El icono que se acaba de tocar: la siguiente app que se abra nace de ahí. */
+    @JavascriptInterface public void from(double x, double y, double w, double h) {
+        float d = c.getResources().getDisplayMetrics().density;
+        desde = new int[]{(int) (x * d), (int) (y * d), Math.max(1, (int) (w * d)), Math.max(1, (int) (h * d))}; cuando = System.currentTimeMillis();
+    }
     boolean start(Intent i) {
-        try { c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } catch (RuntimeException e) { return false; }
+        final int[] r = desde; desde = null;
+        try { c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), r == null || main == null || System.currentTimeMillis() - cuando > 800 ? null : Build.VERSION.SDK_INT >= 23
+            ? android.app.ActivityOptions.makeClipRevealAnimation(main.web, r[0], r[1], r[2], r[3]).toBundle() : android.app.ActivityOptions.makeScaleUpAnimation(main.web, r[0], r[1], r[2], r[3]).toBundle()); return true; } catch (RuntimeException e) { return false; }
     }
     @JavascriptInterface public void open(String comp) {
         start(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(ComponentName.unflattenFromString(comp)));
