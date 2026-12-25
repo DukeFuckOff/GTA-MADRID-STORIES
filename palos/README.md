@@ -1,7 +1,9 @@
-# PalOS v4
+# PalOS v5
 
 El sistema del **Armpal** sin pantalla plegable. No tiene nada que ver con el juego, solo comparte repo.
 
+- **La línea**: la barra de abajo es la correa y su borde negro, la línea. Enseña lo que está en marcha (temporizador, crono, avisos) y, si tiras de ella, sube el buscador: abre apps, calcula, convierte, apunta, pone temporizadores o busca en la web (`pide()` en `web/palos.js`). Todo se entiende en el propio móvil; el dictado lo pone Android.
+- **Dos a la vez**: las apps de PalOS se parten la pantalla; la línea entre ellas se arrastra.
 - **Apaisado**: el Armpal va tumbado en el antebrazo. El inicio es una rejilla libre de 18 medias columnas por 4 filas (`plantilla()` en `web/base.js`) con reloj, widgets, Pal, hotbar, carpetas y apps. Mantén pulsado para mover, estirar o quitar.
 - **Todo en horizontal**: una ventana propia pide giro y arrastra a las demás apps (`Edge.java`). Se apaga en Ajustes.
 - **Temas**: Armpal (el de serie: blanco, celeste y líneas negras), Ónix (negro y champán), Vector (futurista, cinta de minutos), Esmalte (lacado con reflejo soleil), Porcelana (claro), Búnker (terminal retro) y Clásico. Los colores salen de uno solo (`web/base.js`) y el aspecto está en `web/temas.css` e `index.html` (`.lux`).
@@ -16,7 +18,7 @@ El sistema del **Armpal** sin pantalla plegable. No tiene nada que ver con el ju
 `web/` es la interfaz (en el navegador, demo con datos de ejemplo) y `android/` el launcher para Android 5 o más. Las webs de Rumbo van en WebViews sin acceso a `window.Pal`.
 
 ## Instalar
-1. Abre `PalOS-v4.1.apk` y acepta instalar apps desconocidas. Va encima de las anteriores sin perder nada.
+1. Abre `PalOS-v5.apk` y acepta instalar apps desconocidas. Va encima de las anteriores sin perder nada.
 2. Ajustes → Permisos: «Panel encima de otras apps» y «Leer notificaciones».
 3. «Launcher por defecto» → PalOS.
 4. Nube: pide una contraseña **de aplicación** a tu proveedor, no uses la principal.

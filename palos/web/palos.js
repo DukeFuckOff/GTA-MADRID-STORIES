@@ -1,4 +1,4 @@
-// PalOS v4. La misma interfaz corre en la web (demo) y dentro del launcher
+// PalOS v5. La misma interfaz corre en la web (demo) y dentro del launcher
 // Android, que expone `window.Pal` con los datos y controles de verdad.
 {
 const N = window.Pal || null, PANEL = location.hash === '#panel', SOLO = location.hash === '#aod';
@@ -7,12 +7,12 @@ const { ico, esc, TEMA, SKIN, WALL, WN } = PalBase;
 const two = n => String(n).padStart(2, '0');
 
 // ------------------------------------------------------------ estado
-const S = { left: false, y: 22, aod: true, notes: [], sw: { run: 0, acc: 0 }, agua: { d: '', n: 0 }, dia: { n: '', d: '' }, pan: { vol: true, mundos: true, info: true, nots: true }, wrist: 'no', pal: { m: 'pro', c: 'auto', ropa: false }, brillo: true, aodw: ['pal', 'bat', 'nots'], off: false, nom: false, giro: true, rec: [], w: 0, worlds: [] };
+const S = { left: false, y: 22, aod: true, notes: [], sw: { run: 0, acc: 0 }, agua: { d: '', n: 0 }, dia: { n: '', d: '' }, pan: { vol: true, mundos: true, info: true, nots: true }, wrist: 'no', pal: { m: 'pro', c: 'auto', ropa: false }, brillo: true, aodw: ['pal', 'bat', 'nots'], off: false, nom: false, giro: true, rec: [], tmp: null, div: 50, w: 0, worlds: [] };
 const M = () => S.worlds[S.w];
 function load() { Object.assign(S, PalBase.read()); }
 let syncT;
 function save(quiet) { try { localStorage.setItem('palos1', JSON.stringify(S)); } catch (e) { toast('No queda sitio para guardar'); } if (N) { N.keep(JSON.stringify(S)); N.edge(S.left, S.y); N.wrist(S.wrist); N.screenOff(S.off); N.turn(S.giro); if (!quiet && !PANEL && cl.on) { clearTimeout(syncT); syncT = setTimeout(() => N.cloud('backup', backup()), 4000); } } }
-const backup = () => JSON.stringify(Object.assign({}, S, { sw: { run: 0, acc: 0 } }));
+const backup = () => JSON.stringify(Object.assign({}, S, { sw: { run: 0, acc: 0 }, tmp: null }));
 let webBat = null, demoVol = 60, lamp = false;
 if (!N && navigator.getBattery) navigator.getBattery().then(b => { webBat = b; b.onlevelchange = b.onchargingchange = tick; tick(); }).catch(() => {});
 function status() {
@@ -42,7 +42,7 @@ function tick() {
   const day = d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }), bt = st.bat + ' %' + (st.chg ? ', cargando' : '');
   $('ph').children[0].textContent = h + ':' + m; $('ph').children[1].textContent = d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
   if (!PANEL) {
-    $('st').textContent = st.net + ' · ' + st.bat + ' %' + (cur || !$('navf').hidden ? ' · ' + h + ':' + m : '');
+    $('st').textContent = (cur || cmdOn || !$('navf').hidden ? h + ':' + m + ' · ' : st.net + ' · ') + st.bat + ' %'; if (!SOLO) viva();
     if (!SOLO) fill(d, h, m, day);
     if (!$('aod').hidden) aod(d, h, m, day);
   }
@@ -112,7 +112,7 @@ function aod(d, h, m, day) {
   const k2 = M().clock, z = new Date(d), B = E.firstChild; z.setSeconds(0);
   if (!B.firstChild) B.innerHTML = '<div class="hr"></div><div class="lado"><span class="dt"></span><div class="ws"></div></div>';
   if (DIAL[k2]) { B.children[0]._h = ''; dial(B.children[0], k2, z, 1, h, m); } else { B.firstChild._k = ''; put(B.children[0], '<div class="nm">' + (k2 === 'letras' ? words(d.getHours(), d.getMinutes()) : h + ':' + m) + '</div>' + (S.aodw.includes('pal') ? face('sueño', null, 'z', null, 1) : '')); }
-  const Z = B.children[1].children; put(Z[0], k2 === 'terminal' ? '' : esc(day)); put(Z[1], S.aodw.filter(k => AODW[k] && AODW[k].h).map(k => AODW[k].h()).join(''));
+  const Z = B.children[1].children; put(Z[0], k2 === 'terminal' ? '' : esc(day) + (S.tmp ? '<br>Quedan ' + fmt(tmMs() + 999) : '')); put(Z[1], S.aodw.filter(k => AODW[k] && AODW[k].h).map(k => AODW[k].h()).join(''));
   E.firstChild.style.transform = 'translate(' + (d.getMinutes() % 5 * 4 - 8) + 'px,' + d.getMinutes() % 7 * 6 + 'px)'; // que no se queme la pantalla
 }
 // la hora, dicha como la dirías tú
@@ -304,19 +304,35 @@ function dim() { if (N && !PANEL && !SOLO) N.dim(!$('aod').hidden && !open, S.ao
 function rest(on) { if (PANEL) return; idle = Date.now(); $('aod').hidden = !on; look(); dim(); tick(); }
 $('aod').onclick = () => { if (SOLO) { if (N) N.aodClose(); return; } rest(false); };
 for (const t of ['pointerdown', 'keydown', 'pointermove']) document.addEventListener(t, () => idle = Date.now(), true);
-setInterval(() => { if (S.aod && !PANEL && !SOLO && !open && !lamp && !editing && $('navf').hidden && edit < 0 && $('aod').hidden && Date.now() - idle > 30000 && !document.hidden) rest(true); }, 1000);
+setInterval(() => { if (S.aod && !PANEL && !SOLO && !open && !lamp && !editing && $('navf').hidden && edit < 0 && $('aod').hidden && !cmdOn && Date.now() - idle > 30000 && !document.hidden) rest(true); }, 1000);
 
 // ------------------------------------------------------------ apps
-const APPS = { time: 'Crono', calc: 'Calculadora', note: 'Notas', torch: 'Linterna', web: 'Rumbo', cloud: 'Nube', apps: 'Apps', moon: 'Reposo', set: 'Ajustes', phone: 'Teléfono', msg: 'Mensajes', cam: 'Cámara', music: 'Música', dia: 'Cuenta atrás', gal: 'Galería', mail: 'Correo', cont: 'Contactos', maps: 'Mapas', caln: 'Calendario', alarm: 'Alarmas', store: 'Tienda', down: 'Descargas', sys: 'Móvil', wifi: 'WiFi', bt: 'Bluetooth', panel: 'Panel', edit: 'Personalizar', agua: 'Agua', rec: 'Recientes' };
+const APPS = { time: 'Tiempo', calc: 'Calculadora', note: 'Notas', torch: 'Linterna', web: 'Rumbo', cloud: 'Nube', apps: 'Apps', moon: 'Reposo', set: 'Ajustes', phone: 'Teléfono', msg: 'Mensajes', cam: 'Cámara', music: 'Música', dia: 'Cuenta atrás', gal: 'Galería', mail: 'Correo', cont: 'Contactos', maps: 'Mapas', caln: 'Calendario', alarm: 'Alarmas', store: 'Tienda', down: 'Descargas', sys: 'Móvil', wifi: 'WiFi', bt: 'Bluetooth', panel: 'Panel', edit: 'Personalizar', agua: 'Agua', rec: 'Recientes', elige: '¿Con cuál?' };
 const EXT = ['phone', 'msg', 'cam', 'music', 'gal', 'mail', 'cont', 'maps', 'caln', 'alarm', 'store', 'down', 'sys', 'wifi', 'bt'], OWN = ['web', 'cloud', 'note', 'calc', 'time', 'torch', 'moon', 'apps', 'set', 'dia', 'agua', 'panel', 'edit', 'rec'];
 // claves de app: 'web' (de PalOS o del sistema), 'p:componente|Nombre' (instalada), 's:Nombre|https://...' (web)
-const nom = k => /^[ps]:/.test(k) ? k.slice(2).split('|')[k[0] === 'p' ? 1 : 0] : APPS[k] || k, glyph = k => k[1] === ':' ? k[0] === 's' ? '<em>' + esc(nom(k)[0] || '?') + '</em>' : '' : ico(k === 'dia' ? 'caln' : k);
+const nom = k => /^[ps]:/.test(k) ? k.slice(2).split('|')[k[0] === 'p' ? 1 : 0] : APPS[k] || k, glyph = k => k[1] === ':' ? k[0] === 's' ? '<em>' + esc(nom(k)[0] || '?') + '</em>' : '' : ico(k === 'dia' ? 'caln' : k).replace('"i"', '"i i-' + k + '"');
 const app = k => '<button class="ap" data-go="' + esc(k) + '" aria-label="' + esc(nom(k)) + '"><i data-ic="' + esc(k) + '">' + glyph(k) + '</i><span>' + esc(nom(k)) + '</span></button>', btn = app;
 $('nav').innerHTML = [['rec', 'Recientes', '<path d="M5 12h14"/>'], ['home', 'Inicio', '<circle cx="12" cy="12" r="7"/>'], ['back', 'Atrás', '<path d="M18 5L6 12l12 7"/>']].map(b => '<button data-nb="' + b[0] + '" aria-label="' + b[1] + '"><svg class="i" viewBox="0 0 24 24">' + b[2] + '</svg></button>').join('');
-$('nav').onclick = e => { const b = e.target.closest('[data-nb]'); if (!b) return; const k = b.dataset.nb; if (k === 'back') back(); else { $('navf').hidden = true; if (k === 'rec') go('rec'); else { if (cur) home(); else toPage(0); tick(); } } };
+$('nav').onclick = e => { const b = e.target.closest('[data-nb]'); if (!b) return; const k = b.dataset.nb; if (k === 'back') back(); else { cmd(false); $('navf').hidden = true; if (k === 'rec') { if (cur === 'rec') home(); else go('rec'); } else { if (cur) home(); else toPage(0); tick(); } } };
 $('dots').onclick = e => { const b = e.target.closest('[data-pg]'); if (b) toPage(+b.dataset.pg); };
-let cur = null, edit = -1;
-function go(k) {
+let cur = null, cur2 = null, edit = -1;
+const DOS = ['note', 'calc', 'time', 'cloud', 'dia', 'apps', 'set']; // las que caben a medias: las de PalOS
+const pane = k => cur === k ? $('p0') : cur2 === k ? $('p1') : null;
+// la línea también parte la pantalla
+function reparte() { const o = $('view'); o.classList.toggle('dosp', !!cur2); $('p1').hidden = $('raya').hidden = !cur2; $('p0').style.width = cur2 ? S.div + '%' : ''; $('raya').style.left = S.div + '%'; }
+function juntas(a, b) { if (edit >= 0) endNote(); cur = a; cur2 = b; S.div = Math.max(35, Math.min(65, S.div)); abre(null); if (b !== 'elige') { S.rec = [a, b].concat(S.rec.filter(x => x !== a && x !== b)).slice(0, 12); save(true); } }
+function suelta(n) { if (edit >= 0) endNote(); if (n) cur2 = null; else { cur = cur2; cur2 = null; } S.div = 50; reparte(); draw(); }
+// las apps nacen del icono que tocas y vuelven a él
+let nace = null, cierraT; const quieto = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function caja(el) { const r = el.getBoundingClientRect(), o = $('os').getBoundingClientRect(); return ROT ? { x: r.top, y: OH - r.right, w: r.height, h: r.width } : { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }; }
+const mini = r => r ? 'translate(' + r.x + 'px,' + r.y + 'px) scale(' + r.w / OW + ',' + r.h / (OH - 46) + ')' : 'translateY(26px) scale(1)';
+function abre(r) {
+  clearTimeout(cierraT); const v = $('view'), ya = !v.hidden && !v.classList.contains('sal'); v.classList.remove('sal'); v.hidden = false; $('home').classList.add('lejos'); reparte(); draw(); $('p0').querySelector('.vb').scrollTop = 0; tick();
+  if (ya || quieto()) { v.style.transform = 'none'; v.style.opacity = 1; return; } nace = r; v.style.transition = 'none'; v.style.transform = mini(r); v.style.opacity = r ? .4 : 0; v.offsetWidth; v.style.transition = 'transform .32s cubic-bezier(.2,.9,.25,1), opacity .14s'; v.style.transform = 'none'; v.style.opacity = 1;
+}
+function cierra() { const v = $('view'); $('home').classList.remove('lejos'); if (v.hidden || v.classList.contains('sal')) return; if (quieto()) { v.hidden = true; return; } v.classList.add('sal'); v.style.transition = 'transform .24s cubic-bezier(.4,0,.6,1), opacity .2s .05s'; v.style.transform = mini(nace); v.style.opacity = 0; clearTimeout(cierraT); cierraT = setTimeout(() => { v.hidden = true; v.classList.remove('sal'); }, 260); }
+function go(k, r, enP1) {
+  cmd(false);
   if (!k) return; if (APPS[k] && !['rec', 'panel', 'edit', 'moon', 'agua', 'apps'].includes(k) || k[1] === ':') { S.rec = [k].concat(S.rec.filter(x => x !== k)).slice(0, 12); save(true); }
   if (k.slice(0, 2) === 'p:') { if (N) N.open(k.slice(2).split('|')[0]); return; }
   if (k.slice(0, 2) === 's:') { const u = k.split('|')[1]; if (N) N.site(u); else { $('navf').src = 'nav.html#' + encodeURIComponent(u); $('navf').hidden = false; tick(); } return; }
@@ -327,15 +343,17 @@ function go(k) {
   if (k === 'web') { if (N) N.launch('web'); else { $('navf').src = 'nav.html'; $('navf').hidden = false; tick(); } return; }
   if (!k) return;
   if (EXT.includes(k)) { if (!N) toast(APPS[k] + ': en tu móvil abre la app de verdad'); else if (k === 'wifi' || k === 'bt') N.settings(k); else if (k === 'sys') N.settings('all'); else if (!N.launch(k)) toast('No hay app de ' + APPS[k].toLowerCase()); return; }
-  cur = k; edit = -1; $('view').hidden = false; $('home').hidden = true; draw(); $('vb').scrollTop = 0;
+  if (edit >= 0) endNote();
+  if (cur && cur2 && DOS.includes(k)) { if (pane(k)) return; if (enP1) cur2 = k; else cur = k; reparte(); return draw(k); }
+  cur = k; cur2 = null; S.div = 50; abre(r);
 }
-function home() { if (edit >= 0) endNote(); cur = null; $('view').hidden = true; $('home').hidden = false; tick(); }
-function back() { if (open) setOpen(false); else if (!$('fold').hidden) $('fold').hidden = true; else if (editing && !$('edit').hidden) sheet(null); else if (!$('aod').hidden) rest(false); else if (edit >= 0) { endNote(); draw(); } else if (cur) home(); else if (editing) editMode(false); else if (!$('navf').hidden) { $('navf').hidden = true; tick(); } else toPage(0); }
+function home() { if (edit >= 0) endNote(); cur = cur2 = null; S.div = 50; cierra(); tick(); }
+function back() { if (open) setOpen(false); else if (!$('fold').hidden) $('fold').hidden = true; else if (editing && !$('edit').hidden) sheet(null); else if (!$('aod').hidden) rest(false); else if (cmdOn) cmd(false); else if (edit >= 0) { endNote(); draw('note'); } else if (cur2) suelta(1); else if (cur) home(); else if (editing) editMode(false); else if (!$('navf').hidden) { $('navf').hidden = true; tick(); } else toPage(0); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
 $('trk').onclick = e => {
   if (Date.now() - swiped < 350 || editing) return; const T = s => e.target.closest(s); let b;
   if (T('[data-fp]')) { const it = find(e.target), n = Math.max(1, Math.ceil(it.a.length / cap(it))); if (n > 1) { foldP.set(it, ((foldP.get(it) || 0) + 1) % n); tick(); } else openDir(it); }
-  else if (T('[data-dir]')) openDir(find(e.target)); else if ((b = T('[data-go]'))) go(b.dataset.go);
+  else if (T('[data-dir]')) openDir(find(e.target)); else if ((b = T('[data-go]'))) go(b.dataset.go, caja(b.querySelector('i[data-ic]') || b));
 };
 function openDir(it) { $('fold').innerHTML = '<div><h2>' + esc(it.n || 'Carpeta') + '</h2><div class="drawer">' + it.a.map(app).join('') + '</div></div>'; $('fold').hidden = false; icoPaint($('fold')); }
 $('fold').onclick = e => { const b = e.target.closest('[data-go]'); if (b || e.target === $('fold')) $('fold').hidden = true; if (b) go(b.dataset.go); };
@@ -383,7 +401,7 @@ let swiped = 0;
 // ------------------------------------------------------------ personalizar
 let editing = false, tab = null, inst = null;
 const TABS = { add: 'Añadir', tema: 'Tema', color: 'Color', wall: 'Fondo', clock: 'Reloj', apps: 'Iconos', pal: 'Pal', aod: 'Apagado', pan: 'Panel', mundo: 'Mundo' };
-function editMode(o) { if (o) { if (cur) home(); $('navf').hidden = true; editing = true; } else { editing = false; sel2 = null; limpia(); save(); } tab = null; $('edit').hidden = true; look(); build(); tools(); }
+function editMode(o) { cmd(false); if (o) { if (cur) home(); $('navf').hidden = true; editing = true; } else { editing = false; sel2 = null; limpia(); save(); } tab = null; $('edit').hidden = true; look(); build(); tools(); }
 // barra de edición (en el sitio de la de navegación) y tiradores de lo que esté elegido
 function tools() {
   $('tb').hidden = !editing; $('nb').hidden = editing; if (!editing) return; const x = $('tb').firstChild ? $('tb').firstChild.scrollLeft : 0;
@@ -447,13 +465,14 @@ let sel = -1, busy = '';
 function cloudIn(j) { // respuestas de Android
   if (j.state) cl = j.state; busy = j.busy || ''; if (j.msg) toast(j.msg);
   if (j.restore) try { const o = JSON.parse(j.restore); if (!Array.isArray(o.worlds) || !o.worlds.length) throw 0; delete S.v4; Object.assign(S, o); save(true); load(); look(); build(); toast('Copia recuperada'); } catch (e) { toast('Esa copia no vale'); }
-  if (j.state || j.busy === undefined) sel = -1; if (cur === 'cloud' && !(document.activeElement && document.activeElement.className === 'in' && !j.state)) draw(); tick();
+  if (j.state || j.busy === undefined) sel = -1; if (pane('cloud') && !(document.activeElement && document.activeElement.className === 'in' && !j.state)) draw('cloud'); tick();
 }
 function endNote() { if (S.notes[edit] && !S.notes[edit].t.trim()) S.notes.splice(edit, 1); edit = -1; save(); }
 const row = (id, t, d, on) => '<button class="row' + (on ? ' on' : '') + '" role="switch" aria-checked="' + !!on + '" data-s="' + id + '"><span>' + t + '<small>' + d + '</small></span><i class="sw"></i></button>';
 const lnk = (id, t, d, v) => '<button class="row" data-s="' + id + '"><span>' + t + '<small>' + d + '</small></span><em>' + v + '</em></button>';
 const V = {
-  time: () => '<div id="sw">' + fmt(swMs()) + '</div><button class="big" data-s="swgo">' + (S.sw.run ? 'Pausar' : swMs() ? 'Seguir' : 'Empezar') + '</button>' + (swMs() ? '<button class="big alt" data-s="sw0">Poner a cero</button>' : ''),
+  elige: () => '<div class="drawer own">' + DOS.filter(k => k !== cur).map(k => app(k).replace('data-go', 'data-par')).join('') + '</div>',
+  time: () => '<div class="mitad"><div><h2>Temporizador</h2>' + (S.tmp ? '<div id="tm">' + fmt(tmMs() + 999) + '</div><button class="big alt" data-s="tm0">Quitar</button>' : '<div class="tms">' + [1, 3, 5, 10, 15, 30].map(n => '<button data-tm="' + n + '"><b>' + n + '</b> min</button>').join('') + '</div>') + '</div><div><h2>Cronómetro</h2><div id="sw">' + fmt(swMs()) + '</div><button class="big" data-s="swgo">' + (S.sw.run ? 'Pausar' : swMs() ? 'Seguir' : 'Empezar') + '</button>' + (swMs() ? '<button class="big alt" data-s="sw0">Poner a cero</button>' : '') + '</div></div>',
   note: () => edit >= 0 ? '<textarea id="ta" aria-label="Nota" placeholder="Escribe aquí">' + esc(S.notes[edit].t) + '</textarea><button class="big" data-s="nok">Listo</button><button class="big alt" data-s="ndel">Borrar nota</button>'
     : '<button class="big" data-s="nnew">Nueva nota</button>' + S.notes.map((n, i) => '<button class="row" data-n="' + i + '"><span>' + esc(n.t.slice(0, 90)) + '</span></button>').join(''),
   dia: () => '<input class="in" id="dn" maxlength="24" aria-label="Qué esperas" placeholder="Qué esperas" value="' + esc(S.dia.n) + '"><input class="in" id="dd" type="date" aria-label="Fecha" value="' + esc(S.dia.d) + '"><button class="big" data-s="dok">Guardar</button>',
@@ -468,33 +487,41 @@ const V = {
   },
   apps: () => { let L = []; if (N) { try { L = JSON.parse(N.apps()); } catch (e) {} setTimeout(icons, 30); }
     return '<h2>De PalOS</h2><div class="drawer own">' + OWN.filter(k => k !== 'apps').map(btn).join('') + '</div><h2>Del móvil</h2><div class="drawer own">' + EXT.map(btn).join('') + '</div>' + (N ? '<div class="drawer">' + L.map(a => '<button class="ap" data-p="' + esc(a.p) + '" data-pn="' + esc(a.n) + '"><i></i><span>' + esc(a.n) + '</span></button>').join('') + '</div>' : '<p>En el móvil aquí salen todas las apps que tengas instaladas.</p>'); },
-  rec: () => S.rec.length ? '<div class="drawer own">' + S.rec.map(app).join('') + '</div><button class="big alt" data-s="rec0">Vaciar</button>' : '<p>Aquí sale lo último que abras desde PalOS.</p>',
+  rec: () => S.rec.length ? '<div class="cartas">' + S.rec.map(k => '<div class="carta"><button data-go="' + esc(k) + '"><span class="ap"><i data-ic="' + esc(k) + '">' + glyph(k) + '</i></span><b>' + esc(nom(k)) + '</b><small>' + esc(asoma(k)) + '</small></button><button class="cx" data-rx="' + esc(k) + '" aria-label="Quitar ' + esc(nom(k)) + '">' + ico('x') + '</button></div>').join('') + '</div>' : '<p>Aquí sale lo último que abras desde PalOS.</p>',
   set: () => '<button class="big" data-s="pers">Personalizar</button>' +
     '<h2>Panel lateral</h2>' + lnk('side', 'Lado de la pestaña', 'A la izquierda si eres zurdo', S.left ? 'Izquierda' : 'Derecha') + lnk('y', 'Altura de la pestaña', 'Toca para cambiarla', S.y < 15 ? 'Arriba' : S.y < 40 ? 'Centro' : 'Abajo') +
     '<h2>Gesto de muñeca</h2>' + lnk('wrist', 'Girar dos veces rápido', N ? 'Con el móvil en el brazo o en la mano' : 'Solo funciona en el móvil', { no: 'Nada', torch: 'Linterna', panel: 'Panel', web: 'Rumbo' }[S.wrist]) +
     '<h2>Pantalla</h2>' + row('giro', 'Todo en horizontal', N ? st.overOk ? 'Gira también las demás apps, para llevarlo en el brazo' : 'Necesita el permiso «Panel encima de otras apps»' : 'En el móvil gira también las demás apps', S.giro) + row('brillo', 'Reflejo en movimiento', 'El soleil gira al inclinar el móvil. Quítalo si va lento', S.brillo) + row('aod', 'Reposo siempre encendido', 'Hora y batería a los 30 segundos. Gasta más batería.', S.aod) +
-    (N ? '<h2>Permisos</h2>' + row('over', 'Panel encima de otras apps', 'La pestaña sale en todas partes', st.overOk) + row('notok', 'Leer notificaciones', 'Para enseñarlas en el panel', st.notOk) + lnk('home', 'Launcher por defecto', 'Usa PalOS como pantalla de inicio', 'Elegir') + lnk('all', 'Ajustes de Android', 'Todo lo demás', 'Abrir') : '') + '<h2>PalOS 4.1</h2><p>Para el Armpal sin pantalla plegable.</p>'
+    (N ? '<h2>Permisos</h2>' + row('over', 'Panel encima de otras apps', 'La pestaña sale en todas partes', st.overOk) + row('notok', 'Leer notificaciones', 'Para enseñarlas en el panel', st.notOk) + lnk('home', 'Launcher por defecto', 'Usa PalOS como pantalla de inicio', 'Elegir') + lnk('all', 'Ajustes de Android', 'Todo lo demás', 'Abrir') : '') + '<h2>PalOS 5.0</h2><p>Para el Armpal sin pantalla plegable.</p>'
 };
-function draw() { if (!cur) return; if (cur === 'cloud' && N && !draw.c) { draw.c = 1; N.cloud('list', ''); } q('#view h1').textContent = APPS[cur]; $('vb').innerHTML = V[cur](); icoPaint($('vb')); $('vb').className = 'v-' + cur; if (cur === 'calc') calc(); }
+function draw(k) {
+  [[cur, 'p0'], [cur2, 'p1']].forEach(([a, id]) => {
+    if (!a || k && a !== k) return; if (a === 'cloud' && N && !draw.c) { draw.c = 1; N.cloud('list', ''); } const P = $(id), v = P.querySelector('.vb');
+    P.querySelector('h1').textContent = APPS[a]; v.innerHTML = V[a](); v.className = 'vb v-' + a; icoPaint(v); if (a === 'calc') calc();
+    P.querySelector('.hb').innerHTML = cur2 ? '<button data-h="x" aria-label="Cerrar ' + esc(APPS[a]) + '">' + ico('x') + '</button>' : DOS.includes(a) ? '<button data-h="dos">' + ico('dos') + '<span>Dos a la vez</span></button>' : a === 'rec' && S.rec.length ? '<button data-h="rec0"><span>Vaciar</span></button>' : '';
+  });
+}
 let icoRun = 0;
-function icons() { const L = [].slice.call(document.querySelectorAll('.drawer [data-p]')), run = ++icoRun; (function next() { const b = L.shift(); if (!b || run !== icoRun || cur !== 'apps') return; const u = N.icon(b.dataset.p); if (u) { const im = new Image(); im.alt = ''; im.src = u; b.firstChild.appendChild(im); } setTimeout(next, 0); })(); }
-$('vb').oninput = e => { if (e.target.id === 'ta') { S.notes[edit].t = e.target.value; save(); } };
-$('vb').onclick = e => {
-  const b = e.target.closest('button'); if (!b) return; const D = b.dataset, s = D.s;
-  if (D.go) return go(D.go); if (D.k) return calc(D.k); if (D.p) return go('p:' + D.p + '|' + D.pn);
-  if (D.f) { sel = sel === +D.f ? -1 : +D.f; return draw(); } if (s && s[0] === 'c' && s !== 'calc') return cloudDo(s, b); if (s === 'pers') return editMode(true);
+function icons() { const L = [].slice.call(document.querySelectorAll('.drawer [data-p]')), run = ++icoRun; (function next() { const b = L.shift(); if (!b || run !== icoRun || !pane('apps')) return; const u = N.icon(b.dataset.p); if (u) { const im = new Image(); im.alt = ''; im.src = u; b.firstChild.appendChild(im); } setTimeout(next, 0); })(); }
+$('view').oninput = e => { if (e.target.id === 'ta') { S.notes[edit].t = e.target.value; save(); } };
+$('view').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const D = b.dataset, s = D.s, der = !!b.closest('#p1'), yo = der ? cur2 : cur;
+  if (D.h === 'dos') return juntas(cur, 'elige'); if (D.h === 'x') return suelta(der); if (D.h === 'rec0') { S.rec = []; save(true); return draw(); }
+  if (D.par) return juntas(cur, D.par); if (D.rx) { S.rec = S.rec.filter(x => x !== D.rx); save(true); return draw('rec'); } if (D.tm) { ponT(D.tm * 60000); return draw('time'); } if (s === 'tm0') { quitaT(); return draw('time'); }
+  if (D.go) return go(D.go, null, der); if (D.k) return calc(D.k); if (D.p) return go('p:' + D.p + '|' + D.pn);
+  if (D.f) { sel = sel === +D.f ? -1 : +D.f; return draw('cloud'); } if (s && s[0] === 'c' && s !== 'calc') return cloudDo(s, b); if (s === 'pers') return editMode(true);
   if (D.n) edit = +D.n;
   else if (s === 'swgo') { if (S.sw.run) S.sw = { run: 0, acc: swMs() }; else S.sw.run = Date.now(); } else if (s === 'sw0') S.sw = { run: 0, acc: 0 };
   else if (s === 'nnew') { S.notes.unshift({ t: '' }); edit = 0; } else if (s === 'nok') endNote(); else if (s === 'ndel') { S.notes.splice(edit, 1); edit = -1; }
   else if (s === 'side') S.left = !S.left; else if (s === 'y') S.y = S.y < 15 ? 22 : S.y < 40 ? 48 : 6; else if (s === 'rec0') S.rec = []; else if (s === 'giro') S.giro = !S.giro; else if (s === 'brillo') S.brillo = !S.brillo; else if (s === 'aod') S.aod = !S.aod; else if (s === 'wrist') { const L = ['no', 'torch', 'panel', 'web']; S.wrist = L[(L.indexOf(S.wrist) + 1) % 4]; }
-  else if (s === 'dok') { S.dia = { n: $('dn').value.trim(), d: $('dd').value }; save(); return home(); }
+  else if (s === 'dok') { S.dia = { n: $('dn').value.trim(), d: $('dd').value }; save(); if (cur2) return toast('Guardado'); return home(); }
   else if (s) return N.settings(s);
-  save(); look(); build(); setX(0); dim(); draw(); if (s === 'nnew') $('ta').focus();
+  save(); look(); build(); setX(0); dim(); draw(yo); if (s === 'nnew') $('ta').focus();
 };
 function cloudDo(s, b) {
   const f = cl.files[sel];
   if (s === 'cdel' && !b._ok) { b._ok = 1; b.textContent = 'Toca otra vez'; return; }
-  if (!N) { if (s === 'cdel') { cl.files.splice(sel, 1); sel = -1; draw(); } else toast('Esto solo va en el móvil, con tu nube'); return; }
+  if (!N) { if (s === 'cdel') { cl.files.splice(sel, 1); sel = -1; draw('cloud'); } else toast('Esto solo va en el móvil, con tu nube'); return; }
   if (s === 'cin') { const u = $('cu').value.trim(), n = $('cn').value.trim(), p = $('cp').value; if (!/^https:\/\//.test(u)) return toast('La dirección tiene que empezar por https://'); if (!n || !p) return toast('Falta el usuario o la contraseña'); document.activeElement.blur(); N.cloud('login', JSON.stringify([u, n, p])); }
   else if (s === 'cup') N.pick(false); else if (s === 'cmv') N.pick(true); else if (s === 'cop') N.cloud('open', f.n); else if (s === 'cdel') N.cloud('delete', f.n); else if (s === 'cmi') N.cloud('mine', ''); else if (s === 'cre') N.cloud('restore', ''); else if (s === 'cout') N.cloud('logout', '');
 }
@@ -515,13 +542,94 @@ function calc(k) {
   done = k === '='; q('#cd small').textContent = ex || (T.length > 1 ? T.join(' ') : ''); const n = T.length % 2 ? T[T.length - 1] : T[T.length - 2]; q('#cd b').textContent = n; q('#cd b').style.fontSize = n.length > 9 ? '38px' : '';
 }
 
+// ------------------------------------------------------------ la línea
+// La barra de abajo es la correa y su borde, la línea. Cuenta lo que está pasando y, si tiras de ella, sube y hace lo que le pidas.
+const tmMs = () => S.tmp ? Math.max(0, S.tmp.end - Date.now()) : 0;
+// lo que se ve de una app sin abrirla
+const asoma = k => k === 'note' ? S.notes.length ? S.notes[0].t.slice(0, 60) : 'Sin notas' : k === 'calc' ? T.join(' ') : k === 'time' ? S.tmp ? 'Quedan ' + fmt(tmMs() + 999) : swMs() ? fmt(swMs()) : 'Parado' : k === 'cloud' ? cl.free != null ? size(cl.free) + ' libres' : 'Tus archivos' : k === 'web' ? 'Tu navegador' : k[1] === ':' && k[0] === 's' ? 'Web' : EXT.includes(k) || k[0] === 'p' && k[1] === ':' ? 'Del móvil' : 'De PalOS';
+function ponT(ms) { S.tmp = { end: Date.now() + ms, dur: ms }; save(true); if (N) N.timer(ms); tick(); }
+function quitaT() { S.tmp = null; save(true); if (N) N.timer(0); tick(); }
+function suena() { try { const A = new (window.AudioContext || window.webkitAudioContext)(); [0, .25, .5].forEach(t => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(A.destination); o.start(A.currentTime + t); o.stop(A.currentTime + t + .14); }); } catch (e) {} }
+let visto = null, avisoT = 0;
+function viva() {
+  if (S.tmp && !tmMs()) { S.tmp = null; save(true); happy = Date.now() + 4000; avisoT = Date.now() + 6000; visto = ['time', '¡Tiempo!']; if (!N) suena(); if (pane('time')) draw('time'); } // en el móvil la alarma la da Android
+  const n = st.nots[0], c = n ? n.a + n.t + n.x : ''; if (viva.c != null && c && c !== viva.c) { visto = ['msg', (n.t || n.a) + ': ' + n.x]; avisoT = Date.now() + 5000; } viva.c = c;
+  const L = []; if (Date.now() < avisoT && visto) L.push(visto.concat(1)); if (S.tmp) L.push(['time', fmt(tmMs() + 999)]); if (S.sw.run) L.push(['time', fmt(swMs())]); if (st.torch) L.push(['torch', 'Encendida']); if (st.chg && !L.length && st.bat < 100) L.push(['bat', 'Cargando']);
+  put($('viva'), '<button class="lupa" data-l="cmd" aria-label="Pídeme algo">' + ico('lupa') + (L.length ? '' : '<span>Pídeme algo</span>') + '</button>' + L.slice(0, L[0] && L[0][2] ? 1 : 2).map(x => '<button class="pild' + (x[2] ? ' ya' : '') + '" data-l="' + x[0] + '">' + ico(x[0]) + '<span>' + esc(x[1]) + '</span></button>').join(''));
+  $('hilo').style.width = S.tmp ? (100 - tmMs() / S.tmp.dur * 100).toFixed(1) + '%' : st.chg && st.bat < 100 ? st.bat + '%' : 0;
+}
+let cmdOn = false, tiraT = 0, res = [];
+const alto = () => OH - 46;
+function setC(k, ms) { const c = $('cmd').style; if (k > 0) $('cmd').hidden = false; c.transition = ms ? 'transform ' + ms + 'ms cubic-bezier(.2,.9,.25,1)' : 'none'; c.transform = 'translateY(' + (1 - k) * 100 + '%)'; }
+let cmdT;
+function cmd(o, t) {
+  if (!o && !cmdOn && $('cmd').hidden) return; clearTimeout(cmdT); const antes = cmdOn; cmdOn = o; $('os').classList.toggle('pide', o); $('cmd').hidden = false; $('cmd').offsetWidth;
+  if (o) { if (!antes || t != null) $('cq').value = t || ''; busca(); if (t != null || window.matchMedia('(hover: hover) and (pointer: fine)').matches) $('cq').focus(); } else { $('cq').blur(); cmdT = setTimeout(() => $('cmd').hidden = true, 300); }
+  setC(o ? 1 : 0, 280); tick();
+}
+// cuentas con paréntesis, sin ejecutar nada
+function cuenta(s) {
+  s = s.replace(/\s+/g, '').replace(/[x×]/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/,/g, '.'); if (!/^[\d.+\-*\/()%^]+$/.test(s) || !/\d/.test(s)) return null; let i = 0;
+  const at = () => { let v; if (s[i] === '-') { i++; return -pot(); } if (s[i] === '(') { i++; v = sum(); if (s[i] !== ')') throw 0; i++; } else { const m = /^\d*\.?\d+|^\d+\.?/.exec(s.slice(i)); if (!m) throw 0; i += m[0].length; v = +m[0]; } while (s[i] === '%' && !/[\d(]/.test(s[i + 1] || '')) { i++; v /= 100; } return v; };
+  const pot = () => { const v = at(); return s[i] === '^' ? (i++, Math.pow(v, pot())) : v; }, pro = () => { let v = pot(); while (s[i] === '*' || s[i] === '/') v = s[i++] === '*' ? v * pot() : v / pot(); return v; }, sum = () => { let v = pro(); while (s[i] === '+' || s[i] === '-') { const g = s[i++] === '+' ? 1 : -1, k = i, w = pro(); v += g * w * (/^[\d.]+%$/.test(s.slice(k, i)) ? v : 1); } return v; }; // 200+10% son 220, como en cualquier calculadora
+  try { const v = sum(); return i === s.length && isFinite(v) ? v : null; } catch (e) { return null; }
+}
+const llano = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+const MED = { km: ['l', 1000], m: ['l', 1], metro: ['l', 1], cm: ['l', .01], mm: ['l', .001], milla: ['l', 1609.344], pie: ['l', .3048], pulgada: ['l', .0254], kg: ['p', 1], kilo: ['p', 1], g: ['p', .001], gramo: ['p', .001], libra: ['p', .45359237], onza: ['p', .028349523], l: ['v', 1], litro: ['v', 1], ml: ['v', .001], c: ['t'], grado: ['t'], f: ['t'], fahrenheit: ['t'], celsius: ['t'] };
+const uni = s => MED[s] ? s : MED[s.replace(/s$/, '')] ? s.replace(/s$/, '') : null;
+const ALIAS = { time: 'crono cronometro temporizador reloj', web: 'navegador internet', gal: 'fotos imagenes', cam: 'camara', cloud: 'archivos', set: 'configuracion', caln: 'agenda', phone: 'llamar', msg: 'sms', store: 'play', apps: 'aplicaciones', moon: 'dormir apagar', music: 'canciones' };
+function buscaApp(t) { const z = llano(t); if (!z) return []; return DOS.concat(OWN, EXT, lista(), S.rec.filter(k => k.slice(0, 2) === 's:')).filter((k, i, a) => a.indexOf(k) === i && k !== 'rec').map(k => { const n = llano(nom(k)) + (ALIAS[k] ? ' ' + ALIAS[k] : ''), i = n.indexOf(z); return [k, llano(nom(k)) === z ? 0 : i === 0 ? 1 : i > 0 && n[i - 1] === ' ' ? 2 : i > 0 && z.length > 2 ? 3 : 9]; }).filter(x => x[1] < 9).sort((a, b) => a[1] - b[1]).map(x => x[0]); }
+function web(t) { const u = 'https://duckduckgo.com/?q=' + encodeURIComponent(t); if (N) N.site(u); else { $('navf').src = 'nav.html#' + encodeURIComponent(u); $('navf').hidden = false; tick(); } }
+const entero = n => String(+n.toPrecision(10)).replace('.', ','), dur = ms => { const s = Math.round(ms / 1000), h = s / 3600 | 0, m = (s / 60 | 0) % 60; return [h ? h + ' h' : '', m ? m + ' min' : '', s % 60 ? s % 60 + ' s' : ''].filter(Boolean).join(' '); };
+// entiende la frase y devuelve lo que puede hacer, lo más probable primero: [icono, título, detalle, acción]
+function pide(t) {
+  const R = [], z = llano(t); let m; if (!z) return R;
+  if (/[+\-*x×÷\/^%]/.test(z.slice(1)) && (m = cuenta(z)) != null) { const v = m; R.push(['calc', entero(v), t.trim() + ' =', () => { T = [show(v)]; done = true; go('calc'); }, 1]); }
+  if ((m = /^(?:cuantos? \w+ son )?(-?[\d.,]+) ?(?:º|°)? ?([a-z]+) (?:en|a) (?:º|°)?([a-z]+)$/.exec(z))) { const a = uni(m[2]), b = uni(m[3]), v = +m[1].replace(',', '.'); if (a && b && MED[a][0] === MED[b][0] && isFinite(v)) { const f = a[0] === 'f', g = b[0] === 'f', r = MED[a][0] === 't' ? f === g ? v : f ? (v - 32) * 5 / 9 : v * 9 / 5 + 32 : v * MED[a][1] / MED[b][1]; R.push(['size', entero(+r.toPrecision(6)) + ' ' + m[3], t.trim(), null, 1]); } }
+  if ((m = /^(?:pon(?:me)? )?(?:un )?(?:temporizador|avisame|alarma)?(?: ?(?:de|en))? ?(?:(\d+) ?(?:h|horas?))? ?(?:y )?(?:(\d+) ?(?:m|min|minutos?))? ?(?:y )?(?:(\d+) ?(?:s|seg|segundos?))?$/.exec(z)) && (m[1] || m[2] || m[3])) { const ms = ((+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0)) * 1000; if (ms > 0 && ms <= 864e5) R.push(['time', 'Avisarme en ' + dur(ms), 'La línea lleva la cuenta', () => ponT(ms)]); }
+  if ((m = /^(?:apunta|anota|nota|recuerda)(?:me)?:? (?:que )?(.+)$/i.exec(t.trim()))) { const x = m[1]; R.push(['note', 'Apuntar «' + x + '»', 'En tus notas', () => { S.notes.unshift({ t: x }); save(); toast('Apuntado'); tick(); if (pane('note')) draw('note'); }]); }
+  if ((m = /^(?:llama(?:r)?(?: al?)? )?(\+?[\d ]{9,16})$/.exec(z)) && m[1].replace(/\D/g, '').length >= 9) { const d = m[1].replace(/[^\d+]/g, ''); R.push(['phone', 'Marcar ' + m[1].trim(), 'Abre el teléfono con el número puesto', () => N ? N.dial(d) : toast('En tu móvil se abre el teléfono')]); }
+  if ((m = /^volumen (?:al? )?(\d{1,3})/.exec(z))) { const v = Math.min(100, +m[1]); R.push(['vol', 'Volumen al ' + v + ' %', '', () => { demoVol = v; if (N) N.volume(v); toast('Volumen al ' + v + ' %'); }]); }
+  if ((m = /^(?:abre |pon )?(?:el |la |las |los )?(.+?) (?:y|con|\+|al lado de) (?:el |la |las |los )?(.+?)(?: juntas| a la vez)?$/.exec(z))) { const a = buscaApp(m[1]).find(k => DOS.includes(k)), b = buscaApp(m[2]).find(k => DOS.includes(k) && k !== a); if (a && b) R.push(['dos', nom(a) + ' y ' + nom(b), 'Las dos a la vez', () => juntas(a, b)]); }
+  const tt = z.replace(/^(?:tema|pon(?:me)? (?:el )?tema) /, ''), th = Object.keys(TEMA).find(k => llano(TEMA[k].n) === tt || tt !== z && llano(TEMA[k].n).indexOf(tt) === 0); if (th) R.push(['edit', 'Tema ' + TEMA[th].n, TEMA[th].d, () => { const w = M(), X = TEMA[th]; w.t = th; w.c = X.cols[Object.keys(X.cols)[0]].slice(); if (w.wall !== 'foto') w.wall = X.wall; w.clock = X.clock; save(); look(); build(); if (cur) draw(); }]);
+  buscaApp(z.replace(/^(?:abre|abrir|enciende|apaga|ve a|pon) (?:el |la |las |los )?/, '')).slice(0, 5).forEach(k => R.push([k, nom(k), k === 'torch' ? st.torch ? 'Apagarla' : 'Encenderla' : 'Abrir', () => go(k), 0, k]));
+  if (z.length > 2) S.notes.forEach((n, i) => { if (R.length < 9 && llano(n.t).includes(z)) R.push(['note', n.t.slice(0, 60), 'Está en tus notas', () => { go('note'); edit = i; draw('note'); }]); });
+  R.push(['web', 'Buscar «' + t.trim() + '»', 'En la web, con Rumbo', () => web(t.trim())]); return R;
+}
+function busca() {
+  const t = $('cq').value; res = pide(t); $('cx').hidden = !t;
+  $('cr').innerHTML = t.trim() ? res.map((r, i) => '<button data-r="' + i + '" class="' + (r[4] ? 'gran' : '') + '"><span class="ap"><i' + (r[5] ? ' data-ic="' + esc(r[5]) + '"' : '') + '>' + (r[5] ? glyph(r[5]) : ico(r[0])) + '</i></span><span><b>' + esc(r[1]) + '</b><small>' + esc(r[2]) + '</small></span></button>').join('')
+    : '<div class="ej">' + ['5 min', '12 × 8,50', 'notas y calculadora', 'apunta comprar pan', '10 km en millas', 'linterna'].map(x => '<button data-e="' + x + '">' + x + '</button>').join('') + '</div>' + '<div class="ult">' + S.rec.concat(['web', 'note', 'calc', 'time', 'cloud', 'apps', 'set']).filter((k, i, a) => a.indexOf(k) === i).slice(0, 7).map(app).join('') + '</div>';
+  icoPaint($('cr')); $('cr').scrollTop = 0;
+}
+function haz(r) { if (!r) return; if (!r[3]) return; cmd(false); r[3](); }
+$('cq').oninput = busca; $('cq').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') haz(res[0]); else if (e.key === 'Escape') cmd(false); };
+$('cx').innerHTML = ico('x'); $('mic').innerHTML = ico('mic'); $('cx').onclick = () => { $('cq').value = ''; busca(); };
+$('mic').onclick = () => { if (!N) toast('En el móvil aquí le hablas'); else if (!N.voice()) toast('Este móvil no tiene dictado'); };
+$('cr').onclick = e => { const b = e.target.closest('button'); if (!b) return; const D = b.dataset; if (D.r) haz(res[+D.r]); else if (D.e) { $('cq').value = D.e; busca(); } else if (D.go) go(D.go); };
+$('viva').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; const k = b.dataset.l; if (k === 'cmd') cmd(!cmdOn); else if (k === 'torch') torch(false); else if (k === 'time') go('time'); else setOpen(true); };
+// tirar de la línea: sube con el dedo
+{ let D = null; const ini = (e, el) => { const c = loc(e); D = { el, id: e.pointerId, y: c.y, x: c.x, t: e.timeStamp, on: false, k: cmdOn ? 1 : 0, ly: c.y, v: 0 }; };
+  const mv = e => { if (!D || e.pointerId !== D.id) return; const c = loc(e), dy = D.y - c.y; if (!D.on) { if (Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(c.x - D.x) || (dy > 0) === cmdOn) return; D.on = true; D.el.setPointerCapture(D.id); if (!cmdOn) { clearTimeout(cmdT); $('cq').value = ''; busca(); } } const dt = e.timeStamp - D.t; if (dt > 0) { D.v = (D.ly - c.y) / dt; D.ly = c.y; D.t = e.timeStamp; } setC(Math.max(0, Math.min(1, D.k + dy / alto())), 0); };
+  const up = e => { if (!D || e.pointerId !== D.id) return; if (D.on) { tiraT = Date.now(); const dy = D.y - loc(e).y; const o = D.v > .35 ? true : D.v < -.35 ? false : cmdOn ? dy > -60 : dy > 60; if (o) cmd(true); else { cmdOn = true; cmd(false); } } D = null; };
+  [$('nb'), $('ct')].forEach(el => { el.addEventListener('pointerdown', e => { if (e.target.id !== 'cq') ini(e, el); }); el.addEventListener('click', e => { if (Date.now() - tiraT < 250) { e.stopPropagation(); e.preventDefault(); } }, true); });
+  document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+}
+// la raya entre dos apps se arrastra; si la llevas al borde, esa app se cierra
+{ let id = null; const R = $('raya'); R.addEventListener('pointerdown', e => { id = e.pointerId; R.setPointerCapture(id); }); R.addEventListener('pointermove', e => { if (e.pointerId !== id) return; S.div = Math.max(8, Math.min(92, loc(e).x / OW * 100)); $('p0').style.width = R.style.left = S.div + '%'; });
+  const f = e => { if (e.pointerId !== id) return; id = null; if (S.div < 22) suelta(false); else if (S.div > 78) suelta(true); else { S.div = Math.max(35, Math.min(65, Math.abs(S.div - 50) < 5 ? 50 : S.div)); reparte(); } }; R.addEventListener('pointerup', f); R.addEventListener('pointercancel', f); R.ondblclick = () => { const a = cur; cur = cur2; cur2 = a; draw(); }; }
+// con teclado, escribe y ya: como en un portátil
+document.addEventListener('keydown', e => { const a = document.activeElement; if (PANEL || SOLO || cur || cmdOn || editing || open || !$('aod').hidden || !$('navf').hidden || e.ctrlKey || e.metaKey || e.altKey || a && /INPUT|TEXTAREA/.test(a.tagName) || e.key.length !== 1 || e.key === ' ') return; e.preventDefault(); cmd(true, e.key); });
+
 // ------------------------------------------------------------ lo que llama Android
 window.addEventListener('message', e => { if (e.source === $('navf').contentWindow && e.data === 'cerrar') $('navf').hidden = true; });
-window.PalUI = { back, cloud: cloudIn, open: () => { rest(false); setOpen(true); }, home: () => { $('fold').hidden = true; if (editing) editMode(false); if (open) setOpen(false); rest(false); home(); }, rest: () => { if (open) setOpen(false); rest(true); }, start: () => { load(); look(); tick(); begin(); }, drag: x => setX(x), drop, resume: () => { load(); inst = null; idle = Date.now(); fit(); look(); dim(); if (!editing) build(); if (cur === 'set') draw(); }, close: () => setOpen(false) };
+window.PalUI = { back, oido: t => cmd(true, String(t)), pide: () => { rest(false); cmd(true); }, cloud: cloudIn, open: () => { rest(false); setOpen(true); }, home: () => { $('fold').hidden = true; cmd(false); $('navf').hidden = true; if (editing) editMode(false); if (open) setOpen(false); rest(false); home(); }, rest: () => { if (open) setOpen(false); rest(true); }, start: () => { load(); look(); tick(); begin(); }, drag: x => setX(x), drop, resume: () => { load(); inst = null; idle = Date.now(); fit(); look(); dim(); if (!editing) build(); if (pane('set')) draw('set'); }, close: () => setOpen(false) };
+// al enfocar un campo el navegador intenta desplazar la pantalla: aquí no se mueve
+$('os').addEventListener('scroll', () => { $('os').scrollLeft = $('os').scrollTop = 0; });
 load(); fit();
 if (N && !S.fill && !SOLO && !PANEL) { S.fill = 1; const L = lista().filter(k => k.indexOf('com.armpal.') < 0); S.worlds.forEach(w => { let n = 0; (w.pg[1] || []).forEach(i => { if (i.x > 5 && i.y > 1 && i.k.startsWith('a:') && i.k.slice(0, 4) !== 'a:p:' && L[n]) i.k = 'a:' + L[n++]; }); }); save(true); } // primera vez: la página 2 se llena con tus apps
 if (SOLO) $('aod').hidden = false; look(); build(); tick(); setX(0); dim(); if (N && !SOLO) { N.edge(S.left, S.y); if (!PANEL) { N.wrist(S.wrist); N.screenOff(S.off); N.turn(S.giro); if (!SOLO) N.cloud('state', ''); } }
 setInterval(() => { if (document.hidden) return; if (!PANEL || open) tick(); }, 1000);
-setInterval(() => { if (cur === 'time' && $('sw')) $('sw').textContent = fmt(swMs()); }, 200);
+setInterval(() => { if ($('sw')) $('sw').textContent = fmt(swMs()); if ($('tm') && S.tmp) $('tm').textContent = fmt(tmMs() + 999); }, 200);
 window.addEventListener('resize', () => { fit(); setX(open ? W() : 0); look(); if (!$('drg').hidden) return; build(); tools(); });
 }

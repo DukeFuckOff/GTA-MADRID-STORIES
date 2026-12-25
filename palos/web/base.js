@@ -23,6 +23,7 @@ const PalBase = (() => {
     apps: '<path d="M5 5h4v4H5zM15 5h4v4h-4zM5 15h4v4H5zM15 15h4v4h-4z"/>', set: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',
     moon: '<path d="M20 14A8.500 8.500 0 0 1 10 4a8.500 8.500 0 1 0 10 10z"/>', wifi: '<path d="M2 9a15 15 0 0 1 20 0M5.500 13a10 10 0 0 1 13 0M9 16.500a5 5 0 0 1 6 0M12 20h.01"/>', bt: '<path d="M7 7l10 10-5 4V3l5 4L7 17"/>',
     vol: '<path d="M4 9h4l5-4v14l-5-4H4zM17 9a5 5 0 0 1 0 6"/>', back: '<path d="M15 5l-7 7 7 7"/>', fwd: '<path d="M9 5l7 7-7 7"/>', cloud: '<path d="M7 19a4.500 4.500 0 0 1-.5-9 6 6 0 0 1 11.500 1.500A3.800 3.800 0 0 1 17.500 19z"/>',
+    lupa: '<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>', bat: '<path d="M13 3L6 13h5l-1 8 8-11h-5z"/>', dos: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/>',
     x: '<path d="M6 6l12 12M18 6L6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', star: '<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>', re: '<path d="M19 12a7 7 0 1 1-2-5l2 2M19 4v5h-5"/>',
     read: '<path d="M4 6h16M4 11h16M4 16h10"/>', pc: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/>', bin: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', more: '<path d="M5 15l7-7 7 7"/>', home: '<path d="M4 11l8-7 8 7v9H4z"/>'
   };
@@ -75,7 +76,7 @@ const PalBase = (() => {
     o.cd = K ? o.lo : L ? 'transparent' : css(f('lo')[0], f('lo')[1], f('lo')[2], .74);
     o.gl = css(f('acc')[0], f('acc')[1], f('acc')[2], .38); o.ed = css(f('ink')[0], f('ink')[1], f('ink')[2], L ? .2 : .2);
     o.tl = K ? o.lo : css(f('ink')[0], f('ink')[1], f('ink')[2], L ? .07 : .075); o.t2 = K ? css(f('ink')[0], f('ink')[1], f('ink')[2], .14) : css(f('ink')[0], f('ink')[1], f('ink')[2], L ? .1 : .11);
-    if (tema(t) === 'armpal') { const h = c[0], s = c[1]; o.sh = o.bg; o.tl = css(h, s * .85, 87); o.t2 = css(h, s * .9, 78); o.tico = o.ink; }
+    if (tema(t) === 'armpal') { const h = c[0], s = c[1]; o.sh = o.bg; o.tl = css(h, s * .85, 87); o.t2 = css(h, s * .9, 78); o.tico = o.ink; o.stp = css(h, s * .9, 80); o.som = css(h, s * .7, 40, .16); }
     return o;
   }
   const vars = (c, t) => { const p = pal(c, t); return Object.keys(p).map(k => '--' + k + ':' + p[k]).join(';'); };
@@ -110,8 +111,8 @@ const PalBase = (() => {
   const WALL = {
     // el anillo de Pal, enorme, cruzando la pantalla: banda clara y una sola línea negra
     anillo: () => all + f('bg') + '/><g transform="rotate(-19 470 210)"><path fill-rule="evenodd" d="M-60 210a530 150 0 1 0 1060 0a530 150 0 1 0-1060 0zM40 200a430 104 0 1 0 860 0a430 104 0 1 0-860 0z"' + f('lo') + '/><ellipse cx="470" cy="210" rx="530" ry="150"' + st('ink', 1.2) + '/></g>',
-    // el brazo: media pantalla de color y la línea donde empieza la correa
-    correa: () => all + f('bg') + '/><path d="M-60 164H700V480H-60z"' + f('lo') + '/><path d="M-60 164H700"' + st('ink', 1.2) + '/>',
+    // el brazo: media pantalla de color, apagado
+    correa: () => all + f('bg') + '/><path d="M-60 164H700V480H-60z"' + f('lo') + '/>',
     // cepillado en abanico: 300 cuñas; dos se llevan la luz y giran con el móvil (ver light())
     soleil: () => all + f('bg') + '/><g class="eje" transform="translate(165 100)">' + seq(300, k => { const a = k / 300 * Math.PI * 2, n = rnd(k), L = Math.pow(Math.abs(Math.cos(a - .9)), 6), o = L * (.3 + n * .12) + n * .02; return '<path transform="rotate(' + (k * 1.2) + ')" d="M0 0L-6.800-640H6.800z"' + f(L > .02 ? 'ac2' : 'hi', (L > .02 ? o : n * .16).toFixed(3)) + '/>'; }) + '</g>',
     // labrado a torno: elipses giradas sobre el centro de la esfera

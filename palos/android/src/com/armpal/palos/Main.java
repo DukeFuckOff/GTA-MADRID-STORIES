@@ -62,9 +62,18 @@ public class Main extends Activity {
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
         try { startActivityForResult(i, release ? 3 : 2); } catch (RuntimeException e) { }
     }
+    static Intent oye() {
+        return new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "es-ES").putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+    }
     @Override protected void onActivityResult(int q, int r, Intent d) {
         if (q == 1) { if (photo != null) photo.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(r, d)); photo = null; return; }
         if (r != RESULT_OK || d == null) return;
+        if (q == 4) {
+            ArrayList<String> t = d.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
+            if (t != null && !t.isEmpty()) js("oido(" + org.json.JSONObject.quote(t.get(0)) + ")");
+            return;
+        }
         List<Uri> l = new ArrayList<Uri>();
         if (d.getClipData() != null) for (int i = 0; i < d.getClipData().getItemCount(); i++) l.add(d.getClipData().getItemAt(i).getUri());
         else if (d.getData() != null) l.add(d.getData());

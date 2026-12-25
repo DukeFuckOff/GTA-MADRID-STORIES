@@ -197,6 +197,17 @@ public class Bridge {
     }
     /** Abre una web en Rumbo. Solo http y https. */
     @JavascriptInterface public boolean site(String u) { return (u.startsWith("https://") || u.startsWith("http://")) && start(new Intent(Intent.ACTION_VIEW, Uri.parse(u), c, Nav.class)); }
+    /** Abre el teléfono con el número puesto; llamar lo decides tú. */
+    @JavascriptInterface public boolean dial(String n) { return n.matches("\\+?[0-9]{3,16}") && start(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + n))); }
+    /** Temporizador: suena aunque PalOS esté cerrado o la pantalla apagada. 0 lo quita. */
+    @JavascriptInterface public void timer(double ms) { Timbre.set(c, (long) ms); }
+    /** Dictado del propio móvil. Vuelve por PalUI.oido(). */
+    @JavascriptInterface public boolean voice() {
+        final Intent i = Main.oye();
+        if (main == null || i.resolveActivity(c.getPackageManager()) == null) return false;
+        ui.post(new Runnable() { @Override public void run() { try { main.startActivityForResult(i, 4); } catch (RuntimeException e) { } } });
+        return true;
+    }
     @JavascriptInterface public void turn(boolean on) {
         c.getSharedPreferences("edge", 0).edit().putBoolean("turn", on).apply();
         ui.post(new Runnable() { @Override public void run() { Edge.refresh(); } });
