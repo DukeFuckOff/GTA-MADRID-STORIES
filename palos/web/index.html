@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>PalOS</title>
-<meta name="claude:search" content="PalOS, the operating system interface for the Armpal, a phone worn on the forearm. Swipeable home screens called worlds, each with a full theme: Órbita (futuristic), Ónix (black and gold), Búnker (retro green terminal), Cristal (glass), Neón (sunset grid) and flat classics. A planet mascot called Pal recolours itself to stand out from the wallpaper. Always-on screen with widgets, a browser, cloud files, notes, and a side panel pulled in from the right edge.">
+<meta name="claude:search" content="PalOS, the operating system interface for the Armpal, a phone worn on the forearm. Swipeable home screens called worlds, each built around a watch dial: Ónix (engraved black), Vector (sliding minute tape), Esmalte (sunburst lacquer), Porcelana (light, numerals), Búnker (text terminal) and flat classics. A planet mascot called Pal sits in the moonphase window and shows the phone's mood. Always-on screen with widgets, a browser, cloud files, notes, and a side panel pulled in from the right edge.">
 <link rel="stylesheet" href="temas.css">
 <style>
 /* Ojo: CSS y JS sin cosas modernas (inset, gap en flex, ?.) para WebViews viejos de BQ */
@@ -73,8 +73,6 @@ body.panel #home, body.panel #view, body.panel #aod, body.panel #edit, body.pane
 @keyframes flo { 50% { transform: translateY(-4px); } } @keyframes tw { 50% { transform: scale(.72) rotate(12deg); } }
 .cols.dos { grid-template-columns: 1fr 1fr; } #ec .cols .pk { height: 152px; flex-direction: column; align-items: center; justify-content: flex-end; background: var(--bg); color: var(--ink); padding: 0 0 8px; font-size: 16px; } .pk .face { margin: 0 0 8px; }
 .ed #wid .face.pro { width: 90px; height: 70px; }
-#wid > .pal.lib strong { text-shadow: 0 0 3px var(--bg), 0 1px 12px var(--bg), 0 0 18px var(--bg); }
-#wid > .pal.lib { background: none; box-shadow: none; overflow: visible; } #wid > .pal.lib strong { font-size: 21px; font-family: var(--disp); font-weight: var(--dw); }
 #wid > .pal { display: flex; align-items: center; min-height: 100px; padding-top: 4px; padding-bottom: 4px; } #wid .pal strong { font-size: 19px; }
 .cal { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 14px; line-height: 23px; margin-top: 4px; } .cal u { text-decoration: none; background: var(--acc); color: var(--on); border-radius: 12px; font-weight: 700; }
 .mt { display: block; height: 10px; border-radius: 5px; background: var(--hi); margin-top: 8px; overflow: hidden; } .mt i { display: block; height: 100%; background: var(--acc); }
@@ -91,32 +89,54 @@ body.panel #home, body.panel #view, body.panel #aod, body.panel #edit, body.pane
 #ec input::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; background: var(--g, var(--bg)); } #ec input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -8px; border-radius: 50%; background: var(--si); border: 4px solid var(--sh); }
 #ec input[type=text] { width: 100%; height: 48px; border-radius: 24px; border: 2px solid var(--si); background: none; color: inherit; padding: 0 16px; font: 600 17px var(--font); -webkit-user-select: text; user-select: text; }
 .ed #home { bottom: 50%; } .ed #home .bar, .ed #dock, .ed #dots, .ed #grid { display: none; } .ed.ea #grid { display: grid; } .ed.ea #mid { display: none; } .ed.ea #home { justify-content: center; } .ed #clock { padding-top: 16px; }
-.ed #clock b { font-size: 54px; line-height: .9; } .ed #wid > button { box-shadow: 0 0 0 2px var(--acc); }
+.ed #clock > b { font-size: 54px; line-height: .9; } .ed #wid > button { box-shadow: 0 0 0 2px var(--acc); }
 #wid > button { position: relative; } .ed #wid .face { width: 70px; }
 .mv { position: absolute; right: 6px; top: 6px; width: 40px; height: 40px; border-radius: 20px; background: var(--acc); color: var(--on); display: flex; align-items: center; justify-content: center; } .mv + .mv { right: 52px; } .mv svg { width: 20px; height: 20px; }
 #navf { width: 100%; height: 100%; border: 0; background: var(--bg); }
 .in { display: block; width: 100%; height: 52px; border: 0; border-radius: 26px; padding: 0 18px; margin-top: 10px; background: var(--hi); color: var(--ink); font: 500 17px var(--font); -webkit-user-select: text; user-select: text; }
 .in::placeholder { color: inherit; opacity: .75; } #vb p { margin: 10px 0; } #vb .two { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 10px; }
 
-/* brillos */
-#sky { overflow: hidden; } #sky > * { position: absolute; left: -4%; top: -4%; width: 108%; height: 108%; will-change: transform; } body.quiet #sky > * { will-change: auto; }
-#veil { background: linear-gradient(180deg, var(--bg), transparent 45%, var(--bg)); opacity: .55; pointer-events: none; }
-#glow { position: absolute; left: 50%; top: 30%; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%; background: radial-gradient(closest-side, var(--gl), transparent); opacity: .5; pointer-events: none; will-change: transform; } .t-clasico #glow, .quiet #glow, body.panel #glow, body.panel #sky, body.panel #fx, body.panel #veil { display: none; } .t-cristal #glow { background: radial-gradient(closest-side, rgba(255,255,255,.9), transparent); }
-#fx { pointer-events: none; display: none; } .t-bunker #fx { display: block; background: repeating-linear-gradient(0deg, rgba(0,0,0,.34) 0, rgba(0,0,0,.34) 1px, transparent 1px, transparent 3px), radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,.6)); }
-.t-bunker #clock b, .t-bunker h1, .t-bunker #bat b, .t-bunker #wid strong { text-shadow: 0 0 12px var(--gl); } .t-bunker #wid strong { font-family: var(--disp); font-weight: 400; font-size: 32px; line-height: 1; } .t-bunker #wid .n strong { font-size: 22px; } .t-bunker #wid .pal strong { font-size: 25px; } .t-bunker #clock b { letter-spacing: 0; font-size: min(38vw, 21vh, 150px); line-height: .74; } .t-bunker h2 { font-size: 25px; } .t-bunker #dock, .t-bunker .big, .t-bunker #ck button, .t-bunker .in, .t-bunker #et button, .t-bunker #wsw button, .t-bunker #qk button, .t-bunker .cols button, .t-bunker #bat { border-radius: 3px; }
-.t-orbita #clock b, .t-onix #clock b, .t-neon #clock b { background: linear-gradient(170deg, var(--ink) 25%, var(--acc) 62%, var(--ink) 95%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; padding-bottom: .06em; } .t-neon #clock b { background-image: linear-gradient(180deg, var(--ink) 20%, var(--acc) 55%, var(--ac2) 90%); font-size: min(25vw, 15vh, 100px); }
-.t-onix #clock b { letter-spacing: -.03em; } .t-cristal #clock b { font-weight: 200; }
-.t-onix .big, .t-orbita .big { background: linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,0) 52%), var(--acc); } .t-neon .big { background: linear-gradient(95deg, var(--acc), var(--ac2)); } #vb .big.alt { background: var(--card); box-shadow: var(--rim); }
-.t-onix .ap i, .t-orbita .ap i, .t-neon .ap i { background: linear-gradient(150deg, rgba(255,255,255,.2), rgba(255,255,255,0) 46%), var(--tile); } .t-cristal .ap i { background: linear-gradient(150deg, #fff, rgba(255,255,255,.35)); } #os .drawer:not(.own) .ap i, #os #dock .ap i { background: none; }
-.t-orbita #bat i, .t-onix #bat i, .t-neon #bat i { background: linear-gradient(90deg, var(--hi), var(--ac2)); opacity: .55; } .t-onix #bat, .t-orbita #bat, .t-neon #bat, .t-bunker #bat { box-shadow: var(--rim); } .t-bunker #bat i { background: repeating-linear-gradient(90deg, var(--ac2) 0, var(--ac2) 10px, transparent 10px, transparent 14px); opacity: .5; } .t-cristal #bat i { background: linear-gradient(90deg, #fff, var(--hi)); }
-.sheen::after { content: ''; position: absolute; top: -40%; bottom: -40%; left: -60%; width: 40%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.34), transparent); transform: rotate(18deg); pointer-events: none; animation: sheen 1.1s .12s ease-out both; }
-@keyframes sheen { to { left: 130%; } } .quiet .sheen::after { display: none; }
-/* relojes dibujados */
-#clock.dib { display: flex; align-items: center; } #dial svg { display: block; width: 150px; height: 150px; width: min(190px, 40vw, 23vh); height: min(190px, 40vw, 23vh); } #clock.dib span { margin: 0 0 0 16px; font-size: 16px; line-height: 1.3; } #clock.dib span em { display: block; font-style: normal; font-family: var(--disp); font-weight: var(--dw); font-size: 34px; line-height: 1.05; } #clock.dib b { display: none; } #dial { display: none; } .dib #dial { display: block; order: -1; flex: none; } #clock span em { display: none; }
-.ed #dial svg { width: 84px; height: 84px; }
+/* fondo */
+#sky { overflow: hidden; } #sky > * { position: absolute; left: 0; top: 0; width: 100%; height: 100%; } #wall { overflow: visible; will-change: transform; transform-origin: 50% 42%; }
+#veil { background: linear-gradient(180deg, var(--bg), transparent 45%, var(--bg)); opacity: .55; pointer-events: none; } body.panel #sky, body.panel #fx, body.panel #veil { display: none; }
+#fx { pointer-events: none; display: none; } .t-bunker #fx { display: block; background: repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0, rgba(0,0,0,.2) 1px, transparent 1px, transparent 3px); }
+
+/* todos los temas menos el clásico: sin cajas, líneas finas */
+.lux .bar { font-weight: 400; font-size: 13px; opacity: .8; height: 34px; }
+.lux #clock b { letter-spacing: -.02em; }
+.lux #wid { grid-gap: 0 20px; padding: 4px 26px 0; } .lux #wid > button { border-radius: 0; background: none; box-shadow: none; border-top: 1px solid var(--ed); padding: 9px 0 8px; min-height: 0; } .lux #wid > .pal:not(.lin) { min-height: 92px; }
+.lux #wid small { font-size: 13px; opacity: .72; } .lux #wid strong { font-family: var(--disp); font-weight: 400; font-size: 21px; } .lux #wid .n strong { font-size: 15px; line-height: 1.35; margin-top: 1px; white-space: nowrap; text-overflow: ellipsis; } .lux #wid strong + small { display: none; } .lux .mt { height: 2px; border-radius: 0; margin-top: 5px; }
+#wid > .lin + button:last-child { grid-column: span 2; }
+#wid > .lin.pal { display: block; min-height: 0; text-align: center; border: 0; padding: 4px 0 14px; font-size: 16px; }
+.lux .ap { font-size: 12.5px; font-weight: 400; } .lux .ap i { height: 40px; background: none; box-shadow: none; color: var(--ink); margin: 0; } .lux .ap i img { width: 40px; height: 40px; } .lux .ap span { opacity: .75; }
+.lux #dock { background: none; box-shadow: none; border-radius: 0; border-top: 1px solid var(--ed); margin: 10px 26px 10px; padding: 8px 0 0; } .lux #dock .ap i { height: 44px; } .lux #grid { padding: 2px 14px 0; }
+.lux #dots { height: 24px; font-size: 13px; font-weight: 400; } .lux #dots i { width: 4px; height: 4px; }
+.lux .big, .lux .in, .lux textarea, .lux #ck button, .lux .cols button, .lux #et button, .lux #wsw button, .lux #qk button, .lux #bat, .lux #toast span { border-radius: var(--rad); } .lux .big { font-weight: 500; font-size: 16px; } #vb .lux .big.alt, .lux #vb .big.alt { background: none; box-shadow: var(--rim); }
+.lux #panel { border-radius: 0; border-left: 1px solid var(--ed); box-shadow: none; } .lux #edit { border-radius: 0; box-shadow: none; border-top: 1px solid var(--ed); }
+.lux #qk button { border-width: 1px; border-color: var(--ed); } .lux #qk .on { border-color: var(--fb); } .lux #et button, .lux #wsw button, .lux dt, .lux .row { font-weight: 400; } .lux dd, .lux .row em, .lux .nt b, .lux #ec label { font-weight: 500; } .lux h2, .lux #panel h2 { font-size: 19px; }
+.lux #bat { background: none; box-shadow: var(--rim); height: 128px; min-height: 0; } .lux #bat i { top: auto; height: 3px; background: var(--acc); } .lux #bat b { font-size: 60px; font-weight: 300; } .lux #ph b { font-weight: 400; }
+.lux #vol input::-webkit-slider-runnable-track { height: 2px; } .lux #vol input::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -9px; } .lux dl div, .lux .row { border-color: var(--ed); } .lux #ck button { font-weight: 400; } .lux #cd b, .lux #sw { font-family: var(--disp); font-weight: 300; }
+.lux .drawer .ap i { background: none; box-shadow: none; }
+.lux #grip::after { width: 3px; opacity: .5; box-shadow: none; }
+.t-bunker #wid strong, .t-bunker h2 { font-size: 25px; line-height: 1; }
+
+/* esferas */
+#clock > span em { display: none; }
+#dial { display: none; font-style: normal; } .dib #dial { display: block; } #clock.dib { padding: 4px 0 0; } #clock.dib > b { display: none; } #clock.dib > span { position: absolute; opacity: 0; pointer-events: none; }
+.esf { position: relative; width: 300px; height: 300px; width: min(83vw, 46vh, 350px); height: min(83vw, 46vh, 350px); margin: 0 auto; } .esf > div { position: absolute; left: 0; top: 0; width: 100%; height: 100%; } .esf > div > svg { width: 100%; height: 100%; display: block; overflow: visible; } .esf > div:last-child { pointer-events: none; }
+.esf > .lu { left: 38.500%; top: 64%; width: 23%; height: 19%; } .esf .face { width: 100%; height: 100%; margin: 0; } #clock .lu span { display: block; width: 100%; height: 100%; margin: -3% 0 0 1%; }
+.lux .pro .flo { animation: none; } .lux .pro .pb, .lux .pro .pr { stroke-width: 0; } .lux .pro .po, .lux .pro .pw, .lux .pro .ph { display: none; } .lux .pro .pd { opacity: 0; } .lux .pro .pl { stroke-width: 6; }
+.t-bunker .pro .pb, .t-bunker .pro .pr { stroke-width: 4; } .t-bunker .pro .pf { stroke: var(--l); stroke-width: 3; }
+.esf.cinta { height: 220px; height: min(65vw, 36vh, 274px); margin-top: 5vh; margin-bottom: 1vh; } .esf.cinta > .lu { left: 38%; top: 80%; width: 24%; height: 30%; } .cinta .face { opacity: 1; }
+.dib.cinta { padding-bottom: 12vh; }
+.esf.terminal { width: auto; height: auto; margin: 0 26px; } .esf.terminal > div { position: relative; height: auto; } .esf.terminal > div:last-child { display: none; } .esf.terminal > .lu { position: absolute; left: auto; right: 0; top: 8px; width: 96px; height: 76px; }
+.term b { display: block; font: 400 104px/.8 var(--disp); padding: 6px 0 18px; } #clock .term span { display: flex; font-size: 16px; font-weight: 400; margin: 0; line-height: 1.75; } #aod .term span { display: flex; font-size: 16px; line-height: 1.75; } .term i { font-style: normal; width: 84px; opacity: .65; }
+.t-bunker #wid > .lin.pal { text-align: left; padding: 10px 0 14px; } .t-bunker .lin.pal span::before { content: '> '; }
+.ed #clock.dib .esf { width: 150px; height: 150px; } .ed #clock.dib .esf.cinta { width: 190px; height: 148px; } .ed .dib.cinta { padding-bottom: 30px; } .ed #clock.dib .esf.terminal { width: auto; height: auto; } .ed .term b { font-size: 60px; padding-bottom: 4px; } .ed #clock .term span { display: none; } #aod .t-term { display: none; } .ed #wid > button { box-shadow: none; } .ed #wid > .lin.pal { min-height: 46px; }
+
 /* miniaturas de temas */
-.th { position: relative; display: block; } #ec .cols .th { height: 176px; padding: 0; overflow: hidden; align-items: stretch; background: var(--bg); color: var(--ink); border-radius: 20px; } .th > svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; } .th .tx { position: absolute; left: 12px; right: 8px; top: 12px; font-family: var(--disp); font-size: 25px; line-height: 1; } .th .tx small { display: block; font: 500 13px/1.3 var(--font); margin-top: 3px; } #ec .cols .th .face { position: absolute; left: auto; top: auto; right: 4px; bottom: 6px; width: 104px; height: 81px; margin: 0; }
-.mini { width: 100%; overflow: hidden; }
+#ec .cols .th { position: relative; display: block; height: 206px; padding: 0; overflow: hidden; background: var(--bg); color: var(--ink); border-width: 2px; } .th > svg:first-child { position: absolute; left: 0; top: 0; width: 100%; height: 100%; } .th .md { position: absolute; left: 50%; top: 12px; width: 126px; height: 126px; margin-left: -63px; } .th .md.n { font: var(--dw) 46px/126px var(--disp); text-align: center; }
+.th .tx { position: absolute; left: 12px; right: 8px; bottom: 10px; font: 500 17px/1.2 var(--font); } .th .tx small { display: block; font: 400 13px/1.3 var(--font); opacity: .8; }
 
 /* apps */
 #view { background: var(--bg); display: flex; flex-direction: column; }
@@ -150,12 +170,11 @@ textarea { width: 100%; height: 44vh; border: 0; border-radius: 22px; padding: 1
 
 /* reposo (always-on) */
 #aod { background: #000; color: var(--ai); width: 100%; font-family: var(--font); --ai: #e9e4e0; --aa: #cfc8c3; }
-#aod > div { position: absolute; left: 26px; right: 26px; top: 9%; text-align: left; transition: transform 1s; }
-#aod .top { display: flex; align-items: flex-end; justify-content: space-between; min-height: 40px; } #aod .hr { font-family: var(--disp); font-weight: var(--dw); font-size: 112px; font-size: min(34vw, 20vh, 140px); line-height: .84; letter-spacing: -.03em; white-space: pre; color: transparent; -webkit-text-stroke: 1.5px var(--aa); } .t-bunker #aod .hr, .t-onix #aod .hr, .t-cristal #aod .hr { color: var(--aa); -webkit-text-stroke: 0; } .t-cristal #aod .hr { font-weight: 200; }
-#aod .hr text { letter-spacing: 0; -webkit-text-stroke: 0; }
-#aod .hr svg { width: 210px; height: 210px; width: min(210px, 32vh); height: min(210px, 32vh); display: block; margin-left: -6px; }
-#aod .dt { display: block; margin: 14px 0 22px; font-size: 18px; color: var(--ai); } #aod .ws { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 12px; } #aod .ws > span { display: flex; align-items: center; min-height: 58px; border-top: 1px solid var(--al); padding-top: 10px; font-size: 14px; color: var(--ai); overflow: hidden; } #aod .ws > .two { grid-column: span 2; } #aod .ws svg { flex: none; width: 40px; height: 40px; margin-right: 10px; } #aod .ws b { display: block; font-family: var(--disp); font-weight: var(--dw); font-size: 23px; line-height: 1.1; color: var(--aa); } #aod .ws .cal { flex: 1; font-size: 13px; line-height: 20px; } #aod .cal b { font-size: 13px; line-height: 20px; } #aod .cal u { background: none; box-shadow: inset 0 0 0 1.5px var(--aa); color: var(--aa); }
-body.solo { background: #000; } body.solo #sky, body.solo #veil, body.solo #glow, body.solo #fx, body.solo #home, body.solo #grip, body.solo #panel, body.solo #scrim { display: none; }
+#aod > div { position: absolute; left: 0; right: 0; top: 11%; text-align: center; transition: transform 1s; }
+#aod .hr { --ink: var(--ai); --acc: var(--aa); --ac2: var(--al2); --lo: #000; --hi: #000; --on: #000; } #aod .nm { font: 300 min(38vw, 20vh)/.95 var(--disp); white-space: pre; color: var(--ai); letter-spacing: -.02em; }
+#aod .esf { width: 270px; height: 270px; width: min(76vw, 42vh, 320px); height: min(76vw, 42vh, 320px); } #aod .esf.cinta { height: 200px; height: min(59vw, 33vh, 250px); margin-bottom: 8vh; } #aod .esf.terminal { width: auto; height: auto; margin: 0 30px; text-align: left; color: var(--aa); }
+#aod .dt { display: block; margin: 22px 0 14px; font-size: 16px; } #aod .ws { margin: 0 34px; display: grid; grid-template-columns: 1fr 1fr; } #aod .ws > span { padding: 10px 0; font-size: 13px; overflow: hidden; } #aod .ws > .two { grid-column: span 2; } #aod .ws b { display: block; font: 400 20px/1.2 var(--disp); color: var(--aa); } #aod .cal, #aod .cal b { font-size: 13px; line-height: 20px; } #aod .cal u { background: none; box-shadow: inset 0 0 0 1px var(--aa); color: var(--aa); }
+body.solo { background: #000; } body.solo #sky, body.solo #veil, body.solo #fx, body.solo #home, body.solo #grip, body.solo #panel, body.solo #scrim { display: none; }
 
 /* panel lateral */
 #scrim { background: #000; opacity: 0; }
@@ -172,7 +191,7 @@ body.solo { background: #000; } body.solo #sky, body.solo #veil, body.solo #glow
 #qk { display: grid; grid-template-columns: repeat(4, 1fr); grid-gap: 8px; margin: 14px 0 4px; }
 #qk button { height: 60px; border-radius: 20px; display: flex; align-items: center; justify-content: center; border: 2px solid currentColor; }
 #qk .on { background: var(--fb); color: var(--fi); border-color: var(--fb); }
-#wsw { display: flex; margin: 10px 0 4px; } #wsw button { flex: 1; height: 44px; border-radius: 22px; font-weight: 600; font-size: 15px; overflow: hidden; } #wsw button { text-overflow: ellipsis; white-space: nowrap; padding: 0 4px; font-size: 14px; } #wsw [aria-pressed=true] { background: var(--fb); color: var(--fi); }
+#wsw { display: flex; margin: 10px 0 4px; } #wsw button { flex: 1; height: 44px; border-radius: 22px; font-weight: 600; font-size: 15px; overflow: hidden; } #wsw button { flex: 1 1 auto; text-overflow: ellipsis; white-space: nowrap; padding: 0 3px; font-size: 13px; } #wsw [aria-pressed=true] { background: var(--fb); color: var(--fi); }
 #vol { display: flex; align-items: center; padding: 12px 2px 4px; } #vol svg { flex: none; margin-right: 12px; }
 #vol input { flex: 1; height: 44px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; touch-action: none; }
 #vol input::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: var(--fb); }
@@ -194,7 +213,7 @@ dt { font-weight: 500; } dd { margin: 0 0 0 12px; font-weight: 700; text-align: 
 
 /* en pantallas grandes: el Armpal en su correa */
 @media (min-width: 560px) and (min-height: 480px) {
-  body.web { display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, var(--hi), var(--bg) 75%); }
+  body.web { display: flex; align-items: center; justify-content: center; background: var(--lo); }
   .web #strap { display: block; position: absolute; top: 0; bottom: 0; left: 50%; width: 270px; margin-left: -135px; background: var(--lo); }
   .web #os { width: 390px; height: calc(100% - 72px); max-height: 800px; border-radius: 50px; box-shadow: 0 0 0 11px #1b1a1a, 0 0 0 14px #b9b5ae, 0 0 0 16px #6f6c67; }
   .web #clock b { font-size: min(120px, 17vh); } .web #sw { font-size: 86px; }
@@ -206,7 +225,7 @@ dt { font-weight: 500; } dd { margin: 0 0 0 12px; font-weight: 700; text-align: 
 <div id="strap"></div>
 <main id="os">
   <div id="sky" class="fill"><svg id="wall" viewBox="0 0 390 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><img id="foto" alt="" hidden></div>
-  <div id="veil" class="fill" hidden></div><div id="glow"></div>
+  <div id="veil" class="fill" hidden></div>
   <section id="home" class="fill">
     <div class="bar"><span>PalOS</span><span id="st"></span></div>
     <div id="mid"><div id="clock"><b></b><span></span><i id="dial"></i></div><div id="wid"></div></div>

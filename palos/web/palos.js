@@ -7,7 +7,7 @@ const { ico, esc, TEMA, SKIN, WALL, WN } = PalBase;
 const two = n => String(n).padStart(2, '0');
 
 // ------------------------------------------------------------ estado
-const S = { left: false, y: 34, aod: true, notes: [], sw: { run: 0, acc: 0 }, agua: { d: '', n: 0 }, dia: { n: '', d: '' }, pan: { vol: true, mundos: true, info: true, nots: true }, wrist: 'no', pal: { m: 'pro', c: 'auto', ropa: true }, brillo: true, aodw: ['pal', 'bat', 'nots'], off: false, w: 0, worlds: [] };
+const S = { left: false, y: 34, aod: true, notes: [], sw: { run: 0, acc: 0 }, agua: { d: '', n: 0 }, dia: { n: '', d: '' }, pan: { vol: true, mundos: true, info: true, nots: true }, wrist: 'no', pal: { m: 'pro', c: 'auto', ropa: false }, brillo: true, aodw: ['pal', 'bat', 'nots'], off: false, w: 0, worlds: [] };
 const M = () => S.worlds[S.w];
 function load() { Object.assign(S, PalBase.read()); }
 let syncT;
@@ -34,31 +34,68 @@ function tick() {
   $('ph').children[0].textContent = h + ':' + m; $('ph').children[1].textContent = d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
   if (!PANEL) {
     $('st').textContent = st.net + ' · ' + st.bat + ' %'; const k = M().clock, ck = $('clock');
-    const dib = DIAL[k]; ck.className = dib ? 'dib' : k; ck.children[0].hidden = k === 'nada';
-    if (dib) put(ck.children[2], dib(d)); else { ck.children[2]._h = ck.children[2].innerHTML = ''; ck.children[0].textContent = k === 'doble' ? h + '\n' + m : k === 'letras' ? words(d.getHours(), d.getMinutes()) : h + ':' + m; }
+    const dib = DIAL[k]; ck.className = dib ? 'dib ' + k : k; ck.children[0].hidden = k === 'nada';
+    if (dib) dial(ck.children[2], k, d, 0, h, m); else { ck.children[2]._k = ck.children[2].innerHTML = ''; ck.children[0].textContent = k === 'doble' ? h + '\n' + m : k === 'letras' ? words(d.getHours(), d.getMinutes()) : h + ':' + m; }
     put(ck.children[1], '<em>' + h + ':' + m + '</em>' + esc(day));
-    put($('wid'), M().wid.map((id, i) => { const w = WID[id]; return w ? '<button class="' + (w.two ? 'two ' : '') + (w.c || '') + (id === 'pal' && S.pal.m === 'pro' && PalBase.tema(M().t) !== 'clasico' ? ' lib' : '') + '" data-w="' + id + '" data-go="' + (w.go || '') + '">' + w.h() + (editing ? '<span class="mv" data-rm="' + i + '" role="button" aria-label="Quitar">' + ico('x') + '</span>' + (i ? '<span class="mv" data-up="' + i + '" role="button" aria-label="Subir">' + ico('more') + '</span>' : '') : '') + '</button>' : ''; }).join(''));
+    put($('wid'), M().wid.map((id, i) => { const w = WID[id]; return w ? '<button class="' + (w.two ? 'two ' : '') + (w.c || '') + (id === 'pal' && dib ? ' lin' : '') + '" data-w="' + id + '" data-go="' + (w.go || '') + '">' + (id === 'pal' && dib ? '<span>' + esc(mood()[1]) + '</span>' : w.h()) + (editing ? '<span class="mv" data-rm="' + i + '" role="button" aria-label="Quitar">' + ico('x') + '</span>' + (i ? '<span class="mv" data-up="' + i + '" role="button" aria-label="Subir">' + ico('more') + '</span>' : '') : '') + '</button>' : ''; }).join(''));
     if (!$('aod').hidden) aod(d, h, m, day);
   }
+  if (!PANEL) eje();
   if (open || PANEL) paintPanel(bt);
+}
+// el labrado y el reflejo nacen justo donde giran las agujas
+function eje() {
+  const g = q('#wall .eje'), e = q('#dial .esf'); if (!g) return; const o = $('sky').getBoundingClientRect(), r = e && e.offsetWidth ? e.getBoundingClientRect() : { top: o.top + o.height * .1, height: o.height * .44 }, k = Math.max(o.width / 390, o.height / 800), y = r.top + r.height / 2 - o.top, v = Math.round((y - (o.height - 800 * k) / 2) / k * 10) / 10;
+  if (g._y !== v && o.height) { g._y = v; g.setAttribute('transform', 'translate(195 ' + v + ')'); $('wall').style.transformOrigin = '50% ' + y + 'px'; }
 }
 // ------------------------------------------------------------ relojes dibujados
 const pt = (r, a) => (Math.sin(a) * r).toFixed(2) + ' ' + (-Math.cos(a) * r).toFixed(2), TAU = Math.PI * 2, arc = (r, k) => '<circle r="' + r + '" pathLength="100" stroke-dasharray="' + Math.max(.01, Math.min(100, k * 100)).toFixed(1) + ' 200" transform="rotate(-90)"';
 const cs = (v, w, o) => ' style="fill:none;stroke:var(--' + v + ');stroke-width:' + w + ';stroke-linecap:round' + (o ? ';opacity:' + o : '') + '"', cf = v => ' style="fill:var(--' + v + ')"';
+const line = (a, r0, r1, w, v, o) => '<path d="M0-' + r0 + 'V-' + r1 + '" transform="rotate(' + a + ')" style="stroke:var(--' + (v || 'ink') + ');stroke-width:' + w + (o ? ';opacity:' + o : '') + '"/>';
+const ticks = (n, skip, g) => { let s = ''; for (let i = 0; i < n; i++) if (i % skip) s += g(i * 360 / n); return s; };
+const txt = (x, y, t, s, v, w) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" style="fill:var(--' + (v || 'ink') + ');font:' + (w || 400) + ' ' + s + 'px var(--disp)">' + t + '</text>';
+const fecha = (d, x, y) => '<rect x="' + (x - 9) + '" y="' + (y - 7) + '" width="18" height="14" rx="1" style="fill:var(--lo);stroke:var(--ac2);stroke-width:.4"/>' + txt(x, y + 3.6, d.getDate(), 10);
+// ventana de las 6: donde un reloj caro lleva la luna, aquí va Pal
+const luna = '<circle cy="47" r="25" style="fill:var(--lo);stroke:var(--ac2);stroke-width:.5"/>';
+const hands = (d, off, hr, mn, sec) => { const s = d.getSeconds() * 6, m = d.getMinutes() * 6 + s / 60, h = d.getHours() % 12 * 30 + m / 12, H = hr(h) + mn(m); return (off ? '' : '<g transform="translate(1.200 2.200)" style="opacity:.3;--ink:#000;--acc:#000;--on:#000;--ac2:#000">' + H + '</g>') + H + (off ? '' : sec(s)); };
+const rot = (a, i) => '<g transform="rotate(' + a.toFixed(1) + ')">' + i + '</g>';
+const horas = (skip, g) => { let s = ''; for (let i = 0; i < 12; i++) if (skip.indexOf(i) < 0) s += g(i); return s; };
+// Cada esfera: s() lo que no se mueve, m() lo que sí. Se pintan aparte para no rehacer la esfera cada segundo.
 const DIAL = {
-  // horas, minutos y segundos son tres lunas en su órbita
-  orbital: (d, off) => { const s = d.getSeconds() / 60, m = (d.getMinutes() + s) / 60, h = (d.getHours() % 12 + m) / 12, L = (r, k, v, z) => '<circle r="' + r + '"' + cs('ink', 1, .22) + '/>' + arc(r, k) + cs(v, 2.4) + '/><g transform="translate(' + pt(r, k * TAU) + ')"><circle r="' + (z + 5) + '"' + cf('gl') + '/><circle r="' + z + '"' + cf(v) + '/></g>'; let t = ''; for (let i = 0; i < 60; i++) t += '<path d="M0-96V-' + (i % 5 ? 93 : 89) + '" transform="rotate(' + i * 6 + ')"' + cs('ink', 1, i % 5 ? .3 : .75) + '/>'; return '<svg viewBox="-100 -100 200 200" aria-hidden="true">' + t + (off ? '' : L(78, s, 'ink', 3)) + L(58, m, 'acc', 6) + L(35, h, 'ac2', 8.5) + '<circle r="15"' + cf('hi') + '/><circle r="15"' + cs('acc', 1.5) + '/><circle cx="-4.500" cy="-5" r="4"' + cf('ink') + '/></svg>'; },
-  esfera: (d, off) => { const s = d.getSeconds() * 6, m = d.getMinutes() * 6 + s / 60, h = d.getHours() % 12 * 30 + m / 12, H = (a, l, w) => '<path d="M0 12L-' + w + ' 0 0-' + l + ' ' + w + ' 0z" transform="rotate(' + a.toFixed(1) + ')" style="fill:var(--acc);stroke:var(--on);stroke-width:.6"/><path d="M0 12L0-' + l + ' ' + w + ' 0z" transform="rotate(' + a.toFixed(1) + ')"' + cf('ink') + '/>'; let t = ''; for (let i = 0; i < 60; i++) t += i % 5 ? '<path d="M0-84v3" transform="rotate(' + i * 6 + ')"' + cs('ink', .8, .5) + '/>' : '<path d="M-1.800-85h3.600l-.7 15h-2.200z" transform="rotate(' + i * 6 + ')"' + cf('acc') + '/>'; return '<svg viewBox="-100 -100 200 200" aria-hidden="true"><circle r="96" style="fill:var(--lo);stroke:var(--ac2);stroke-width:5"/><circle r="96"' + cs('acc', 1.4) + '/><circle r="90"' + cs('acc', .8, .6) + '/><path d="M-68-58A89 89 0 0 1 40-79A110 110 0 0 0-68-58z" style="fill:#fff;opacity:.13"/>' + t + '<text y="-44" text-anchor="middle" style="fill:var(--acc);font:500 13px var(--disp)">PalOS</text><text x="46" y="4.500" text-anchor="middle" style="fill:var(--ink);font:500 13px var(--font)">' + d.getDate() + '</text>' + H(h, 48, 5) + H(m, 74, 4) + (off ? '' : '<path d="M0 20V-80" transform="rotate(' + s + ')"' + cs('ac2', 1.3) + '/>') + '<circle r="4.500"' + cf('acc') + '/><circle r="1.800"' + cf('on') + '/></svg>'; }
+  esfera: { // Ónix: índices aplicados, reserva de marcha a las 9 (la batería), fecha a las 3
+    s: (d, P) => { let r = ''; for (let i = 0; i <= 10; i++) r += '<path d="M0-15V-' + (i % 5 ? 16.5 : 18) + '" transform="translate(-47 0) rotate(' + (-120 + i * 24) + ')" style="stroke:var(--ac2);stroke-width:.6"/>'; const n = -120 + st.bat * 2.4;
+      return ticks(240, 4, a => line(a, 96, 97.5, .3, 'ac2', .7)) + ticks(60, 5, a => line(a, 94.5, 97.5, .5, 'ink', .75)) + horas([0, 3, 9].concat(P ? [6] : []), i => rot(i * 30, '<path d="M-1.700-92h3.400v20h-3.400z"' + cf('acc') + '/><path d="M0-92h1.700v20H0z" style="fill:#000;opacity:.28"/>')) + '<path d="M-4.700-92h3.400v20h-3.400zM1.300-92h3.400v20H1.300z"' + cf('acc') + '/><path d="M-3-92h1.700v20H-3zM3-92h1.700v20H3z" style="fill:#000;opacity:.28"/>' +
+        '<path d="M-92 0h12" style="stroke:var(--acc);stroke-width:3.400"/>' + txt(0, -44, 'PalOS', 9.5, 'ink', 500) + r + '<g transform="translate(-47 0) rotate(' + n + ')"><path d="M-.9 3L0-14 .9 3z"' + cf('acc') + '/></g>' + txt(-47, 14, st.bat, 7.5, 'ink') + fecha(d, 78, 0) + (P ? luna : ''); },
+    m: (d, off) => hands(d, off, a => rot(a, '<path d="M0 9L-4.200 0 0-52z"' + cf('acc') + '/><path d="M0 9L4.200 0 0-52z"' + cf('ink') + '/>'), a => rot(a, '<path d="M0 10L-3.200 0 0-86z"' + cf('acc') + '/><path d="M0 10L3.200 0 0-86z"' + cf('ink') + '/>'), a => rot(a, '<path d="M0 22V-92" style="stroke:var(--acc);stroke-width:.7"/>')) + '<circle r="3"' + cf('acc') + '/><circle r="1"' + cf('on') + '/>' },
+  baston: { // Esmalte: casi nada, para que mande el reflejo
+    s: (d, P) => horas(P ? [0, 6] : [0], i => line(i * 30, 95, i % 3 ? 82 : 76, .9)) + '<path d="M-1.500-95V-76M1.500-95V-76" style="stroke:var(--ink);stroke-width:.9"/>' + txt(0, -46, 'PalOS', 9, 'ink', 400) + (P ? luna : ''),
+    m: (d, off) => hands(d, off, a => rot(a, '<path d="M-1 0C-1-8-3.800-22 0-54 3.800-22 1-8 1 0z"' + cf('ink') + '/>'), a => rot(a, '<path d="M-1 0C-1-12-3.200-40 0-88 3.200-40 1-12 1 0z"' + cf('ink') + '/>'), a => rot(a, '<path d="M0 18V-90" style="stroke:var(--ink);stroke-width:.45"/>')) + '<circle r="2.600"' + cf('ink') + '/>' },
+  bauhaus: { // Porcelana: números, agujas negras y un solo color en el segundero
+    s: (d, P) => ticks(60, 5, a => line(a, 93, 97, .5)) + horas([], i => line(i * 30, 89, 97, 1.3)) + horas(P ? [3, 6] : [3], i => { const a = i * Math.PI / 6; return txt((Math.sin(a) * 76).toFixed(1), (-Math.cos(a) * 76 + 5.2).toFixed(1), i || 12, 15, 'ink', 400); }) + txt(0, -38, 'PalOS', 8, 'ink', 500) + txt(74, 4.6, d.getDate(), 13, 'acc', 600) + (P ? luna : ''),
+    m: (d, off) => hands(d, off, a => rot(a, '<path d="M0 12V-48" style="stroke:var(--ink);stroke-width:4.600"/>'), a => rot(a, '<path d="M0 12V-84" style="stroke:var(--ink);stroke-width:2.800"/>'), a => rot(a, '<path d="M0 24V-88" style="stroke:var(--acc);stroke-width:1"/><circle r="4"' + cf('acc') + '/>')) },
+  cinta: { // Vector: los minutos pasan por delante de una marca fija
+    box: '-100 -78 200 156',
+    s: (d, P, h, m) => '<text x="-101" y="-16" class="disp" textLength="202" lengthAdjust="spacingAndGlyphs" style="fill:var(--ink);font:300 62px var(--font);font-stretch:125%">' + h + ':' + m + '</text>',
+    m: (d, off) => { const c = d.getMinutes() + (off ? 0 : d.getSeconds() / 60), k = 6.5; let t = ''; for (let i = Math.ceil(c - 16); i <= c + 16; i++) { const x = ((i - c) * k).toFixed(2), M = (i + 60) % 60, b = M % 5 === 0; t += '<path d="M' + x + ' 10v' + (b ? 14 : 7) + '" style="stroke:var(--ink);stroke-width:' + (b ? .8 : .5) + ';opacity:' + (b ? 1 : .5) + '"/>' + (b ? '<text x="' + x + '" y="33" text-anchor="middle" style="fill:var(--ac2);font:400 7.500px var(--font)">' + two(M) + '</text>' : ''); } return t + '<path d="M0 3V24" style="stroke:var(--acc);stroke-width:1.800"/>'; } },
+  terminal: { // Búnker: todo es texto
+    html: (d, h, m) => { const n = Math.round(st.bat / 10); return '<div class="term"><b>' + h + ':' + m + '</b>' + [['fecha', d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })], ['carga', '[' + '##########'.slice(0, n) + '..........'.slice(n) + '] ' + st.bat], ['red', st.net], ['temp', st.temp + ' °C'], ['avisos', st.nots.length]].map(r => '<span><i>' + r[0] + '</i>' + esc(r[1]) + '</span>').join('') + '</div>'; } }
 };
+// monta la esfera en su sitio; solo se rehace la capa que cambia
+function dial(el, k, d, off, h, m, W) {
+  const D = DIAL[k], P = off ? S.aodw.includes('pal') : (W || M()).wid.includes('pal'), box = D.box || '-100 -100 200 200';
+  if (el._k !== k + !!off) { el._k = k + !!off; el.innerHTML = '<div class="esf ' + k + '"><div></div><div class="lu"></div><div></div></div>'; }
+  const L = el.firstChild.children, sv = x => '<svg viewBox="' + box + '" aria-hidden="true">' + x + '</svg>';
+  if (D.html) put(L[0], D.html(d, h, m)); else { put(L[0], sv(D.s(d, P, h, m))); put(L[2], sv(D.m(d, off))); }
+  put(L[1], P ? '<span data-go="' + (off ? '' : 'pal') + '">' + face(off ? 'sueño' : mood()[0], null, off ? 'z' : 'd', W, off) + '</span>' : '');
+}
 // ------------------------------------------------------------ pantalla apagada
-const ring = (k, t) => '<svg viewBox="-24 -24 48 48"><circle r="20" fill="none" stroke="var(--al)" stroke-width="3"/>' + arc(20, k) + ' fill="none" stroke="var(--aa)" stroke-width="3" stroke-linecap="round"/><text y="4.500" text-anchor="middle" style="fill:var(--ai);font:600 13px var(--font)">' + t + '</text></svg>';
 const aw = (a, b, g, two) => '<span class="' + (two ? 'two' : '') + '">' + (g || '') + '<span><b>' + b + '</b>' + a + '</span></span>';
 const AODW = {
-  pal: { n: 'Pal dormido', d: 'Arriba, con sus Zzz' },
-  bat: { n: 'Batería', d: 'Con anillo de carga', h: () => aw(st.chg ? 'Cargando' : 'Batería', st.bat + ' %', ring(st.bat / 100, st.chg ? '+' : '')) },
+  pal: { n: 'Pal dormido', d: 'En su ventana de la esfera' },
+  bat: { n: 'Batería', d: 'Lo que queda', h: () => aw(st.chg ? 'Cargando' : 'Batería', st.bat + ' %', '') },
   nots: { n: 'Avisos', d: 'Cuántos y de qué app, nunca el texto', h: () => aw(st.nots.length ? esc(st.nots.map(n => n.a).filter((x, i, l) => l.indexOf(x) === i).slice(0, 2).join(', ')) : 'Todo al día', st.nots.length + (st.nots.length === 1 ? ' aviso' : ' avisos'), '') },
   sw: { n: 'Cronómetro', d: 'Sigue contando a la vista', h: () => aw('Cronómetro', fmt(swMs()).replace(/:\d\d$/, S.sw.run ? ' min' : '$&'), '') },
-  agua: { n: 'Agua', d: 'Los vasos de hoy', h: () => { const n = S.agua.d === today() ? S.agua.n : 0; return aw('Agua', n + ' de 8', ring(n / 8, n)); } },
+  agua: { n: 'Agua', d: 'Los vasos de hoy', h: () => { const n = S.agua.d === today() ? S.agua.n : 0; return aw('Agua', n + ' de 8', ''); } },
   dia: { n: 'Cuenta atrás', d: 'Los días que faltan', h: () => { const n = daysTo(); return aw(esc(S.dia.n || 'Cuenta atrás'), n == null ? 'Sin fecha' : n > 0 ? n + (n === 1 ? ' día' : ' días') : n ? 'Ya pasó' : 'Es hoy', ''); } },
   note: { n: 'Última nota', d: 'La puede leer cualquiera que mire', h: () => aw('Nota', esc(S.notes.length ? S.notes[0].t.slice(0, 40) : 'Sin notas'), '', 1) },
   cal: { n: 'Calendario', d: 'El mes entero', h: () => '<span class="two">' + month() + '</span>' }
@@ -66,9 +103,11 @@ const AODW = {
 function aod(d, h, m, day) {
   const E = $('aod'), p = PalBase.raw(M().c, M().t), k = PalBase.tema(M().t) === 'cristal' ? [p.acc[0], Math.max(p.acc[1], 30), 78] : PalBase.tema(M().t) === 'clasico' ? [p.acc[0], 45, 82] : p.acc, c = (l, s) => 'hsl(' + Math.round(k[0]) + ',' + Math.round(s) + '%,' + l + '%)';
   // sobre negro puro; en AMOLED solo se encienden estas líneas
-  [['--aa', c(Math.max(64, Math.min(80, k[2])), k[1])], ['--ai', c(80, Math.min(k[1], 16))], ['--al', c(26, k[1] * .5)]].forEach(v => E.style.setProperty(v[0], v[1]));
-  const dl = DIAL[M().clock]; let z = new Date(d); z.setSeconds(0);
-  put(E.firstChild, (S.aodw.includes('pal') ? '<div class="top">' + face('sueño', null, 'z', null, 1) + '</div>' : '') + '<div class="hr" style="--ink:var(--ai);--acc:var(--aa);--ac2:var(--aa);--lo:#000;--hi:#000;--on:#000;--gl:transparent">' + (dl ? dl(z, 1) : h + '\n' + m) + '</div><span class="dt">' + esc(day) + '</span><div class="ws">' + S.aodw.filter(k => AODW[k] && AODW[k].h).map(k => AODW[k].h()).join('') + '</div>');
+  [['--aa', c(Math.max(64, Math.min(80, k[2])), k[1])], ['--ai', c(84, Math.min(k[1], 6))], ['--al', c(26, k[1] * .5)], ['--al2', c(42, k[1] * .4)]].forEach(v => E.style.setProperty(v[0], v[1]));
+  const k2 = M().clock, z = new Date(d), B = E.firstChild; z.setSeconds(0);
+  if (!B.firstChild) B.innerHTML = '<div class="hr"></div><span class="dt"></span><div class="ws"></div>';
+  if (DIAL[k2]) dial(B.children[0], k2, z, 1, h, m); else { B.children[0]._k = ''; const t = '<div class="nm">' + h + '\n' + m + '</div>'; if (B.children[0].innerHTML !== t) B.children[0].innerHTML = t; }
+  put(B.children[1], k2 === 'terminal' ? '' : esc(day)); put(B.children[2], S.aodw.filter(k => AODW[k] && AODW[k].h).map(k => AODW[k].h()).join(''));
   E.firstChild.style.transform = 'translate(' + (d.getMinutes() % 5 * 4 - 8) + 'px,' + d.getMinutes() % 7 * 6 + 'px)'; // que no se queme la pantalla
 }
 // la hora, dicha como la dirías tú
@@ -93,7 +132,7 @@ function mood() {
 }
 // Avanzado: el planeta. Anillo por detrás, cuerpo, cara y medio anillo por delante.
 function planet(m, id, W, off) {
-  W = W || M(); const K = PalBase.skin(S.pal.c, W, off), T = PalBase.tema(W.t), ropa = S.pal.ropa !== false; id = 'pb' + (id || '');
+  W = W || M(); const K = PalBase.skin(S.pal.c, W, off), T = PalBase.tema(W.t), ropa = S.pal.ropa === true; id = 'pb' + (id || '');
   const css = ['l', 'b', 's', 'r', 'rb', 'rw', 'e', 'g'].map(k => '--' + k + ':' + K[k]).join(';');
   // cada tema lo viste a su manera
   const R = !ropa ? '' : { onix: '<path class="pa" d="M52 27L46 4 62 14 73-3 85 13 101 2 97 26Q74 17 52 27z" transform="rotate(-5 77 20)"/>', orbita: '<path class="pc" style="stroke-width:4" d="M66 23L58 6"/><circle class="pa" cx="57" cy="4" r="6"/>', neon: '<path class="pc" d="M36 56A42 42 0 0 1 117 50"/><path class="pq" d="M36 56A42 42 0 0 1 117 50"/><rect class="pa" x="26" y="50" width="15" height="26" rx="7"/><rect class="pa" x="113" y="44" width="15" height="26" rx="7"/>', bunker: '<path class="pa" d="M39 44Q46 18 77 18T115 44Q77 32 39 44z"/><circle class="pa" cx="77" cy="27" r="7" style="fill:var(--rw)"/>', cristal: '<circle cx="77" cy="62" r="56" style="fill:rgba(255,255,255,.2);stroke:#fff;stroke-width:2.500"/><path d="M36 42Q46 22 68 15" style="fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round"/>' }[T] || '';
@@ -101,8 +140,8 @@ function planet(m, id, W, off) {
   const eye = x => '<ellipse class="pe" cx="' + x + '" cy="0" rx="' + w + '" ry="' + n + '"/>' + (n > 5 ? '<ellipse class="pg" cx="' + (x + 1.4) + '" cy="-4" rx="1.700" ry="2.600"/>' : '');
   const eyes = m === 'feliz' || m === 'comer' ? '<path class="pl" d="M-18 3q6-11 12 0M8 3q6-11 12 0"/>' : m === 'sueño' ? '<path class="pl" d="M-18 0q6 6 12 0M8 0q6 6 12 0"/>' : '<g class="look"><g class="eyes">' + eye(-11) + eye(13) + '</g></g>';
   const mouth = { feliz: '<path class="pm" d="M-11 14h25a12.500 12.500 0 0 1-25 0z"/>', comer: '<ellipse class="pm" cx="1" cy="19" rx="6.500" ry="6"/>', triste: '<path class="pl" d="M-9 23q10-10 20 0"/>', susto: '<circle class="pm" cx="1" cy="20" r="4.500"/>', serio: '<path class="pl" d="M-7 18h16"/>', calor: '<path class="pl" d="M-9 18q5-6 10 0t10 0"/>', 'sueño': '<path class="pl" d="M-3 17h8"/>', bien: '<path class="pl" d="M-14 13q15 15 30 0"/>' }[m];
-  const star = m === 'sueño' ? '<path class="pz" d="M126 10h13l-13 15h13M144 1h8l-8 9h8"/>' : '<path class="ps" d="M136 6q2 13 15 15-13 2-15 15-2-13-15-15 13-2 15-15z"/>';
-  return '<svg class="face pro ' + 'm-' + (m === 'sueño' ? 'zzz' : m) + '" viewBox="0 0 160 124" style="' + css + '" aria-hidden="true"><defs><radialGradient id="' + id + '" cx=".36" cy=".28" r=".85"><stop offset="0" style="stop-color:var(--b)"/><stop offset=".55" style="stop-color:var(--b)"/><stop offset="1" style="stop-color:' + (m === 'calor' ? '#ff9d86' : 'var(--s)') + '"/></radialGradient></defs>' + star + '<g class="flo"><path class="pr" fill-rule="evenodd" transform="translate(77 77) rotate(-19)" d="M-73 0a73 20 0 1 0 146 0a73 20 0 1 0-146 0zM-58-1a58 11 0 1 0 116 0a58 11 0 1 0-116 0z"/>' +
+  const star = T !== 'clasico' ? '' : m === 'sueño' ? '<path class="pz" d="M126 10h13l-13 15h13M144 1h8l-8 9h8"/>' : '<path class="ps" d="M136 6q2 13 15 15-13 2-15 15-2-13-15-15 13-2 15-15z"/>';
+  return '<svg class="face pro ' + 'm-' + (m === 'sueño' ? 'zzz' : m) + '" viewBox="0 0 160 ' + (T === 'clasico' ? '124' : '128') + '" style="' + css + '" aria-hidden="true"><defs><radialGradient id="' + id + '" cx=".36" cy=".28" r=".85"><stop offset="0" style="stop-color:var(--b)"/><stop offset=".55" style="stop-color:var(--b)"/><stop offset="1" style="stop-color:' + (m === 'calor' ? '#ff9d86' : T === 'clasico' ? 'var(--s)' : 'var(--b)') + '"/></radialGradient></defs>' + star + '<g class="flo"><path class="pr" fill-rule="evenodd" transform="translate(77 77) rotate(-19)" d="M-73 0a73 20 0 1 0 146 0a73 20 0 1 0-146 0zM-58-1a58 11 0 1 0 116 0a58 11 0 1 0-116 0z"/>' +
     '<circle class="pb" cx="77" cy="64" r="42" fill="url(#' + id + ')"/><path class="pd" d="M39.500 49A40.500 40.500 0 0 0 98 98.700A47 47 0 0 1 39.500 49z"/><path class="ph" d="M47 45Q53 34 64 30"/>' + (T !== 'cristal' ? R : '') + '<g transform="translate(76 51) rotate(6) scale(.94)">' + eyes + mouth + '</g>' +
     '<g transform="translate(77 77) rotate(-19)"><path class="pf" d="M-73 0A73 20 0 0 0 73 0L58-1A58 11 0 0 1-58-1z"/><path class="po" d="M-73 0A73 20 0 0 0 73 0M-58-1A58 11 0 0 0 58-1"/><path class="pw" d="M-66 4Q-54 14-30 15.500M46 11q12-3 18-8"/></g>' + (T === 'cristal' ? R : '') + '</g></svg>';
 }
@@ -138,10 +177,10 @@ function paintPanel() {
   put($('nots'), !S.pan.nots ? '' : '<h2>Notificaciones</h2>' + (!st.notOk ? '<p>PalOS necesita permiso para leerlas.</p><button class="big" data-q="notok">Dar permiso</button>' : (st.nots.length ? st.nots.map(n => '<div class="nt"><small>' + esc(n.a) + '</small><b>' + esc(n.t) + '</b>' + esc(n.x) + '</div>').join('') : '<p>Todo al día.</p>') + (st.demo ? '<p><small>Demo: notificaciones, memoria y modelo son de ejemplo.</small></p>' : '')));
 }
 function look() {
-  const m = M(); PalBase.paint(m); document.body.className = 't-' + PalBase.tema(m.t) + ' ' + (PANEL ? 'panel ' : '') + (SOLO ? 'solo ' : '') + (S.brillo ? '' : 'quiet ') + (N ? '' : 'web ') + (S.left ? 'L ' : '') + m.shape + (editing ? ' ed' + (tab === 'apps' ? ' ea' : '') : '');
+  const m = M(); PalBase.paint(m); document.body.className = 't-' + PalBase.tema(m.t) + ' ' + (PANEL ? 'panel ' : '') + (SOLO ? 'solo ' : '') + (m.t === 'clasico' ? '' : 'lux ') + (N ? '' : 'web ') + (S.left ? 'L ' : '') + m.shape + (editing ? ' ed' + (tab === 'apps' ? ' ea' : '') : '');
   $('grip').style.top = S.y + '%'; $('os').classList.toggle('rest', !$('aod').hidden); if (PANEL) return;
   let ph = null; if (m.wall === 'foto') try { ph = localStorage.getItem('palfoto' + S.w); } catch (e) {}
-  $('foto').hidden = !ph; if (ph && $('foto').src !== ph) $('foto').src = ph; $('veil').hidden = !ph; put($('wall'), ph ? '' : (WALL[m.wall] || WALL[TEMA[m.t].wall])('w'));
+  $('foto').hidden = !ph; if (ph && $('foto').src !== ph) $('foto').src = ph; $('veil').hidden = !ph; put($('wall'), ph ? '' : (WALL[m.wall] || WALL[TEMA[m.t].wall])('w')); $('wall').style.transform = m.wall === 'soleil' ? 'rotate(' + lx * 24 + 'deg)' : 'none';
   $('dots').innerHTML = S.worlds.map((w, i) => i === S.w ? '<b>' + esc(w.n) + '</b>' : '<i></i>').join('');
   put($('grid'), m.apps.map(btn).join('')); $('home').querySelectorAll('[data-pk]').forEach(b => { const u = appIcon(b.dataset.pk); if (u && !b.firstChild.firstChild) { const im = new Image(); im.alt = ''; im.src = u; b.firstChild.style.background = 'none'; b.firstChild.appendChild(im); } });
 }
@@ -149,13 +188,11 @@ const icoC = {}; const appIcon = p => icoC[p] || (icoC[p] = N ? N.icon(p) : '');
 function world(i, dir) {
   S.w = (i + S.worlds.length) % S.worlds.length; save(); const H = $('home');
   if (dir && !PANEL) { H.style.transition = 'none'; H.style.opacity = 0; H.style.transform = 'translateX(' + dir * 60 + 'px)'; H.offsetWidth; H.style.transition = ''; H.style.opacity = ''; H.style.transform = ''; }
-  look(); tick(); shine();
+  look(); tick();
 }
-// un destello recorre las tarjetas al llegar a un mundo
-function shine() { if (PANEL || !S.brillo || M().t === 'clasico') return; const L = [].slice.call(document.querySelectorAll('#wid > button:not(.lib)')); L.forEach(b => b.classList.add('sheen')); setTimeout(() => L.forEach(b => b.classList.remove('sheen')), 1400); }
-// la luz y el fondo se mueven con el dedo, o inclinando el móvil
-let lx = 0, ly = 0, lp = 0;
-function light(x, y) { if (!S.brillo || PANEL || SOLO || Math.abs(x - lx) + Math.abs(y - ly) < .03) return; lx = x; ly = y; if (!lp) lp = requestAnimationFrame(() => { lp = 0; $('glow').style.transform = 'translate(' + lx * 150 + 'px,' + ly * 210 + 'px)'; const s = 'translate(' + -lx * 9 + 'px,' + -ly * 9 + 'px)'; $('wall').style.transform = s; $('foto').style.transform = s; }); }
+// el reflejo del soleil gira con el dedo o al inclinar el móvil, como una esfera de verdad
+let lx = 0, lp = 0;
+function light(x) { if (!S.brillo || PANEL || SOLO || M().wall !== 'soleil' || Math.abs(x - lx) < .02) return; lx = x; if (!lp) lp = requestAnimationFrame(() => { lp = 0; $('wall').style.transform = 'rotate(' + lx * 24 + 'deg)'; }); }
 const lim = v => Math.max(-1, Math.min(1, v));
 document.addEventListener('pointermove', e => { const r = $('os').getBoundingClientRect(); light(lim((e.clientX - r.left) / r.width * 2 - 1), lim((e.clientY - r.top) / r.height * 2 - .6)); });
 if (!PANEL && !SOLO) window.addEventListener('deviceorientation', e => { if (e.gamma != null && $('aod').hidden) light(lim(e.gamma / 30), lim((e.beta - 45) / 35)); });
@@ -255,14 +292,14 @@ const opt = (k, v, t, on) => '<button data-' + k + '="' + esc(v) + '" aria-press
 const tog = (k, v, t, d, on) => '<button class="row' + (on ? ' on' : '') + '" role="switch" aria-checked="' + !!on + '" data-' + k + '="' + esc(v) + '"><span>' + t + (d ? '<small>' + d + '</small>' : '') + '</span><i class="sw"></i></button>';
 const slid = (i, t, max, g) => '<label>' + t + '<input type="range" id="c' + i + '" data-ch="' + i + '" min="0" max="' + max + '" value="' + M().c[i] + '" style="--g:' + g + '"></label>';
 const E = {
-  tema: () => '<div class="cols dos">' + Object.keys(TEMA).map(k => { const T = TEMA[k], c = M().t === k ? M().c : T.cols[Object.keys(T.cols)[0]], w = { t: k, c, wall: T.wall }; return '<button class="th t-' + k + '" data-tema="' + k + '" aria-pressed="' + (M().t === k) + '" style="' + PalBase.vars(c, k) + '"><svg viewBox="0 0 390 800" preserveAspectRatio="xMidYMid slice">' + WALL[T.wall]('t' + k) + '</svg><span class="tx">' + T.n + '<small>' + T.d + '</small></span>' + face('bien', 'pro', 't' + k, w) + '</button>'; }).join('') + '</div>',
-  color: () => { const c = M().c, L = TEMA[M().t].cols; return '<div class="cols">' + Object.keys(L).map(n => { const p = PalBase.pal(L[n], M().t), K = M().t === 'clasico' || M().t === 'cristal'; return '<button data-col="' + n + '" aria-pressed="' + (String(L[n]) === String(c)) + '" style="background:' + (K ? p.bg : 'linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0) 50%),' + p.acc) + ';color:' + (K ? p.ink : p.on) + '">' + n + '</button>'; }).join('') + '</div><h2>O hazte el tuyo</h2>' + slid(0, 'Tono', 359, 'linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)') + slid(1, 'Intensidad', 100, 'linear-gradient(90deg,#888,hsl(' + c[0] + ',100%,45%))') + (M().t === 'clasico' ? slid(2, 'Claridad', 92, 'linear-gradient(90deg,#000,hsl(' + c[0] + ',' + c[1] + '%,50%),#fff)') : ''); },
+  tema: () => '<div class="cols dos">' + Object.keys(TEMA).map(k => { const T = TEMA[k], c = M().t === k ? M().c : T.cols[Object.keys(T.cols)[0]], w = { t: k, c, wall: T.wall, wid: [] }, D = DIAL[T.clock], d = new Date(2026, 0, 25, 10, 9, 36); return '<button class="th t-' + k + (k === 'clasico' ? '' : ' lux') + '" data-tema="' + k + '" aria-pressed="' + (M().t === k) + '" style="' + PalBase.vars(c, k) + '"><svg viewBox="' + (k === 'clasico' ? '0 100 390 536' : '8 89 374 490') + '" preserveAspectRatio="xMidYMin slice">' + WALL[T.wall]('t' + k) + '</svg>' + (D && D.s ? '<svg class="md" viewBox="' + (D.box || '-100 -100 200 200') + '">' + D.s(d, false, '10', '09') + D.m(d) + '</svg>' : '<span class="md n">10:09</span>') + '<span class="tx">' + T.n + '<small>' + T.d + '</small></span></button>'; }).join('') + '</div>',
+  color: () => { const c = M().c, L = TEMA[M().t].cols; return '<div class="cols">' + Object.keys(L).map(n => { const p = PalBase.pal(L[n], M().t), K = M().t === 'clasico' || M().t === 'neon'; return '<button data-col="' + n + '" aria-pressed="' + (String(L[n]) === String(c)) + '" style="background:' + (K ? p.bg : p.acc) + ';color:' + (K ? p.ink : p.on) + '">' + n + '</button>'; }).join('') + '</div><h2>O hazte el tuyo</h2>' + slid(0, 'Tono', 359, 'linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)') + slid(1, 'Intensidad', 100, 'linear-gradient(90deg,#888,hsl(' + c[0] + ',100%,45%))') + (M().t === 'clasico' ? slid(2, 'Claridad', 92, 'linear-gradient(90deg,#000,hsl(' + c[0] + ',' + c[1] + '%,50%),#fff)') : ''); },
   wall: () => { const T = TEMA[M().t].walls, L = T.concat(['foto'], Object.keys(WN).filter(k => !T.includes(k))); return '<div class="cols">' + L.map(k => '<button class="w" data-wall="' + k + '" aria-pressed="' + (M().wall === k) + '">' + (WALL[k] ? '<svg viewBox="0 0 390 800" preserveAspectRatio="xMidYMid slice">' + WALL[k]('p' + k) + '</svg>' : '') + '<span>' + (WN[k] || 'Tu foto') + '</span></button>').join('') + '</div>'; },
   pal: () => '<div class="cols dos">' + [['simple', 'Simple'], ['pro', 'Avanzado']].map(k => '<button class="pk" data-pal="' + k[0] + '" aria-pressed="' + (S.pal.m === k[0]) + '">' + face('bien', k[0], 'e' + k[0]) + '<span>' + k[1] + '</span></button>').join('') + '</div>' +
-    (S.pal.m === 'pro' ? tog('ropa', 1, 'Vestido según el tema', 'Corona, antena, casco, cascos o burbuja', S.pal.ropa !== false) + '<h2>Sus colores</h2><p>«A juego» busca el tono que más resalta sobre tu fondo, también si es una foto.</p><div class="cols">' + Object.keys(SKIN).map(k => { const c = PalBase.skin(k, M()); return '<button data-palc="' + k + '" aria-pressed="' + (S.pal.c === k) + '" style="background:linear-gradient(160deg,' + c.b + ' 48%,' + c.r + ' 50%);color:' + c.e + ';align-items:flex-start;padding:9px 11px">' + SKIN[k] + '</button>'; }).join('') + '</div>' : '') + (M().wid.includes('pal') ? '' : '<button class="big" data-wd="pal">Ponerlo en este mundo</button>'),
+    (S.pal.m === 'pro' ? tog('ropa', 1, 'Disfraz según el tema', 'Corona, antena, casco, cascos o burbuja', S.pal.ropa === true) + '<h2>Sus colores</h2><p>«A juego» busca el tono que más resalta sobre tu fondo, también si es una foto.</p><div class="cols">' + Object.keys(SKIN).map(k => { const c = PalBase.skin(k, M()); return '<button data-palc="' + k + '" aria-pressed="' + (S.pal.c === k) + '" style="background:linear-gradient(160deg,' + c.b + ' 48%,' + c.r + ' 50%);color:' + c.e + ';align-items:flex-start;padding:9px 11px">' + SKIN[k] + '</button>'; }).join('') + '</div>' : '') + (M().wid.includes('pal') ? '' : '<button class="big" data-wd="pal">Ponerlo en este mundo</button>'),
   wid: () => Object.keys(WID).map(k => tog('wd', k, WID[k].n, WID[k].d, M().wid.includes(k))).join(''),
   apps: () => { if (!inst) { inst = []; if (N) try { inst = JSON.parse(N.apps()); } catch (e) {} } const L = M().apps; return '<h2>Forma</h2><div class="cols">' + [['suave', 'Suave'], ['redondo', 'Redonda'], ['hoja', 'Hoja']].map(s => opt('shape', s[0], s[1], M().shape === s[0])).join('') + '</div><h2>Qué sale en el inicio (' + L.length + ' de 8)</h2>' + ['web', 'cloud', 'note', 'calc', 'time', 'torch', 'moon', 'apps', 'set'].map(k => tog('ap', k, APPS[k], '', L.includes(k))).join('') + inst.map(a => { const k = 'p:' + a.p + '|' + a.n; return tog('ap', k, esc(a.n), '', L.includes(k)); }).join(''); },
-  clock: () => '<div class="cols">' + [['orbital', 'Orbital'], ['esfera', 'De agujas'], ['grande', 'Grande'], ['doble', 'Apilado'], ['letras', 'Con letras'], ['nada', 'Solo fecha']].map(c => opt('clk', c[0], c[1], M().clock === c[0])).join('') + '</div>',
+  clock: () => '<div class="cols">' + [['esfera', 'Índices'], ['baston', 'Bastones'], ['bauhaus', 'Números'], ['cinta', 'Cinta'], ['terminal', 'Terminal'], ['grande', 'Grande'], ['doble', 'Apilado'], ['letras', 'Con letras'], ['nada', 'Solo fecha']].map(c => opt('clk', c[0], c[1], M().clock === c[0])).join('') + '</div>',
   aod: () => '<p>Lo que se ve con PalOS en reposo, sobre negro puro y con los colores del tema.</p><button class="big" data-ver="1">Verlo</button>' + tog('off', 1, 'También al apagar la pantalla', N ? (st.overOk ? 'En vez de quedarse negra. Gasta batería; se corta sola al 15 % o en el bolsillo' : 'Necesita el permiso «Panel encima de otras apps»') : 'Solo funciona en el móvil', S.off) + '<h2>Widgets</h2>' + Object.keys(AODW).map(k => tog('aw', k, AODW[k].n, AODW[k].d, S.aodw.includes(k))).join(''),
   pan: () => '<p>Qué sale en el panel lateral, en todos los mundos.</p>' + [['vol', 'Volumen'], ['mundos', 'Cambiar de mundo'], ['info', 'Datos del móvil'], ['nots', 'Notificaciones']].map(c => tog('pn', c[0], c[1], '', S.pan[c[0]])).join(''),
   mundo: () => '<label>Nombre de este mundo<input type="text" id="wn" maxlength="14" value="' + esc(M().n) + '"></label>' + (S.worlds.length < 6 ? '<button class="big" data-wm="add">Crear otro mundo como este</button>' : '') + (S.worlds.length > 1 ? '<button class="big" data-wm="del">Borrar este mundo</button>' : '') + '<button class="big" data-wm="set">Ajustes de PalOS</button>'
@@ -274,8 +311,8 @@ $('ec').onchange = e => { if (e.target.dataset.ch) { const y = $('ec').scrollTop
 $('ec').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const D = b.dataset, m = M(), y = $('ec').scrollTop, flip = (L, k) => { const i = L.indexOf(k); if (i < 0) L.push(k); else L.splice(i, 1); };
   if (D.ver) { editMode(false); return rest(true); }
-  if (D.tema) { const T = TEMA[D.tema]; if (m.t !== D.tema) { if (m.n === TEMA[m.t].n) m.n = T.n; m.t = D.tema; m.c = T.cols[Object.keys(T.cols)[0]].slice(); if (m.wall !== 'foto') m.wall = T.wall; m.clock = T.clock; m.shape = T.shape; save(); look(); tick(); paintEdit(); $('ec').scrollTop = y; shine(); } return; }
-  if (D.off) { S.off = !S.off; if (S.off && N && !st.overOk) N.settings('over'); } else if (D.aw) flip(S.aodw, D.aw); else if (D.ropa) S.pal.ropa = S.pal.ropa === false;
+  if (D.tema) { const T = TEMA[D.tema]; if (m.t !== D.tema) { if (m.n === TEMA[m.t].n) m.n = T.n; m.t = D.tema; m.c = T.cols[Object.keys(T.cols)[0]].slice(); if (m.wall !== 'foto') m.wall = T.wall; m.clock = T.clock; m.shape = T.shape; save(); look(); tick(); paintEdit(); $('ec').scrollTop = y; } return; }
+  if (D.off) { S.off = !S.off; if (S.off && N && !st.overOk) N.settings('over'); } else if (D.aw) flip(S.aodw, D.aw); else if (D.ropa) S.pal.ropa = !S.pal.ropa;
   else if (D.col) m.c = TEMA[m.t].cols[D.col].slice(); else if (D.wall === 'foto') return $('pick').click(); else if (D.wall) m.wall = D.wall; else if (D.wd) flip(m.wid, D.wd); else if (D.pal) S.pal.m = D.pal; else if (D.palc) S.pal.c = D.palc; else if (D.shape) m.shape = D.shape; else if (D.clk) m.clock = D.clk; else if (D.pn) S.pan[D.pn] = !S.pan[D.pn];
   else if (D.ap) { if (m.apps.length >= 8 && !m.apps.includes(D.ap)) return toast('Caben 8. Quita uno antes'); flip(m.apps, D.ap); }
   else if (D.wm === 'add') { S.worlds.push(Object.assign(JSON.parse(JSON.stringify(m)), { n: 'Mundo ' + (S.worlds.length + 1), wall: m.wall === 'foto' ? 'olas' : m.wall })); S.w = S.worlds.length - 1; }
@@ -325,8 +362,8 @@ const V = {
   set: () => '<button class="big" data-s="pers">Personalizar</button>' +
     '<h2>Panel lateral</h2>' + lnk('side', 'Lado de la pestaña', 'A la izquierda si eres zurdo', S.left ? 'Izquierda' : 'Derecha') + lnk('y', 'Altura de la pestaña', 'Toca para cambiarla', S.y < 20 ? 'Arriba' : S.y < 45 ? 'Centro' : 'Abajo') +
     '<h2>Gesto de muñeca</h2>' + lnk('wrist', 'Girar dos veces rápido', N ? 'Con el móvil en el brazo o en la mano' : 'Solo funciona en el móvil', { no: 'Nada', torch: 'Linterna', panel: 'Panel', web: 'Rumbo' }[S.wrist]) +
-    '<h2>Pantalla</h2>' + row('brillo', 'Brillos y profundidad', 'La luz sigue al dedo y a la inclinación. Quítalo si va lento', S.brillo) + row('aod', 'Reposo siempre encendido', 'Hora y batería a los 30 segundos. Gasta más batería.', S.aod) +
-    (N ? '<h2>Permisos</h2>' + row('over', 'Panel encima de otras apps', 'La pestaña sale en todas partes', st.overOk) + row('notok', 'Leer notificaciones', 'Para enseñarlas en el panel', st.notOk) + lnk('home', 'Launcher por defecto', 'Usa PalOS como pantalla de inicio', 'Elegir') + lnk('all', 'Ajustes de Android', 'Todo lo demás', 'Abrir') : '') + '<h2>PalOS 3.0</h2><p>Para el Armpal sin pantalla plegable.</p>'
+    '<h2>Pantalla</h2>' + row('brillo', 'Reflejo en movimiento', 'El soleil gira al inclinar el móvil. Quítalo si va lento', S.brillo) + row('aod', 'Reposo siempre encendido', 'Hora y batería a los 30 segundos. Gasta más batería.', S.aod) +
+    (N ? '<h2>Permisos</h2>' + row('over', 'Panel encima de otras apps', 'La pestaña sale en todas partes', st.overOk) + row('notok', 'Leer notificaciones', 'Para enseñarlas en el panel', st.notOk) + lnk('home', 'Launcher por defecto', 'Usa PalOS como pantalla de inicio', 'Elegir') + lnk('all', 'Ajustes de Android', 'Todo lo demás', 'Abrir') : '') + '<h2>PalOS 3.1</h2><p>Para el Armpal sin pantalla plegable.</p>'
 };
 function draw() { if (!cur) return; if (cur === 'cloud' && N && !draw.c) { draw.c = 1; N.cloud('list', ''); } q('#view h1').textContent = APPS[cur]; $('vb').innerHTML = V[cur](); if (cur === 'calc') calc(); }
 let icoRun = 0;
@@ -371,7 +408,7 @@ function calc(k) {
 // ------------------------------------------------------------ lo que llama Android
 window.addEventListener('message', e => { if (e.source === $('navf').contentWindow && e.data === 'cerrar') $('navf').hidden = true; });
 window.PalUI = { back, cloud: cloudIn, open: () => { rest(false); setOpen(true); }, home: () => { if (editing) editMode(false); if (open) setOpen(false); rest(false); home(); }, rest: () => { if (open) setOpen(false); rest(true); }, start: () => { load(); look(); tick(); begin(); }, drag: x => setX(x), drop, resume: () => { load(); inst = null; idle = Date.now(); look(); dim(); tick(); if (cur === 'set') draw(); }, close: () => setOpen(false) };
-load(); if (SOLO) $('aod').hidden = false; look(); tick(); setX(0); dim(); shine(); if (N && !SOLO) { N.edge(S.left, S.y); if (!PANEL) { N.wrist(S.wrist); N.screenOff(S.off); if (!SOLO) N.cloud('state', ''); } }
+load(); if (SOLO) $('aod').hidden = false; look(); tick(); setX(0); dim(); if (N && !SOLO) { N.edge(S.left, S.y); if (!PANEL) { N.wrist(S.wrist); N.screenOff(S.off); if (!SOLO) N.cloud('state', ''); } }
 setInterval(() => { if (document.hidden) return; if (!PANEL || open) tick(); }, 1000);
 setInterval(() => { if (cur === 'time' && $('sw')) $('sw').textContent = fmt(swMs()); }, 200);
 window.addEventListener('resize', () => setX(open ? W() : 0));
