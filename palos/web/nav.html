@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Rumbo</title>
+<meta name="claude:search" content="Rumbo, the browser of PalOS: a start page with an address field, favourites and open tabs, and one bar at the bottom for one-handed use.">
+<style>
+@font-face { font-family: Gabarito; src: url(gabarito.woff2) format('woff2'); font-weight: 400 900; }
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body { background: var(--bg); color: var(--ink); font: 500 16px/1.4 Gabarito, 'Trebuchet MS', sans-serif; -webkit-user-select: none; user-select: none; display: flex; flex-direction: column; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; } button:focus-visible, input:focus-visible { outline: 3px solid var(--acc); outline-offset: 1px; }
+svg.i { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+#mid { flex: 1; overflow-y: auto; padding: 0 20px 20px; position: relative; } body.bar #mid, body.bar form { display: none; }
+#rosa { display: block; width: 62vw; max-width: 250px; max-height: 30vh; margin: 3vh auto 1vh; } h1 { font-size: 44px; font-weight: 800; letter-spacing: -.03em; line-height: 1; margin: 0; } h1 + p { margin: 8px 0 0; }
+form { padding: 0 14px 8px; } input { width: 100%; height: 54px; border: 0; border-radius: 27px; padding: 0 20px; background: var(--ink); color: var(--on); font: 600 17px Gabarito, sans-serif; } input::placeholder { color: inherit; opacity: .7; }
+h2 { font-size: 19px; font-weight: 700; margin: 22px 0 8px; }
+#fav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-gap: 10px; } #fav button { display: block; text-align: center; font-size: 13px; overflow: hidden; } #fav i { font-style: normal; font-size: 26px; font-weight: 800; height: 58px; border-radius: 20px; background: var(--hi); display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+#fav span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab { display: flex; align-items: center; border-radius: 20px; background: var(--lo); margin-bottom: 8px; } .tab.on { background: var(--hi); } .tab .g { flex: 1; text-align: left; padding: 10px 0 10px 16px; } .tab b, .tab small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tab .c { width: 50px; height: 52px; display: flex; align-items: center; justify-content: center; }
+#act { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: 8px; margin-top: 18px; } #act button { min-height: 70px; border-radius: 20px; background: var(--lo); font-size: 14px; padding: 8px 4px; } #act svg { margin: 0 auto 4px; } #act .on { background: var(--acc); color: var(--on); }
+#bar { flex: none; height: 60px; display: flex; align-items: center; padding: 0 6px; background: var(--lo); position: relative; } #bar > button { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; flex: none; } #bar [disabled] { opacity: .35; }
+#bar #ad { flex: 1; width: auto; background: var(--bg); border-radius: 24px; margin: 0 4px; font-weight: 600; } #ad span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 14px; } #cnt b { display: block; min-width: 26px; height: 26px; line-height: 22px; border: 2px solid currentColor; border-radius: 9px; font-size: 14px; }
+#pr { position: absolute; left: 0; top: 0; height: 3px; background: var(--acc); }
+</style></head><body>
+<div id="mid"></div>
+<form id="f"><input id="q" type="text" inputmode="url" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Busca o escribe una web" placeholder="Busca o escribe una web"></form>
+<div id="bar"><i id="pr"></i><button id="bk" aria-label="Atrás"></button><button id="ad"><span></span></button><button id="st" aria-label="Favorito"></button><button id="cnt" aria-label="Pestañas y opciones"><b></b></button></div>
+<script src="base.js"></script><script src="nav.js"></script></body></html>

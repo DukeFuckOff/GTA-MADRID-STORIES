@@ -9,6 +9,10 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.os.Build;
 import android.os.IBinder;
 import android.view.Gravity;
@@ -21,7 +25,8 @@ import android.webkit.WebView;
 import android.widget.FrameLayout;
 
 /** Pestaña en el borde + panel, dibujados por encima de cualquier app. */
-public class Edge extends Service {
+public class Edge extends Service implements SensorEventListener {
+    final Twist twist = new Twist(); boolean sensing;
     static Edge me;
     WindowManager wm;
     FrameLayout grip, panel;
@@ -83,6 +88,7 @@ public class Edge extends Service {
     /** Coloca la pestaña, o la quita si PalOS está delante (ya pinta la suya). */
     void layout() {
         SharedPreferences s = getSharedPreferences("edge", 0);
+        sense(!"no".equals(s.getString("wrist", "no")));
         left = s.getBoolean("left", false);
         boolean want = !Main.front && !panelOn;
         if (!want) { if (gripOn) { wm.removeView(grip); gripOn = false; } return; }
@@ -94,6 +100,23 @@ public class Edge extends Service {
         grip.getChildAt(0).setLayoutParams(l);
         try { if (gripOn) wm.updateViewLayout(grip, p); else { wm.addView(grip, p); gripOn = true; } }
         catch (RuntimeException e) { gripOn = false; stopSelf(); } // han quitado el permiso
+    }
+
+    void sense(boolean on) {
+        if (on == sensing) return;
+        SensorManager m = (SensorManager) getSystemService(SENSOR_SERVICE);
+        if (on) { Sensor a = m.getDefaultSensor(Sensor.TYPE_ACCELEROMETER); if (a == null) return; m.registerListener(this, a, SensorManager.SENSOR_DELAY_UI); } else m.unregisterListener(this);
+        sensing = on;
+    }
+    @Override public void onAccuracyChanged(Sensor s, int a) { }
+    @Override public void onSensorChanged(SensorEvent e) { if (twist.feed(e.values[0], e.timestamp / 1000000)) wrist(); }
+    void wrist() {
+        String a = getSharedPreferences("edge", 0).getString("wrist", "no");
+        Bridge b = new Bridge(this, null, this);
+        ((android.os.Vibrator) getSystemService(VIBRATOR_SERVICE)).vibrate(40);
+        if (a.equals("torch")) b.torch(!Bridge.torch);
+        else if (a.equals("web")) b.launch("web");
+        else if (a.equals("panel")) { if (Main.front && Main.me != null) Main.me.js("open()"); else { if (gripOn) { wm.removeView(grip); gripOn = false; } showPanel(); js("open()"); } }
     }
 
     void showPanel() {
@@ -149,6 +172,7 @@ public class Edge extends Service {
 
     @Override public void onDestroy() {
         me = null;
+        sense(false);
         if (gripOn) wm.removeView(grip);
         if (panelOn) wm.removeView(panel);
         if (web != null) web.destroy();

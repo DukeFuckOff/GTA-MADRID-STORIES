@@ -6,17 +6,34 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.WindowManager;
+import android.net.Uri;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebView;
+import java.util.ArrayList;
+import java.util.List;
 
 /** El launcher: una WebView con PalOS a pantalla completa. */
 public class Main extends Activity {
     static boolean front;
+    static Main me;
+    ValueCallback<Uri[]> photo;
     WebView web;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         web = Bridge.webView(this, new Bridge(this, this, null), "");
+        web.setWebChromeClient(new WebChromeClient() { // elegir foto de fondo
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (photo != null) photo.onReceiveValue(null);
+                photo = cb;
+                try { startActivityForResult(p.createIntent(), 1); } catch (RuntimeException e) { photo = null; return false; }
+                return true;
+            }
+        });
         setContentView(web);
+        me = this;
+        Cloud.clean(this);
     }
     @Override protected void onResume() {
         super.onResume();
@@ -39,7 +56,20 @@ public class Main extends Activity {
         if (!i.getBooleanExtra("rest", false)) js("home()");
     }
     @Override public void onBackPressed() { js("back()"); }
-    @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { if (me == this) me = null; web.destroy(); super.onDestroy(); }
+
+    void pick(boolean release) {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        try { startActivityForResult(i, release ? 3 : 2); } catch (RuntimeException e) { }
+    }
+    @Override protected void onActivityResult(int q, int r, Intent d) {
+        if (q == 1) { if (photo != null) photo.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(r, d)); photo = null; return; }
+        if (r != RESULT_OK || d == null) return;
+        List<Uri> l = new ArrayList<Uri>();
+        if (d.getClipData() != null) for (int i = 0; i < d.getClipData().getItemCount(); i++) l.add(d.getClipData().getItemAt(i).getUri());
+        else if (d.getData() != null) l.add(d.getData());
+        if (!l.isEmpty()) Cloud.get(this).upload(l, q == 3);
+    }
 
     void js(String c) { web.evaluateJavascript("window.PalUI&&PalUI." + c, null); }
 

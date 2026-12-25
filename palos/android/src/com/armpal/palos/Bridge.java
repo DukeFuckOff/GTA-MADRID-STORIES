@@ -60,6 +60,8 @@ public class Bridge {
         w.setWebViewClient(new WebViewClient() {
             @Override @SuppressWarnings("deprecation") public boolean shouldOverrideUrlLoading(WebView v, String u) { return true; }
         });
+        w.getSettings().setBlockNetworkLoads(true);
+        if (b == null) return w; // la barra de Rumbo pone su propio puente
         w.addJavascriptInterface(b, "Pal");
         w.loadUrl("file:///android_asset/index.html" + hash);
         return w;
@@ -134,9 +136,10 @@ public class Bridge {
         start(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(ComponentName.unflattenFromString(comp)));
     }
     @JavascriptInterface public boolean launch(String k) {
+        if (k.equals("web")) return start(new Intent(c, Nav.class));
         if (k.equals("phone")) return start(new Intent(Intent.ACTION_DIAL));
         if (k.equals("cam")) return start(new Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA));
-        String cat = k.equals("msg") ? Intent.CATEGORY_APP_MESSAGING : k.equals("music") ? Intent.CATEGORY_APP_MUSIC : Intent.CATEGORY_APP_BROWSER;
+        String cat = k.equals("msg") ? Intent.CATEGORY_APP_MESSAGING : Intent.CATEGORY_APP_MUSIC;
         return start(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, cat));
     }
     @JavascriptInterface public void settings(String k) {
@@ -162,6 +165,18 @@ public class Bridge {
     }
     @JavascriptInterface public void edge(boolean left, int y) {
         c.getSharedPreferences("edge", 0).edit().putBoolean("left", left).putInt("y", y).apply();
+    }
+    @JavascriptInterface public void keep(String j) { c.getSharedPreferences("copia", 0).edit().putString("s", j).apply(); }
+    @JavascriptInterface public String kept() { return c.getSharedPreferences("copia", 0).getString("s", ""); }
+    @JavascriptInterface public void wrist(String a) {
+        c.getSharedPreferences("edge", 0).edit().putString("wrist", a).apply();
+        ui.post(new Runnable() { @Override public void run() { Edge.refresh(); } });
+    }
+    @JavascriptInterface public void cloud(final String op, final String arg) {
+        ui.post(new Runnable() { @Override public void run() { Cloud.get(c).cmd(op, arg); } });
+    }
+    @JavascriptInterface public void pick(final boolean release) {
+        if (main != null) ui.post(new Runnable() { @Override public void run() { main.pick(release); } });
     }
     @JavascriptInterface public void dim(final boolean dim, final boolean keep) {
         if (main != null) ui.post(new Runnable() { @Override public void run() { main.dim(dim, keep); } });

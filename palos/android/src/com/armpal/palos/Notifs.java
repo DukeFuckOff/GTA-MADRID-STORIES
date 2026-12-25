@@ -6,7 +6,7 @@ import android.service.notification.StatusBarNotification;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Notificaciones para el panel. Se quedan en el móvil: PalOS no tiene permiso de internet. */
+/** Notificaciones para el panel. Se quedan en el móvil: nunca van a la nube ni salen a internet. */
 public class Notifs extends NotificationListenerService {
     static volatile Notifs me;
     @Override public void onListenerConnected() { me = this; }

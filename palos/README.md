@@ -1,16 +1,20 @@
-# PalOS v1
+# PalOS v2
 
 El sistema del **Armpal** sin pantalla plegable. No tiene nada que ver con el juego, solo comparte repo.
 
-La mini pantalla always-on del Armpal con flip pasa a ser aquí un **panel lateral**: arrastra la pestaña del borde derecho hacia la izquierda (con unos 45 px basta).
+- **Mundos**: varias pantallas de inicio, cada una con su color, fondo, reloj, widgets, iconos y favoritos. Se cambia deslizando.
+- **Pal**: la carita del inicio. Reacciona a la batería, el calor, la red, los avisos y la hora.
+- **Panel lateral**: arrastra la pestaña del borde derecho hacia la izquierda.
+- **Rumbo**: navegador propio con la barra abajo, bloqueo de anuncios básico y modo «Solo leer».
+- **Nube**: carpeta `PalOS/` en cualquier WebDAV (Koofr, Nextcloud...). Los archivos solo se bajan al abrirlos y las descargas de Rumbo van directas allí.
+- **Gesto de muñeca**: girar dos veces rápido abre la linterna, el panel o Rumbo.
 
-- `web/`: la interfaz. En el navegador es una demo: memoria, modelo y notificaciones son de ejemplo.
-- `android/`: el launcher (Android 5 o más). Mete `web/` en una WebView y le pasa los datos reales por `window.Pal`. `Edge.java` pinta la pestaña y el panel encima de cualquier app.
-- `PalOS-v1.apk`: ya compilado.
+`web/` es la interfaz (en el navegador, demo con datos de ejemplo) y `android/` el launcher para Android 5 o más. Las webs de Rumbo van en WebViews sin acceso a `window.Pal`.
 
 ## Instalar
-1. Abre el APK en el móvil y acepta instalar apps desconocidas.
-2. Abre PalOS → Ajustes → Permisos y activa «Panel encima de otras apps» y «Leer notificaciones».
-3. «Launcher por defecto» → PalOS. Para volver atrás, elige otro en el mismo sitio.
+1. Abre `PalOS-v2.apk` y acepta instalar apps desconocidas. Va encima de la v1 sin perder nada.
+2. Ajustes → Permisos: «Panel encima de otras apps» y «Leer notificaciones».
+3. «Launcher por defecto» → PalOS.
+4. Nube: pide una contraseña **de aplicación** a tu proveedor, no uses la principal.
 
-La linterna necesita Android 6 o más. Compilar: ver `android/build.sh`.
+Compilar: `android/build.sh`. Hace falta `palos.keystore` (no está en el repo) para poder actualizar encima.
