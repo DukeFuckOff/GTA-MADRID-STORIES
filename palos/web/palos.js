@@ -7,7 +7,7 @@ const { ico, esc, COL, WALL, WN } = PalBase;
 const two = n => String(n).padStart(2, '0');
 
 // ------------------------------------------------------------ estado
-const S = { left: false, y: 34, aod: true, notes: [], sw: { run: 0, acc: 0 }, agua: { d: '', n: 0 }, dia: { n: '', d: '' }, pan: { vol: true, mundos: true, info: true, nots: true }, wrist: 'no', w: 0, worlds: [] };
+const S = { left: false, y: 34, aod: true, notes: [], sw: { run: 0, acc: 0 }, agua: { d: '', n: 0 }, dia: { n: '', d: '' }, pan: { vol: true, mundos: true, info: true, nots: true }, wrist: 'no', pal: { m: 'pro', c: 'hielo' }, w: 0, worlds: [] };
 const M = () => S.worlds[S.w];
 function load() { Object.assign(S, PalBase.read()); }
 let syncT;
@@ -61,7 +61,19 @@ function mood() {
   if (h >= 23 || h < 7) return ['sueño', 'Es tarde, ¿no duermes?'];
   return ['bien', st.nots.length ? 'Te ha escrito ' + (st.nots[0].t || st.nots[0].a) : h < 13 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches'];
 }
-function face(m) {
+// Avanzado: el planeta. Anillo por detrás, cuerpo, cara y medio anillo por delante.
+function planet(m) {
+  const n = m === 'calor' || m === 'serio' ? 4 : m === 'susto' ? 11 : 9.5, w = m === 'susto' ? 6.5 : 5;
+  const eye = x => '<ellipse class="pe" cx="' + x + '" cy="0" rx="' + w + '" ry="' + n + '"/>' + (n > 5 ? '<ellipse class="pg" cx="' + (x + 1.4) + '" cy="-4" rx="1.700" ry="2.600"/>' : '');
+  const eyes = m === 'feliz' || m === 'comer' ? '<path class="pl" d="M-18 3q6-11 12 0M8 3q6-11 12 0"/>' : m === 'sueño' ? '<path class="pl" d="M-18 0q6 6 12 0M8 0q6 6 12 0"/>' : '<g class="look"><g class="eyes">' + eye(-11) + eye(13) + '</g></g>';
+  const mouth = { feliz: '<path class="pm" d="M-11 14h25a12.500 12.500 0 0 1-25 0z"/>', comer: '<ellipse class="pm" cx="1" cy="19" rx="6.500" ry="6"/>', triste: '<path class="pl" d="M-9 23q10-10 20 0"/>', susto: '<circle class="pm" cx="1" cy="20" r="4.500"/>', serio: '<path class="pl" d="M-7 18h16"/>', calor: '<path class="pl" d="M-9 18q5-6 10 0t10 0"/>', 'sueño': '<path class="pl" d="M-3 17h8"/>', bien: '<path class="pl" d="M-14 13q15 15 30 0"/>' }[m];
+  const star = m === 'sueño' ? '<path class="pz" d="M126 10h13l-13 15h13M144 1h8l-8 9h8"/>' : '<path class="ps" d="M136 6q2 13 15 15-13 2-15 15-2-13-15-15 13-2 15-15z"/>';
+  return '<svg class="face pro ' + (S.pal.c === 'mundo' ? 'mun ' : '') + 'm-' + (m === 'sueño' ? 'zzz' : m) + '" viewBox="0 0 160 124" aria-hidden="true">' + star + '<g class="flo"><path class="pr" fill-rule="evenodd" transform="translate(77 77) rotate(-19)" d="M-73 0a73 20 0 1 0 146 0a73 20 0 1 0-146 0zM-58-1a58 11 0 1 0 116 0a58 11 0 1 0-116 0z"/>' +
+    '<circle class="pb" cx="77" cy="64" r="42"/><path class="pd" d="M39.500 49A40.500 40.500 0 0 0 98 98.700A47 47 0 0 1 39.500 49z"/><path class="ph" d="M62 30.500a37 37 0 0 1 26-2"/><g transform="translate(76 51) rotate(6) scale(.94)">' + eyes + mouth + '</g>' +
+    '<g transform="translate(77 77) rotate(-19)"><path class="pf" d="M-73 0A73 20 0 0 0 73 0L58-1A58 11 0 0 1-58-1z"/><path class="po" d="M-73 0A73 20 0 0 0 73 0M-58-1A58 11 0 0 0 58-1"/><path class="pw" d="M-66 4Q-54 14-30 15.500M46 11q12-3 18-8"/></g></g></svg>';
+}
+function face(m, kind) {
+  if ((kind || S.pal.m) === 'pro') return planet(m);
   const arc = '<path class="m" d="M28 38q10-16 20 0M72 38q10-16 20 0"/>', shut = '<path class="m" d="M28 36q10 8 20 0M72 36q10 8 20 0"/>', r = m === 'susto' ? 13 : 10;
   const eyes = m === 'feliz' || m === 'comer' ? arc : m === 'sueño' ? shut : '<g class="look"><g class="eyes"><ellipse class="e" cx="38" cy="34" rx="' + r + '" ry="' + (m === 'calor' || m === 'serio' ? 5 : r + 4) + '"/><ellipse class="e" cx="82" cy="34" rx="' + r + '" ry="' + (m === 'calor' || m === 'serio' ? 5 : r + 4) + '"/></g></g>';
   const mouth = { feliz: '<path class="e" d="M44 56h32a16 16 0 0 1-32 0z"/>', comer: '<ellipse class="e" cx="60" cy="62" rx="9" ry="8"/>', triste: '<path class="m" d="M48 68q12-12 24 0"/>', susto: '<circle class="e" cx="60" cy="66" r="7"/>', serio: '<path class="m" d="M50 64h20"/>', calor: '<path class="m" d="M46 62q7-8 14 0t14 0"/>', 'sueño': '<path class="m" d="M54 62h12"/>', bien: '<path class="m" d="M46 60q14 13 28 0"/>' }[m];
@@ -193,7 +205,7 @@ let swiped = 0;
 }
 // ------------------------------------------------------------ personalizar
 let editing = false, tab = 'color', inst = null;
-const TABS = { color: 'Color', wall: 'Fondo', wid: 'Widgets', apps: 'Iconos', clock: 'Reloj', pan: 'Panel', mundo: 'Mundo' };
+const TABS = { color: 'Color', wall: 'Fondo', pal: 'Pal', wid: 'Widgets', apps: 'Iconos', clock: 'Reloj', pan: 'Panel', mundo: 'Mundo' };
 function editMode(o) { if (o) { if (cur) home(); editing = true; $('edit').hidden = false; paintEdit(); } else { editing = false; $('edit').hidden = true; } look(); tick(); }
 const opt = (k, v, t, on) => '<button data-' + k + '="' + esc(v) + '" aria-pressed="' + !!on + '">' + t + '</button>';
 const tog = (k, v, t, d, on) => '<button class="row' + (on ? ' on' : '') + '" role="switch" aria-checked="' + !!on + '" data-' + k + '="' + esc(v) + '"><span>' + t + (d ? '<small>' + d + '</small>' : '') + '</span><i class="sw"></i></button>';
@@ -201,6 +213,8 @@ const slid = (i, t, max, g) => '<label>' + t + '<input type="range" id="c' + i +
 const E = {
   color: () => { const c = M().c; return '<div class="cols">' + Object.keys(COL).map(n => { const p = PalBase.pal(COL[n]); return '<button data-col="' + n + '" aria-pressed="' + (String(COL[n]) === String(c)) + '" style="background:' + p.bg + ';color:' + p.ink + '">' + n + '</button>'; }).join('') + '</div><h2>O hazte el tuyo</h2>' + slid(0, 'Tono', 359, 'linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)') + slid(1, 'Intensidad', 100, 'linear-gradient(90deg,#888,hsl(' + c[0] + ',100%,45%))') + slid(2, 'Claridad', 92, 'linear-gradient(90deg,#000,hsl(' + c[0] + ',' + c[1] + '%,50%),#fff)'); },
   wall: () => '<div class="cols">' + Object.keys(WN).map(k => '<button class="w" data-wall="' + k + '" aria-pressed="' + (M().wall === k) + '">' + (WALL[k] ? '<svg viewBox="0 0 390 800" preserveAspectRatio="xMidYMid slice">' + WALL[k] + '</svg>' : '') + '<span>' + WN[k] + '</span></button>').join('') + '</div>',
+  pal: () => '<div class="cols dos">' + [['simple', 'Simple'], ['pro', 'Avanzado']].map(k => '<button class="pk" data-pal="' + k[0] + '" aria-pressed="' + (S.pal.m === k[0]) + '">' + face('bien', k[0]) + '<span>' + k[1] + '</span></button>').join('') + '</div>' +
+    (S.pal.m === 'pro' ? '<h2>Sus colores</h2><div class="cols dos">' + opt('palc', 'hielo', 'Hielo', S.pal.c === 'hielo') + opt('palc', 'mundo', 'Los del mundo', S.pal.c === 'mundo') + '</div>' : '') + (M().wid.includes('pal') ? '' : '<button class="big" data-wd="pal">Ponerlo en este mundo</button>'),
   wid: () => Object.keys(WID).map(k => tog('wd', k, WID[k].n, WID[k].d, M().wid.includes(k))).join(''),
   apps: () => { if (!inst) { inst = []; if (N) try { inst = JSON.parse(N.apps()); } catch (e) {} } const L = M().apps; return '<h2>Forma</h2><div class="cols">' + [['suave', 'Suave'], ['redondo', 'Redonda'], ['hoja', 'Hoja']].map(s => opt('shape', s[0], s[1], M().shape === s[0])).join('') + '</div><h2>Qué sale en el inicio (' + L.length + ' de 8)</h2>' + ['web', 'cloud', 'note', 'calc', 'time', 'torch', 'moon', 'apps', 'set'].map(k => tog('ap', k, APPS[k], '', L.includes(k))).join('') + inst.map(a => { const k = 'p:' + a.p + '|' + a.n; return tog('ap', k, esc(a.n), '', L.includes(k)); }).join(''); },
   clock: () => '<div class="cols">' + [['grande', 'Grande'], ['doble', 'Apilado'], ['letras', 'Con letras'], ['nada', 'Solo fecha']].map(c => opt('clk', c[0], c[1], M().clock === c[0])).join('') + '</div>',
@@ -213,7 +227,7 @@ $('ec').oninput = e => { const t = e.target; if (t.dataset.ch) { M().c[+t.datase
 $('ec').onchange = e => { if (e.target.dataset.ch) { const y = $('ec').scrollTop; paintEdit(); $('ec').scrollTop = y; } };
 $('ec').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const D = b.dataset, m = M(), y = $('ec').scrollTop, flip = (L, k) => { const i = L.indexOf(k); if (i < 0) L.push(k); else L.splice(i, 1); };
-  if (D.col) m.c = COL[D.col].slice(); else if (D.wall === 'foto') return $('pick').click(); else if (D.wall) m.wall = D.wall; else if (D.wd) flip(m.wid, D.wd); else if (D.shape) m.shape = D.shape; else if (D.clk) m.clock = D.clk; else if (D.pn) S.pan[D.pn] = !S.pan[D.pn];
+  if (D.col) m.c = COL[D.col].slice(); else if (D.wall === 'foto') return $('pick').click(); else if (D.wall) m.wall = D.wall; else if (D.wd) flip(m.wid, D.wd); else if (D.pal) S.pal.m = D.pal; else if (D.palc) S.pal.c = D.palc; else if (D.shape) m.shape = D.shape; else if (D.clk) m.clock = D.clk; else if (D.pn) S.pan[D.pn] = !S.pan[D.pn];
   else if (D.ap) { if (m.apps.length >= 8 && !m.apps.includes(D.ap)) return toast('Caben 8. Quita uno antes'); flip(m.apps, D.ap); }
   else if (D.wm === 'add') { S.worlds.push(Object.assign(JSON.parse(JSON.stringify(m)), { n: 'Mundo ' + (S.worlds.length + 1), wall: m.wall === 'foto' ? 'olas' : m.wall })); S.w = S.worlds.length - 1; }
   else if (D.wm === 'del') { if (!b._ok) { b._ok = 1; b.textContent = 'Toca otra vez para borrarlo'; return; } delWorld(); }
@@ -258,7 +272,7 @@ const V = {
     '<h2>Panel lateral</h2>' + lnk('side', 'Lado de la pestaña', 'A la izquierda si eres zurdo', S.left ? 'Izquierda' : 'Derecha') + lnk('y', 'Altura de la pestaña', 'Toca para cambiarla', S.y < 20 ? 'Arriba' : S.y < 45 ? 'Centro' : 'Abajo') +
     '<h2>Gesto de muñeca</h2>' + lnk('wrist', 'Girar dos veces rápido', N ? 'Con el móvil en el brazo o en la mano' : 'Solo funciona en el móvil', { no: 'Nada', torch: 'Linterna', panel: 'Panel', web: 'Rumbo' }[S.wrist]) +
     '<h2>Pantalla</h2>' + row('aod', 'Reposo siempre encendido', 'Hora y batería a los 30 segundos. Gasta más batería.', S.aod) +
-    (N ? '<h2>Permisos</h2>' + row('over', 'Panel encima de otras apps', 'La pestaña sale en todas partes', st.overOk) + row('notok', 'Leer notificaciones', 'Para enseñarlas en el panel', st.notOk) + lnk('home', 'Launcher por defecto', 'Usa PalOS como pantalla de inicio', 'Elegir') + lnk('all', 'Ajustes de Android', 'Todo lo demás', 'Abrir') : '') + '<h2>PalOS 2.0</h2><p>Para el Armpal sin pantalla plegable.</p>'
+    (N ? '<h2>Permisos</h2>' + row('over', 'Panel encima de otras apps', 'La pestaña sale en todas partes', st.overOk) + row('notok', 'Leer notificaciones', 'Para enseñarlas en el panel', st.notOk) + lnk('home', 'Launcher por defecto', 'Usa PalOS como pantalla de inicio', 'Elegir') + lnk('all', 'Ajustes de Android', 'Todo lo demás', 'Abrir') : '') + '<h2>PalOS 2.1</h2><p>Para el Armpal sin pantalla plegable.</p>'
 };
 function draw() { if (!cur) return; if (cur === 'cloud' && N && !draw.c) { draw.c = 1; N.cloud('list', ''); } q('#view h1').textContent = APPS[cur]; $('vb').innerHTML = V[cur](); if (cur === 'calc') calc(); }
 let icoRun = 0;

@@ -62,6 +62,18 @@ body.panel #wall, body.panel #home, body.panel #view, body.panel #aod, body.pane
 .face .e { fill: var(--ink); } .face .m, .face .z { fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: round; }
 .face .eyes { animation: blink 4.6s infinite; transform-origin: 60px 34px; }
 @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } }
+/* Pal avanzado */
+.pro { --l: #0b3d74; --b: #f6fbff; --s: #a9dcfb; --r: #6fe9f7; --rb: #2fb4dc; --rw: #e6fdff; width: 124px; height: 96px; margin: -4px 10px -4px -6px; }
+.pro.mun { --l: var(--on); --b: var(--ink); --s: var(--acc); --r: var(--acc); --rb: var(--hi); --rw: var(--ink); }
+.pro .pb { fill: var(--b); stroke: var(--l); stroke-width: 5; } .pro .pd { fill: var(--s); } .pro .ph { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; }
+.pro .pr { fill: var(--rb); stroke: var(--l); stroke-width: 3; } .pro .pf { fill: var(--r); } .pro .po { fill: none; stroke: var(--l); stroke-width: 3; stroke-linecap: round; } .pro .pw { fill: none; stroke: var(--rw); stroke-width: 3; stroke-linecap: round; }
+.pro .pe, .pro .pm { fill: var(--l); } .pro .pg { fill: var(--r); } .pro .pl { fill: none; stroke: var(--l); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.pro .ps { fill: var(--rw); stroke: var(--r); stroke-width: 3; stroke-linejoin: round; animation: tw 3.2s infinite ease-in-out; transform-origin: 136px 21px; } .pro .pz { fill: none; stroke: var(--r); stroke-width: 3.500; stroke-linecap: round; stroke-linejoin: round; }
+.pro .eyes { transform-origin: 1px 0; } .pro .flo { animation: flo 5s infinite ease-in-out; }
+.pro.m-calor:not(.mun) { --b: #ffe9e2; --s: #ffb39e; } .pro.m-triste:not(.mun) { --b: #dfe9f1; --s: #a5bccd; --r: #9cc9d8; --rb: #6596ac; } .pro.m-comer .ps { animation-duration: .8s; }
+@keyframes flo { 50% { transform: translateY(-4px); } } @keyframes tw { 50% { transform: scale(.72) rotate(12deg); } }
+.cols.dos { grid-template-columns: 1fr 1fr; } #ec .cols .pk { height: 152px; flex-direction: column; align-items: center; justify-content: flex-end; background: var(--lo); color: var(--ink); padding: 0 0 8px; font-size: 16px; } .pk .face { margin: 0 0 8px; }
+#aod .face.pro { width: 150px; height: 116px; margin: 0 0 20px -8px; } .ed #wid .face.pro { width: 90px; height: 70px; }
 #wid > .pal { display: flex; align-items: center; min-height: 104px; } #wid .pal strong { font-size: 19px; }
 #aod .face { width: 120px; margin: 0 0 26px; opacity: .8; } #aod .face .e { fill: #cfc8c3; } #aod .face .m, #aod .face .z { stroke: #cfc8c3; }
 .cal { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 14px; line-height: 23px; margin-top: 4px; } .cal u { text-decoration: none; background: var(--acc); color: var(--on); border-radius: 12px; font-weight: 700; }
@@ -118,7 +130,7 @@ textarea { width: 100%; height: 44vh; border: 0; border-radius: 22px; padding: 1
 
 /* reposo (always-on) */
 #aod { background: #000; color: #e9e4e0; width: 100%; }
-#aod div { position: absolute; left: 28px; top: 20%; text-align: left; transition: transform 1s; }
+#aod div { position: absolute; left: 28px; top: 11%; text-align: left; transition: transform 1s; }
 #aod b { display: block; font-size: 120px; font-size: min(36vw, 24vh, 150px); font-weight: 500; line-height: .84; letter-spacing: -.05em; white-space: pre; }
 #aod span { display: block; margin-top: 18px; font-size: 18px; line-height: 1.5; color: #b9b2ad; }
 
@@ -164,7 +176,7 @@ dt { font-weight: 500; } dd { margin: 0 0 0 12px; font-weight: 700; text-align: 
   .web #os { width: 390px; height: calc(100% - 72px); max-height: 800px; border-radius: 50px; box-shadow: 0 0 0 11px #1b1a1a, 0 0 0 14px #b9b5ae, 0 0 0 16px #6f6c67; }
   .web #clock b { font-size: min(120px, 17vh); } .web #aod b { font-size: min(140px, 24vh); } .web #sw { font-size: 86px; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
