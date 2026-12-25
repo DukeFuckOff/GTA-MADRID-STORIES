@@ -1,0 +1,18 @@
+/* Aspecto de cada tema. Los colores (--bg, --acc...) los calcula base.js a partir de uno solo.
+   Sin backdrop-filter ni desenfoques animados: tiene que ir fino en un J7. */
+@font-face { font-family: Gabarito; src: url(gabarito.woff2) format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: Oxanium; src: url(oxanium.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Bodoni; src: url(bodoni.woff2) format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: Jost; src: url(jost.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Outfit; src: url(outfit.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Audiowide; src: url(audiowide.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: VT323; src: url(vt323.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: ShareTech; src: url(sharetech.woff2) format('woff2'); font-display: swap; }
+body { --font: Gabarito, 'Trebuchet MS', system-ui, sans-serif; --disp: var(--font); --dw: 800; --rad: 22px; --card: var(--cd); --rim: 0 0 0 transparent; --lift: 0 0 0 transparent; }
+.t-orbita { --font: Oxanium, system-ui, sans-serif; --dw: 600; --rad: 18px; --card: linear-gradient(155deg, rgba(255,255,255,.13), rgba(255,255,255,.02) 42%, rgba(255,255,255,0) 70%, var(--ed)), var(--cd); --rim: inset 0 0 0 1px var(--ed), inset 0 1px 0 rgba(255,255,255,.38); --lift: 0 12px 28px rgba(0,0,0,.4); }
+.t-onix { --font: Jost, system-ui, sans-serif; --disp: Bodoni, 'Times New Roman', serif; --dw: 500; --rad: 14px; --card: linear-gradient(135deg, rgba(255,255,255,.11), rgba(255,255,255,0) 34%, rgba(0,0,0,.25)), var(--cd); --rim: inset 0 0 0 1px var(--ed), inset 0 1px 0 var(--gl); --lift: 0 14px 30px rgba(0,0,0,.55); }
+.t-bunker { --font: ShareTech, 'Courier New', monospace; --disp: VT323, 'Courier New', monospace; --dw: 400; --rad: 3px; --card: var(--cd); --rim: inset 0 0 0 2px var(--ac2); --lift: 0 0 14px var(--gl); }
+.t-cristal { --font: Outfit, system-ui, sans-serif; --dw: 300; --rad: 26px; --card: linear-gradient(150deg, rgba(255,255,255,.75), rgba(255,255,255,.18) 48%, rgba(255,255,255,.5)), var(--cd); --rim: inset 0 0 0 1px rgba(255,255,255,.75), inset 0 2px 1px #fff; --lift: 0 14px 30px rgba(40,50,90,.16); }
+.t-neon { --font: Oxanium, system-ui, sans-serif; --disp: Audiowide, sans-serif; --dw: 400; --rad: 20px; --card: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,0) 45%), var(--cd); --rim: inset 0 0 0 1.5px var(--ac2), inset 0 1px 0 rgba(255,255,255,.45); --lift: 0 0 22px var(--gl); }
+.t-bunker svg.i { stroke-linecap: square; stroke-linejoin: miter; } .t-onix svg.i, .t-cristal svg.i { stroke-width: 1.6; }
+h1, h2, .dsp { font-family: var(--disp); font-weight: var(--dw); }

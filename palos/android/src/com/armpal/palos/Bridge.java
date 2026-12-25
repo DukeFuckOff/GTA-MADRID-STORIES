@@ -43,7 +43,7 @@ import org.json.JSONObject;
 /** `window.Pal`: lo que la interfaz puede pedirle al móvil. */
 public class Bridge {
     static volatile boolean torch;
-    final Context c; final Main main; final Edge edge;
+    final Context c; final Main main; final Edge edge; Aod aod;
     final Handler ui = new Handler(Looper.getMainLooper());
 
     Bridge(Context c, Main main, Edge edge) { this.c = c; this.main = main; this.edge = edge; }
@@ -183,6 +183,10 @@ public class Bridge {
     }
     @JavascriptInterface public void panelClosed() {
         if (edge != null) ui.post(new Runnable() { @Override public void run() { edge.hidePanel(); } });
+    }
+    @JavascriptInterface public void screenOff(boolean on) { c.getSharedPreferences("edge", 0).edit().putBoolean("off", on).apply(); }
+    @JavascriptInterface public void aodClose() {
+        if (aod != null) ui.post(new Runnable() { @Override public void run() { aod.finish(); } });
     }
     @JavascriptInterface public void rest() { start(new Intent(c, Main.class).putExtra("rest", true)); }
 }

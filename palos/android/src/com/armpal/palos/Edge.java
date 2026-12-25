@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
@@ -33,6 +34,7 @@ public class Edge extends Service implements SensorEventListener {
     WebView web;
     boolean gripOn, panelOn, left;
     float dens;
+    Aod.Off off;
 
     static void refresh() { if (me != null) me.layout(); }
 
@@ -64,6 +66,10 @@ public class Edge extends Service implements SensorEventListener {
         grip.addView(line);
         grip.setOnTouchListener(new Pull());
         layout();
+        off = new Aod.Off();
+        IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
+        f.addAction(Intent.ACTION_USER_PRESENT);
+        registerReceiver(off, f);
     }
 
     void foreground() {
@@ -90,7 +96,7 @@ public class Edge extends Service implements SensorEventListener {
         SharedPreferences s = getSharedPreferences("edge", 0);
         sense(!"no".equals(s.getString("wrist", "no")));
         left = s.getBoolean("left", false);
-        boolean want = !Main.front && !panelOn;
+        boolean want = !Main.front && !panelOn && Aod.me == null;
         if (!want) { if (gripOn) { wm.removeView(grip); gripOn = false; } return; }
         WindowManager.LayoutParams p = params(dp(22), dp(150), WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL);
         p.gravity = Gravity.TOP | (left ? Gravity.LEFT : Gravity.RIGHT);
@@ -120,7 +126,7 @@ public class Edge extends Service implements SensorEventListener {
     }
 
     void showPanel() {
-        if (panelOn) return;
+        if (panelOn || Aod.me != null || Aod.locked(this)) return;
         WindowManager.LayoutParams p = params(-1, -1, 0);
         p.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN;
         try { wm.addView(panel, p); } catch (RuntimeException e) { stopSelf(); return; }
@@ -172,6 +178,7 @@ public class Edge extends Service implements SensorEventListener {
 
     @Override public void onDestroy() {
         me = null;
+        if (off != null) unregisterReceiver(off);
         sense(false);
         if (gripOn) wm.removeView(grip);
         if (panelOn) wm.removeView(panel);

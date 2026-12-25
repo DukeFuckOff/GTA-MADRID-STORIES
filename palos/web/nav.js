@@ -5,11 +5,11 @@ const N = window.Nav || null, $ = id => document.getElementById(id), { ico, esc 
 let world, F = {}, full = true;
 let s = { tabs: [], cur: -1, prog: 100, blocked: 0, back: false, fwd: false, pc: false };
 const DEF = [['Wikipedia', 'https://es.wikipedia.org'], ['YouTube', 'https://m.youtube.com'], ['El tiempo', 'https://www.aemet.es'], ['Noticias', 'https://www.rtve.es/noticias']];
-function theme() { const S = PalBase.read(); world = S.worlds[S.w]; PalBase.paint(world.c); try { F = JSON.parse(localStorage.getItem('palnav') || '{}'); } catch (e) {} }
+function theme() { setTimeout(() => document.body.className = 't-' + world.t + (full ? '' : ' bar'), 0); const S = PalBase.read(); world = S.worlds[S.w]; PalBase.paint(world); try { F = JSON.parse(localStorage.getItem('palnav') || '{}'); } catch (e) {} }
 // cada mundo guarda sus propios favoritos
 const favs = () => F[world.n] || DEF, setFavs = L => { F[world.n] = L; try { localStorage.setItem('palnav', JSON.stringify(F)); } catch (e) {} };
 const host = u => String(u).replace(/^https?:\/\/(www\.|m\.)?/, '').split('/')[0], T = () => s.tabs[s.cur];
-function expand(o) { full = o; document.body.className = o ? '' : 'bar'; if (N) N.expand(o); if (!o) $('q').blur(); draw(); }
+function expand(o) { full = o; document.body.className = 't-' + world.t + (o ? '' : ' bar'); if (N) N.expand(o); if (!o) $('q').blur(); draw(); }
 function draw() {
   const t = T(), isF = t && favs().some(f => f[1] === t.u);
   $('bk').innerHTML = ico(full && !t ? 'home' : 'back'); $('bk').setAttribute('aria-label', full && !t ? 'Salir al inicio' : 'Atrás'); $('ad').firstChild.textContent = t ? (full ? 'Volver a ' : '') + host(t.u) : 'Rumbo';

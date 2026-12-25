@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.armpal.palos" android:versionCode="3" android:versionName="2.1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.armpal.palos" android:versionCode="4" android:versionName="3.0">
   <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="28"/>
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
@@ -15,6 +15,8 @@
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
     </activity>
+    <activity android:name=".Aod" android:launchMode="singleInstance" android:taskAffinity="" android:excludeFromRecents="true" android:screenOrientation="portrait" android:exported="false" android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
+      android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|locale|fontScale"/>
     <activity android:name=".Nav" android:label="Rumbo" android:launchMode="singleTask" android:taskAffinity="com.armpal.rumbo" android:theme="@android:style/Theme.Material.NoActionBar" android:exported="true"
       android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|locale|fontScale" android:windowSoftInputMode="adjustResize">
       <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="http"/><data android:scheme="https"/></intent-filter>
