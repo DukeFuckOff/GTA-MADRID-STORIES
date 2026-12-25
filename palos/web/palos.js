@@ -1,4 +1,4 @@
-// PalOS v3. La misma interfaz corre en la web (demo) y dentro del launcher
+// PalOS v4. La misma interfaz corre en la web (demo) y dentro del launcher
 // Android, que expone `window.Pal` con los datos y controles de verdad.
 {
 const N = window.Pal || null, PANEL = location.hash === '#panel', SOLO = location.hash === '#aod';
@@ -7,11 +7,11 @@ const { ico, esc, TEMA, SKIN, WALL, WN } = PalBase;
 const two = n => String(n).padStart(2, '0');
 
 // ------------------------------------------------------------ estado
-const S = { left: false, y: 34, aod: true, notes: [], sw: { run: 0, acc: 0 }, agua: { d: '', n: 0 }, dia: { n: '', d: '' }, pan: { vol: true, mundos: true, info: true, nots: true }, wrist: 'no', pal: { m: 'pro', c: 'auto', ropa: false }, brillo: true, aodw: ['pal', 'bat', 'nots'], off: false, w: 0, worlds: [] };
+const S = { left: false, y: 22, aod: true, notes: [], sw: { run: 0, acc: 0 }, agua: { d: '', n: 0 }, dia: { n: '', d: '' }, pan: { vol: true, mundos: true, info: true, nots: true }, wrist: 'no', pal: { m: 'pro', c: 'auto', ropa: false }, brillo: true, aodw: ['pal', 'bat', 'nots'], off: false, nom: false, giro: true, rec: [], w: 0, worlds: [] };
 const M = () => S.worlds[S.w];
 function load() { Object.assign(S, PalBase.read()); }
 let syncT;
-function save(quiet) { try { localStorage.setItem('palos1', JSON.stringify(S)); } catch (e) { toast('No queda sitio para guardar'); } if (N) { N.keep(JSON.stringify(S)); N.edge(S.left, S.y); N.wrist(S.wrist); N.screenOff(S.off); if (!quiet && !PANEL && cl.on) { clearTimeout(syncT); syncT = setTimeout(() => N.cloud('backup', backup()), 4000); } } }
+function save(quiet) { try { localStorage.setItem('palos1', JSON.stringify(S)); } catch (e) { toast('No queda sitio para guardar'); } if (N) { N.keep(JSON.stringify(S)); N.edge(S.left, S.y); N.wrist(S.wrist); N.screenOff(S.off); N.turn(S.giro); if (!quiet && !PANEL && cl.on) { clearTimeout(syncT); syncT = setTimeout(() => N.cloud('backup', backup()), 4000); } } }
 const backup = () => JSON.stringify(Object.assign({}, S, { sw: { run: 0, acc: 0 } }));
 let webBat = null, demoVol = 60, lamp = false;
 if (!N && navigator.getBattery) navigator.getBattery().then(b => { webBat = b; b.onlevelchange = b.onchargingchange = tick; tick(); }).catch(() => {});
@@ -21,6 +21,15 @@ function status() {
     nots: [{ a: 'Mensajes', t: 'Lucía', x: '¿Quedamos a las ocho?' }, { a: 'Calendario', t: 'Dentista', x: 'Mañana a las 10:30' }], notOk: true, overOk: true };
 }
 let st = status(), toastT;
+// El Armpal va tumbado en el antebrazo: todo es apaisado. En la demo, si la ventana es vertical, se gira entero.
+let ROT = false, OW = 640, OH = 360;
+function fit() {
+  const o = $('os'), iw = window.innerWidth, ih = window.innerHeight; ROT = !N && !PANEL && ih > iw; const s = o.style;
+  if (ROT) { s.position = 'fixed'; s.left = s.top = 0; s.width = ih + 'px'; s.height = iw + 'px'; s.transformOrigin = '0 0'; s.transform = 'rotate(90deg) translateY(-100%)'; } else s.position = s.left = s.top = s.width = s.height = s.transform = '';
+  document.documentElement.classList.toggle('rot', ROT); OW = o.offsetWidth || 640; OH = o.offsetHeight || 360; o.style.setProperty('--u', OH / 100 + 'px');
+}
+// coordenadas del dedo dentro de la pantalla, esté girada o no
+function loc(e) { if (ROT) return { x: e.clientY, y: OH - e.clientX }; const r = $('os').getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
 function toast(t) { q('#toast span').textContent = t; $('toast').style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => $('toast').style.opacity = 0, 2200); }
 
 // ------------------------------------------------------------ pintar
@@ -33,20 +42,16 @@ function tick() {
   const day = d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }), bt = st.bat + ' %' + (st.chg ? ', cargando' : '');
   $('ph').children[0].textContent = h + ':' + m; $('ph').children[1].textContent = d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
   if (!PANEL) {
-    $('st').textContent = st.net + ' · ' + st.bat + ' %'; const k = M().clock, ck = $('clock');
-    const dib = DIAL[k]; ck.className = dib ? 'dib ' + k : k; ck.children[0].hidden = k === 'nada';
-    if (dib) dial(ck.children[2], k, d, 0, h, m); else { ck.children[2]._k = ck.children[2].innerHTML = ''; ck.children[0].textContent = k === 'doble' ? h + '\n' + m : k === 'letras' ? words(d.getHours(), d.getMinutes()) : h + ':' + m; }
-    put(ck.children[1], '<em>' + h + ':' + m + '</em>' + esc(day));
-    put($('wid'), M().wid.map((id, i) => { const w = WID[id]; return w ? '<button class="' + (w.two ? 'two ' : '') + (w.c || '') + (id === 'pal' && dib ? ' lin' : '') + '" data-w="' + id + '" data-go="' + (w.go || '') + '">' + (id === 'pal' && dib ? '<span>' + esc(mood()[1]) + '</span>' : w.h()) + (editing ? '<span class="mv" data-rm="' + i + '" role="button" aria-label="Quitar">' + ico('x') + '</span>' + (i ? '<span class="mv" data-up="' + i + '" role="button" aria-label="Subir">' + ico('more') + '</span>' : '') : '') + '</button>' : ''; }).join(''));
+    $('st').textContent = st.net + ' · ' + st.bat + ' %' + (cur || !$('navf').hidden ? ' · ' + h + ':' + m : '');
+    if (!SOLO) fill(d, h, m, day);
     if (!$('aod').hidden) aod(d, h, m, day);
   }
-  if (!PANEL) eje();
   if (open || PANEL) paintPanel(bt);
 }
-// el labrado y el reflejo nacen justo donde giran las agujas
+// el labrado y el reflejo nacen en el centro del reloj
 function eje() {
-  const g = q('#wall .eje'), e = q('#dial .esf'); if (!g) return; const o = $('sky').getBoundingClientRect(), r = e && e.offsetWidth ? e.getBoundingClientRect() : { top: o.top + o.height * .1, height: o.height * .44 }, k = Math.max(o.width / 390, o.height / 800), y = r.top + r.height / 2 - o.top, v = Math.round((y - (o.height - 800 * k) / 2) / k * 10) / 10;
-  if (g._y !== v && o.height) { g._y = v; g.setAttribute('transform', 'translate(195 ' + v + ')'); $('wall').style.transformOrigin = '50% ' + y + 'px'; }
+  const g = q('#wall .eje'); if (!g) return; const c = (M().pg[0] || []).find(i => i.k === 'clock') || { x: 0, y: 0, w: 7, h: 2 }, k = Math.max(OW / 640, OH / 360), x = PG.l + (c.x + c.w / 2) * (OW - PG.l - PG.r) / 18, y = PG.t + (c.y + c.h / 2) * (OH - PG.t - PG.b) / 4;
+  const v = 'translate(' + ((x - (OW - 640 * k) / 2) / k).toFixed(1) + ' ' + ((y - (OH - 360 * k) / 2) / k).toFixed(1) + ')'; if (g._v !== v) { g._v = v; g.setAttribute('transform', v); $('wall').style.transformOrigin = x + 'px ' + y + 'px'; }
 }
 // ------------------------------------------------------------ relojes dibujados
 const pt = (r, a) => (Math.sin(a) * r).toFixed(2) + ' ' + (-Math.cos(a) * r).toFixed(2), TAU = Math.PI * 2, arc = (r, k) => '<circle r="' + r + '" pathLength="100" stroke-dasharray="' + Math.max(.01, Math.min(100, k * 100)).toFixed(1) + ' 200" transform="rotate(-90)"';
@@ -74,7 +79,7 @@ const DIAL = {
     s: (d, P) => ticks(60, 5, a => line(a, 93, 97, .5)) + horas([], i => line(i * 30, 89, 97, 1.3)) + horas(P ? [3, 6] : [3], i => { const a = i * Math.PI / 6; return txt((Math.sin(a) * 76).toFixed(1), (-Math.cos(a) * 76 + 5.2).toFixed(1), i || 12, 15, 'ink', 400); }) + txt(0, -38, 'PalOS', 8, 'ink', 500) + txt(74, 4.6, d.getDate(), 13, 'acc', 600) + (P ? luna : ''),
     m: (d, off) => hands(d, off, a => rot(a, '<path d="M0 12V-48" style="stroke:var(--ink);stroke-width:4.600"/>'), a => rot(a, '<path d="M0 12V-84" style="stroke:var(--ink);stroke-width:2.800"/>'), a => rot(a, '<path d="M0 24V-88" style="stroke:var(--acc);stroke-width:1"/><circle r="4"' + cf('acc') + '/>')) },
   cinta: { // Vector: los minutos pasan por delante de una marca fija
-    box: '-100 -78 200 156',
+    box: '-102 -72 204 112',
     s: (d, P, h, m) => '<text x="-101" y="-16" class="disp" textLength="202" lengthAdjust="spacingAndGlyphs" style="fill:var(--ink);font:300 62px var(--font);font-stretch:125%">' + h + ':' + m + '</text>',
     m: (d, off) => { const c = d.getMinutes() + (off ? 0 : d.getSeconds() / 60), k = 6.5; let t = ''; for (let i = Math.ceil(c - 16); i <= c + 16; i++) { const x = ((i - c) * k).toFixed(2), M = (i + 60) % 60, b = M % 5 === 0; t += '<path d="M' + x + ' 10v' + (b ? 14 : 7) + '" style="stroke:var(--ink);stroke-width:' + (b ? .8 : .5) + ';opacity:' + (b ? 1 : .5) + '"/>' + (b ? '<text x="' + x + '" y="33" text-anchor="middle" style="fill:var(--ac2);font:400 7.500px var(--font)">' + two(M) + '</text>' : ''); } return t + '<path d="M0 3V24" style="stroke:var(--acc);stroke-width:1.800"/>'; } },
   terminal: { // Búnker: todo es texto
@@ -82,7 +87,7 @@ const DIAL = {
 };
 // monta la esfera en su sitio; solo se rehace la capa que cambia
 function dial(el, k, d, off, h, m, W) {
-  const D = DIAL[k], P = off ? S.aodw.includes('pal') : (W || M()).wid.includes('pal'), box = D.box || '-100 -100 200 200';
+  const D = DIAL[k], P = off ? S.aodw.includes('pal') : !M().pg.some(L => L.some(i => i.k === 'pal')), box = D.box || '-100 -100 200 200';
   if (el._k !== k + !!off) { el._k = k + !!off; el.innerHTML = '<div class="esf ' + k + '"><div></div><div class="lu"></div><div></div></div>'; }
   const L = el.firstChild.children, sv = x => '<svg viewBox="' + box + '" aria-hidden="true">' + x + '</svg>';
   if (D.html) put(L[0], D.html(d, h, m)); else { put(L[0], sv(D.s(d, P, h, m))); put(L[2], sv(D.m(d, off))); }
@@ -105,9 +110,9 @@ function aod(d, h, m, day) {
   // sobre negro puro; en AMOLED solo se encienden estas líneas
   [['--aa', c(Math.max(64, Math.min(80, k[2])), k[1])], ['--ai', c(84, Math.min(k[1], 6))], ['--al', c(26, k[1] * .5)], ['--al2', c(42, k[1] * .4)]].forEach(v => E.style.setProperty(v[0], v[1]));
   const k2 = M().clock, z = new Date(d), B = E.firstChild; z.setSeconds(0);
-  if (!B.firstChild) B.innerHTML = '<div class="hr"></div><span class="dt"></span><div class="ws"></div>';
-  if (DIAL[k2]) dial(B.children[0], k2, z, 1, h, m); else { B.children[0]._k = ''; const t = '<div class="nm">' + h + '\n' + m + '</div>'; if (B.children[0].innerHTML !== t) B.children[0].innerHTML = t; }
-  put(B.children[1], k2 === 'terminal' ? '' : esc(day)); put(B.children[2], S.aodw.filter(k => AODW[k] && AODW[k].h).map(k => AODW[k].h()).join(''));
+  if (!B.firstChild) B.innerHTML = '<div class="hr"></div><div class="lado"><span class="dt"></span><div class="ws"></div></div>';
+  if (DIAL[k2]) { B.children[0]._h = ''; dial(B.children[0], k2, z, 1, h, m); } else { B.firstChild._k = ''; put(B.children[0], '<div class="nm">' + (k2 === 'letras' ? words(d.getHours(), d.getMinutes()) : h + ':' + m) + '</div>' + (S.aodw.includes('pal') ? face('sueño', null, 'z', null, 1) : '')); }
+  const Z = B.children[1].children; put(Z[0], k2 === 'terminal' ? '' : esc(day)); put(Z[1], S.aodw.filter(k => AODW[k] && AODW[k].h).map(k => AODW[k].h()).join(''));
   E.firstChild.style.transform = 'translate(' + (d.getMinutes() % 5 * 4 - 8) + 'px,' + d.getMinutes() % 7 * 6 + 'px)'; // que no se queme la pantalla
 }
 // la hora, dicha como la dirías tú
@@ -152,21 +157,76 @@ function face(m, kind, id, w, off) {
   const mouth = { feliz: '<path class="e" d="M44 56h32a16 16 0 0 1-32 0z"/>', comer: '<ellipse class="e" cx="60" cy="62" rx="9" ry="8"/>', triste: '<path class="m" d="M48 68q12-12 24 0"/>', susto: '<circle class="e" cx="60" cy="66" r="7"/>', serio: '<path class="m" d="M50 64h20"/>', calor: '<path class="m" d="M46 62q7-8 14 0t14 0"/>', 'sueño': '<path class="m" d="M54 62h12"/>', bien: '<path class="m" d="M46 60q14 13 28 0"/>' }[m];
   return '<svg class="face" viewBox="0 0 120 84" aria-hidden="true">' + eyes + mouth + '</svg>';
 }
-document.addEventListener('pointermove', e => { const g = q('#wid .look'); if (!g) return; const r = g.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, l = Math.max(60, Math.sqrt(x * x + y * y)); g.setAttribute('transform', 'translate(' + x / l * 9 + ',' + y / l * 7 + ')'); });
+document.addEventListener('pointermove', e => { const g = q('#trk .look'); if (!g) return; const r = g.getBoundingClientRect(), a = e.clientX - r.left - r.width / 2, b = e.clientY - r.top - r.height / 2, x = ROT ? b : a, y = ROT ? -a : b, l = Math.max(60, Math.sqrt(x * x + y * y)); g.setAttribute('transform', 'translate(' + x / l * 9 + ',' + y / l * 7 + ')'); });
 // ------------------------------------------------------------ widgets
 function month() { const d = new Date(), y = d.getFullYear(), m = d.getMonth(), o = (new Date(y, m, 1).getDay() + 6) % 7, L = new Date(y, m + 1, 0).getDate(); let s = ''; for (let i = 0; i < 7; i++) s += '<b>' + 'LMXJVSD'[i] + '</b>'; for (let i = 0; i < o; i++) s += '<span></span>'; for (let i = 1; i <= L; i++) s += i === d.getDate() ? '<u>' + i + '</u>' : '<span>' + i + '</span>'; return '<span class="cal">' + s + '</span>'; }
 function daysTo() { if (!S.dia.d) return null; const a = S.dia.d.split('-'), d = new Date(); return Math.round((Date.UTC(a[0], a[1] - 1, a[2]) - Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); }
-const card = (a, b, c) => '<small>' + a + '</small><strong>' + b + '</strong><small>' + c + '</small>', today = () => new Date().toDateString();
+const card = (a, b, c) => '<small>' + a + '</small><strong>' + b + '</strong>' + (c ? '<small class="ex">' + c + '</small>' : ''), today = () => new Date().toDateString();
+const barra = k => '<span class="mt"><i style="width:' + Math.max(0, Math.min(100, k)) + '%"></i></span>', agua = () => S.agua.d === today() ? S.agua.n : 0;
+// Cada widget se dibuja según el hueco que le des: w en medias columnas, h en filas. min = lo más estrecho que aguanta.
 const WID = {
-  pal: { n: 'Pal', d: 'Tu colega. Tócale la cara', two: 1, c: 'pal', go: 'pal', h: () => { const m = mood(); return face(m[0]) + '<span><strong>' + esc(m[1]) + '</strong></span>'; } },
-  bat: { n: 'Batería', d: 'Carga y temperatura', go: 'panel', h: () => card('Batería', st.bat + ' %', st.chg ? 'Cargando' : st.temp + ' °C') },
-  note: { n: 'Notas', d: 'La última que escribiste', c: 'n', go: 'note', h: () => '<small>Notas</small><strong>' + esc(S.notes.length ? S.notes[0].t.slice(0, 90) || 'Nota vacía' : 'Toca para apuntar algo') + '</strong>' },
-  sw: { n: 'Cronómetro', d: 'En marcha desde el inicio', go: 'time', h: () => card('Cronómetro', fmt(swMs()), S.sw.run ? 'En marcha' : swMs() ? 'En pausa' : 'Toca para abrir') },
-  cal: { n: 'Calendario', d: 'El mes entero', two: 1, h: () => '<small>' + new Date().toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }) + '</small>' + month() },
-  cloud: { n: 'Nube', d: 'Espacio que te queda', go: 'cloud', h: () => cl.on ? card('Nube', cl.free != null ? size(cl.free) : cl.files.length + (cl.files.length === 1 ? ' archivo' : ' archivos'), cl.free != null ? 'libres' : 'guardados') : card('Nube', 'Sin conectar', 'Toca para ponerla') },
-  agua: { n: 'Agua', d: 'Un toque por vaso, 8 al día', go: 'agua', h: () => { const n = S.agua.d === today() ? S.agua.n : 0; return card('Agua', n + ' de 8', n >= 8 ? 'Hecho por hoy' : 'Toca al beber') + '<span class="mt"><i style="width:' + Math.min(100, n * 12.5) + '%"></i></span>'; } },
-  dia: { n: 'Cuenta atrás', d: 'Los días que faltan', go: 'dia', h: () => { const n = daysTo(); if (n == null) return card('Cuenta atrás', 'Pon fecha', 'Toca para elegir'); return card(esc(S.dia.n || 'Cuenta atrás'), n > 0 ? n + (n === 1 ? ' día' : ' días') : n ? 'Ya pasó' : 'Es hoy', n > 0 ? 'para que llegue' : ''); } }
+  nots: { n: 'Avisos', d: 'Quién te ha escrito', go: 'panel', min: 2, w: 6, z: 2, h: (w, h) => { const L = st.nots; if (h < 2 || w < 4) return card('Avisos', L.length, ''); const m = h > 2 ? 5 : 2; return '<small>' + (L.length ? L.length + (L.length === 1 ? ' aviso' : ' avisos') : 'Avisos') + '</small>' + (L.length ? L.slice(0, m).map(n => '<span class="li"><b>' + esc(n.t || n.a) + '</b>' + esc(n.x) + '</span>').join('') : '<strong>Todo al día</strong>'); } },
+  bat: { n: 'Batería', d: 'Estrecho se vuelve una barra vertical', go: 'panel', min: 1, w: 3, z: 1, h: (w, h) => w < 2 ? '<span class="col"><i style="height:' + st.bat + '%"></i></span><b class="pc">' + st.bat + '</b>' : card(st.chg ? 'Cargando' : 'Batería', st.bat + ' %', h > 1 ? st.temp + ' °C' : '') + (h > 1 || w > 2 ? barra(st.bat) : '') },
+  note: { n: 'Notas', d: 'La última que escribiste', c: 'n', go: 'note', min: 2, w: 4, z: 2, h: () => '<small>Nota</small><strong>' + esc(S.notes.length ? S.notes[0].t.slice(0, 220) || 'Vacía' : 'Toca para apuntar algo') + '</strong>' },
+  cal: { n: 'Calendario', d: 'El día, o el mes si lo haces grande', go: '', min: 2, w: 5, z: 2, h: (w, h) => { const d = new Date(); return h < 2 || w < 4 ? card(d.toLocaleDateString('es-ES', { weekday: w < 3 ? 'short' : 'long' }), d.getDate(), '') : month(); } },
+  sw: { n: 'Cronómetro', d: 'En marcha desde el inicio', go: 'time', min: 2, w: 2, z: 1, h: (w, h) => card(w < 3 ? 'Crono' : 'Cronómetro', fmt(swMs()), h > 1 ? S.sw.run ? 'En marcha' : swMs() ? 'En pausa' : 'Toca para abrir' : '') },
+  agua: { n: 'Agua', d: 'Un toque por vaso, 8 al día', go: 'agua', min: 1, w: 4, z: 2, h: (w, h) => { const n = agua(); if (w < 2) return '<span class="col"><i style="height:' + n * 12.5 + '%"></i></span><b class="pc">' + n + '</b>'; let v = ''; for (let i = 0; i < 8; i++) v += '<i' + (i < n ? ' class="on"' : '') + '></i>'; return card('Agua', n + ' de 8', '') + (h > 1 ? '<span class="vs">' + v + '</span>' : w > 2 ? barra(n * 12.5) : ''); } },
+  dia: { n: 'Cuenta atrás', d: 'Los días que faltan', go: 'dia', min: 2, w: 2, z: 1, h: (w, h) => { const n = daysTo(); if (n == null) return card('Faltan', w < 3 ? 'Fecha' : 'Pon fecha', ''); return card(esc(S.dia.n || 'Faltan'), n > 0 ? n + (n === 1 ? ' día' : ' días') : n ? 'Pasó' : 'Es hoy', ''); } },
+  cloud: { n: 'Nube', d: 'Espacio que te queda', go: 'cloud', min: 2, w: 4, z: 1, h: (w, h) => cl.on ? card('Nube', cl.free != null ? size(cl.free) : cl.files.length, h > 1 ? cl.free != null ? 'libres' : 'archivos' : '') + (cl.free != null && w > 2 ? barra(cl.used / (cl.used + cl.free) * 100) : '') : card('Nube', w < 3 ? 'No' : 'Sin conectar', '') },
+  sys: { n: 'Sistema', d: 'Red, memoria y espacio', go: 'panel', min: 3, w: 6, z: 2, h: (w, h) => h < 2 ? card('Red', esc(st.net), '') : [['Red', sig()], ['Memoria', st.ram], ['Espacio', st.disk], ['Temperatura', st.temp + ' °C']].map(r => '<span class="li dos"><b>' + r[0] + '</b>' + esc(r[1]) + '</span>').join('') }
 };
+// ------------------------------------------------------------ rejilla del inicio
+const PG = { t: 10, r: 28, b: 46, l: 12 }; // márgenes de la página; a la derecha va la pestaña
+let page = 0, sel2 = null, foldP = new Map();
+const pgs = () => M().pg, find = el => { const t = el && el.closest && el.closest('.t'); return t ? pgs()[+t.dataset.p][+t.dataset.i] : null; };
+const minW = it => it.k === 'clock' ? 4 : it.k === 'hot' ? 3 : it.k.startsWith('w:') ? WID[it.k.slice(2)].min : 2;
+const cap = it => it.k === 'hot' ? it.h > 1 ? Math.floor(it.w / 2) * it.h : Math.max(1, Math.floor(it.w / 1.6)) : it.h < 2 ? 4 : Math.max(1, Math.floor(it.w / 2)) * Math.max(1, it.h > 2 ? it.h - 1 : it.h);
+function build() {
+  if (PANEL || SOLO) return; const P = pgs(); page = Math.max(0, Math.min(page, P.length - 1)); if (S.left) { PG.l = 28; PG.r = 12; } else { PG.l = 12; PG.r = 28; }
+  $('trk').innerHTML = P.map((L, p) => '<div class="pg" style="left:' + p * 100 + '%"><div class="gr" style="left:' + PG.l + 'px;right:' + PG.r + 'px">' + L.map((it, i) => '<div class="t k-' + (it.k.startsWith('w:') ? 'w w-' + it.k.slice(2) : it.k.startsWith('a:') ? 'a' : it.k) + (it === sel2 ? ' sel' : '') + (it.w < 2 ? ' fino' : it.w < 3 ? ' mini' : it.w < 6 ? ' medio' : '') + (it.h < 2 ? ' bajo' : '') + '" data-p="' + p + '" data-i="' + i + '" style="left:' + it.x / .18 + '%;top:' + it.y * 25 + '%;width:' + it.w / .18 + '%;height:' + it.h * 25 + '%"><div class="c"></div></div>').join('') + '</div></div>').join('');
+  slide(0); tick(); icoPaint();
+}
+function slide(dx, ms) { const T = $('trk'); T.style.transition = ms ? 'transform ' + ms + 'ms cubic-bezier(.2,.8,.2,1)' : 'none'; T.style.transform = 'translateX(' + (-page * OW + dx) + 'px)'; put($('dots'), pgs().map((x, i) => '<button data-pg="' + i + '" aria-label="Página ' + (i + 1) + '"' + (i === page ? ' class="on"' : '') + '></button>').join('')); }
+function toPage(n, ms) { page = Math.max(0, Math.min(pgs().length - 1, n)); slide(0, ms == null ? 240 : ms); }
+function fill(d, h, m, day) {
+  const cw = (OW - PG.l - PG.r) / 18, ch = (OH - PG.t - PG.b) / 4;
+  [].forEach.call($('trk').querySelectorAll('.t'), el => {
+    const it = find(el), c = el.firstChild; if (!it) return; const w = it.w * cw - 8, hh = it.h * ch - 8; let H = '';
+    if (it.k === 'clock') {
+      const k = M().clock; if (DIAL[k]) { if (!c._k) c.innerHTML = '<div class="dl"></div>'; c._k = 1; const D = DIAL[k], r = k === 'cinta' ? 1.82 : 1, s = Math.min(w, hh * r); dial(c.firstChild, k, d, 0, h, m); if (!D.html) { const e = c.firstChild.firstChild.style; e.width = s + 'px'; e.height = s / r + 'px'; } return; }
+      c._k = 0; const t = k === 'doble' ? h + '<br>' + m : k === 'letras' ? words(d.getHours(), d.getMinutes()).replace(/\n/g, '<br>') : h + ':' + m, z = k === 'letras' ? Math.min(w / 6.6, hh / 3.4) : k === 'doble' ? Math.min(w / 1.2, hh / 2.05) : Math.min(w / ({ bunker: 2.02, clasico: 2.32, orbita: 2.75 }[PalBase.tema(M().t)] || 2.42), hh * .82);
+      H = '<b class="hh" style="font-size:' + z.toFixed(1) + 'px">' + t + '</b>' + (hh > z * (k === 'grande' ? 1 : 2) + 26 && k !== 'doble' ? '<span class="fe">' + esc(day) + '</span>' : '');
+    } else if (it.k === 'pal') { const q2 = mood(), s = Math.min(w, hh); H = '<button data-go="pal" aria-label="Pal: ' + esc(q2[1]) + '"><span class="aro" style="width:' + s + 'px;height:' + s + 'px">' + face(q2[0], null, 'd') + '</span>' + (w > s * 1.9 ? '<span class="dice">' + esc(q2[1]) + '</span>' : '') + '</button>'; }
+    else if (it.k === 'hot') H = '<div class="ho">' + rej(it.a.slice(0, cap(it)), it.h > 1 ? Math.floor(it.w / 2) : Math.max(1, Math.min(cap(it), it.a.length)), it.h) + '</div>';
+    else if (it.k === 'dir') {
+      const n = cap(it);
+      if (it.h < 2) H = '<button data-dir="1" aria-label="' + esc(it.n || 'Carpeta') + '"><span class="mini4">' + it.a.slice(0, 4).map(k => '<i data-ic="' + esc(k) + '">' + glyph(k) + '</i>').join('') + '</span></button>';
+      else { const pn = Math.max(1, Math.ceil(it.a.length / n)), f = Math.min(foldP.get(it) || 0, pn - 1); H = '<div class="fo">' + rej(it.a.slice(f * n, f * n + n), Math.max(1, Math.floor(it.w / 2)), Math.max(1, n / Math.max(1, Math.floor(it.w / 2)))) + '</div><button class="pu" data-fp="1" aria-label="Más apps de la carpeta">' + (pn > 1 ? Array(pn + 1).join('.').split('').map((x, i) => '<i' + (i === f ? ' class="on"' : '') + '></i>').join('') : '<span>' + esc(it.n || '') + '</span>') + '</button>'; }
+    } else if (it.k.startsWith('w:')) { const W = WID[it.k.slice(2)]; H = '<button class="' + (W.c || '') + '" data-go="' + (W.go || '') + '"' + (it.w < 2 ? ' aria-label="' + W.n + '"' : '') + '>' + W.h(it.w, it.h) + '</button>'; }
+    else H = app(it.k.slice(2));
+    if (c._h !== H) { put(c, H); el._ic = 1; icoPaint(el); }
+  });
+}
+const rej = (L, c, r) => { let s = ''; for (let y = 0; y < r; y++) { s += '<div>'; for (let x = 0; x < c; x++) s += L[y * c + x] ? app(L[y * c + x]) : '<span class="ap"></span>'; s += '</div>'; } return s; };
+// los iconos de las apps instaladas llegan de Android y se guardan
+function icoPaint(el) { if (N) [].forEach.call((el || $('trk')).querySelectorAll('[data-ic^="p:"]'), i => { if (i.firstChild) return; const u = appIcon(i.dataset.ic.slice(2).split('|')[0]); if (u) { const im = new Image(); im.alt = ''; im.src = u; i.appendChild(im); i.classList.add('im'); } }); }
+// ---- colocar cosas
+const choca = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+function hueco(L, it, cx, cy) { let best = null, bd = 1e9; for (let y = 0; y + it.h <= 4; y++) for (let x = 0; x + it.w <= 18; x++) { const t = { x, y, w: it.w, h: it.h }; if (L.some(o => o !== it && choca(o, t))) continue; const d = Math.abs(x - cx) / 2 + Math.abs(y - cy) + (it.w === 2 && x % 2 ? .3 : 0); if (d < bd) { bd = d; best = t; } } return best; }
+// pone `it` en (x,y) de la página p; lo que estorbe se aparta al hueco más cercano. Si no cabe, no toca nada.
+function place(p, it, x, y, w, h) {
+  const P = pgs(), L = P[p], from = P.findIndex(l => l.includes(it)), was = [it.x, it.y, it.w, it.h]; w = w || it.w; h = h || it.h; x = Math.max(0, Math.min(18 - w, x)); y = Math.max(0, Math.min(4 - h, y));
+  const box = { x, y, w, h }, hits = L.filter(o => o !== it && choca(o, box)), rest = L.filter(o => o !== it && !hits.includes(o)), moved = [], fake = [box];
+  if (hits.length === 1 && from === p && hits[0].w === was[2] && hits[0].h === was[3] && w === was[2] && h === was[3] && !choca({ x: was[0], y: was[1], w, h }, box)) moved.push([hits[0], was[0], was[1]]);
+  else for (const o of hits.sort((a, b) => b.w * b.h - a.w * a.h)) { const s = hueco(rest.concat(fake), o, o.x, o.y); if (!s) return false; fake.push(s); moved.push([o, s.x, s.y]); }
+  moved.forEach(m => { m[0].x = m[1]; m[0].y = m[2]; }); it.x = x; it.y = y; it.w = w; it.h = h; if (from !== p) { if (from >= 0) P[from].splice(P[from].indexOf(it), 1); L.push(it); } return true;
+}
+function add(it) { // primer hueco desde la página actual; si no hay, página nueva
+  const P = pgs(); for (let n = 0; n < P.length; n++) { const p = (page + n) % P.length, s = hueco(P[p], it, 0, 0); if (s) { it.x = s.x; it.y = s.y; P[p].push(it); sel2 = it; page = p; return true; } }
+  if (P.length >= 6) { toast('No cabe nada más'); return false; } it.x = it.y = 0; P.push([it]); sel2 = it; page = P.length - 1; return true;
+}
+function quitar(it) { pgs().forEach(L => { const i = L.indexOf(it); if (i >= 0) L.splice(i, 1); }); if (sel2 === it) sel2 = null; }
+function limpia() { const P = pgs(); for (let i = P.length - 1; i > 0; i--) if (!P[i].length) P.splice(i, 1); if (page >= P.length) page = P.length - 1; }
 function paintPanel() {
   q('#bat i').style.width = st.bat + '%'; q('#bat b').textContent = st.bat + ' %'; q('#bat span').textContent = (st.chg ? 'Cargando' : st.bat <= 15 ? 'Toca cargar ya' : 'Batería') + ' · ' + st.temp + ' °C';
   put($('qk'), [['torch', 'Linterna', st.torch], ['wifi', 'WiFi', st.net === 'WiFi'], ['bt', 'Bluetooth', !!st.bt], ['moon', 'Reposo', false]].map(b => '<button data-q="' + b[0] + '" aria-label="' + b[1] + '"' + (b[2] ? ' class="on"' : '') + '>' + ico(b[0]) + '</button>').join(''));
@@ -177,25 +237,20 @@ function paintPanel() {
   put($('nots'), !S.pan.nots ? '' : '<h2>Notificaciones</h2>' + (!st.notOk ? '<p>PalOS necesita permiso para leerlas.</p><button class="big" data-q="notok">Dar permiso</button>' : (st.nots.length ? st.nots.map(n => '<div class="nt"><small>' + esc(n.a) + '</small><b>' + esc(n.t) + '</b>' + esc(n.x) + '</div>').join('') : '<p>Todo al día.</p>') + (st.demo ? '<p><small>Demo: notificaciones, memoria y modelo son de ejemplo.</small></p>' : '')));
 }
 function look() {
-  const m = M(); PalBase.paint(m); document.body.className = 't-' + PalBase.tema(m.t) + ' ' + (PANEL ? 'panel ' : '') + (SOLO ? 'solo ' : '') + (m.t === 'clasico' ? '' : 'lux ') + (N ? '' : 'web ') + (S.left ? 'L ' : '') + m.shape + (editing ? ' ed' + (tab === 'apps' ? ' ea' : '') : '');
+  const m = M(); PalBase.paint(m); document.body.className = 't-' + PalBase.tema(m.t) + ' ' + (PANEL ? 'panel ' : '') + (SOLO ? 'solo ' : '') + (m.t === 'clasico' ? '' : 'lux ') + (N ? '' : 'web ') + (S.left ? 'L ' : '') + m.shape + (S.nom ? ' nom' : '') + (editing ? ' ed' : '');
   $('grip').style.top = S.y + '%'; $('os').classList.toggle('rest', !$('aod').hidden); if (PANEL) return;
   let ph = null; if (m.wall === 'foto') try { ph = localStorage.getItem('palfoto' + S.w); } catch (e) {}
   $('foto').hidden = !ph; if (ph && $('foto').src !== ph) $('foto').src = ph; $('veil').hidden = !ph; put($('wall'), ph ? '' : (WALL[m.wall] || WALL[TEMA[m.t].wall])('w')); $('wall').style.transform = m.wall === 'soleil' ? 'rotate(' + lx * 24 + 'deg)' : 'none';
-  $('dots').innerHTML = S.worlds.map((w, i) => i === S.w ? '<b>' + esc(w.n) + '</b>' : '<i></i>').join('');
-  put($('grid'), m.apps.map(btn).join('')); $('home').querySelectorAll('[data-pk]').forEach(b => { const u = appIcon(b.dataset.pk); if (u && !b.firstChild.firstChild) { const im = new Image(); im.alt = ''; im.src = u; b.firstChild.style.background = 'none'; b.firstChild.appendChild(im); } });
+  eje();
 }
 const icoC = {}; const appIcon = p => icoC[p] || (icoC[p] = N ? N.icon(p) : '');
-function world(i, dir) {
-  S.w = (i + S.worlds.length) % S.worlds.length; save(); const H = $('home');
-  if (dir && !PANEL) { H.style.transition = 'none'; H.style.opacity = 0; H.style.transform = 'translateX(' + dir * 60 + 'px)'; H.offsetWidth; H.style.transition = ''; H.style.opacity = ''; H.style.transform = ''; }
-  look(); tick();
-}
+function world(i) { S.w = (i + S.worlds.length) % S.worlds.length; page = 0; sel2 = null; save(); look(); if (PANEL) tick(); else build(); }
 // el reflejo del soleil gira con el dedo o al inclinar el móvil, como una esfera de verdad
 let lx = 0, lp = 0;
 function light(x) { if (!S.brillo || PANEL || SOLO || M().wall !== 'soleil' || Math.abs(x - lx) < .02) return; lx = x; if (!lp) lp = requestAnimationFrame(() => { lp = 0; $('wall').style.transform = 'rotate(' + lx * 24 + 'deg)'; }); }
 const lim = v => Math.max(-1, Math.min(1, v));
-document.addEventListener('pointermove', e => { const r = $('os').getBoundingClientRect(); light(lim((e.clientX - r.left) / r.width * 2 - 1), lim((e.clientY - r.top) / r.height * 2 - .6)); });
-if (!PANEL && !SOLO) window.addEventListener('deviceorientation', e => { if (e.gamma != null && $('aod').hidden) light(lim(e.gamma / 30), lim((e.beta - 45) / 35)); });
+document.addEventListener('pointermove', e => { light(lim(loc(e).x / OW * 2 - 1)); });
+if (!PANEL && !SOLO) window.addEventListener('deviceorientation', e => { if (e.gamma != null && $('aod').hidden) light(lim(e.beta / 30)); });
 
 // ------------------------------------------------------------ panel lateral
 let open = false, X = 0;
@@ -218,11 +273,11 @@ function begin() { clearTimeout(closeT); st = status(); paintPanel(); }
 const drop = (x, v) => setOpen(open ? x > W() * .7 && v > -.4 : x > 45 || v > .4);
 function drag(el, from) {
   let id = null, x0, y0, t0, live, lx, lt, v;
-  el.addEventListener('pointerdown', e => { if (id !== null || e.target.type === 'range') return; id = e.pointerId; x0 = lx = e.clientX; y0 = e.clientY; lt = e.timeStamp; v = 0; live = false; if (!from()) { el.setPointerCapture(id); } });
+  el.addEventListener('pointerdown', e => { if (id !== null || e.target.type === 'range') return; id = e.pointerId; x0 = lx = loc(e).x; y0 = loc(e).y; lt = e.timeStamp; v = 0; live = false; if (!from()) { el.setPointerCapture(id); } });
   el.addEventListener('pointermove', e => {
-    if (e.pointerId !== id) return; const dir = S.left ? 1 : -1, dx = (e.clientX - x0) * dir;
-    if (!live) { if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - y0)) return; live = true; el.setPointerCapture(id); begin(); }
-    const dt = e.timeStamp - lt; if (dt > 0) { v = (e.clientX - lx) * dir / dt; lx = e.clientX; lt = e.timeStamp; } setX(from() + dx);
+    if (e.pointerId !== id) return; const c = loc(e), dir = S.left ? 1 : -1, dx = (c.x - x0) * dir;
+    if (!live) { if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(c.y - y0)) return; live = true; el.setPointerCapture(id); begin(); }
+    const dt = e.timeStamp - lt; if (dt > 0) { v = (c.x - lx) * dir / dt; lx = c.x; lt = e.timeStamp; } setX(from() + dx);
   });
   const end = e => { if (e.pointerId !== id) return; id = null; if (live) { drop(X, e.timeStamp - lt > 80 ? 0 : v); el._drag = Date.now(); } };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
@@ -231,7 +286,7 @@ drag($('grip'), () => open ? W() : 0); drag($('panel'), () => open ? W() : 0); d
 $('grip').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') setOpen(true); };
 $('scrim').onclick = () => { if (Date.now() - ($('scrim')._drag || 0) > 100 && open) setOpen(false); };
 $('panel').onclick = e => {
-  const wb = e.target.closest('[data-mw]'); if (wb) { world(+wb.dataset.mw); paintPanel(); if (editing) paintEdit(); return; }
+  const wb = e.target.closest('[data-mw]'); if (wb) { world(+wb.dataset.mw); paintPanel(); if (editing) { tools(); paintEdit(); } return; }
   const b = e.target.closest('[data-q]'); if (!b || Date.now() - ($('panel')._drag || 0) < 100) return; const k = b.dataset.q;
   if (k === 'torch') torch(!st.torch);
   else if (k === 'moon') { if (N && PANEL) { setOpen(false); N.rest(); } else { setOpen(false); rest(true); } }
@@ -252,73 +307,127 @@ for (const t of ['pointerdown', 'keydown', 'pointermove']) document.addEventList
 setInterval(() => { if (S.aod && !PANEL && !SOLO && !open && !lamp && !editing && $('navf').hidden && edit < 0 && $('aod').hidden && Date.now() - idle > 30000 && !document.hidden) rest(true); }, 1000);
 
 // ------------------------------------------------------------ apps
-const APPS = { time: 'Crono', calc: 'Calculadora', note: 'Notas', torch: 'Linterna', web: 'Rumbo', cloud: 'Nube', apps: 'Apps', moon: 'Reposo', set: 'Ajustes', phone: 'Teléfono', msg: 'Mensajes', cam: 'Cámara', music: 'Música', dia: 'Cuenta atrás' };
-const EXT = ['phone', 'msg', 'cam', 'music'], btn = k => k.startsWith('p:') ? '<button class="ap" data-pk="' + esc(k.slice(2).split('|')[0]) + '"><i></i><span>' + esc(k.split('|')[1]) + '</span></button>' : '<button class="ap" data-go="' + k + '" aria-label="' + APPS[k] + '"><i>' + ico(k) + '</i><span>' + APPS[k] + '</span></button>';
-$('dock').innerHTML = ['phone', 'msg', 'cam', 'music'].map(k => btn(k).replace(/<span>.*<\/span>/, '')).join('');
-$('back').innerHTML = ico('back');
+const APPS = { time: 'Crono', calc: 'Calculadora', note: 'Notas', torch: 'Linterna', web: 'Rumbo', cloud: 'Nube', apps: 'Apps', moon: 'Reposo', set: 'Ajustes', phone: 'Teléfono', msg: 'Mensajes', cam: 'Cámara', music: 'Música', dia: 'Cuenta atrás', gal: 'Galería', mail: 'Correo', cont: 'Contactos', maps: 'Mapas', caln: 'Calendario', alarm: 'Alarmas', store: 'Tienda', down: 'Descargas', sys: 'Móvil', wifi: 'WiFi', bt: 'Bluetooth', panel: 'Panel', edit: 'Personalizar', agua: 'Agua', rec: 'Recientes' };
+const EXT = ['phone', 'msg', 'cam', 'music', 'gal', 'mail', 'cont', 'maps', 'caln', 'alarm', 'store', 'down', 'sys', 'wifi', 'bt'], OWN = ['web', 'cloud', 'note', 'calc', 'time', 'torch', 'moon', 'apps', 'set', 'dia', 'agua', 'panel', 'edit', 'rec'];
+// claves de app: 'web' (de PalOS o del sistema), 'p:componente|Nombre' (instalada), 's:Nombre|https://...' (web)
+const nom = k => /^[ps]:/.test(k) ? k.slice(2).split('|')[k[0] === 'p' ? 1 : 0] : APPS[k] || k, glyph = k => k[1] === ':' ? k[0] === 's' ? '<em>' + esc(nom(k)[0] || '?') + '</em>' : '' : ico(k === 'dia' ? 'caln' : k);
+const app = k => '<button class="ap" data-go="' + esc(k) + '" aria-label="' + esc(nom(k)) + '"><i data-ic="' + esc(k) + '">' + glyph(k) + '</i><span>' + esc(nom(k)) + '</span></button>', btn = app;
+$('nav').innerHTML = [['rec', 'Recientes', '<path d="M5 12h14"/>'], ['home', 'Inicio', '<circle cx="12" cy="12" r="7"/>'], ['back', 'Atrás', '<path d="M18 5L6 12l12 7"/>']].map(b => '<button data-nb="' + b[0] + '" aria-label="' + b[1] + '"><svg class="i" viewBox="0 0 24 24">' + b[2] + '</svg></button>').join('');
+$('nav').onclick = e => { const b = e.target.closest('[data-nb]'); if (!b) return; const k = b.dataset.nb; if (k === 'back') back(); else { $('navf').hidden = true; if (k === 'rec') go('rec'); else { if (cur) home(); else toPage(0); tick(); } } };
+$('dots').onclick = e => { const b = e.target.closest('[data-pg]'); if (b) toPage(+b.dataset.pg); };
 let cur = null, edit = -1;
 function go(k) {
+  if (!k) return; if (APPS[k] && !['rec', 'panel', 'edit', 'moon', 'agua', 'apps'].includes(k) || k[1] === ':') { S.rec = [k].concat(S.rec.filter(x => x !== k)).slice(0, 12); save(true); }
+  if (k.slice(0, 2) === 'p:') { if (N) N.open(k.slice(2).split('|')[0]); return; }
+  if (k.slice(0, 2) === 's:') { const u = k.split('|')[1]; if (N) N.site(u); else { $('navf').src = 'nav.html#' + encodeURIComponent(u); $('navf').hidden = false; tick(); } return; }
+  if (k === 'edit') { if (cur) home(); return editMode(true); }
   if (k === 'panel') return setOpen(true); if (k === 'moon') { if (cur) home(); return rest(true); } if (k === 'torch') return torch(!st.torch);
-  if (k === 'pal') { happy = Date.now() + 2500; poke++; tick(); setTimeout(tick, 2600); return; }
+  if (k === 'pal') { happy = Date.now() + 2500; poke++; tick(); toast(mood()[1]); setTimeout(tick, 2600); return; }
   if (k === 'agua') { S.agua = { d: today(), n: (S.agua.d === today() ? S.agua.n : 0) + 1 }; if (S.agua.n > 8) S.agua.n = 0; save(); return tick(); }
-  if (k === 'web') { if (N) N.launch('web'); else { $('navf').src = 'nav.html'; $('navf').hidden = false; } return; }
+  if (k === 'web') { if (N) N.launch('web'); else { $('navf').src = 'nav.html'; $('navf').hidden = false; tick(); } return; }
   if (!k) return;
-  if (EXT.includes(k)) { if (!N) toast(APPS[k] + ': en tu móvil abre la app de verdad'); else if (!N.launch(k)) toast('No hay app de ' + APPS[k].toLowerCase()); return; }
+  if (EXT.includes(k)) { if (!N) toast(APPS[k] + ': en tu móvil abre la app de verdad'); else if (k === 'wifi' || k === 'bt') N.settings(k); else if (k === 'sys') N.settings('all'); else if (!N.launch(k)) toast('No hay app de ' + APPS[k].toLowerCase()); return; }
   cur = k; edit = -1; $('view').hidden = false; $('home').hidden = true; draw(); $('vb').scrollTop = 0;
 }
 function home() { if (edit >= 0) endNote(); cur = null; $('view').hidden = true; $('home').hidden = false; tick(); }
-function back() { if (open) setOpen(false); else if (!$('aod').hidden) rest(false); else if (edit >= 0) { endNote(); draw(); } else if (cur) home(); else if (editing) editMode(false); else if (!$('navf').hidden) $('navf').hidden = true; }
-$('back').onclick = back;
+function back() { if (open) setOpen(false); else if (!$('fold').hidden) $('fold').hidden = true; else if (editing && !$('edit').hidden) sheet(null); else if (!$('aod').hidden) rest(false); else if (edit >= 0) { endNote(); draw(); } else if (cur) home(); else if (editing) editMode(false); else if (!$('navf').hidden) { $('navf').hidden = true; tick(); } else toPage(0); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
-$('home').onclick = e => {
-  if (Date.now() - swiped < 350) return; const T = s => e.target.closest(s); let b;
-  if (editing) { if ((b = T('[data-rm]'))) M().wid.splice(+b.dataset.rm, 1); else if ((b = T('[data-up]'))) { const i = +b.dataset.up, L = M().wid; L.splice(i - 1, 0, L.splice(i, 1)[0]); } else return; save(); tick(); return paintEdit(); }
-  if ((b = T('[data-go]'))) go(b.dataset.go); else if ((b = T('[data-pk]'))) N ? N.open(b.dataset.pk) : 0;
+$('trk').onclick = e => {
+  if (Date.now() - swiped < 350 || editing) return; const T = s => e.target.closest(s); let b;
+  if (T('[data-fp]')) { const it = find(e.target), n = Math.max(1, Math.ceil(it.a.length / cap(it))); if (n > 1) { foldP.set(it, ((foldP.get(it) || 0) + 1) % n); tick(); } else openDir(it); }
+  else if (T('[data-dir]')) openDir(find(e.target)); else if ((b = T('[data-go]'))) go(b.dataset.go);
 };
-// deslizar cambia de mundo; dejar el dedo quieto abre Personalizar
+function openDir(it) { $('fold').innerHTML = '<div><h2>' + esc(it.n || 'Carpeta') + '</h2><div class="drawer">' + it.a.map(app).join('') + '</div></div>'; $('fold').hidden = false; icoPaint($('fold')); }
+$('fold').onclick = e => { const b = e.target.closest('[data-go]'); if (b || e.target === $('fold')) $('fold').hidden = true; if (b) go(b.dataset.go); };
+// ---- el dedo en el inicio: tocar, deslizar páginas, mantener para editar, arrastrar y estirar
 let swiped = 0;
-{ let id = null, x0, y0, hold;
-  const H = $('home'), stop = () => clearTimeout(hold);
-  H.addEventListener('pointerdown', e => { if (id !== null && e.isPrimary === false) return; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; stop(); if (!editing) hold = setTimeout(() => { id = null; swiped = Date.now() + 400; editMode(true); }, 550); });
-  H.addEventListener('pointermove', e => { if (e.pointerId === id && Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 12) stop(); });
-  H.addEventListener('pointerup', e => { stop(); if (e.pointerId !== id) return; id = null; const dx = e.clientX - x0; if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(e.clientY - y0) * 1.5) { swiped = Date.now(); world(S.w + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); if (editing) paintEdit(); } });
-  H.addEventListener('pointercancel', () => { stop(); id = null; }); H.addEventListener('contextmenu', e => e.preventDefault());
+{ let D = null, hold, turn; const H = $('home'), stop = () => clearTimeout(hold), cel = () => [(OW - PG.l - PG.r) / 18, (OH - PG.t - PG.b) / 4];
+  const pick = () => { // el elemento se despega y flota
+    const el = D.el, c = cel(), g = $('drg'); D.mode = 'drag'; g.className = el.className + ' drg'; g.innerHTML = el.innerHTML; const it = D.it; g.style.width = it.w * c[0] + 'px'; g.style.height = it.h * c[1] + 'px'; D.ox = D.x0 - (PG.l + it.x * c[0]); D.oy = D.y0 - (PG.t + it.y * c[1]); g.hidden = false; el.classList.add('ido'); sel2 = it; tools(); move();
+  };
+  const move = () => {
+    const c = cel(), g = $('drg'), it = D.it, x = D.x - D.ox, y = D.y - D.oy, s = $('som'); g.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(1.04)';
+    D.nx = Math.max(0, Math.min(18 - it.w, Math.round((x - PG.l) / c[0]))); D.ny = Math.max(0, Math.min(4 - it.h, Math.round((y - PG.t) / c[1])));
+    // encima del centro de otra app se hace carpeta; sobre carpeta o hotbar, se mete dentro
+    D.into = null; if (it.k.startsWith('a:')) { const px = (D.x - PG.l) / c[0], py = (D.y - PG.t) / c[1], o = pgs()[page].find(o => o !== it && px > o.x && px < o.x + o.w && py > o.y && py < o.y + o.h); if (o && (o.k === 'dir' || o.k === 'hot' || o.k.startsWith('a:') && Math.abs(px - o.x - 1) < .45 && Math.abs(py - o.y - .5) < .24)) D.into = o; }
+    const b = D.into || { x: D.nx, y: D.ny, w: it.w, h: it.h }; s.hidden = false; s.className = D.into ? 'en' : ''; s.style.left = PG.l + b.x * c[0] + 'px'; s.style.top = PG.t + b.y * c[1] + 'px'; s.style.width = b.w * c[0] + 'px'; s.style.height = b.h * c[1] + 'px';
+    const side = D.x < 14 ? -1 : D.x > OW - 14 ? 1 : 0; if (side !== D.side) { clearTimeout(turn); D.side = side; if (side) turn = setTimeout(() => { if (!D) return; D.side = 0; if (side > 0 && page === pgs().length - 1 && pgs().length < 6 && pgs()[page].length > (D.it && pgs()[page].includes(D.it) ? 1 : 0)) { pgs().push([]); const e = document.createElement('div'); e.className = 'pg'; e.style.left = (pgs().length - 1) * 100 + '%'; $('trk').appendChild(e); } toPage(page + side); move(); }, 650); }
+  };
+  const end = ok => { clearTimeout(turn); $('drg').hidden = $('som').hidden = true; const it = D.it;
+    if (ok && D.into) { const o = D.into, k = it.k.slice(2); if (o.k.startsWith('a:')) { const a = [o.k.slice(2), k]; o.k = 'dir'; o.n = 'Carpeta'; o.a = a; } else if (!o.a.includes(k)) o.a.push(k); quitar(it); sel2 = o; }
+    else if (ok && !place(page, it, D.nx, D.ny)) toast('Ahí no cabe');
+    save(); build(); eje(); tools(); };
+  H.addEventListener('pointerdown', e => {
+    if (D) return; const c = loc(e), el = e.target.closest('.t'); D = { id: e.pointerId, x0: c.x, y0: c.y, x: c.x, y: c.y, t: e.timeStamp, el, it: el && find(el), mode: '' }; stop();
+    if (editing && e.target.closest('.hs')) { D.mode = 'size'; D.w = D.it.w; D.h = D.it.h; H.setPointerCapture(e.pointerId); return; }
+    if (editing && e.target.closest('.rm')) { D.mode = 'rm'; return; }
+    hold = setTimeout(() => { if (!D || D.mode) return; swiped = Date.now() + 600; try { H.setPointerCapture(D.id); } catch (x) {} if (!editing) { sel2 = D.it; const i = D.el && [D.el.dataset.p, D.el.dataset.i]; editMode(true); if (i) D.el = $('trk').querySelector('.t[data-p="' + i[0] + '"][data-i="' + i[1] + '"]'); } if (D.it) pick(); else D.mode = 'x'; }, editing ? 180 : 480);
+  });
+  H.addEventListener('pointermove', e => {
+    if (!D || e.pointerId !== D.id) return; const c = loc(e), dx = c.x - D.x0, dy = c.y - D.y0; D.x = c.x; D.y = c.y;
+    if (D.mode === 'drag') return move();
+    if (D.mode === 'size') { const q2 = cel(), it = D.it, w = Math.max(minW(it), Math.min(18 - it.x, D.w + Math.round(dx / q2[0]))), h = Math.max(1, Math.min(4 - it.y, D.h + Math.round(dy / q2[1]))); D.nw = w; D.nh = h; D.el.style.width = w / .18 + '%'; D.el.style.height = h * 25 + '%'; return; }
+    if (!D.mode && Math.abs(dx) + Math.abs(dy) > 10) { stop(); H.setPointerCapture(D.id); if (editing && D.it) pick(); else if (Math.abs(dx) > Math.abs(dy)) D.mode = D.it && D.it.k === 'dir' && D.it.h > 1 && D.it.a.length > cap(D.it) ? 'fold' : 'swipe'; else D.mode = 'x'; }
+    if (D.mode === 'swipe') { const lim2 = page === 0 && dx > 0 || page === pgs().length - 1 && dx < 0; slide(lim2 ? dx / 3 : dx); }
+  });
+  const up = (e, ok) => {
+    if (!D || e.pointerId !== D.id) return; stop(); const dx = D.x - D.x0, m = D.mode, v = dx / Math.max(1, e.timeStamp - D.t);
+    if (m === 'drag') { swiped = Date.now(); end(ok); } else if (m === 'size') { swiped = Date.now(); if (ok && D.nw && !place(+D.el.dataset.p, D.it, D.it.x, D.it.y, D.nw, D.nh)) toast('No hay sitio para hacerlo más grande'); save(); build(); eje(); tools(); if (tab === 'dir') paintEdit(); }
+    else if (m === 'swipe') { swiped = Date.now(); toPage(page + (ok && (Math.abs(dx) > OW * .22 || Math.abs(v) > .45) ? dx < 0 ? 1 : -1 : 0)); }
+    else if (m === 'fold') { swiped = Date.now(); const n = Math.ceil(D.it.a.length / cap(D.it)); foldP.set(D.it, Math.max(0, Math.min(n - 1, (foldP.get(D.it) || 0) + (dx < 0 ? 1 : -1)))); tick(); }
+    else if (m === 'rm') { if (ok) { quitar(D.it); save(); build(); tools(); } } else if (m === 'x') swiped = Date.now();
+    else if (editing && ok) { sel2 = D.it === sel2 ? null : D.it; build(); tools(); if (tab === 'dir' && !(sel2 && sel2.a)) sheet(null); else if (tab === 'dir') paintEdit(); }
+    D = null; };
+  H.addEventListener('pointerup', e => up(e, true)); H.addEventListener('pointercancel', e => up(e, false)); H.addEventListener('contextmenu', e => e.preventDefault());
 }
 // ------------------------------------------------------------ personalizar
-let editing = false, tab = 'tema', inst = null;
-const TABS = { tema: 'Tema', color: 'Color', wall: 'Fondo', pal: 'Pal', wid: 'Widgets', apps: 'Iconos', clock: 'Reloj', aod: 'Apagado', pan: 'Panel', mundo: 'Mundo' };
-function editMode(o) { if (o) { if (cur) home(); editing = true; $('edit').hidden = false; paintEdit(); } else { editing = false; $('edit').hidden = true; } look(); tick(); }
+let editing = false, tab = null, inst = null;
+const TABS = { add: 'Añadir', tema: 'Tema', color: 'Color', wall: 'Fondo', clock: 'Reloj', apps: 'Iconos', pal: 'Pal', aod: 'Apagado', pan: 'Panel', mundo: 'Mundo' };
+function editMode(o) { if (o) { if (cur) home(); $('navf').hidden = true; editing = true; } else { editing = false; sel2 = null; limpia(); save(); } tab = null; $('edit').hidden = true; look(); build(); tools(); }
+// barra de edición (en el sitio de la de navegación) y tiradores de lo que esté elegido
+function tools() {
+  $('tb').hidden = !editing; $('nb').hidden = editing; if (!editing) return; const x = $('tb').firstChild ? $('tb').firstChild.scrollLeft : 0;
+  $('tb').innerHTML = '<div role="tablist">' + (sel2 && sel2.a ? '<button data-tab="dir" aria-selected="' + (tab === 'dir') + '">Apps de dentro</button>' : '') + Object.keys(TABS).map(k => '<button role="tab" data-tab="' + k + '" aria-selected="' + (k === tab) + '">' + TABS[k] + '</button>').join('') + '</div><button class="ok" data-tab="ok">Listo</button>'; $('tb').firstChild.scrollLeft = x;
+  [].forEach.call($('trk').querySelectorAll('.rm,.hs'), b => b.parentNode.removeChild(b)); [].forEach.call($('trk').querySelectorAll('.t'), t => { const it = find(t), s = it === sel2; t.classList.toggle('sel', s); if (s) t.insertAdjacentHTML('beforeend', '<button class="rm" aria-label="Quitar">' + ico('x') + '</button>' + (it.k.startsWith('a:') ? '' : '<span class="hs" role="button" aria-label="Cambiar tamaño"></span>')); });
+}
+function sheet(k) { tab = k; $('edit').hidden = !k; if (k) { paintEdit(); $('ec').scrollTop = 0; } tools(); }
+const lista = () => { if (!inst) { inst = []; if (N) try { inst = JSON.parse(N.apps()); } catch (e) {} } return inst.map(a => 'p:' + a.p + '|' + a.n); };
 const opt = (k, v, t, on) => '<button data-' + k + '="' + esc(v) + '" aria-pressed="' + !!on + '">' + t + '</button>';
 const tog = (k, v, t, d, on) => '<button class="row' + (on ? ' on' : '') + '" role="switch" aria-checked="' + !!on + '" data-' + k + '="' + esc(v) + '"><span>' + t + (d ? '<small>' + d + '</small>' : '') + '</span><i class="sw"></i></button>';
 const slid = (i, t, max, g) => '<label>' + t + '<input type="range" id="c' + i + '" data-ch="' + i + '" min="0" max="' + max + '" value="' + M().c[i] + '" style="--g:' + g + '"></label>';
 const E = {
-  tema: () => '<div class="cols dos">' + Object.keys(TEMA).map(k => { const T = TEMA[k], c = M().t === k ? M().c : T.cols[Object.keys(T.cols)[0]], w = { t: k, c, wall: T.wall, wid: [] }, D = DIAL[T.clock], d = new Date(2026, 0, 25, 10, 9, 36); return '<button class="th t-' + k + (k === 'clasico' ? '' : ' lux') + '" data-tema="' + k + '" aria-pressed="' + (M().t === k) + '" style="' + PalBase.vars(c, k) + '"><svg viewBox="' + (k === 'clasico' ? '0 100 390 536' : '8 89 374 490') + '" preserveAspectRatio="xMidYMin slice">' + WALL[T.wall]('t' + k) + '</svg>' + (D && D.s ? '<svg class="md" viewBox="' + (D.box || '-100 -100 200 200') + '">' + D.s(d, false, '10', '09') + D.m(d) + '</svg>' : '<span class="md n">10:09</span>') + '<span class="tx">' + T.n + '<small>' + T.d + '</small></span></button>'; }).join('') + '</div>',
+  add: () => '<p>Toca para ponerlo. Luego arrástralo donde quieras o estíralo por la esquina.</p><h2>Widgets</h2>' + Object.keys(WID).map(k => '<button class="row" data-ad="w:' + k + '"><span>' + WID[k].n + '<small>' + WID[k].d + '</small></span>' + ico('add') + '</button>').join('') + [['clock', 'Reloj', 'El de este mundo'], ['pal', 'Pal', 'Tu colega'], ['hot', 'Hotbar', 'Tus fijas, juntas'], ['dir', 'Carpeta', 'Pequeña se abre; grande enseña lo de dentro']].map(k => '<button class="row" data-ad="' + k[0] + '"><span>' + k[1] + '<small>' + k[2] + '</small></span>' + ico('add') + '</button>').join('') +
+    '<h2>De PalOS</h2><div class="drawer">' + OWN.map(app).join('') + '</div><h2>Del móvil</h2><div class="drawer">' + EXT.concat(lista()).map(app).join('') + '</div>',
+  dir: () => { const it = sel2; if (!it || !it.a) return ''; return (it.k === 'dir' ? '<label>Nombre<input type="text" id="dnm" maxlength="16" value="' + esc(it.n || '') + '"></label>' : '') + '<p>' + (it.k === 'hot' ? 'Con este tamaño se ven ' + cap(it) + '.' : 'Puedes meter hasta 24.') + '</p>' + it.a.concat(OWN.concat(EXT, lista()).filter(k => !it.a.includes(k))).map(k => tog('in', k, esc(nom(k)), '', it.a.includes(k))).join(''); },
+  tema: () => '<div class="cols dos">' + Object.keys(TEMA).map(k => { const T = TEMA[k], c = M().t === k ? M().c : T.cols[Object.keys(T.cols)[0]]; return '<button class="th t-' + k + (k === 'clasico' ? '' : ' lux') + '" data-tema="' + k + '" aria-pressed="' + (M().t === k) + '" style="' + PalBase.vars(c, k) + '"><svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice">' + WALL[T.wall]('t' + k) + '</svg><span class="mh"><b>10:09</b><i></i><i></i></span><span class="mr">' + '<i></i>'.repeat(9) + '</span><span class="tx">' + T.n + '<small>' + T.d + '</small></span></button>'; }).join('') + '</div>',
   color: () => { const c = M().c, L = TEMA[M().t].cols; return '<div class="cols">' + Object.keys(L).map(n => { const p = PalBase.pal(L[n], M().t), K = M().t === 'clasico' || M().t === 'neon'; return '<button data-col="' + n + '" aria-pressed="' + (String(L[n]) === String(c)) + '" style="background:' + (K ? p.bg : p.acc) + ';color:' + (K ? p.ink : p.on) + '">' + n + '</button>'; }).join('') + '</div><h2>O hazte el tuyo</h2>' + slid(0, 'Tono', 359, 'linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)') + slid(1, 'Intensidad', 100, 'linear-gradient(90deg,#888,hsl(' + c[0] + ',100%,45%))') + (M().t === 'clasico' ? slid(2, 'Claridad', 92, 'linear-gradient(90deg,#000,hsl(' + c[0] + ',' + c[1] + '%,50%),#fff)') : ''); },
-  wall: () => { const T = TEMA[M().t].walls, L = T.concat(['foto'], Object.keys(WN).filter(k => !T.includes(k))); return '<div class="cols">' + L.map(k => '<button class="w" data-wall="' + k + '" aria-pressed="' + (M().wall === k) + '">' + (WALL[k] ? '<svg viewBox="0 0 390 800" preserveAspectRatio="xMidYMid slice">' + WALL[k]('p' + k) + '</svg>' : '') + '<span>' + (WN[k] || 'Tu foto') + '</span></button>').join('') + '</div>'; },
+  wall: () => { const T = TEMA[M().t].walls, L = T.concat(['foto'], Object.keys(WN).filter(k => !T.includes(k))); return '<div class="cols">' + L.map(k => '<button class="w" data-wall="' + k + '" aria-pressed="' + (M().wall === k) + '">' + (WALL[k] ? '<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice">' + WALL[k]('p' + k) + '</svg>' : '') + '<span>' + (WN[k] || 'Tu foto') + '</span></button>').join('') + '</div>'; },
   pal: () => '<div class="cols dos">' + [['simple', 'Simple'], ['pro', 'Avanzado']].map(k => '<button class="pk" data-pal="' + k[0] + '" aria-pressed="' + (S.pal.m === k[0]) + '">' + face('bien', k[0], 'e' + k[0]) + '<span>' + k[1] + '</span></button>').join('') + '</div>' +
-    (S.pal.m === 'pro' ? tog('ropa', 1, 'Disfraz según el tema', 'Corona, antena, casco, cascos o burbuja', S.pal.ropa === true) + '<h2>Sus colores</h2><p>«A juego» busca el tono que más resalta sobre tu fondo, también si es una foto.</p><div class="cols">' + Object.keys(SKIN).map(k => { const c = PalBase.skin(k, M()); return '<button data-palc="' + k + '" aria-pressed="' + (S.pal.c === k) + '" style="background:linear-gradient(160deg,' + c.b + ' 48%,' + c.r + ' 50%);color:' + c.e + ';align-items:flex-start;padding:9px 11px">' + SKIN[k] + '</button>'; }).join('') + '</div>' : '') + (M().wid.includes('pal') ? '' : '<button class="big" data-wd="pal">Ponerlo en este mundo</button>'),
-  wid: () => Object.keys(WID).map(k => tog('wd', k, WID[k].n, WID[k].d, M().wid.includes(k))).join(''),
-  apps: () => { if (!inst) { inst = []; if (N) try { inst = JSON.parse(N.apps()); } catch (e) {} } const L = M().apps; return '<h2>Forma</h2><div class="cols">' + [['suave', 'Suave'], ['redondo', 'Redonda'], ['hoja', 'Hoja']].map(s => opt('shape', s[0], s[1], M().shape === s[0])).join('') + '</div><h2>Qué sale en el inicio (' + L.length + ' de 8)</h2>' + ['web', 'cloud', 'note', 'calc', 'time', 'torch', 'moon', 'apps', 'set'].map(k => tog('ap', k, APPS[k], '', L.includes(k))).join('') + inst.map(a => { const k = 'p:' + a.p + '|' + a.n; return tog('ap', k, esc(a.n), '', L.includes(k)); }).join(''); },
-  clock: () => '<div class="cols">' + [['esfera', 'Índices'], ['baston', 'Bastones'], ['bauhaus', 'Números'], ['cinta', 'Cinta'], ['terminal', 'Terminal'], ['grande', 'Grande'], ['doble', 'Apilado'], ['letras', 'Con letras'], ['nada', 'Solo fecha']].map(c => opt('clk', c[0], c[1], M().clock === c[0])).join('') + '</div>',
+    (S.pal.m === 'pro' ? tog('ropa', 1, 'Disfraz según el tema', 'Corona, antena, casco, cascos o burbuja', S.pal.ropa === true) + '<h2>Sus colores</h2><p>«A juego» busca el tono que más resalta sobre tu fondo, también si es una foto.</p><div class="cols">' + Object.keys(SKIN).map(k => { const c = PalBase.skin(k, M()); return '<button data-palc="' + k + '" aria-pressed="' + (S.pal.c === k) + '" style="background:linear-gradient(160deg,' + c.b + ' 48%,' + c.r + ' 50%);color:' + c.e + ';align-items:flex-start;padding:9px 11px">' + SKIN[k] + '</button>'; }).join('') + '</div>' : '') + (M().pg.some(L => L.some(i => i.k === 'pal')) ? '' : '<button class="big" data-ad="pal">Ponerlo en el inicio</button>'),
+  apps: () => '<h2>Forma</h2><div class="cols">' + [['suave', 'Suave'], ['redondo', 'Redonda'], ['hoja', 'Hoja'], ['recto', 'Recta']].map(s => opt('shape', s[0], s[1], M().shape === s[0])).join('') + '</div>' + tog('nom', 1, 'Nombres debajo', 'El icono se hace un poco más pequeño', S.nom),
+  clock: () => '<div class="cols">' + [['grande', 'Grande'], ['cinta', 'Cinta'], ['esfera', 'Índices'], ['baston', 'Bastones'], ['bauhaus', 'Números'], ['doble', 'Apilado'], ['letras', 'Con letras'], ['terminal', 'Terminal']].map(c => opt('clk', c[0], c[1], M().clock === c[0])).join('') + '</div><p>Las esferas redondas lucen más si estiras el reloj.</p>',
   aod: () => '<p>Lo que se ve con PalOS en reposo, sobre negro puro y con los colores del tema.</p><button class="big" data-ver="1">Verlo</button>' + tog('off', 1, 'También al apagar la pantalla', N ? (st.overOk ? 'En vez de quedarse negra. Gasta batería; se corta sola al 15 % o en el bolsillo' : 'Necesita el permiso «Panel encima de otras apps»') : 'Solo funciona en el móvil', S.off) + '<h2>Widgets</h2>' + Object.keys(AODW).map(k => tog('aw', k, AODW[k].n, AODW[k].d, S.aodw.includes(k))).join(''),
   pan: () => '<p>Qué sale en el panel lateral, en todos los mundos.</p>' + [['vol', 'Volumen'], ['mundos', 'Cambiar de mundo'], ['info', 'Datos del móvil'], ['nots', 'Notificaciones']].map(c => tog('pn', c[0], c[1], '', S.pan[c[0]])).join(''),
-  mundo: () => '<label>Nombre de este mundo<input type="text" id="wn" maxlength="14" value="' + esc(M().n) + '"></label>' + (S.worlds.length < 6 ? '<button class="big" data-wm="add">Crear otro mundo como este</button>' : '') + (S.worlds.length > 1 ? '<button class="big" data-wm="del">Borrar este mundo</button>' : '') + '<button class="big" data-wm="set">Ajustes de PalOS</button>'
+  mundo: () => '<label>Nombre de este mundo<input type="text" id="wn" maxlength="14" value="' + esc(M().n) + '"></label>' + (S.worlds.length < 6 ? '<button class="big" data-wm="add">Crear otro mundo como este</button>' : '') + (S.worlds.length > 1 ? '<button class="big" data-wm="del">Borrar este mundo</button>' : '') + '<button class="big" data-wm="tpl">Volver a la plantilla</button><button class="big" data-wm="set">Ajustes de PalOS</button>'
 };
-function paintEdit() { $('et').innerHTML = Object.keys(TABS).map(k => '<button role="tab" data-tab="' + k + '" aria-selected="' + (k === tab) + '">' + TABS[k] + '</button>').join('') + '<button data-tab="ok">Listo</button>'; $('ec').innerHTML = E[tab](); }
-$('et').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.tab === 'ok') return editMode(false); const x = $('et').scrollLeft; tab = b.dataset.tab; paintEdit(); $('et').scrollLeft = x; $('ec').scrollTop = 0; look(); };
-$('ec').oninput = e => { const t = e.target; if (t.dataset.ch) { M().c[+t.dataset.ch] = +t.value; PalBase.paint(M()); tick(); } else if (t.id === 'wn') { M().n = t.value.trim() || 'Mundo'; look(); } save(); };
+function paintEdit() { if (!tab || !editing) return; $('ec').innerHTML = E[tab](); icoPaint($('ec')); }
+$('tb').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; const k = b.dataset.tab; if (k === 'ok') return editMode(false); sheet(k === tab ? null : k); };
+$('ec').oninput = e => { const t = e.target; if (t.dataset.ch) { M().c[+t.dataset.ch] = +t.value; PalBase.paint(M()); tick(); } else if (t.id === 'wn') M().n = t.value.trim() || 'Mundo'; else if (t.id === 'dnm' && sel2) { sel2.n = t.value.trim(); tick(); } save(); };
 $('ec').onchange = e => { if (e.target.dataset.ch) { const y = $('ec').scrollTop; paintEdit(); $('ec').scrollTop = y; } };
 $('ec').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const D = b.dataset, m = M(), y = $('ec').scrollTop, flip = (L, k) => { const i = L.indexOf(k); if (i < 0) L.push(k); else L.splice(i, 1); };
+  if (D.ad || D.go) { const k = D.ad || 'a:' + D.go, W = WID[k.slice(2)], it = D.go ? { k, w: 2, h: 1 } : k.startsWith('w:') ? { k, w: W.w, h: W.z } : { clock: { k, w: 7, h: 2 }, pal: { k, w: 2, h: 1 }, hot: { k, w: 5, h: 1, a: ['phone', 'msg', 'cam'] }, dir: { k, n: 'Carpeta', w: 6, h: 3, a: ['cam', 'gal', 'music'] } }[k]; if (add(it)) { save(); build(); eje(); tools(); toast((D.go ? nom(D.go) : W && k[1] === ':' ? W.n : b.textContent.trim().split(/(?=[A-ZÁ])/)[0]) + ': puesto en la página ' + (page + 1)); } return; }
+  if (D.in) { if (!sel2 || !sel2.a) return; if (sel2.a.length >= 24 && !sel2.a.includes(D.in)) return toast('Caben 24'); flip(sel2.a, D.in); save(); tick(); paintEdit(); $('ec').scrollTop = y; return; }
+  if (D.nom) S.nom = !S.nom;
   if (D.ver) { editMode(false); return rest(true); }
-  if (D.tema) { const T = TEMA[D.tema]; if (m.t !== D.tema) { if (m.n === TEMA[m.t].n) m.n = T.n; m.t = D.tema; m.c = T.cols[Object.keys(T.cols)[0]].slice(); if (m.wall !== 'foto') m.wall = T.wall; m.clock = T.clock; m.shape = T.shape; save(); look(); tick(); paintEdit(); $('ec').scrollTop = y; } return; }
+  if (D.tema) { const T = TEMA[D.tema]; if (m.t !== D.tema) { if (m.n === TEMA[m.t].n) m.n = T.n; m.t = D.tema; m.c = T.cols[Object.keys(T.cols)[0]].slice(); if (m.wall !== 'foto') m.wall = T.wall; m.clock = T.clock; m.shape = T.shape; save(); look(); build(); tools(); paintEdit(); $('ec').scrollTop = y; } return; }
   if (D.off) { S.off = !S.off; if (S.off && N && !st.overOk) N.settings('over'); } else if (D.aw) flip(S.aodw, D.aw); else if (D.ropa) S.pal.ropa = !S.pal.ropa;
-  else if (D.col) m.c = TEMA[m.t].cols[D.col].slice(); else if (D.wall === 'foto') return $('pick').click(); else if (D.wall) m.wall = D.wall; else if (D.wd) flip(m.wid, D.wd); else if (D.pal) S.pal.m = D.pal; else if (D.palc) S.pal.c = D.palc; else if (D.shape) m.shape = D.shape; else if (D.clk) m.clock = D.clk; else if (D.pn) S.pan[D.pn] = !S.pan[D.pn];
-  else if (D.ap) { if (m.apps.length >= 8 && !m.apps.includes(D.ap)) return toast('Caben 8. Quita uno antes'); flip(m.apps, D.ap); }
-  else if (D.wm === 'add') { S.worlds.push(Object.assign(JSON.parse(JSON.stringify(m)), { n: 'Mundo ' + (S.worlds.length + 1), wall: m.wall === 'foto' ? 'olas' : m.wall })); S.w = S.worlds.length - 1; }
-  else if (D.wm === 'del') { if (!b._ok) { b._ok = 1; b.textContent = 'Toca otra vez para borrarlo'; return; } delWorld(); }
+  else if (D.col) m.c = TEMA[m.t].cols[D.col].slice(); else if (D.wall === 'foto') return $('pick').click(); else if (D.wall) m.wall = D.wall; else if (D.pal) S.pal.m = D.pal; else if (D.palc) S.pal.c = D.palc; else if (D.shape) m.shape = D.shape; else if (D.clk) m.clock = D.clk; else if (D.pn) S.pan[D.pn] = !S.pan[D.pn];
+  else if (D.wm === 'add') { S.worlds.push(Object.assign(JSON.parse(JSON.stringify(m)), { n: 'Mundo ' + (S.worlds.length + 1), wall: m.wall === 'foto' ? TEMA[m.t].wall : m.wall })); S.w = S.worlds.length - 1; sel2 = null; }
+  else if (D.wm === 'del') { if (!b._ok) { b._ok = 1; b.textContent = 'Toca otra vez para borrarlo'; return; } delWorld(); sel2 = null; }
+  else if (D.wm === 'tpl') { if (!b._ok) { b._ok = 1; b.textContent = 'Se pierde este orden. Toca otra vez'; return; } m.pg = PalBase.plantilla(lista().slice(0, 12)); page = 0; sel2 = null; }
   else if (D.wm === 'set') { editMode(false); return go('set'); }
-  save(); look(); tick(); paintEdit(); $('ec').scrollTop = y;
+  save(); look(); build(); tools(); paintEdit(); $('ec').scrollTop = y;
 };
 function delWorld() { try { for (let i = S.w; i < S.worlds.length; i++) { const n = localStorage.getItem('palfoto' + (i + 1)); if (n) localStorage.setItem('palfoto' + i, n); else localStorage.removeItem('palfoto' + i); } } catch (e) {} S.worlds.splice(S.w, 1); S.w = Math.max(0, S.w - 1); }
 // tono dominante de la foto: con él Pal elige sus colores
@@ -337,7 +446,7 @@ let cl = N ? { on: false, files: [] } : { on: true, demo: true, used: 2.4 * 1073
 let sel = -1, busy = '';
 function cloudIn(j) { // respuestas de Android
   if (j.state) cl = j.state; busy = j.busy || ''; if (j.msg) toast(j.msg);
-  if (j.restore) try { const o = JSON.parse(j.restore); if (!Array.isArray(o.worlds) || !o.worlds.length) throw 0; Object.assign(S, o); save(true); load(); look(); toast('Copia recuperada'); } catch (e) { toast('Esa copia no vale'); }
+  if (j.restore) try { const o = JSON.parse(j.restore); if (!Array.isArray(o.worlds) || !o.worlds.length) throw 0; delete S.v4; Object.assign(S, o); save(true); load(); look(); build(); toast('Copia recuperada'); } catch (e) { toast('Esa copia no vale'); }
   if (j.state || j.busy === undefined) sel = -1; if (cur === 'cloud' && !(document.activeElement && document.activeElement.className === 'in' && !j.state)) draw(); tick();
 }
 function endNote() { if (S.notes[edit] && !S.notes[edit].t.trim()) S.notes.splice(edit, 1); edit = -1; save(); }
@@ -358,28 +467,29 @@ const V = {
       '<h2>Tu PalOS</h2>' + (cl.hold ? '<p><strong>En esta nube ya hay una copia de otro PalOS. Hasta que elijas no se toca.</strong></p><button class="big alt" data-s="cmi">Quedarme con lo de este móvil</button>' : '') + '<p>Mundos, notas y ajustes se copian solos a tu nube. Las fotos de fondo no.</p><button class="big alt" data-s="cre">Recuperar la copia</button>' + (N ? '<button class="big alt" data-s="cout">Desconectar</button>' : '<p><small>Demo: archivos de ejemplo. En el móvil conectas tu propia nube.</small></p>');
   },
   apps: () => { let L = []; if (N) { try { L = JSON.parse(N.apps()); } catch (e) {} setTimeout(icons, 30); }
-    return '<h2>De PalOS</h2><div class="drawer own">' + ['web', 'cloud', 'note', 'calc', 'time', 'torch', 'moon', 'set'].map(btn).join('') + '</div><h2>Del móvil</h2>' + (N ? '<div class="drawer">' + L.map(a => '<button class="ap" data-p="' + esc(a.p) + '"><i></i><span>' + esc(a.n) + '</span></button>').join('') + '</div>' : '<p>En el móvil aquí salen todas las apps que tengas instaladas.</p>'); },
+    return '<h2>De PalOS</h2><div class="drawer own">' + OWN.filter(k => k !== 'apps').map(btn).join('') + '</div><h2>Del móvil</h2><div class="drawer own">' + EXT.map(btn).join('') + '</div>' + (N ? '<div class="drawer">' + L.map(a => '<button class="ap" data-p="' + esc(a.p) + '" data-pn="' + esc(a.n) + '"><i></i><span>' + esc(a.n) + '</span></button>').join('') + '</div>' : '<p>En el móvil aquí salen todas las apps que tengas instaladas.</p>'); },
+  rec: () => S.rec.length ? '<div class="drawer own">' + S.rec.map(app).join('') + '</div><button class="big alt" data-s="rec0">Vaciar</button>' : '<p>Aquí sale lo último que abras desde PalOS.</p>',
   set: () => '<button class="big" data-s="pers">Personalizar</button>' +
-    '<h2>Panel lateral</h2>' + lnk('side', 'Lado de la pestaña', 'A la izquierda si eres zurdo', S.left ? 'Izquierda' : 'Derecha') + lnk('y', 'Altura de la pestaña', 'Toca para cambiarla', S.y < 20 ? 'Arriba' : S.y < 45 ? 'Centro' : 'Abajo') +
+    '<h2>Panel lateral</h2>' + lnk('side', 'Lado de la pestaña', 'A la izquierda si eres zurdo', S.left ? 'Izquierda' : 'Derecha') + lnk('y', 'Altura de la pestaña', 'Toca para cambiarla', S.y < 15 ? 'Arriba' : S.y < 40 ? 'Centro' : 'Abajo') +
     '<h2>Gesto de muñeca</h2>' + lnk('wrist', 'Girar dos veces rápido', N ? 'Con el móvil en el brazo o en la mano' : 'Solo funciona en el móvil', { no: 'Nada', torch: 'Linterna', panel: 'Panel', web: 'Rumbo' }[S.wrist]) +
-    '<h2>Pantalla</h2>' + row('brillo', 'Reflejo en movimiento', 'El soleil gira al inclinar el móvil. Quítalo si va lento', S.brillo) + row('aod', 'Reposo siempre encendido', 'Hora y batería a los 30 segundos. Gasta más batería.', S.aod) +
-    (N ? '<h2>Permisos</h2>' + row('over', 'Panel encima de otras apps', 'La pestaña sale en todas partes', st.overOk) + row('notok', 'Leer notificaciones', 'Para enseñarlas en el panel', st.notOk) + lnk('home', 'Launcher por defecto', 'Usa PalOS como pantalla de inicio', 'Elegir') + lnk('all', 'Ajustes de Android', 'Todo lo demás', 'Abrir') : '') + '<h2>PalOS 3.1</h2><p>Para el Armpal sin pantalla plegable.</p>'
+    '<h2>Pantalla</h2>' + row('giro', 'Todo en horizontal', N ? st.overOk ? 'Gira también las demás apps, para llevarlo en el brazo' : 'Necesita el permiso «Panel encima de otras apps»' : 'En el móvil gira también las demás apps', S.giro) + row('brillo', 'Reflejo en movimiento', 'El soleil gira al inclinar el móvil. Quítalo si va lento', S.brillo) + row('aod', 'Reposo siempre encendido', 'Hora y batería a los 30 segundos. Gasta más batería.', S.aod) +
+    (N ? '<h2>Permisos</h2>' + row('over', 'Panel encima de otras apps', 'La pestaña sale en todas partes', st.overOk) + row('notok', 'Leer notificaciones', 'Para enseñarlas en el panel', st.notOk) + lnk('home', 'Launcher por defecto', 'Usa PalOS como pantalla de inicio', 'Elegir') + lnk('all', 'Ajustes de Android', 'Todo lo demás', 'Abrir') : '') + '<h2>PalOS 4.0</h2><p>Para el Armpal sin pantalla plegable.</p>'
 };
-function draw() { if (!cur) return; if (cur === 'cloud' && N && !draw.c) { draw.c = 1; N.cloud('list', ''); } q('#view h1').textContent = APPS[cur]; $('vb').innerHTML = V[cur](); if (cur === 'calc') calc(); }
+function draw() { if (!cur) return; if (cur === 'cloud' && N && !draw.c) { draw.c = 1; N.cloud('list', ''); } q('#view h1').textContent = APPS[cur]; $('vb').innerHTML = V[cur](); icoPaint($('vb')); $('vb').className = 'v-' + cur; if (cur === 'calc') calc(); }
 let icoRun = 0;
 function icons() { const L = [].slice.call(document.querySelectorAll('.drawer [data-p]')), run = ++icoRun; (function next() { const b = L.shift(); if (!b || run !== icoRun || cur !== 'apps') return; const u = N.icon(b.dataset.p); if (u) { const im = new Image(); im.alt = ''; im.src = u; b.firstChild.appendChild(im); } setTimeout(next, 0); })(); }
 $('vb').oninput = e => { if (e.target.id === 'ta') { S.notes[edit].t = e.target.value; save(); } };
 $('vb').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const D = b.dataset, s = D.s;
-  if (D.go) return go(D.go); if (D.k) return calc(D.k); if (D.p) return N.open(D.p);
+  if (D.go) return go(D.go); if (D.k) return calc(D.k); if (D.p) return go('p:' + D.p + '|' + D.pn);
   if (D.f) { sel = sel === +D.f ? -1 : +D.f; return draw(); } if (s && s[0] === 'c' && s !== 'calc') return cloudDo(s, b); if (s === 'pers') return editMode(true);
   if (D.n) edit = +D.n;
   else if (s === 'swgo') { if (S.sw.run) S.sw = { run: 0, acc: swMs() }; else S.sw.run = Date.now(); } else if (s === 'sw0') S.sw = { run: 0, acc: 0 };
   else if (s === 'nnew') { S.notes.unshift({ t: '' }); edit = 0; } else if (s === 'nok') endNote(); else if (s === 'ndel') { S.notes.splice(edit, 1); edit = -1; }
-  else if (s === 'side') S.left = !S.left; else if (s === 'y') S.y = S.y < 20 ? 34 : S.y < 45 ? 58 : 10; else if (s === 'brillo') S.brillo = !S.brillo; else if (s === 'aod') S.aod = !S.aod; else if (s === 'wrist') { const L = ['no', 'torch', 'panel', 'web']; S.wrist = L[(L.indexOf(S.wrist) + 1) % 4]; }
+  else if (s === 'side') S.left = !S.left; else if (s === 'y') S.y = S.y < 15 ? 22 : S.y < 40 ? 48 : 6; else if (s === 'rec0') S.rec = []; else if (s === 'giro') S.giro = !S.giro; else if (s === 'brillo') S.brillo = !S.brillo; else if (s === 'aod') S.aod = !S.aod; else if (s === 'wrist') { const L = ['no', 'torch', 'panel', 'web']; S.wrist = L[(L.indexOf(S.wrist) + 1) % 4]; }
   else if (s === 'dok') { S.dia = { n: $('dn').value.trim(), d: $('dd').value }; save(); return home(); }
   else if (s) return N.settings(s);
-  save(); look(); setX(0); dim(); draw(); if (s === 'nnew') $('ta').focus();
+  save(); look(); build(); setX(0); dim(); draw(); if (s === 'nnew') $('ta').focus();
 };
 function cloudDo(s, b) {
   const f = cl.files[sel];
@@ -407,9 +517,11 @@ function calc(k) {
 
 // ------------------------------------------------------------ lo que llama Android
 window.addEventListener('message', e => { if (e.source === $('navf').contentWindow && e.data === 'cerrar') $('navf').hidden = true; });
-window.PalUI = { back, cloud: cloudIn, open: () => { rest(false); setOpen(true); }, home: () => { if (editing) editMode(false); if (open) setOpen(false); rest(false); home(); }, rest: () => { if (open) setOpen(false); rest(true); }, start: () => { load(); look(); tick(); begin(); }, drag: x => setX(x), drop, resume: () => { load(); inst = null; idle = Date.now(); look(); dim(); tick(); if (cur === 'set') draw(); }, close: () => setOpen(false) };
-load(); if (SOLO) $('aod').hidden = false; look(); tick(); setX(0); dim(); if (N && !SOLO) { N.edge(S.left, S.y); if (!PANEL) { N.wrist(S.wrist); N.screenOff(S.off); if (!SOLO) N.cloud('state', ''); } }
+window.PalUI = { back, cloud: cloudIn, open: () => { rest(false); setOpen(true); }, home: () => { $('fold').hidden = true; if (editing) editMode(false); if (open) setOpen(false); rest(false); home(); }, rest: () => { if (open) setOpen(false); rest(true); }, start: () => { load(); look(); tick(); begin(); }, drag: x => setX(x), drop, resume: () => { load(); inst = null; idle = Date.now(); fit(); look(); dim(); if (!editing) build(); if (cur === 'set') draw(); }, close: () => setOpen(false) };
+load(); fit();
+if (N && !S.fill && !SOLO && !PANEL) { S.fill = 1; const L = lista().filter(k => k.indexOf('com.armpal.') < 0); S.worlds.forEach(w => { let n = 0; (w.pg[1] || []).forEach(i => { if (i.x > 5 && i.y > 1 && i.k.startsWith('a:') && i.k.slice(0, 4) !== 'a:p:' && L[n]) i.k = 'a:' + L[n++]; }); }); save(true); } // primera vez: la página 2 se llena con tus apps
+if (SOLO) $('aod').hidden = false; look(); build(); tick(); setX(0); dim(); if (N && !SOLO) { N.edge(S.left, S.y); if (!PANEL) { N.wrist(S.wrist); N.screenOff(S.off); N.turn(S.giro); if (!SOLO) N.cloud('state', ''); } }
 setInterval(() => { if (document.hidden) return; if (!PANEL || open) tick(); }, 1000);
 setInterval(() => { if (cur === 'time' && $('sw')) $('sw').textContent = fmt(swMs()); }, 200);
-window.addEventListener('resize', () => setX(open ? W() : 0));
+window.addEventListener('resize', () => { fit(); setX(open ? W() : 0); look(); if (!$('drg').hidden) return; build(); tools(); });
 }

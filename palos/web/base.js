@@ -1,6 +1,21 @@
 // Lo que comparten PalOS y su navegador: colores, fondos e iconos.
 const PalBase = (() => {
   const P = {
+    gal: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 5"/><circle cx="15.500" cy="9" r="1.300"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/>',
+    cont: '<circle cx="12" cy="8.500" r="3.700"/><path d="M4.500 20c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/>',
+    maps: '<path d="M12 21c-4-5-6-8-6-11a6 6 0 0 1 12 0c0 3-2 6-6 11z"/><circle cx="12" cy="10" r="2.200"/>',
+    caln: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+    alarm: '<circle cx="12" cy="13" r="7.500"/><path d="M12 9v4.500l3 1.500M4 6l3-2.500M20 6l-3-2.500"/>',
+    store: '<path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/>',
+    down: '<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/>',
+    sys: '<rect x="6" y="3" width="12" height="18" rx="2.500"/><path d="M10.500 18h3"/>',
+    panel: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M15 5v14"/>',
+    edit: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',
+    agua: '<path d="M12 3.500c3.500 4.500 5.500 7.300 5.500 10.300a5.500 5.500 0 0 1-11 0c0-3 2-5.800 5.500-10.300z"/>',
+    rec: '<rect x="4" y="8" width="12" height="12" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v10"/>',
+    add: '<path d="M12 5v14M5 12h14"/>',
+    size: '<path d="M20 12v8h-8M20 20l-7-7"/>',
     phone: '<path d="M6 3h3l2 5-2.500 1.500a12 12 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>', msg: '<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
     cam: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/>', music: '<circle cx="7" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M10 18V6l10-2v12"/>',
     time: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>', calc: '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7h6M9 12h.01M15 12h.01M9 16h.01M15 16h.01"/>',
@@ -22,11 +37,11 @@ const PalBase = (() => {
   // ---------------------------------------------------------------- temas
   // cada uno trae sus colores, fondos, reloj y forma de icono; el aspecto está en temas.css
   const TEMA = {
-    onix: { n: 'Ónix', d: 'Esfera negra labrada', wall: 'guilloche', walls: ['guilloche', 'ginebra', 'liso'], clock: 'esfera', shape: 'redondo', cols: { Champán: [38, 34, 66], Acero: [210, 6, 74], 'Oro rosa': [16, 36, 68], Bronce: [27, 42, 52] } },
+    onix: { n: 'Ónix', d: 'Negro y champán', wall: 'cepillado', walls: ['cepillado', 'ginebra', 'guilloche', 'liso'], clock: 'grande', shape: 'suave', cols: { Champán: [38, 34, 66], Acero: [210, 6, 74], 'Oro rosa': [16, 36, 68], Bronce: [27, 42, 52] } },
     orbita: { n: 'Vector', d: 'Futurista', wall: 'liso', walls: ['liso', 'cepillado', 'relieve'], clock: 'cinta', shape: 'suave', cols: { Señal: [14, 92, 58], Blanco: [0, 0, 92], Cobalto: [222, 85, 66], Lima: [74, 72, 58] } },
-    neon: { n: 'Esmalte', d: 'Lacado con reflejo', wall: 'soleil', walls: ['soleil', 'ginebra', 'liso'], clock: 'baston', shape: 'redondo', cols: { 'Verde inglés': [156, 62, 16], Burdeos: [350, 62, 20], Cobalto: [222, 66, 24], Petróleo: [192, 62, 18], Tabaco: [24, 50, 20] } },
-    cristal: { n: 'Porcelana', d: 'Claro y exacto', wall: 'liso', walls: ['liso', 'cepillado', 'soleil'], clock: 'bauhaus', shape: 'suave', cols: { Bermellón: [12, 84, 46], Tinta: [216, 52, 34], Pino: [158, 45, 28], Grafito: [210, 4, 25] } },
-    bunker: { n: 'Búnker', d: 'Terminal retro', wall: 'liso', walls: ['liso', 'relieve', 'guilloche'], clock: 'terminal', shape: 'recto', cols: { Fósforo: [124, 48, 62], Ámbar: [36, 82, 58], Papel: [60, 10, 78] } },
+    neon: { n: 'Esmalte', d: 'Lacado con reflejo', wall: 'soleil', walls: ['soleil', 'ginebra', 'liso'], clock: 'grande', shape: 'suave', cols: { 'Verde inglés': [156, 62, 16], Burdeos: [350, 62, 20], Cobalto: [222, 66, 24], Petróleo: [192, 62, 18], Tabaco: [24, 50, 20] } },
+    cristal: { n: 'Porcelana', d: 'Claro y exacto', wall: 'liso', walls: ['liso', 'cepillado', 'soleil'], clock: 'grande', shape: 'suave', cols: { Bermellón: [12, 84, 46], Tinta: [216, 52, 34], Pino: [158, 45, 28], Grafito: [210, 4, 25] } },
+    bunker: { n: 'Búnker', d: 'Terminal retro', wall: 'liso', walls: ['liso', 'relieve', 'guilloche'], clock: 'grande', shape: 'recto', cols: { Fósforo: [124, 48, 62], Ámbar: [36, 82, 58], Papel: [60, 10, 78] } },
     clasico: { n: 'Clásico', d: 'Colores planos', wall: 'olas', walls: ['olas', 'sierra', 'arcos', 'placas', 'lunares', 'liso'], clock: 'grande', shape: 'suave', cols: { 'Rojo Volcán': [8, 75, 40], 'Azul Oscuro': [223, 65, 25], 'Verde Menta': [154, 47, 77], 'Rosa Pastel': [344, 71, 84], Titanio: [40, 5, 50], Nebulosa: [268, 45, 34], Mar: [192, 80, 24], Limón: [54, 88, 62], Carbón: [20, 6, 11] } }
   };
   const COL = TEMA.clasico.cols, OLD = { volcan: 'Rojo Volcán', azul: 'Azul Oscuro', menta: 'Verde Menta', rosa: 'Rosa Pastel', titanio: 'Titanio', nebulosa: 'Nebulosa' };
@@ -57,6 +72,7 @@ const PalBase = (() => {
     o.sh = K ? o.ink : L ? o.hi : o.lo; o.si = K ? o.on : o.ink; o.fb = K ? o.bg : o.acc; o.fi = K ? o.ink : o.on; o.tile = K ? o.ink : o.lo; o.tico = K ? o.bg : o.acc;
     o.cd = K ? o.lo : L ? 'transparent' : css(f('lo')[0], f('lo')[1], f('lo')[2], .74);
     o.gl = css(f('acc')[0], f('acc')[1], f('acc')[2], .38); o.ed = css(f('ink')[0], f('ink')[1], f('ink')[2], L ? .2 : .2);
+    o.tl = K ? o.lo : css(f('ink')[0], f('ink')[1], f('ink')[2], L ? .07 : .075); o.t2 = K ? css(f('ink')[0], f('ink')[1], f('ink')[2], .14) : css(f('ink')[0], f('ink')[1], f('ink')[2], L ? .1 : .11);
     return o;
   }
   const vars = (c, t) => { const p = pal(c, t); return Object.keys(p).map(k => '--' + k + ':' + p[k]).join(';'); };
@@ -87,32 +103,43 @@ const PalBase = (() => {
   const seq = (n, g) => { let s = ''; for (let i = 0; i < n; i++) s += g(i); return s; }, rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
   const stop = (o, v, a) => '<stop offset="' + o + '" style="stop-color:var(--' + v + ');stop-opacity:' + (a == null ? 1 : a) + '"/>';
   const lin = (id, a, b, dir) => '<linearGradient id="' + id + '" ' + (dir || 'x1="0" y1="0" x2="0" y2="1"') + '>' + a + b + '</linearGradient>';
-  const all = '<rect x="-20" y="-20" width="430" height="840"', u = (id, k) => ' fill="url(#' + id + k + ')"', us = (id, k, w, o) => ' fill="none" stroke="url(#' + id + k + ')" stroke-width="' + w + '"' + (o ? ' opacity="' + o + '"' : '');
+  const all = '<rect x="-60" y="-60" width="760" height="480"', u = (id, k) => ' fill="url(#' + id + k + ')"', us = (id, k, w, o) => ' fill="none" stroke="url(#' + id + k + ')" stroke-width="' + w + '"' + (o ? ' opacity="' + o + '"' : '');
   const WALL = {
     // cepillado en abanico: 300 cuñas; dos se llevan la luz y giran con el móvil (ver light())
-    soleil: () => all + f('bg') + '/><g class="eje" transform="translate(195 268)">' + seq(300, k => { const a = k / 300 * Math.PI * 2, n = rnd(k), L = Math.pow(Math.abs(Math.cos(a - .9)), 6), o = L * (.3 + n * .12) + n * .02; return '<path transform="rotate(' + (k * 1.2) + ')" d="M0 0L-6.200-590H6.200z"' + f(L > .02 ? 'ac2' : 'hi', (L > .02 ? o : n * .16).toFixed(3)) + '/>'; }) + '</g>',
+    soleil: () => all + f('bg') + '/><g class="eje" transform="translate(165 100)">' + seq(300, k => { const a = k / 300 * Math.PI * 2, n = rnd(k), L = Math.pow(Math.abs(Math.cos(a - .9)), 6), o = L * (.3 + n * .12) + n * .02; return '<path transform="rotate(' + (k * 1.2) + ')" d="M0 0L-6.800-640H6.800z"' + f(L > .02 ? 'ac2' : 'hi', (L > .02 ? o : n * .16).toFixed(3)) + '/>'; }) + '</g>',
     // labrado a torno: elipses giradas sobre el centro de la esfera
-    guilloche: () => all + f('bg') + '/><g class="eje" transform="translate(195 268)">' + seq(60, k => '<ellipse rx="430" ry="150" transform="rotate(' + k * 3 + ')"' + st('acc', .5, .21) + '/>') + '</g>',
-    ginebra: i => '<defs>' + lin(i + 'g', stop(0, 'hi', .75), stop(.5, 'bg', 0) + stop(1, 'lo', .6), 'x1="0" y1="0" x2="1" y2="0"') + '</defs>' + all + f('bg') + '/><g transform="rotate(38 195 400)">' + seq(15, k => '<rect x="' + (-330 + k * 70) + '" y="-300" width="70" height="1400"' + u(i, 'g') + '/>') + '</g>',
-    cepillado: () => all + f('bg') + '/>' + seq(260, k => '<path d="M-20 ' + (k * 3.1 + rnd(k) * 2).toFixed(1) + 'H410"' + st(k % 2 ? 'hi' : 'lo', (.4 + rnd(k + 5) * 1.2).toFixed(2), (.12 + rnd(k + 9) * .5).toFixed(2)) + '/>'),
-    relieve: i => all + f('bg') + '/>' + [[110, 250, 13], [310, 590, 15]].map((c, q) => seq(c[2], k => { const z = .25 + k * .3; return '<path vector-effect="non-scaling-stroke" transform="translate(' + c[0] + ' ' + c[1] + ') scale(' + z.toFixed(2) + ') rotate(' + k * 5 + ')" d="M-50-20C-40-66 22-60 46-32 74 0 40 50 0 48-44 48-62 24-50-20z"' + st('ac2', k % 4 ? .5 : 1, (.55 - k * .028).toFixed(2)) + '/>'; }) + '<path d="M' + (c[0] - 6) + ' ' + (c[1] + 5) + 'l6-11 6 11z"' + f('acc') + '/>').join(''),
-    olas: () => '<circle cx="330" cy="350" r="300"' + f('hi') + '/><path d="M-20 560C90 440 190 640 410 470V820H-20Z"' + f('lo', .45) + '/><path d="M-20 690C120 590 230 740 410 630V820H-20Z"' + f('lo', .7) + '/>',
-    sierra: () => '<circle cx="285" cy="250" r="72"' + f('acc') + '/><path d="M-10 470l90-130 60 70 95-150 175 230v330H-10z"' + f('hi') + '/><path d="M-10 610l120-140 80 90 70-70 140 150v170H-10z"' + f('lo', .6) + '/><path d="M-10 720l150-110 260 130v70H-10z"' + f('lo') + '/>',
-    arcos: () => [330, 262, 194, 126, 58].map((r, i) => '<circle cx="0" cy="800" r="' + r * 1.7 + '"' + f(i % 2 ? 'bg' : i === 4 ? 'acc' : 'hi') + '/>').join(''),
-    placas: () => '<path d="M250-20L410 90V480L120 260z"' + f('hi') + '/><path d="M-20 420L230 600 120 820H-20z"' + f('lo', .75) + '/><path d="M230 600L410 480V820H120z"' + f('lo', .4) + '/>',
-    lunares: () => seq(7, y => seq(4, x => '<circle cx="' + (x * 112 + (y % 2) * 56 - 10) + '" cy="' + (y * 128 + 20) + '" r="' + (14 + ((x * 3 + y * 5) % 4) * 11) + '"' + f((x + y) % 3 ? 'hi' : 'lo', .8) + '/>')),
+    guilloche: () => all + f('bg') + '/><g class="eje" transform="translate(165 100)">' + seq(60, k => '<ellipse rx="620" ry="128" transform="rotate(' + k * 3 + ')"' + st('acc', .5, .21) + '/>') + '</g>',
+    ginebra: i => '<defs>' + lin(i + 'g', stop(0, 'hi', .75), stop(.5, 'bg', 0) + stop(1, 'lo', .6), 'x1="0" y1="0" x2="1" y2="0"') + '</defs>' + all + f('bg') + '/><g transform="rotate(38 320 180)">' + seq(14, k => '<rect x="' + (-150 + k * 70) + '" y="-300" width="70" height="1000"' + u(i, 'g') + '/>') + '</g>',
+    cepillado: () => all + f('bg') + '/>' + seq(125, k => '<path d="M-20 ' + (k * 3 + rnd(k) * 2).toFixed(1) + 'H660"' + st(k % 2 ? 'hi' : 'lo', (.4 + rnd(k + 5) * 1.2).toFixed(2), (.05 + rnd(k + 9) * .22).toFixed(2)) + '/>'),
+    relieve: i => all + f('bg') + '/>' + [[520, 210, 13], [90, 330, 9]].map((c, q) => seq(c[2], k => { const z = .25 + k * .3; return '<path vector-effect="non-scaling-stroke" transform="translate(' + c[0] + ' ' + c[1] + ') scale(' + z.toFixed(2) + ') rotate(' + k * 5 + ')" d="M-50-20C-40-66 22-60 46-32 74 0 40 50 0 48-44 48-62 24-50-20z"' + st('ac2', k % 4 ? .5 : 1, (.55 - k * .028).toFixed(2)) + '/>'; }) + '<path d="M' + (c[0] - 6) + ' ' + (c[1] + 5) + 'l6-11 6 11z"' + f('acc') + '/>').join(''),
+    olas: () => '<circle cx="560" cy="150" r="230"' + f('hi') + '/><path d="M-20 250C140 170 300 330 660 190V380H-20Z"' + f('lo', .45) + '/><path d="M-20 320C180 250 360 370 660 270V380H-20Z"' + f('lo', .7) + '/>',
+    sierra: () => '<circle cx="500" cy="110" r="52"' + f('acc') + '/><path d="M-10 260l130-110 90 60 140-130 300 200v110H-10z"' + f('hi') + '/><path d="M-10 320l180-110 120 70 110-60 250 110v60H-10z"' + f('lo', .6) + '/><path d="M-10 350l230-70 430 80v20H-10z"' + f('lo') + '/>',
+    arcos: () => [330, 262, 194, 126, 58].map((r, i) => '<circle cx="640" cy="360" r="' + r * 1.4 + '"' + f(i % 2 ? 'bg' : i === 4 ? 'acc' : 'hi') + '/>').join(''),
+    placas: () => '<path d="M380-20H660V220L250 130z"' + f('hi') + '/><path d="M-20 170L390 280 300 380H-20z"' + f('lo', .75) + '/><path d="M390 280L660 220V380H300z"' + f('lo', .4) + '/>',
+    lunares: () => seq(4, y => seq(6, x => '<circle cx="' + (x * 122 + (y % 2) * 61 - 10) + '" cy="' + (y * 112 + 20) + '" r="' + (12 + ((x * 3 + y * 5) % 4) * 10) + '"' + f((x + y) % 3 ? 'hi' : 'lo', .8) + '/>')),
     liso: () => ''
   };
   const WN = { soleil: 'Soleil', guilloche: 'Guilloché', ginebra: 'Ginebra', cepillado: 'Cepillado', relieve: 'Relieve', olas: 'Olas', sierra: 'Sierra', arcos: 'Arcos', placas: 'Placas', lunares: 'Lunares', liso: 'Liso' };
-  const nuevo = (t, wid, apps) => { const T = TEMA[t]; return { n: T.n, t, c: T.cols[Object.keys(T.cols)[0]].slice(), wall: T.wall, clock: T.clock, shape: T.shape, wid, apps }; };
-  const W0 = () => [nuevo('onix', ['pal', 'note'], ['web', 'cloud', 'apps', 'set']), nuevo('orbita', ['pal', 'bat', 'note'], ['web', 'note', 'apps', 'set']), nuevo('neon', ['pal', 'bat', 'agua'], ['web', 'cloud', 'apps', 'set']), nuevo('cristal', ['pal', 'bat', 'cloud'], ['web', 'calc', 'apps', 'set']), nuevo('bunker', ['pal', 'sw', 'note'], ['web', 'torch', 'apps', 'set'])];
+  // La plantilla del Armpal: 18 medias columnas por 4 filas. k dice qué es: clock, pal, hot, dir, w:widget o a:app
+  function plantilla(mias) {
+    const fila = (L, x, y) => L.map((k, i) => ({ k: 'a:' + k, x: x + i * 2, y, w: 2, h: 1 })), m = (mias || []).slice(0, 12);
+    const dos = m.concat(['wifi', 'bt', 'panel', 'edit', 'rec', 'agua', 'dia', 's:YouTube|https://m.youtube.com', 's:Wikipedia|https://es.wikipedia.org', 's:El tiempo|https://www.aemet.es', 's:Noticias|https://www.rtve.es/noticias', 'moon']).slice(0, 12);
+    return [
+      [{ k: 'clock', x: 0, y: 0, w: 7, h: 2 }, { k: 'w:nots', x: 7, y: 0, w: 6, h: 2 }, { k: 'w:bat', x: 13, y: 0, w: 3, h: 1 }, { k: 'pal', x: 16, y: 0, w: 2, h: 1 }, { k: 'hot', x: 13, y: 1, w: 5, h: 1, a: ['phone', 'msg', 'cam'] }]
+        .concat(fila(['web', 'cloud', 'note', 'calc', 'time', 'torch', 'music', 'apps', 'set'], 0, 2), fila(['gal', 'mail', 'cont', 'maps', 'caln', 'alarm', 'store', 'down', 'sys'], 0, 3)),
+      fila(['phone', 'web', 'apps'], 0, 0).concat([{ k: 'dir', n: 'Carpeta', x: 0, y: 1, w: 6, h: 3, a: ['cam', 'gal', 'music', 'msg', 'mail', 'cont', 'maps', 'caln', 'alarm', 'store', 'down'] }, { k: 'w:bat', x: 6, y: 0, w: 1, h: 2 }, { k: 'w:cal', x: 7, y: 0, w: 5, h: 2 }, { k: 'w:agua', x: 12, y: 0, w: 4, h: 2 }, { k: 'w:sw', x: 16, y: 0, w: 2, h: 1 }, { k: 'w:dia', x: 16, y: 1, w: 2, h: 1 }],
+        fila(dos.slice(0, 6), 6, 2), fila(dos.slice(6), 6, 3))
+    ];
+  }
+  const nuevo = t => { const T = TEMA[t]; return { n: T.n, t, c: T.cols[Object.keys(T.cols)[0]].slice(), wall: T.wall, clock: T.clock, shape: T.shape, pg: plantilla() }; };
+  const W0 = () => ['onix', 'orbita', 'neon', 'cristal', 'bunker'].map(nuevo);
   // los tres mundos con los que venía la v2, por si nadie los ha tocado
   const V2 = '8,75,40,olas|192,80,24,sierra|268,45,18,arcos';
   function read() {
     let o = {}, t = null; try { t = localStorage.getItem('palos1'); } catch (e) {}
     if (!t && window.Pal) t = window.Pal.kept(); // copia de Android por si el almacén web se pierde
     try { o = JSON.parse(t || '{}') || {}; } catch (e) {}
-    if (!o.worlds) { o.worlds = W0(); o.w = 0; if (OLD[o.c]) { const v = nuevo('clasico', ['pal', 'bat', 'note'], ['web', 'cloud', 'apps', 'set']); v.c = COL[OLD[o.c]].slice(); o.worlds.push(v); } } // quien venga de la v1 conserva su color
+    if (!o.worlds) { o.worlds = W0(); o.w = 0; if (OLD[o.c]) { const v = nuevo('clasico'); v.c = COL[OLD[o.c]].slice(); o.worlds.push(v); } } // quien venga de la v1 conserva su color
     else if (!o.v3) { // de la v2 a la 3: los mundos tuyos se quedan y se suman los temas nuevos
       if (o.worlds.map(w => w.c + ',' + w.wall).join('|') === V2) o.worlds = W0(); else { const n = o.worlds.length; o.worlds = o.worlds.concat(W0()).slice(0, 6); o.w = Math.min(n, 5); }
       o.pal = { m: 'pro', c: 'auto' };
@@ -121,8 +148,10 @@ const PalBase = (() => {
     const V3 = { orbita: 'Órbita', cristal: 'Cristal', neon: 'Neón' };
     if (!o.v31) { if (o.v3 && o.worlds.map(w => w.n + w.t).join() === 'Órbitaorbita,Ónixonix,Búnkerbunker,Cristalcristal,Neónneon') o.worlds = W0(); if (o.pal) o.pal.ropa = false; o.worlds.forEach(w => { const T = TEMA[w.t]; if (!T || w.t === 'clasico') return; if (w.n === V3[w.t]) w.n = T.n; w.c = T.cols[Object.keys(T.cols)[0]].slice(); w.clock = T.clock; if (w.wall !== 'foto') w.wall = T.wall; }); }
     o.v31 = 1; o.v3 = 1; o.worlds.forEach(w => { w.t = tema(w.t); });
+    // de la 3.1 a la 4: el inicio pasa a ser una rejilla apaisada; las apps que tuvieras fijadas van a la página 2
+    o.worlds.forEach(w => { if (Array.isArray(w.pg) && w.pg.length) return; w.pg = plantilla((w.apps || []).filter(k => k.slice(0, 2) === 'p:')); if (w.t !== 'clasico') { w.clock = TEMA[w.t].clock; w.shape = 'suave'; } if (w.clock === 'nada') w.clock = 'grande'; delete w.wid; delete w.apps; });
     if (!o.worlds[o.w]) o.w = 0;
     return o;
   }
-  return { ico, esc, TEMA, SKIN, WALL, WN, pal, raw, vars, paint, skin, con, read, tema };
+  return { ico, esc, TEMA, SKIN, WALL, WN, pal, raw, vars, paint, skin, con, read, tema, plantilla };
 })();

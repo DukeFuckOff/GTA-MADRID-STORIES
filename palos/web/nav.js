@@ -38,5 +38,5 @@ $('ad').onclick = () => { if (full) { if (T() && N) expand(false); else $('q').f
 $('cnt').onclick = () => { if (full && T() && N) expand(false); else expand(true); };
 $('st').onclick = () => { const t = T(), L = favs().slice(), i = L.findIndex(f => f[1] === t.u); if (i >= 0) L.splice(i, 1); else L.push([(t.t || host(t.u)).slice(0, 24), t.u]); setFavs(L); draw(); };
 window.NavUI = { state: o => { const was = s.tabs.length; s = o; if (was && !s.tabs.length && !full) expand(true); else draw(); }, back: () => $('bk').click(), theme: () => { theme(); draw(); }, expand, toUrl };
-theme(); draw(); if (N) N.ready();
+theme(); draw(); if (N) N.ready(); else if (/^#https/.test(location.hash)) go(decodeURIComponent(location.hash.slice(1)));
 }

@@ -50,7 +50,14 @@ public class Bridge {
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     static WebView webView(Context c, Bridge b, String hash) {
-        WebView w = new WebView(c);
+        // en horizontal el teclado de Android taparía todo con su propio cuadro de texto
+        WebView w = new WebView(c) {
+            @Override public android.view.inputmethod.InputConnection onCreateInputConnection(android.view.inputmethod.EditorInfo o) {
+                android.view.inputmethod.InputConnection i = super.onCreateInputConnection(o);
+                o.imeOptions |= android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI | android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN;
+                return i;
+            }
+        };
         w.getSettings().setJavaScriptEnabled(true);
         w.getSettings().setDomStorageEnabled(true);
         w.getSettings().setTextZoom(100);
@@ -139,7 +146,11 @@ public class Bridge {
         if (k.equals("web")) return start(new Intent(c, Nav.class));
         if (k.equals("phone")) return start(new Intent(Intent.ACTION_DIAL));
         if (k.equals("cam")) return start(new Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA));
-        String cat = k.equals("msg") ? Intent.CATEGORY_APP_MESSAGING : Intent.CATEGORY_APP_MUSIC;
+        if (k.equals("alarm")) return start(new Intent("android.intent.action.SHOW_ALARMS"));
+        if (k.equals("down")) return start(new Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS));
+        String cat = k.equals("msg") ? Intent.CATEGORY_APP_MESSAGING : k.equals("gal") ? Intent.CATEGORY_APP_GALLERY : k.equals("mail") ? Intent.CATEGORY_APP_EMAIL : k.equals("cont") ? Intent.CATEGORY_APP_CONTACTS
+            : k.equals("maps") ? Intent.CATEGORY_APP_MAPS : k.equals("caln") ? Intent.CATEGORY_APP_CALENDAR : k.equals("store") ? Intent.CATEGORY_APP_MARKET : k.equals("music") ? Intent.CATEGORY_APP_MUSIC : null;
+        if (cat == null) return false;
         return start(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, cat));
     }
     @JavascriptInterface public void settings(String k) {
@@ -183,6 +194,12 @@ public class Bridge {
     }
     @JavascriptInterface public void panelClosed() {
         if (edge != null) ui.post(new Runnable() { @Override public void run() { edge.hidePanel(); } });
+    }
+    /** Abre una web en Rumbo. Solo http y https. */
+    @JavascriptInterface public boolean site(String u) { return (u.startsWith("https://") || u.startsWith("http://")) && start(new Intent(Intent.ACTION_VIEW, Uri.parse(u), c, Nav.class)); }
+    @JavascriptInterface public void turn(boolean on) {
+        c.getSharedPreferences("edge", 0).edit().putBoolean("turn", on).apply();
+        ui.post(new Runnable() { @Override public void run() { Edge.refresh(); } });
     }
     @JavascriptInterface public void screenOff(boolean on) { c.getSharedPreferences("edge", 0).edit().putBoolean("off", on).apply(); }
     @JavascriptInterface public void aodClose() {

@@ -31,7 +31,7 @@ public class Nav extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         root = new FrameLayout(this); root.setFitsSystemWindows(true); root.setBackgroundColor(0xff000000);
-        pages = new FrameLayout(this); FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(-1, -1); l.bottomMargin = dp(60); root.addView(pages, l);
+        pages = new FrameLayout(this); FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(-1, -1); l.bottomMargin = dp(48); root.addView(pages, l);
         bar = Bridge.webView(this, null, ""); bar.addJavascriptInterface(new Js(), "Nav"); bar.loadUrl("file:///android_asset/nav.html");
         root.addView(bar, new FrameLayout.LayoutParams(-1, -1, Gravity.BOTTOM)); setContentView(root);
         take(getIntent());
@@ -114,7 +114,7 @@ public class Nav extends Activity {
         @JavascriptInterface public void sel(final int i) { ui(new Runnable() { public void run() { if (i >= 0 && i < tabs.size()) show(i); } }); }
         @JavascriptInterface public void close(final int i) { ui(new Runnable() { public void run() { Nav.this.close(i); } }); }
         @JavascriptInterface public void quit() { ui(new Runnable() { public void run() { startActivity(new Intent(Nav.this, Main.class)); } }); }
-        @JavascriptInterface public void expand(final boolean o) { ui(new Runnable() { public void run() { full = o; ViewGroup.LayoutParams p = bar.getLayoutParams(); p.height = o ? -1 : dp(60); bar.setLayoutParams(p); } }); }
+        @JavascriptInterface public void expand(final boolean o) { ui(new Runnable() { public void run() { full = o; ViewGroup.LayoutParams p = bar.getLayoutParams(); p.height = o ? -1 : dp(48); bar.setLayoutParams(p); } }); }
         @JavascriptInterface public void desktop(final boolean o) { ui(new Runnable() { public void run() { pc = o; for (WebView w : tabs) ua(w); if (cur >= 0) tabs.get(cur).reload(); } }); }
         @JavascriptInterface public void wipe() { ui(new Runnable() { public void run() {
             WebView t = new WebView(Nav.this); t.clearCache(true); t.clearFormData(); t.destroy(); while (!tabs.isEmpty()) Nav.this.close(0);

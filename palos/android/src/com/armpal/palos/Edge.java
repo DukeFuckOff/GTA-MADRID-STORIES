@@ -87,7 +87,10 @@ public class Edge extends Service implements SensorEventListener {
 
     WindowManager.LayoutParams params(int w, int h, int flags) {
         int type = Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE;
-        return new WindowManager.LayoutParams(w, h, type, flags, PixelFormat.TRANSLUCENT);
+        WindowManager.LayoutParams p = new WindowManager.LayoutParams(w, h, type, flags, PixelFormat.TRANSLUCENT);
+        // una ventana nuestra pidiendo horizontal gira también la app que haya debajo
+        if (getSharedPreferences("edge", 0).getBoolean("turn", true)) p.screenOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
+        return p;
     }
     int dp(float v) { return Math.round(v * dens); }
 
@@ -100,7 +103,7 @@ public class Edge extends Service implements SensorEventListener {
         if (!want) { if (gripOn) { wm.removeView(grip); gripOn = false; } return; }
         WindowManager.LayoutParams p = params(dp(22), dp(150), WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL);
         p.gravity = Gravity.TOP | (left ? Gravity.LEFT : Gravity.RIGHT);
-        p.y = getResources().getDisplayMetrics().heightPixels * s.getInt("y", 34) / 100;
+        p.y = getResources().getDisplayMetrics().heightPixels * s.getInt("y", 22) / 100;
         FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(dp(6), dp(90), Gravity.CENTER_VERTICAL | (left ? Gravity.LEFT : Gravity.RIGHT));
         l.leftMargin = l.rightMargin = dp(3);
         grip.getChildAt(0).setLayoutParams(l);
