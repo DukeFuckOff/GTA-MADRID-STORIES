@@ -8,11 +8,13 @@
 @font-face { font-family: ShareTech; src: url(sharetech.woff2) format('woff2'); font-display: swap; }
 body { --font: Gabarito, 'Trebuchet MS', system-ui, sans-serif; --disp: var(--font); --dw: 800; --rad: 18px; --card: var(--cd); --rim: 0 0 0 transparent; --lift: 0 0 0 transparent; }
 .lux { --rim: inset 0 0 0 1px var(--ed); --card: transparent; }
+/* la marca: blanco, celeste y líneas negras */
+.t-armpal { --font: Gabarito, 'Trebuchet MS', system-ui, sans-serif; --dw: 500; --rad: 18px; }
 .t-orbita { --font: Archivo, system-ui, sans-serif; --dw: 400; --rad: 10px; }
 .t-onix { --font: Jost, system-ui, sans-serif; --dw: 400; --rad: 15px; }
 .t-cristal { --font: Hanken, system-ui, sans-serif; --dw: 400; --rad: 17px; }
 .t-neon { --font: Hanken, system-ui, sans-serif; --disp: Jost, sans-serif; --dw: 400; --rad: 15px; }
 .t-bunker { --font: ShareTech, 'Courier New', monospace; --disp: VT323, 'Courier New', monospace; --dw: 400; --rad: 0; }
-.lux svg.i { stroke-width: 1.4; } .t-bunker svg.i { stroke-width: 1.8; stroke-linecap: square; stroke-linejoin: miter; }
+.lux svg.i { stroke-width: 1.4; } .t-armpal svg.i { stroke-width: 1.7; } .t-bunker svg.i { stroke-width: 1.8; stroke-linecap: square; stroke-linejoin: miter; }
 .t-orbita h1, .t-orbita .disp { font-stretch: 125%; }
 h1, h2, .dsp { font-family: var(--disp); font-weight: var(--dw); }

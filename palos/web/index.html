@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>PalOS</title>
-<meta name="claude:search" content="PalOS, the operating system interface for the Armpal, a phone worn on the forearm. Landscape home screen on a free 18 by 4 grid: a huge clock, resizable widgets, app icons, a hotbar and big folders, all draggable like on a phone, across several pages. Six themes, and a planet mascot called Pal that shows the phone's mood. Always-on screen with widgets, a browser, cloud files, notes, and a side panel pulled in from the right edge.">
+<meta name="claude:search" content="PalOS, the operating system interface for the Armpal, a phone worn on the forearm. Landscape home screen on a free 18 by 4 grid: a huge clock, resizable widgets, app icons, a hotbar and big folders, all draggable like on a phone, across several pages. Seven themes, white and sky blue with thin black lines by default, and a planet mascot called Pal that shows the phone's mood. Always-on screen with widgets, a browser, cloud files, notes, and a side panel pulled in from the right edge.">
 <link rel="stylesheet" href="temas.css">
 <style>
 /* Ojo: CSS y JS sin cosas modernas (inset, gap en flex, ?.) para WebViews viejos de BQ */
@@ -113,6 +113,13 @@ body.panel #home, body.panel #nb, body.panel #view, body.panel #aod, body.panel 
 .lux .pro .flo { animation: none; } .lux .pro .pb, .lux .pro .pr { stroke-width: 0; } .lux .pro .po, .lux .pro .pw, .lux .pro .ph { display: none; } .lux .pro .pd { opacity: 0; } .lux .pro .pl { stroke-width: 6; } .t-bunker .pro .pb, .t-bunker .pro .pr { stroke-width: 4; } .t-bunker .pro .pf { stroke: var(--l); stroke-width: 3; }
 
 .esf > .lu { left: 38.500%; top: 64%; width: 23%; height: 19%; } .esf .face { width: 100%; height: 100%; margin: 0; } .lu span { display: block; width: 100%; height: 100%; margin: -3% 0 0 1%; } .esf.cinta > .lu { display: none; }
+/* Armpal: el color rellena, el negro dibuja */
+.t-armpal .cols button { border-color: var(--t2); } .t-armpal .cols [aria-pressed=true] { border-color: var(--ink); }
+.t-armpal .hh { font-weight: 600; letter-spacing: -.045em; } .t-armpal .fe { opacity: 1; } .t-armpal .ap i svg.i, .t-armpal #nb svg.i { stroke-width: 1.8; } .t-armpal .aro { background: var(--bg); }
+.t-armpal .mt i, .t-armpal #bat i { background: var(--ink); } .t-armpal .vs i.on { background: var(--ink); } .t-armpal .k-w .col i { opacity: 1; } .t-armpal .ho .ap i, .t-armpal .fo .ap i, .t-armpal .mini4 i { background: var(--bg); }
+.t-armpal .pro .pb, .t-armpal .pro .pr { stroke-width: 4; } .t-armpal .pro .pf { stroke: var(--l); stroke-width: 3; stroke-linejoin: round; }
+.t-armpal .t.sel::before { border-color: var(--ink); } .t-armpal .hs::after { border-color: var(--ink); } .t-armpal .rm svg.i { background: var(--ink); color: var(--bg); } .t-armpal #som { box-shadow: inset 0 0 0 2px var(--ink); } .t-armpal #tb [aria-selected=true] { box-shadow: inset 0 -3px 0 var(--ink); } .t-armpal button:focus-visible, .t-armpal input:focus-visible { outline-color: var(--ink); }
+.t-armpal #panel, .t-armpal #edit, .t-armpal #tb { border-color: var(--ink); } .t-armpal .big { font-weight: 600; } .t-armpal .sw { background: var(--hi); }
 /* miniaturas de temas */
 #ec .cols .th { position: relative; display: block; height: 116px; padding: 0; overflow: hidden; background: var(--bg); color: var(--ink); border-width: 2px; } .th > svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; } .mh, .mr { position: absolute; left: 10px; right: 10px; display: flex; } .mh { top: 9px; align-items: center; } .mh b { font: var(--dw) 25px/1 var(--disp); flex: 2.200; letter-spacing: -.03em; } .mh i { flex: 1.600; height: 24px; margin-left: 5px; border-radius: 4px; background: var(--t2); } .mh i + i { flex: 1; background: var(--acc); } .mr { top: 40px; } .mr i { flex: 1; height: 11px; margin-right: 3px; border-radius: 3px; background: var(--t2); } .t-bunker .mh i, .t-bunker .mr i { border-radius: 0; }
 .th .tx { position: absolute; left: 11px; right: 6px; bottom: 8px; font: 500 16px/1.2 var(--font); } .th .tx small { display: block; font: 400 12px/1.3 var(--font); opacity: .8; }
@@ -203,7 +210,7 @@ dt { font-weight: 500; } dd { margin: 0 0 0 12px; font-weight: 700; text-align: 
 <body>
 <div id="strap"></div>
 <main id="os">
-  <div id="sky" class="fill"><svg id="wall" viewBox="0 0 390 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><img id="foto" alt="" hidden></div>
+  <div id="sky" class="fill"><svg id="wall" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><img id="foto" alt="" hidden></div>
   <div id="veil" class="fill" hidden></div>
   <section id="home" class="fill"><div id="trk"></div><div id="som" hidden></div><div id="drg" hidden></div></section>
   <section id="view" class="fill" hidden><header><h1></h1></header><div id="vb"></div></section>

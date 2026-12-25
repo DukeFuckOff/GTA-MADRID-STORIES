@@ -17,5 +17,5 @@ zipalign -f 4 build/u.apk build/a.apk
 # La clave no se sube al repo: guárdala, sin ella no se puede actualizar encima.
 KEY=${KEY:-palos.keystore}
 [ -f "$KEY" ] || keytool -genkeypair -keystore "$KEY" -storepass palosdev -keypass palosdev -alias palos -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=PalOS"
-apksigner sign --ks "$KEY" --ks-pass pass:palosdev --v4-signing-enabled false --out ../PalOS-v4.apk build/a.apk
-apksigner verify --verbose --min-sdk-version 21 ../PalOS-v4.apk | head -4
+apksigner sign --ks "$KEY" --ks-pass pass:palosdev --v4-signing-enabled false --out ../PalOS-v4.1.apk build/a.apk
+apksigner verify --verbose --min-sdk-version 21 ../PalOS-v4.1.apk | head -4

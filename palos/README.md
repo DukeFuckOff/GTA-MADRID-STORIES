@@ -4,7 +4,7 @@ El sistema del **Armpal** sin pantalla plegable. No tiene nada que ver con el ju
 
 - **Apaisado**: el Armpal va tumbado en el antebrazo. El inicio es una rejilla libre de 18 medias columnas por 4 filas (`plantilla()` en `web/base.js`) con reloj, widgets, Pal, hotbar, carpetas y apps. Mantén pulsado para mover, estirar o quitar.
 - **Todo en horizontal**: una ventana propia pide giro y arrastra a las demás apps (`Edge.java`). Se apaga en Ajustes.
-- **Temas**: Ónix (negro y champán), Vector (futurista, cinta de minutos), Esmalte (lacado con reflejo soleil), Porcelana (claro), Búnker (terminal retro) y Clásico. Los colores salen de uno solo (`web/base.js`) y el aspecto está en `web/temas.css` e `index.html` (`.lux`).
+- **Temas**: Armpal (el de serie: blanco, celeste y líneas negras), Ónix (negro y champán), Vector (futurista, cinta de minutos), Esmalte (lacado con reflejo soleil), Porcelana (claro), Búnker (terminal retro) y Clásico. Los colores salen de uno solo (`web/base.js`) y el aspecto está en `web/temas.css` e `index.html` (`.lux`).
 - **Mundos**: varias pantallas de inicio, cada una con su tema, color, fondo, reloj, distribución y favoritos. Se cambia desde el panel; deslizando pasas de página.
 - **Pal**: la carita del inicio, simple o avanzada (el planeta). Reacciona a la batería, el calor, la red, los avisos y la hora, y elige el color que más resalta sobre el fondo.
 - **Pantalla apagada**: hora y widgets sobre negro puro. En Android puede salir al pulsar el botón de apagar (Personalizar → Apagado); la segunda pulsación apaga de verdad. No sale en llamadas ni con menos del 15 %.
@@ -16,7 +16,7 @@ El sistema del **Armpal** sin pantalla plegable. No tiene nada que ver con el ju
 `web/` es la interfaz (en el navegador, demo con datos de ejemplo) y `android/` el launcher para Android 5 o más. Las webs de Rumbo van en WebViews sin acceso a `window.Pal`.
 
 ## Instalar
-1. Abre `PalOS-v4.apk` y acepta instalar apps desconocidas. Va encima de las anteriores sin perder nada.
+1. Abre `PalOS-v4.1.apk` y acepta instalar apps desconocidas. Va encima de las anteriores sin perder nada.
 2. Ajustes → Permisos: «Panel encima de otras apps» y «Leer notificaciones».
 3. «Launcher por defecto» → PalOS.
 4. Nube: pide una contraseña **de aplicación** a tu proveedor, no uses la principal.
