@@ -4,6 +4,7 @@ El sistema del **Armpal** sin pantalla plegable. No tiene nada que ver con el ju
 
 - **La línea**: la barra de abajo es la correa y su borde negro, la línea. Enseña lo que está en marcha (temporizador, crono, avisos) y, si tiras de ella, sube el buscador: abre apps, calcula, convierte, apunta, pone temporizadores o busca en la web (`pide()` en `web/palos.js`). Todo se entiende en el propio móvil; el dictado lo pone Android.
 - **Movimiento**: cada app es su icono estirado, con muelles (`paso()` y `dibuja()` en `web/palos.js`). Se puede interrumpir, coger con el dedo desde la correa o abrir otra mientras la anterior vuelve. Si el móvil no llega a los fotogramas, quita solo el desenfoque y el giro.
+- **Iconos**: 31 dibujos macizos propios en `web/iconos.js`, con tres tintas. Cada tema los imprime distinto (cromo, oro grabado, rayado, esmalte, tecla, píxel y color) y se pueden mezclar en Personalizar > Iconos.
 - **Pal suelto**: tócalo y sale de su aro, cae en la correa y salta. Se coge, se lanza y vuelve solo a los 15 segundos. Tiene armario y diez caras.
 - **Come avisos**: en el panel, Pal se traga las notificaciones. En Android las quita de verdad, menos las que el sistema no deja.
 - **Modos**: Estudio (25 minutos sin que PalOS te avise), Gym (series y descansos) y Dormir. No cambian el «no molestar» de Android.
@@ -25,7 +26,7 @@ El sistema del **Armpal** sin pantalla plegable. No tiene nada que ver con el ju
 `web/` es la interfaz (en el navegador, demo con datos de ejemplo) y `android/` el launcher para Android 5 o más. Las webs de Rumbo van en WebViews sin acceso a `window.Pal`.
 
 ## Instalar
-1. Abre `PalOS-v6.apk` y acepta instalar apps desconocidas. Va encima de las anteriores sin perder nada.
+1. Abre `PalOS-v6.1.apk` y acepta instalar apps desconocidas. Va encima de las anteriores sin perder nada.
 2. Ajustes → Permisos: «Panel encima de otras apps» y «Leer notificaciones».
 3. «Launcher por defecto» → PalOS.
 4. Nube: pide una contraseña **de aplicación** a tu proveedor, no uses la principal.

@@ -77,6 +77,9 @@ const PalBase = (() => {
     o.cd = K ? o.lo : L ? 'transparent' : css(f('lo')[0], f('lo')[1], f('lo')[2], .74);
     o.gl = css(f('acc')[0], f('acc')[1], f('acc')[2], .38); o.ed = css(f('ink')[0], f('ink')[1], f('ink')[2], L ? .2 : .2);
     o.tl = K ? o.lo : css(f('ink')[0], f('ink')[1], f('ink')[2], L ? .07 : .075); o.t2 = K ? css(f('ink')[0], f('ink')[1], f('ink')[2], .14) : css(f('ink')[0], f('ink')[1], f('ink')[2], L ? .1 : .11);
+    // iconos (azul hondo del cromo, metal) y grupos: translúcidos y algo más oscuros que lo de detrás
+    const Hu = f('acc')[0], Sa = f('acc')[1], g = tema(t); o.i1 = css(Hu + 8, Math.max(Sa * .9, g === 'armpal' ? 74 : 0), 40); o.o1 = css(Hu, Math.min(Sa, 60) + 6, 84); o.o2 = css(Hu, Math.min(Sa, 52), 66); o.o3 = css(Hu - 4, Math.min(Sa, 48), 44);
+    o.grp = g === 'armpal' ? css(Hu + 6, 80, 28, .2) : g === 'cristal' ? 'rgba(20,28,36,.15)' : g === 'neon' || g === 'clasico' ? 'rgba(0,0,0,.26)' : css(p.ink[0], p.ink[1], 80, .13);
     if (tema(t) === 'armpal') { const h = c[0], s = c[1]; o.sh = o.bg; o.tl = css(h, s * .85, 87); o.t2 = css(h, s * .9, 78); o.tico = o.ink; o.stp = css(h, s * .9, 80); o.som = css(h, s * .7, 40, .16); }
     return o;
   }
