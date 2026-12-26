@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Rumbo</title>
-<meta name="claude:search" content="Rumbo, the browser of PalOS: a start page with an address field, favourites and open tabs, and one bar at the bottom for one-handed use.">
+<meta name="claude:search" content="Rumbo, the browser of PalOS: a start page with an address field, its own search results page (Brújula), favourites and open tabs, and one bar at the bottom for one-handed use.">
 <link rel="stylesheet" href="temas.css">
+<link rel="stylesheet" href="pal.css">
 <style>
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; }
@@ -23,8 +24,14 @@ h2 { font-size: 20px; margin: 22px 0 8px; }
 .lux #bar { background: var(--bg); border-top: 1px solid var(--ed); } .lux #bar #ad { background: none; font-weight: 400; } .lux #cnt b { border-width: 1px; border-radius: var(--rad); line-height: 24px; font-weight: 400; } .lux #pr { height: 2px; } .lux #rosa { width: 48vw; max-width: 200px; }
 @media (min-aspect-ratio: 1/1) { #mid { padding-top: 12px; } #rosa, .lux #rosa { float: left; width: 72px; margin: 0 18px 4px 0; } .lux h1, h1 { padding-top: 8px; font-size: 30px; } h1 + p { margin-top: 4px; } h2 { clear: both; margin-top: 12px; } #fav { grid-template-columns: repeat(8, minmax(0, 1fr)); } #act { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 12px; } #act button { min-height: 58px; font-size: 12.5px; } input { height: 44px; } }
 #bar { height: 48px; } #bar > button { height: 46px; }
+/* Brújula */
+#res { display: block; } .re { display: block; width: 100%; text-align: left; padding: 10px 0 11px; border-bottom: 1px solid var(--ed); } .re small { display: block; font-size: 12.5px; opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .re em { font-style: normal; margin-left: 6px; } .re b { display: block; font-size: 17px; line-height: 1.25; font-weight: 600; margin: 1px 0; } .re span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.35; opacity: .85; }
+#pal { text-align: center; } #pal p { margin: 4px 0 0; font-size: 15px; line-height: 1.4; text-align: left; -webkit-user-select: text; user-select: text; } #pal small { display: block; font-size: 12px; margin-top: 6px; opacity: .75; } .pro { width: 104px; height: 83px; overflow: visible; } .go { min-height: 44px; padding: 0 20px; border-radius: 22px; background: var(--acc); color: var(--on); font-weight: 600; } .ci { min-width: 20px; height: 20px; border-radius: 10px; background: var(--acc); color: var(--on); font-size: 12px; line-height: 20px; margin: 0 2px; padding: 0 5px; }
+.ch { display: flex; flex-wrap: wrap; } .ch button { height: 38px; padding: 0 13px; margin: 0 6px 6px 0; border-radius: 19px; box-shadow: var(--rim); font-size: 14px; } #la h2 { font-size: 15px !important; margin: 16px 0 8px; clear: none; } #res h1 { margin-bottom: 4px; }
+@media (min-aspect-ratio: 1/1) { #res { display: flex; } #li { flex: 1; } #la { width: 216px; flex: none; margin-left: 24px; padding-top: 6px; } #act { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+@media (min-aspect-ratio: 1/1) { body.res form { position: absolute; left: 56px; right: 108px; bottom: 0; padding: 3px 0 0; height: 47px; z-index: 2; } body.res input { height: 41px; } body.res #ad { visibility: hidden; } }
 </style></head><body>
 <div id="mid"></div>
 <form id="f"><input id="q" type="text" inputmode="url" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Busca o escribe una web" placeholder="Busca o escribe una web"></form>
 <div id="bar"><i id="pr"></i><button id="bk" aria-label="Atrás"></button><button id="ad"><span></span></button><button id="st" aria-label="Favorito"></button><button id="cnt" aria-label="Pestañas y opciones"><b></b></button></div>
-<script src="base.js"></script><script src="nav.js"></script></body></html>
+<script src="base.js"></script><script src="pal.js"></script><script src="brujula.js"></script><script src="nav.js"></script></body></html>

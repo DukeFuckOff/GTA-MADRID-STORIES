@@ -20,9 +20,12 @@ public class Nav extends Activity {
     static final String[] BAD = {"doubleclick.net", "googlesyndication.com", "googleadservices.com", "google-analytics.com", "googletagmanager.com", "googletagservices.com", "adnxs.com", "adsrvr.org", "criteo.com", "criteo.net", "taboola.com", "outbrain.com", "scorecardresearch.com", "amazon-adsystem.com", "rubiconproject.com", "pubmatic.com", "openx.net", "casalemedia.com", "smartadserver.com", "hotjar.com", "quantserve.com", "moatads.com", "adform.net", "teads.tv", "chartbeat.com", "connect.facebook.net", "ads-twitter.com", "analytics.tiktok.com", "clarity.ms"};
     static final String READ = "(function(){var b=null,m=0;document.querySelectorAll('article,main,section,div').forEach(function(e){var n=0;for(var i=0;i<e.children.length;i++)if(e.children[i].tagName==='P')n+=e.children[i].textContent.length;if(n>m){m=n;b=e}});if(!b||m<400)return 'no';var t=document.title,o=[];b.querySelectorAll('h2,h3,p,li').forEach(function(e){var x=e.textContent.trim();if(x)o.push([e.tagName,x])});document.head.innerHTML='';document.body.innerHTML='';document.body.removeAttribute('class');document.body.style.cssText='margin:0;padding:24px 20px 60px;background:#fff8f2;color:#241612;font:19px/1.6 Georgia,serif;max-width:680px';var h=document.createElement('h1');h.textContent=t;h.style.cssText='font-size:30px;line-height:1.15';document.body.appendChild(h);o.forEach(function(x){var e=document.createElement(x[0]==='LI'?'p':x[0]);e.textContent=x[1];document.body.appendChild(e)});window.scrollTo(0,0);return 'si'})()";
 
+    // lo que se apunta de cada página para el buscador: título, resumen y titulares de la propia web. Si hay contraseña de por medio, nada.
+    static final String APRENDE = "(function(){try{if(document.querySelector('input[type=password]'))return null;var d=document.querySelector('meta[name=description],meta[property=\"og:description\"]'),o=[],v={};[].slice.call(document.links,0,400).forEach(function(a){var t=(a.textContent||'').replace(/\\s+/g,' ').trim();if(o.length<60&&a.host===location.host&&t.length>17&&t.length<141&&a.search.length<41&&!v[a.href]){v[a.href]=1;o.push([a.href,t])}});return{t:document.title,d:d?d.content:'',l:o}}catch(e){return null}})()";
+
     final List<WebView> tabs = new ArrayList<WebView>();
     int cur = -1, prog = 100; volatile int blocked; boolean pc, ready, full = true;
-    String pending; FrameLayout root, pages; WebView bar; View video; WebChromeClient.CustomViewCallback videoCb; ValueCallback<Uri[]> chooser;
+    String pending, pendQ; FrameLayout root, pages; WebView bar; View video; WebChromeClient.CustomViewCallback videoCb; ValueCallback<Uri[]> chooser;
 
     static boolean bad(String host) { if (host == null) return false; for (String b : BAD) if (host.equals(b) || host.endsWith("." + b)) return true; return false; }
     static boolean web(String u) { return u != null && (u.startsWith("https://") || u.startsWith("http://")); }
@@ -36,19 +39,22 @@ public class Nav extends Activity {
         root.addView(bar, new FrameLayout.LayoutParams(-1, -1, Gravity.BOTTOM)); setContentView(root);
         take(getIntent());
     }
-    void take(Intent i) { String u = i == null ? null : i.getDataString(); if (web(u)) { if (ready) { go(u, true); js("expand(false)"); } else pending = u; } }
+    void take(Intent i) { String q = i == null ? null : i.getStringExtra("q"); if (q != null && !q.trim().isEmpty()) { q = q.length() > 300 ? q.substring(0, 300) : q; if (ready) busca(q); else pendQ = q; return; }
+        String u = i == null ? null : i.getDataString(); if (web(u)) { if (ready) { go(u, true); js("expand(false)"); } else pending = u; } }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); take(i); }
     @Override protected void onResume() { super.onResume(); if (cur >= 0) tabs.get(cur).onResume(); bar.onResume(); js("theme()"); }
     @Override protected void onPause() { super.onPause(); if (cur >= 0) tabs.get(cur).onPause(); CookieManager.getInstance().flush(); }
     @Override protected void onDestroy() { for (WebView w : tabs) w.destroy(); bar.destroy(); super.onDestroy(); }
     @Override public void onBackPressed() { if (video != null) hideVideo(); else js("back()"); }
+    void busca(String q) { js(Red.js("busca", JSONObject.quote(q))); }
+    final Ia.Sale sale = new Ia.Sale() { public void js(String c) { Nav.this.js(c); } };
     void js(String c) { bar.evaluateJavascript("window.NavUI&&NavUI." + c, null); }
 
     void push() {
         try {
             JSONArray t = new JSONArray(); for (WebView w : tabs) t.put(new JSONObject().put("t", w.getTitle() == null ? "" : w.getTitle()).put("u", w.getUrl() == null ? String.valueOf(w.getTag()) : w.getUrl()));
             WebView w = cur < 0 ? null : tabs.get(cur);
-            js("state(" + new JSONObject().put("tabs", t).put("cur", cur).put("prog", prog).put("blocked", blocked).put("pc", pc).put("back", w != null && w.canGoBack()).put("fwd", w != null && w.canGoForward()).toString().replace("\u2028", " ").replace("\u2029", " ") + ")");
+            js("state(" + new JSONObject().put("tabs", t).put("cur", cur).put("prog", prog).put("blocked", blocked).put("pc", pc).put("memo", Busca.get(this).memo()).put("back", w != null && w.canGoBack()).put("fwd", w != null && w.canGoForward()).toString().replace("\u2028", " ").replace("\u2029", " ") + ")");
         } catch (JSONException e) { }
     }
     void show(int i) { cur = i; pages.removeAllViews(); for (int k = 0; k < tabs.size(); k++) if (k == i) { pages.addView(tabs.get(k)); tabs.get(k).onResume(); } else tabs.get(k).onPause(); prog = 100; push(); }
@@ -76,7 +82,8 @@ public class Nav extends Activity {
                 blocked++; return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
             }
             @Override public void onPageStarted(WebView v, String u, Bitmap f) { push(); }
-            @Override public void onPageFinished(WebView v, String u) { push(); }
+            @Override public void onPageFinished(WebView v, String u) { push(); if (u == null || !u.equals(v.getUrl()) || !Busca.get(Nav.this).memo()) return; final String url = u;
+                v.evaluateJavascript(APRENDE, new ValueCallback<String>() { @Override public void onReceiveValue(String r) { if (r != null && r.startsWith("{") && r.length() < 60000) try { Busca.get(Nav.this).aprende(url, new JSONObject(r)); } catch (JSONException e) { } } }); }
             @Override public void doUpdateVisitedHistory(WebView v, String u, boolean r) { push(); }
             @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { int i = tabs.indexOf(v); if (i >= 0) close(i); return true; }
         });
@@ -109,7 +116,10 @@ public class Nav extends Activity {
     /** Solo lo ve nuestra barra (nav.html), nunca las webs. */
     class Js {
         void ui(Runnable r) { runOnUiThread(r); }
-        @JavascriptInterface public void ready() { ui(new Runnable() { public void run() { ready = true; if (pending != null) { Nav.this.go(pending, true); pending = null; js("expand(false)"); } else push(); } }); }
+        @JavascriptInterface public void ready() { ui(new Runnable() { public void run() { ready = true; if (pending != null) { Nav.this.go(pending, true); pending = null; js("expand(false)"); } else push(); if (pendQ != null) { busca(pendQ); pendQ = null; } } }); }
+        @JavascriptInterface public void busca(final String q) { if (q.length() <= 300) ui(new Runnable() { public void run() { Busca.get(Nav.this).cmd(q, sale); } }); }
+        @JavascriptInterface public void ia(final String op, final String arg) { if (op.equals("state") || op.equals("ask")) ui(new Runnable() { public void run() { Ia.get(Nav.this).cmd(op, arg, sale); } }); }
+        @JavascriptInterface public void memo(final boolean on) { ui(new Runnable() { public void run() { Busca.get(Nav.this).memo(on); push(); } }); }
         @JavascriptInterface public void go(final String u) { ui(new Runnable() { public void run() { Nav.this.go(u, true); } }); }
         @JavascriptInterface public void sel(final int i) { ui(new Runnable() { public void run() { if (i >= 0 && i < tabs.size()) show(i); } }); }
         @JavascriptInterface public void close(final int i) { ui(new Runnable() { public void run() { Nav.this.close(i); } }); }
@@ -120,7 +130,7 @@ public class Nav extends Activity {
             WebView t = new WebView(Nav.this); t.clearCache(true); t.clearFormData(); t.destroy(); while (!tabs.isEmpty()) Nav.this.close(0);
             CookieManager.getInstance().removeAllCookies(null); // el almacenamiento de las webs, sin tocar el de PalOS (file://)
             WebStorage.getInstance().getOrigins(new ValueCallback<Map>() { @Override public void onReceiveValue(Map m) { if (m != null) for (Object k : m.keySet()) if (!String.valueOf(k).startsWith("file")) WebStorage.getInstance().deleteOrigin(String.valueOf(k)); } });
-            blocked = 0; push(); toast("Rastro borrado"); } }); }
+            Busca.get(Nav.this).olvida(); blocked = 0; push(); toast("Rastro borrado"); } }); }
         @JavascriptInterface public void act(final String a) { ui(new Runnable() { public void run() {
             if (cur < 0) return; WebView w = tabs.get(cur);
             if (a.equals("back")) w.goBack(); else if (a.equals("fwd")) w.goForward(); else if (a.equals("re")) w.reload();

@@ -1,11 +1,11 @@
-# PalOS v6
+# PalOS v7
 
 El sistema del **Armpal** sin pantalla plegable. No tiene nada que ver con el juego, solo comparte repo.
 
 - **La línea**: la barra de abajo es la correa y su borde negro, la línea. Enseña lo que está en marcha (temporizador, crono, avisos) y, si tiras de ella, sube el buscador: abre apps, calcula, convierte, apunta, pone temporizadores o busca en la web (`pide()` en `web/palos.js`). Todo se entiende en el propio móvil; el dictado lo pone Android.
 - **Movimiento**: cada app es su icono estirado, con muelles (`paso()` y `dibuja()` en `web/palos.js`). Se puede interrumpir, coger con el dedo desde la correa o abrir otra mientras la anterior vuelve. Si el móvil no llega a los fotogramas, quita solo el desenfoque y el giro.
 - **Iconos**: 31 dibujos macizos propios en `web/iconos.js`, con tres tintas. Cada tema los imprime distinto (cromo, oro grabado, rayado, esmalte, tecla, píxel y color) y se pueden mezclar en Personalizar > Iconos.
-- **Pal suelto**: tócalo y sale de su aro, cae en la correa y salta. Se coge, se lanza y vuelve solo a los 15 segundos. Tiene armario y diez caras.
+- **Pal suelto**: tócalo y sale de su aro, cae en la correa y salta. Se coge, se lanza y vuelve solo a los 15 segundos. Tiene armario y diez caras. Su bocadillo abre la charla.
 - **Come avisos**: en el panel, Pal se traga las notificaciones. En Android las quita de verdad, menos las que el sistema no deja.
 - **Modos**: Estudio (25 minutos sin que PalOS te avise), Gym (series y descansos) y Dormir. No cambian el «no molestar» de Android.
 - **Cartel**: letras enormes giradas hacia quien tienes delante. En la línea, «enseña gracias».
@@ -16,7 +16,9 @@ El sistema del **Armpal** sin pantalla plegable. No tiene nada que ver con el ju
 - **Todo en horizontal**: una ventana propia pide giro y arrastra a las demás apps (`Edge.java`). Se apaga en Ajustes.
 - **Temas**: Armpal (el de serie: blanco, celeste y líneas negras), Ónix (negro y champán), Vector (futurista, cinta de minutos), Esmalte (lacado con reflejo soleil), Porcelana (claro), Búnker (terminal retro) y Clásico. Los colores salen de uno solo (`web/base.js`) y el aspecto está en `web/temas.css` e `index.html` (`.lux`).
 - **Mundos**: varias pantallas de inicio, cada una con su tema, color, fondo, reloj, distribución y favoritos. Se cambia desde el panel; deslizando pasas de página.
-- **Pal**: la carita del inicio, simple o avanzada (el planeta). Reacciona a la batería, el calor, la red, los avisos y la hora, y elige el color que más resalta sobre el fondo.
+- **Pal**: cada tema lo fabrica con su material (`web/pal.js`): tinta, piedra, rayas, esmalte, porcelana, píxel o papel. Lleva puesta la correa del Armpal. Reacciona a la batería, el calor, la red, los avisos y la hora.
+- **Pal piensa**: charla con Gemini usando la clave gratis de quien lleva el móvil (`Ia.java`, cifrada en el móvil). Los modelos se piden a Google, no hay nombres fijos. Lo que sabe del Armpal está en `web/sabe.js` y cada uno puede añadir apuntes. Propone acciones con un botón, nunca las hace solo. Sin clave contesta solo lo del Armpal.
+- **Brújula**: el buscador de Rumbo. Directorio propio, tu rastro (páginas y titulares que has visto, solo en el móvil), Wikipedia y el índice abierto de Mwmbl (`Busca.java`), todo ordenado por `web/brujula.js`. Sin anuncios. El índice es mucho más pequeño que el de Google, así que también se puede preguntar fuera.
 - **Pantalla apagada**: hora y widgets sobre negro puro. En Android puede salir al pulsar el botón de apagar (Personalizar → Apagado); la segunda pulsación apaga de verdad. No sale en llamadas ni con menos del 15 %.
 - **Panel lateral**: arrastra la pestaña del borde derecho hacia la izquierda.
 - **Rumbo**: navegador propio con la barra abajo, bloqueo de anuncios básico y modo «Solo leer».
@@ -26,10 +28,12 @@ El sistema del **Armpal** sin pantalla plegable. No tiene nada que ver con el ju
 `web/` es la interfaz (en el navegador, demo con datos de ejemplo) y `android/` el launcher para Android 5 o más. Las webs de Rumbo van en WebViews sin acceso a `window.Pal`.
 
 ## Instalar
-1. Abre `PalOS-v6.1.apk` y acepta instalar apps desconocidas. Va encima de las anteriores sin perder nada.
+1. Abre `PalOS-v7.apk` y acepta instalar apps desconocidas. Va encima de las anteriores sin perder nada.
 2. Ajustes → Permisos: «Panel encima de otras apps» y «Leer notificaciones».
 3. «Launcher por defecto» → PalOS.
 4. Nube: pide una contraseña **de aplicación** a tu proveedor, no uses la principal.
+
+5. Para que Pal piense: app Pal → ajustes → pegar una clave de Google AI Studio. Es para uso propio: Google no deja repartir en Europa una app con el plan gratis.
 
 Compilar: `android/build.sh`. Hace falta `palos.keystore` (no está en el repo) para poder actualizar encima.
 

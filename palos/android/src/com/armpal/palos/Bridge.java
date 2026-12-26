@@ -214,6 +214,12 @@ public class Bridge {
     }
     /** Abre una web en Rumbo. Solo http y https. */
     @JavascriptInterface public boolean site(String u) { return (u.startsWith("https://") || u.startsWith("http://")) && start(new Intent(Intent.ACTION_VIEW, Uri.parse(u), c, Nav.class)); }
+    /** Busca en Brújula, el buscador de Rumbo. */
+    @JavascriptInterface public boolean busca(String q) { return start(new Intent(c, Nav.class).putExtra("q", q)); }
+    /** Pal piensa con Gemini. Contesta por PalUI.ia(). */
+    @JavascriptInterface public void ia(final String op, final String arg) {
+        if (main != null) ui.post(new Runnable() { @Override public void run() { Ia.get(c).cmd(op, arg, new Ia.Sale() { public void js(String x) { main.js(x); } }); } });
+    }
     /** Abre el teléfono con el número puesto; llamar lo decides tú. */
     @JavascriptInterface public boolean dial(String n) { return n.matches("\\+?[0-9]{3,16}") && start(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + n))); }
     /** Temporizador: suena aunque PalOS esté cerrado o la pantalla apagada. 0 lo quita. */
