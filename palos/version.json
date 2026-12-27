@@ -1,6 +1,6 @@
 {
- "code": 25,
- "v": "9.3",
- "n": "Encendido del Armpal, Brazal (tu seguridad), contestar avisos, barra de volumen y un bloqueo que no parpadea",
- "sha": "80500a15bff2913049d43161b5675ceffc9bbd1a22efc56d6ad9cf8cd5ef0f52"
+ "code": 26,
+ "v": "9.4",
+ "n": "Cielo, el tiempo que hace, con widget y Pal avisando de la lluvia, y brillo en el panel",
+ "sha": "06fc21f740bf21fb1332af38861ba0a740ac2a480038ba2bb1eb3c62a208c1c4"
 }

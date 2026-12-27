@@ -15,11 +15,11 @@ function save(quiet) { try { localStorage.setItem('palos1', JSON.stringify(S)); 
 const backup = () => JSON.stringify(Object.assign({}, S, { sw: { run: 0, acc: 0 }, tmp: null, lla: [], fx: 'auto', niv: null })); // lo medido es de este móvil, no viaja a otro
 let demoN = [{ k: 'a', o: 1, r: 1, q: 1, a: 'Mensajes', t: 'Lucía', x: '¿Quedamos a las ocho?' }, { k: 'b', o: 1, q: 1, a: 'Calendario', t: 'Dentista', x: 'Mañana a las 10:30' }], demoE = [], demoC = null; let webBat = null, demoVol = 60, lamp = false;
 if (!N && navigator.getBattery) navigator.getBattery().then(b => { webBat = b; viva.g = null; b.onlevelchange = b.onchargingchange = tick; tick(); }).catch(() => {});
-let BZ = null, vozOn = false, demoM = null; const DEMOM = ['Primera del disco', 'La que siempre pones', 'Otra más y paro'];
+let CIE = null, demoB = 70, demoA = false, BZ = null, vozOn = false, demoM = null; const DEMOM = ['Primera del disco', 'La que siempre pones', 'Otra más y paro'];
 let PRU = null; const status = () => PRU ? PRU.finge(real()) : real();
 function real() {
   if (N) try { const o = JSON.parse(N.status()); if (lamp) o.torch = true; return o; } catch (e) {}
-  return { demo: true, bat: webBat ? Math.round(webBat.level * 100) : 76, chg: demoC != null ? demoC : webBat ? webBat.charging : false, temp: 31, net: navigator.onLine ? 'WiFi' : 'Sin red', sig: 4, ram: '1,1 de 3 GB', disk: '18 de 32 GB', model: 'Armpal Base', vol: demoVol, torch: lamp,
+  return { demo: true, bat: webBat ? Math.round(webBat.level * 100) : 76, chg: demoC != null ? demoC : webBat ? webBat.charging : false, temp: 31, net: navigator.onLine ? 'WiFi' : 'Sin red', sig: 4, ram: '1,1 de 3 GB', disk: '18 de 32 GB', model: 'Armpal Base', vol: demoVol, bri: demoB, aut: demoA, luz: true, torch: lamp,
     mus: demoM && { t: DEMOM[demoM.i], a: 'Canción de ejemplo', p: demoM.p }, nots: demoN, notOk: true, overOk: true };
 }
 let st = status(), toastT;
@@ -106,6 +106,7 @@ const AODW = {
   sw: { n: 'Cronómetro', d: 'Sigue contando a la vista', h: () => aw('Cronómetro', fmt(swMs()).replace(/:\d\d$/, S.sw.run ? ' min' : '$&'), '') },
   agua: { n: 'Agua', d: 'Los vasos de hoy', h: () => { const n = S.agua.d === today() ? S.agua.n : 0; return aw('Agua', n + ' de 8', ''); } },
   dia: { n: 'Cuenta atrás', d: 'Los días que faltan', h: () => { const n = daysTo(); return aw(esc(S.dia.n || 'Cuenta atrás'), n == null ? 'Sin fecha' : n > 0 ? n + (n === 1 ? ' día' : ' días') : n ? 'Ya pasó' : 'Es hoy', ''); } },
+  cielo: { n: 'Cielo', d: 'Los grados y cómo está', h: () => { const r = CIE && CIE.reposo(); return r ? aw(r[1], r[0], '') : ''; } },
   note: { n: 'Última nota', d: 'La puede leer cualquiera que mire', h: () => aw('Nota', esc(S.notes.length ? S.notes[0].t.slice(0, 40) : 'Sin notas'), '', 1) },
   cal: { n: 'Calendario', d: 'El mes entero', h: () => '<span class="two">' + month() + '</span>' }
 };
@@ -136,6 +137,7 @@ function mood() {
   if (st.bat <= 15) return ['triste', 'Tengo hambre, ponme a cargar'];
   if (st.net === 'Sin red') return ['serio', 'No hay red por aquí'];
   if (st.nots.length > 4) return ['susto', 'Tienes ' + st.nots.length + ' avisos sin ver'];
+  const ll = CIE && !st.nots.length && h > 6 && CIE.moja(); if (ll) return ['serio', ll];
   if (h >= 23 || h < 7) return ['sueño', 'Es tarde, ¿no duermes?'];
   return ['bien', st.nots.length ? 'Te ha escrito ' + (st.nots[0].t || st.nots[0].a) : h < 13 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches'];
 }
@@ -173,6 +175,7 @@ const WID = {
   agua: { n: 'Agua', d: 'Un toque por vaso, 8 al día', go: 'agua', min: 1, w: 4, z: 2, h: (w, h) => { const n = agua(); if (w < 2) return '<span class="col"><i style="height:' + n * 12.5 + '%"></i></span><b class="pc">' + n + '</b>'; let v = ''; for (let i = 0; i < 8; i++) v += '<i' + (i < n ? ' class="on"' : '') + '></i>'; return card('Agua', n + ' de 8', '') + (h > 1 ? '<span class="vs">' + v + '</span>' : w > 2 ? barra(n * 12.5) : ''); } },
   dia: { n: 'Cuenta atrás', d: 'Los días que faltan', go: 'dia', min: 2, w: 2, z: 1, h: (w, h) => { const n = daysTo(); if (n == null) return card('Faltan', w < 3 ? 'Fecha' : 'Pon fecha', ''); return card(esc(S.dia.n || 'Faltan'), n > 0 ? n + (n === 1 ? ' día' : ' días') : n ? 'Pasó' : 'Es hoy', ''); } },
   cloud: { n: 'Nube', d: 'Espacio que te queda', go: 'cloud', min: 2, w: 4, z: 1, h: (w, h) => cl.on ? card('Nube', cl.free != null ? size(cl.free) : cl.files.length, h > 1 ? cl.free != null ? 'libres' : 'archivos' : '') + (cl.free != null && w > 2 ? barra(cl.used / (cl.used + cl.free) * 100) : '') : card('Nube', w < 3 ? 'No' : 'Sin conectar', '') },
+  cielo: { n: 'Cielo', d: 'El tiempo; grande enseña las próximas horas', go: 'cielo', min: 2, w: 6, z: 2, h: (w, h) => CIE ? CIE.widget(w, h) : '' },
   sys: { n: 'Sistema', d: 'Red, memoria y espacio', go: 'panel', min: 3, w: 6, z: 2, h: (w, h) => h < 2 ? card('Red', esc(st.net), '') : [['Red', sig()], ['Memoria', st.ram], ['Espacio', st.disk], ['Temperatura', st.temp + ' °C']].map(r => '<span class="li dos"><b>' + r[0] + '</b>' + esc(r[1]) + '</span>').join('') }
 };
 // ------------------------------------------------------------ rejilla del inicio
@@ -238,7 +241,7 @@ function paintPanel() {
   q('#bat i').style.width = st.bat + '%'; q('#bat b').textContent = st.bat + ' %'; q('#bat span').textContent = (st.chg ? 'Cargando' : st.bat <= 15 ? 'Toca cargar ya' : 'Batería') + ' · ' + st.temp + ' °C';
   put($('qk'), [['torch', 'Linterna', st.torch], ['wifi', 'WiFi', st.net === 'WiFi'], ['bt', 'Bluetooth', !!st.bt], ['moon', 'Reposo', false], ['cap', 'Captura', false]].filter(b => MV.hay(mov, b[0]) && (b[0] !== 'torch' || mov.flash || !PANEL)).map(b => '<button data-q="' + b[0] + '" aria-label="' + b[1] + '"' + (b[2] ? ' class="on"' : '') + '>' + ico(b[0]) + '</button>').join(''));
   put($('mod'), Object.keys(MODO).map(k => '<button data-modo="' + k + '" aria-pressed="' + !!(S.modo && S.modo.k === k) + '">' + ico(MODO[k][1]) + '<span>' + MODO[k][0] + '</span></button>').join(''));
-  if (document.activeElement !== $('volr')) $('volr').value = st.vol;
+  if (document.activeElement !== $('volr')) $('volr').value = st.vol; if (document.activeElement !== $('brir') && st.bri != null) $('brir').value = st.bri; $('bri').style.display = S.pan.vol && st.bri != null ? '' : 'none'; put($('bria'), ico('bri')); $('bria').className = st.aut ? 'on' : ''; $('bria').setAttribute('aria-pressed', !!st.aut); $('bria').disabled = !st.luz;
   $('vol').style.display = S.pan.vol ? '' : 'none';
   put($('wsw'), S.pan.mundos ? S.worlds.map((w, i) => '<button data-mw="' + i + '" aria-pressed="' + (i === S.w) + '">' + esc(w.n) + '</button>').join('') : '');
   put($('info'), S.pan.info ? [['Red', sig()], ['Memoria en uso', st.ram], ['Espacio usado', st.disk], ['Pulso', 'Sin sensor'], ['Modelo', st.model]].map(r => '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>').join('') : '');
@@ -340,6 +343,9 @@ $('panel').onclick = e => {
 };
 $('volr').oninput = e => { demoVol = +e.target.value; if (N) N.volume(demoVol); }; $('volr').onchange = e => e.target.blur();
 $('vol').insertAdjacentHTML('afterbegin', ico('vol'));
+// brillo: la primera vez Android pide permiso; se pide al soltar, no a media pasada
+const brillo = (v, fin) => { if (N) { if (N.brillo && !N.brillo(v, fin) && fin) { toast('Deja a PalOS cambiar los ajustes y vuelve'); setOpen(false); } } else if (v < 0) demoA = !demoA; else { demoB = v; demoA = false; } };
+$('brir').oninput = e => brillo(+e.target.value, false); $('brir').onchange = e => { brillo(+e.target.value, true); e.target.blur(); tick(); }; $('bria').onclick = e => { e.preventDefault(); vib(8); brillo(-1, true); tick(); paintPanel(); };
 function torch(on) { if (N && mov.flash && !lamp) { if (!N.torch(on)) toast('La linterna está ocupada'); } else if (PANEL || SOLO) toast('Enciéndela desde el inicio'); else { lamp = on; $('lamp').hidden = !on; if (on) setOpen(false); } tick(); }
 $('lamp').onclick = () => torch(false);
 
@@ -352,8 +358,8 @@ for (const t of ['pointerdown', 'keydown', 'pointermove']) document.addEventList
 setInterval(() => { if (S.aod && !aho && !PRU.ocupa() && !CASA.ocupa() && !PANEL && !SOLO && !open && !lamp && !editing && $('navf').hidden && edit < 0 && $('aod').hidden && !BZ && !vozOn && !cmdOn && !menuL && $('cartel').hidden && cur !== 'gym' && Date.now() - idle > 30000 && !document.hidden) rest(true); }, 1000);
 
 // ------------------------------------------------------------ apps
-const APPS = { time: 'Tiempo', calc: 'Calculadora', note: 'Notas', torch: 'Linterna', web: 'Rumbo', cloud: 'Nube', apps: 'Apps', moon: 'Reposo', set: 'Ajustes', phone: 'Teléfono', msg: 'Mensajes', cam: 'Cámara', music: 'Música', dia: 'Cuenta atrás', gal: 'Galería', mail: 'Correo', cont: 'Contactos', maps: 'Mapas', caln: 'Calendario', alarm: 'Alarmas', store: 'Tienda', down: 'Descargas', sys: 'Móvil', wifi: 'WiFi', bt: 'Bluetooth', panel: 'Panel', edit: 'Personalizar', agua: 'Agua', gym: 'Series', cartel: 'Cartel', rec: 'Recientes', ia: 'Pal', arch: 'Archivos', copia: 'Copiado', brz: 'Brazal', cap: 'Captura', elige: '¿Con cuál?', movil: 'Tu Armpal', test: 'Modo TEST' };
-const puede = k => MV.hay(mov, k), EXT = ['phone', 'msg', 'cam', 'music', 'gal', 'mail', 'cont', 'maps', 'caln', 'alarm', 'store', 'down', 'sys', 'wifi', 'bt'].filter(puede), MIAS = ['music', 'gal', 'caln', 'alarm', 'phone', 'cam'].filter(puede), propia = k => S.casa && MIAS.includes(k), OWN = ['web', 'ia', 'cloud', 'arch', 'copia', 'brz', 'cap', 'note', 'calc', 'time', 'torch', 'moon', 'gym', 'cartel', 'apps', 'set', 'dia', 'agua', 'panel', 'edit', 'rec'];
+const APPS = { time: 'Tiempo', calc: 'Calculadora', note: 'Notas', torch: 'Linterna', web: 'Rumbo', cloud: 'Nube', apps: 'Apps', moon: 'Reposo', set: 'Ajustes', phone: 'Teléfono', msg: 'Mensajes', cam: 'Cámara', music: 'Música', dia: 'Cuenta atrás', gal: 'Galería', mail: 'Correo', cont: 'Contactos', maps: 'Mapas', caln: 'Calendario', alarm: 'Alarmas', store: 'Tienda', down: 'Descargas', sys: 'Móvil', wifi: 'WiFi', bt: 'Bluetooth', panel: 'Panel', edit: 'Personalizar', agua: 'Agua', gym: 'Series', cartel: 'Cartel', rec: 'Recientes', ia: 'Pal', arch: 'Archivos', copia: 'Copiado', brz: 'Brazal', cielo: 'Cielo', cap: 'Captura', elige: '¿Con cuál?', movil: 'Tu Armpal', test: 'Modo TEST' };
+const puede = k => MV.hay(mov, k), EXT = ['phone', 'msg', 'cam', 'music', 'gal', 'mail', 'cont', 'maps', 'caln', 'alarm', 'store', 'down', 'sys', 'wifi', 'bt'].filter(puede), MIAS = ['music', 'gal', 'caln', 'alarm', 'phone', 'cam'].filter(puede), propia = k => S.casa && MIAS.includes(k), OWN = ['web', 'ia', 'cloud', 'cielo', 'arch', 'copia', 'brz', 'cap', 'note', 'calc', 'time', 'torch', 'moon', 'gym', 'cartel', 'apps', 'set', 'dia', 'agua', 'panel', 'edit', 'rec'];
 // claves de app: 'web' (de PalOS o del sistema), 'p:componente|Nombre' (instalada), 's:Nombre|https://...' (web)
 const nom = k => /^[ps]:/.test(k) ? k.slice(2).split('|')[k[0] === 'p' ? 1 : 0] : APPS[k] || k, pack = () => M().pack || PalBase.tema(M().t), glyph = k => k[1] === ':' ? k[0] === 's' ? PalBase.letra(nom(k), pack()) : '' : k === 'ia' ? face('bien', 'pro', 'ic') : PalBase.icono(k, pack());
 const app = k => '<button class="ap" data-go="' + esc(k) + '" aria-label="' + esc(nom(k)) + '"><i data-ic="' + esc(k) + '">' + glyph(k) + '</i><span>' + esc(nom(k)) + '</span></button>', btn = app;
@@ -361,7 +367,7 @@ $('nav').innerHTML = [['rec', 'Recientes', '<path d="M5 12h14"/>'], ['home', 'In
 $('nav').onclick = e => { const b = e.target.closest('[data-nb]'); if (!b) return; const k = b.dataset.nb; vib(6); if (k === 'back') back(); else { cmd(false); const v = deAqui(); cierra($('navf')); if (k === 'rec') { if (cur === 'rec') deVuelta(); else { go('rec'); vengo = v; } } else { if (cur) home(); else toPage(0); tick(); } } };
 $('dots').onclick = e => { const b = e.target.closest('[data-pg]'); if (b) toPage(+b.dataset.pg); };
 let cur = null, cur2 = null, edit = -1;
-const DOS = ['note', 'calc', 'time', 'cloud', 'dia', 'apps', 'set', 'ia', 'music', 'gal', 'arch', 'caln', 'alarm', 'phone', 'copia', 'brz'].filter(puede); // las que caben a medias: las de PalOS
+const DOS = ['note', 'calc', 'time', 'cloud', 'dia', 'apps', 'set', 'ia', 'music', 'gal', 'arch', 'caln', 'alarm', 'phone', 'copia', 'brz', 'cielo'].filter(puede); // las que caben a medias: las de PalOS
 const pane = k => cur === k ? $('p0') : cur2 === k ? $('p1') : null;
 // la línea también parte la pantalla
 function reparte() { const o = $('view'); o.classList.toggle('dosp', !!cur2); $('p1').hidden = $('raya').hidden = !cur2; $('p0').style.width = cur2 ? S.div + '%' : ''; $('raya').style.left = S.div + '%'; }
@@ -731,7 +737,7 @@ function calc(k) {
 // La barra de abajo es la correa y su borde, la línea. Cuenta lo que está pasando y, si tiras de ella, sube y hace lo que le pidas.
 const tmMs = () => S.tmp ? Math.max(0, S.tmp.end - Date.now()) : 0;
 // lo que se ve de una app sin abrirla
-const asoma = k => (propia(k) || k === 'arch' || k === 'copia' || k === 'brz') && CASA.asoma(k) || (k === 'note' ? S.notes.length ? S.notes[0].t.slice(0, 60) : 'Sin notas' : k === 'calc' ? T.join(' ') : k === 'time' ? S.tmp ? 'Quedan ' + fmt(tmMs() + 999) : swMs() ? fmt(swMs()) : 'Parado' : k === 'cloud' ? cl.free != null ? size(cl.free) + ' libres' : 'Tus archivos' : k === 'web' ? 'Tu navegador' : k === 'ia' ? 'Habla con Pal' : k[1] === ':' && k[0] === 's' ? 'Web' : EXT.includes(k) || k[0] === 'p' && k[1] === ':' ? 'Del móvil' : 'De PalOS');
+const asoma = k => (propia(k) || k === 'arch' || k === 'copia' || k === 'brz' || k === 'cielo') && CASA.asoma(k) || (k === 'note' ? S.notes.length ? S.notes[0].t.slice(0, 60) : 'Sin notas' : k === 'calc' ? T.join(' ') : k === 'time' ? S.tmp ? 'Quedan ' + fmt(tmMs() + 999) : swMs() ? fmt(swMs()) : 'Parado' : k === 'cloud' ? cl.free != null ? size(cl.free) + ' libres' : 'Tus archivos' : k === 'web' ? 'Tu navegador' : k === 'ia' ? 'Habla con Pal' : k[1] === ':' && k[0] === 's' ? 'Web' : EXT.includes(k) || k[0] === 'p' && k[1] === ':' ? 'Del móvil' : 'De PalOS');
 function ponT(ms) { S.tmp = { end: Date.now() + ms, dur: ms }; save(true); if (N) N.timer(ms); tick(); }
 function quitaT() { S.tmp = null; save(true); if (N) N.timer(0); tick(); }
 let visto = null, avisoT = 0;
@@ -764,7 +770,7 @@ function cuenta(s) {
 const llano = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 const MED = { km: ['l', 1000], m: ['l', 1], metro: ['l', 1], cm: ['l', .01], mm: ['l', .001], milla: ['l', 1609.344], pie: ['l', .3048], pulgada: ['l', .0254], kg: ['p', 1], kilo: ['p', 1], g: ['p', .001], gramo: ['p', .001], libra: ['p', .45359237], onza: ['p', .028349523], l: ['v', 1], litro: ['v', 1], ml: ['v', .001], c: ['t'], grado: ['t'], f: ['t'], fahrenheit: ['t'], celsius: ['t'] };
 const uni = s => MED[s] ? s : MED[s.replace(/s$/, '')] ? s.replace(/s$/, '') : null;
-const ALIAS = { time: 'crono cronometro temporizador reloj', web: 'navegador internet buscador brujula', ia: 'pal ia asistente gemini chat preguntar', gal: 'fotos imagenes', cam: 'camara', cloud: 'nube', arch: 'ficheros carpetas descargas documentos', copia: 'portapapeles copiar pegar', brz: 'seguridad antivirus virus proteger permisos espia hackear', cap: 'pantallazo captura', alarm: 'despertador', set: 'configuracion', caln: 'agenda', phone: 'llamar', msg: 'sms', store: 'play', apps: 'aplicaciones', moon: 'dormir apagar', music: 'canciones' };
+const ALIAS = { time: 'crono cronometro temporizador reloj', web: 'navegador internet buscador brujula', ia: 'pal ia asistente gemini chat preguntar', gal: 'fotos imagenes', cam: 'camara', cloud: 'nube', arch: 'ficheros carpetas descargas documentos', copia: 'portapapeles copiar pegar', brz: 'seguridad antivirus virus proteger permisos espia hackear', cap: 'pantallazo captura', cielo: 'tiempo clima meteorologia temperatura lluvia paraguas', alarm: 'despertador', set: 'configuracion', caln: 'agenda', phone: 'llamar', msg: 'sms', store: 'play', apps: 'aplicaciones', moon: 'dormir apagar', music: 'canciones' };
 function buscaApp(t) { const z = llano(t); if (!z) return []; return DOS.concat(OWN, EXT, lista(), S.rec.filter(k => k.slice(0, 2) === 's:')).filter((k, i, a) => a.indexOf(k) === i && k !== 'rec').map(k => { const n = llano(nom(k)) + (ALIAS[k] ? ' ' + ALIAS[k] : ''), i = n.indexOf(z); return [k, llano(nom(k)) === z ? 0 : i === 0 ? 1 : i > 0 && n[i - 1] === ' ' ? 2 : i > 0 && z.length > 2 ? 3 : 9]; }).filter(x => x[1] < 9).sort((a, b) => a[1] - b[1]).map(x => x[0]); }
 function web(t) { if (N) N.busca(t); else navega('q=' + t); }
 const entero = n => String(+n.toPrecision(10)).replace('.', ','), dur = ms => { const s = Math.round(ms / 1000), h = s / 3600 | 0, m = (s / 60 | 0) % 60; return [h ? h + ' h' : '', m ? m + ' min' : '', s % 60 ? s % 60 + ' s' : ''].filter(Boolean).join(' '); };
@@ -783,6 +789,7 @@ function pide(t) {
   if ((m = /^(?:abre |pon )?(?:el |la |las |los )?(.+?) (?:y|con|\+|al lado de) (?:el |la |las |los )?(.+?)(?: juntas| a la vez)?$/.exec(z))) { const a = buscaApp(m[1]).find(k => DOS.includes(k)), b = buscaApp(m[2]).find(k => DOS.includes(k) && k !== a); if (a && b) R.push(['dos', nom(a) + ' y ' + nom(b), 'Las dos a la vez', () => juntas(a, b)]); }
   const tt = z.replace(/^(?:tema|pon(?:me)? (?:el )?tema) /, ''), th = Object.keys(TEMA).find(k => llano(TEMA[k].n) === tt || tt !== z && llano(TEMA[k].n).indexOf(tt) === 0); if (th) R.push(['edit', 'Tema ' + TEMA[th].n, TEMA[th].d, () => { const w = M(), X = TEMA[th]; w.t = th; w.c = X.cols[Object.keys(X.cols)[0]].slice(); if (w.wall !== 'foto') w.wall = X.wall; w.clock = X.clock; save(); look(); build(); if (cur) draw(); }]);
   buscaApp(z.replace(/^(?:abre|abrir|enciende|apaga|ve a|pon) (?:el |la |las |los )?/, '')).slice(0, 5).forEach(k => R.push([k, nom(k), k === 'torch' ? st.torch ? 'Apagarla' : 'Encenderla' : 'Abrir', () => go(k), 0, k]));
+  if (/^(?:que |el )?(?:tiempo|clima)(?: hace| va a hacer)?(?: hoy| manana)?$|\b(?:va a llover|llueve|llovera|paraguas)\b|^(?:que |cuantos )?(?:temperatura|grados)(?: hace| hay)?$/.test(z.replace(/[¿?]/g, '').trim())) { const v = CIE && CIE.mira(); R.unshift(['cielo', v ? v.a[1] + '° en ' + v.n : 'El tiempo que hace', v ? CIE.frase(v) : 'Elige tu ciudad en Cielo', () => go('cielo'), 0, 'cielo']); }
   if (z.length > 2) S.notes.forEach((n, i) => { if (R.length < 9 && llano(n.t).includes(z)) R.push(['note', n.t.slice(0, 60), 'Está en tus notas', () => { go('note'); edit = i; draw('note'); }]); });
   const P = ['ia', 'Preguntar a Pal', iaOn ? 'Contesta con Gemini' : 'Del Armpal sabe bastante', () => { go('ia'); preg(t.trim()); }, 0, 'ia'], W = ['web', 'Buscar «' + t.trim() + '»', 'Con Brújula, el buscador de Rumbo', () => web(t.trim())];
   if (/[?¿]|^(?:que|quien|como|cuando|donde|cual|cuanto|cuanta|por que|explica|dime|oye|pal|escribe|traduce|dame|cuentame)\b|armpal/.test(z)) R.push(P, W); else R.push(W, P); return R;
@@ -999,10 +1006,11 @@ window.PalUI = { vol, casa: (op, d) => op === 'sens' ? PRU.llega(d) : CASA.llega
 // al enfocar un campo el navegador intenta desplazar la pantalla: aquí no se mueve
 $('os').addEventListener('scroll', () => { $('os').scrollLeft = $('os').scrollTop = 0; });
 const cop = u => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width || 1280, im.height || 720)), c = document.createElement('canvas'); c.width = (im.width || 1280) * k; c.height = (im.height || 720) * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); try { localStorage.setItem('palfoto' + S.w, c.toDataURL('image/jpeg', .72)); M().wall = 'foto'; M().ph = avg(c); save(); look(); } catch (x) { toast('La foto no cabe'); } }; im.src = u; };
-let KB = null; const VER = '9.3';
-const CASA = PalBase.casa({ VER, N, S, $, ico, esc, two, fmt, size, toast, save, draw, pane, go, vib, row, lnk, face, loc, M, quieto, tick, look: () => look(), build, home, entra, torch, mando, ahorra, SOLO, PANEL, fondo: cop, st: () => st, cur: () => cur, rot: () => ROT, EZ: () => EZ, mov, examina, nivel, enciende: () => ENC(), OW: () => OW, OH: () => OH, kb: () => KB });
+let KB = null; const VER = '9.4';
+const CASA = PalBase.casa({ VER, N, S, $, ico, esc, two, fmt, size, toast, save, draw, pane, go, vib, row, lnk, face, loc, M, quieto, tick, look: () => look(), build, home, entra, torch, mando, ahorra, SOLO, PANEL, fondo: cop, st: () => st, cur: () => cur, rot: () => ROT, EZ: () => EZ, mov, examina, nivel, enciende: () => ENC(), web: u => { if (N) N.site(u); else toast('En el móvil se abre en Rumbo'); }, OW: () => OW, OH: () => OH, kb: () => KB });
 const ENC = PalBase.enciende({ N, $, quieto, son: () => { if (N || navigator.userActivation && navigator.userActivation.hasBeenActive) setTimeout(() => CASA.suena('hola'), 500); }, fin: () => { idle = Date.now(); if (!cur && !$('hola')) entra(); } });
-PRU = PalBase.prueba({ VER, N, S, $, esc, ico, toast, vib, loc, M, tick, draw, pane, go, home, entra, torch, nivel, mov, luz, carga, rest, brazo, ensena, escucha, di, ponT, cmd, real, vol, enciende: ENC, brazal: () => CASA.brazal, panel: setOpen, casa: () => CASA, st: () => st, OW: () => OW, OH: () => OH, EZ: () => EZ,
+CIE = CASA.cielo;
+PRU = PalBase.prueba({ VER, N, S, $, esc, ico, toast, vib, loc, M, tick, draw, pane, go, home, entra, torch, nivel, mov, luz, carga, rest, brazo, ensena, escucha, di, ponT, cmd, real, vol, enciende: ENC, brazal: () => CASA.brazal, cielo: () => CASA.cielo, panel: () => setOpen(true), panel: setOpen, casa: () => CASA, st: () => st, OW: () => OW, OH: () => OH, EZ: () => EZ,
   apps: () => OWN.concat(EXT), ponte: t => { const w = S.worlds[S.w]; puesta = t ? Object.assign({}, w, { t, c: Object.keys(TEMA[t].cols).map(k => TEMA[t].cols[k])[0].slice(), wall: TEMA[t].wall, pack: null }) : null; look(); build(); tick(); },
   vistas: () => { const f = []; let n = 0; [CASA.V, V].forEach(L => Object.keys(L).forEach(k => { if (k === 'test' || k === 'fuera') return; try { const h = L[k](); if (typeof h !== 'string' || /NaN|undefined|\[object/.test(h)) f.push(k); else n++; } catch (e) { f.push(k); } })); return { n, f }; },
   cuentas: () => [[['12', '×', '3', '+', '4'], '40'], [['10', '÷', '4'], '2,5'], [['0,1', '+', '0,2'], '0,3'], [['7', '−', '9'], '-2']].filter(x => show(solve(x[0])) !== x[1]).map(x => x[0].join(' ')).concat(show(FUN.cos(60)) === '0,5' && show(FUN.sin(180)) === '0' && show(FUN.tan(90)) === 'Error' && show(FUN['√'](81)) === '9' ? [] : ['las funciones']) });

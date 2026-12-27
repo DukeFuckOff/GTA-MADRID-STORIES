@@ -210,7 +210,7 @@ body #tq { width: 360px; height: 360px; margin: -180px 0 0 -180px; border-radius
 .lux #panel { border-radius: 0; border-left: 1px solid var(--ed); box-shadow: none; } 
 .lux #qk button { border-width: 1px; border-color: var(--ed); } .lux #qk .on { border-color: var(--fb); } .lux #wsw button, .lux dt, .lux .row { font-weight: 400; } .lux dd, .lux .row em, .lux .nt b, .lux #ec label { font-weight: 500; } .lux h2, .lux #panel h2 { font-size: 19px; }
 .lux #bat { background: none; box-shadow: var(--rim); min-height: 0; } .lux #bat i { top: auto; height: 3px; background: var(--acc); } .lux #bat b { font-size: 50px; font-weight: 300; } .lux #ph b { font-weight: 400; }
-.lux #vol input::-webkit-slider-runnable-track { height: 2px; } .lux #vol input::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -9px; } .lux dl div, .lux .row { border-color: var(--ed); } .lux #ck button { font-weight: 400; } .lux #cd b, .lux #sw, .lux #tm { font-family: var(--disp); font-weight: 300; }
+.lux #vol input::-webkit-slider-runnable-track, .lux #bri input::-webkit-slider-runnable-track { height: 2px; } .lux #vol input::-webkit-slider-thumb, .lux #bri input::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -9px; } .lux dl div, .lux .row { border-color: var(--ed); } .lux #ck button { font-weight: 400; } .lux #cd b, .lux #sw, .lux #tm { font-family: var(--disp); font-weight: 300; }
 .lux #grip::after { width: 3px; opacity: .5; box-shadow: none; }
 
 /* esferas */
@@ -287,11 +287,11 @@ body.solo { background: #000; } body.solo #sky, body.solo #veil, body.solo #fx, 
 #qk button { height: 50px; border-radius: 20px; display: flex; align-items: center; justify-content: center; border: 2px solid currentColor; }
 #qk .on { background: var(--fb); color: var(--fi); border-color: var(--fb); }
 #wsw { display: flex; margin: 10px 0 4px; } #wsw button { flex: 1; height: 44px; border-radius: 22px; font-weight: 600; font-size: 15px; overflow: hidden; } #wsw button { flex: 1 1 auto; text-overflow: ellipsis; white-space: nowrap; padding: 0 3px; font-size: 13px; } #wsw [aria-pressed=true] { background: var(--fb); color: var(--fi); }
-#vol { display: flex; align-items: center; padding: 12px 2px 4px; } #vol svg { flex: none; margin-right: 12px; }
-#vol input { flex: 1; height: 44px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; touch-action: none; }
-#vol input::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: var(--fb); }
-#vol input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -9px; border-radius: 50%; background: var(--si); border: 4px solid var(--sh); }
-#vol input::-moz-range-track { height: 12px; border-radius: 6px; background: var(--fb); }
+#vol, #bri { display: flex; align-items: center; padding: 12px 2px 4px; } #vol svg, #bri svg { flex: none; margin-right: 12px; }
+#vol input, #bri input { flex: 1; height: 44px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; touch-action: none; }
+#vol input::-webkit-slider-runnable-track, #bri input::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: var(--fb); }
+#vol input::-webkit-slider-thumb, #bri input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -9px; border-radius: 50%; background: var(--si); border: 4px solid var(--sh); }
+#vol input::-moz-range-track, #bri input::-moz-range-track { height: 12px; border-radius: 6px; background: var(--fb); }
 dl { margin: 6px 0 0; } dl div { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid rgba(128, 100, 100, .35); font-size: 16px; }
 dt { font-weight: 500; } dd { margin: 0 0 0 12px; font-weight: 700; text-align: right; }
 #panel h2 { font-size: 18px; margin: 20px 0 6px; }
@@ -315,7 +315,7 @@ dt { font-weight: 500; } dd { margin: 0 0 0 12px; font-weight: 700; text-align: 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 <link rel="stylesheet" href="casa.css">
-<link rel="stylesheet" href="brazal.css">
+<link rel="stylesheet" href="brazal.css"><link rel="stylesheet" href="cielo.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="oro" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" style="stop-color:var(--o1)"/><stop offset=".48" style="stop-color:var(--o2)"/><stop offset=".52" style="stop-color:var(--o3)"/><stop offset="1" style="stop-color:var(--o2)"/></linearGradient></defs></svg>
@@ -339,7 +339,7 @@ dt { font-weight: 500; } dd { margin: 0 0 0 12px; font-weight: 700; text-align: 
   <aside id="panel" aria-label="Panel lateral"><div id="ph"><b></b><span></span></div><div id="ps">
     <div id="bat"><i></i><div><b></b><span></span></div></div>
     <div id="qk"></div>
-    <label id="vol"><input id="volr" type="range" min="0" max="100" aria-label="Volumen"></label>
+    <label id="vol"><input id="volr" type="range" min="0" max="100" aria-label="Volumen"></label><div id="bri"><button id="bria" aria-label="Brillo automático"></button><input id="brir" type="range" min="0" max="100" aria-label="Brillo"></div>
     <div id="mod"></div><div id="wsw"></div><dl id="info"></dl><div id="nots"></div>
   </div></aside>
   <div id="fx" class="fill"></div>
@@ -363,6 +363,7 @@ dt { font-weight: 500; } dd { margin: 0 0 0 12px; font-weight: 700; text-align: 
 <script src="palabras.js"></script>
 <script src="teclado.js"></script>
 <script src="brazal.js"></script>
+<script src="cielo.js"></script>
 <script src="casa.js"></script>
 <script src="palos.js"></script>
 <script>

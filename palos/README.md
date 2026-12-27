@@ -56,7 +56,7 @@ En pantallas con agujero, Android deja una franja negra a ese lado: no se dibuja
 
 ## Modo TEST (9.2.2)
 En la calculadora: `×5727` y `cos`. Está en `web/prueba.js` y no sale en Recientes ni en la lista de apps.
-- **Solo**: 21 comprobaciones automáticas (`AUTO`). Una nueva es una línea que devuelve `bien`, `ojo` o `mal`.
+- **Solo**: 22 comprobaciones automáticas (`AUTO`). Una nueva es una línea que devuelve `bien`, `ojo` o `mal`.
 - **A mano** (`MANO`): lo que hay que mirar o tocar, con su visto o su equis.
 - **Simular** (`SIM`): datos de mentira un minuto; no se guardan.
 - **Informe**: texto para copiar, sin avisos, contactos, notas ni apps. Los fallos de la interfaz se apuntan siempre, con lo que va entre comillas tachado. Nada sale del móvil ni entra en la copia de la nube.
@@ -69,6 +69,11 @@ En la calculadora: `×5727` y `cos`. Está en `web/prueba.js` y no sale en Recie
 - **Avisos**: tocar uno en el panel saca abrir, quitar y contestar (`Notifs.cmd`). La respuesta la manda la app que avisó, con el mismo botón que ya trae el aviso; si no lo trae, no sale. Con el móvil bloqueado, nada. Lo que se come Pal se puede releer hasta cerrar PalOS (solo en memoria).
 - **Volumen**: con PalOS delante, los botones sacan nuestra barra. En llamada, los de Android.
 - **Bloqueo**: se dibuja con la pantalla apagada (`Aod.prepara`), y el reposo no enciende la pantalla hasta estar pintado (`Aod.lista`), para que no se cuele el de Android. La interfaz le dice a Android su color de fondo (`Bridge.fondo`) y así no hay fogonazo blanco. Falta verlo en el móvil. El PIN o el patrón los sigue pidiendo Android, en vertical si el móvil es así.
+
+## Cielo y brillo (9.4)
+- **Cielo** (`web/cielo.js`, `Cielo.java`): el tiempo. Escribes el sitio, no se pide la ubicación; al servicio le llega ese nombre al buscar y luego el punto redondeado a dos decimales. Hay widget, línea en la pantalla de reposo, «¿va a llover?» en la línea y Pal avisa si va a mojar. Lo último se guarda en `localStorage.palcie`, fuera de la copia de la nube: sin red sigue valiendo hasta que se acaban las horas. Se refresca cada 45 minutos con la pantalla encendida.
+- Los datos son de [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, hay que citarlos). **El servicio gratis es solo para uso no comercial**: si el Armpal se vende, hay que pagar su plan o montar el servidor propio, que es de código abierto.
+- **Brillo**: en el panel, debajo del volumen. El sol lo pone en automático si el móvil tiene sensor de luz. Pide «modificar ajustes del sistema» la primera vez.
 
 ## Un juego de iconos por tema (8.3)
 `web/juegos.js`. Cada tema construye los suyos con otra pieza: Armpal con línea gruesa de cantos redondos, Líquido con una pieza de color bajo otra de vidrio, Ónix con hilo de oro sin caja, Vector con módulos en una rejilla de 4x4, Esmalte con insignias de silueta distinta, Porcelana con objetos en relieve, Clásico con pegatinas y Búnker con píxeles (`iconos.js`). Esmalte y Clásico parten del mismo dibujo base. Se pueden mezclar en Personalizar > Iconos.

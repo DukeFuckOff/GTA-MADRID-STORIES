@@ -5,6 +5,7 @@ const { N, S, $, ico, esc, two, fmt, size, toast, save, draw, pane, go, vib, row
 const suena = (k, v) => { if (S.son && !K.st().sil) son.toca(tema(), k, (v || 1) * S.vs / 100); };
 const pide = (op, arg) => { if (N) N.casa(op, arg == null ? '' : String(arg)); else setTimeout(() => demo(op, arg == null ? '' : String(arg)), 20); };
 const llano = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), z = (a, t, c, l) => '<button data-z="' + esc(a) + '" class="' + (c || 'big') + '"' + (l ? ' aria-label="' + esc(l) + '"' : '') + '>' + t + '</button>';
+const CIE = PalBase.cielo({ N, st: K.st, esc, two, ico, toast, pane, draw, vib, face, tick: K.tick, SOLO: K.SOLO, PANEL: K.PANEL, web: K.web });
 const BRZ = PalBase.brazal({ N, S, ico, esc, toast, pane, draw, vib, face, z });
 const D = { music: null, gal: null, arch: null, cal: null, cont: null, copia: null }; // lo que ha contestado el móvil
 const permiso = (que, t) => '<div class="vacio"><p>' + t + '</p>' + z('perm:' + que, 'Dar permiso') + '</div>', espera = '<div class="vacio"><p>Un momento…</p></div>';
@@ -38,10 +39,10 @@ function llega(op, d) {
   else if (op === 'foto') { if (vis && vis.id === d.id) { $('visor').querySelector('img').src = d.u; vis.u = d.u; } } else if (op === 'dir') { D.arch = d; asel = -1; if (pane('arch')) draw('arch'); }
   else if (op === 'cal') { D.cal = d; if (pane('caln')) draw('caln'); } else if (op === 'cont') { D.cont = d; if (pane('phone')) { const v = pane('phone').querySelector('.tl2'); if (v) v.innerHTML = agenda(); } }
   else if (op === 'copia') { D.copia = d.l; if (pane('copia')) draw('copia'); if (K.kb()) K.kb().clips(); } else if (op === 'captura') { if (d.u) edita(d.u, 'Captura'); else toast(d.err || 'No he podido hacerla'); }
-  else if (op === 'brazal') return BRZ.llega(d); else if (op === 'perm') { ['music', 'gal', 'arch', 'caln', 'phone'].forEach(k => { if (pane(k)) trae(k); }); if (hol != null) pintaHola(); if (d.no) toast('Sin ese permiso no puedo enseñártelo'); } else if (op === 'nueva') { nue = d; if (d.st === 'hay' && !d.callado || d.st === 'err') toast(d.st === 'hay' ? 'Hay un PalOS nuevo: ' + d.v : d.err); if (pane('set')) draw('set'); }
+  else if (op === 'brazal') return BRZ.llega(d); else if (op === 'cielo') return CIE.llega(d); else if (op === 'perm') { ['music', 'gal', 'arch', 'caln', 'phone'].forEach(k => { if (pane(k)) trae(k); }); if (hol != null) pintaHola(); if (d.no) toast('Sin ese permiso no puedo enseñártelo'); } else if (op === 'nueva') { nue = d; if (d.st === 'hay' && !d.callado || d.st === 'err') toast(d.st === 'hay' ? 'Hay un PalOS nuevo: ' + d.v : d.err); if (pane('set')) draw('set'); }
   if (d && d.msg) toast(d.msg);
 }
-const trae = k => { if (k === 'music') pide('musica'); else if (k === 'gal') pide('fotos'); else if (k === 'arch') pide('dir', D.arch ? D.arch.p : ''); else if (k === 'caln') pide('cal', mes.getFullYear() + '-' + (mes.getMonth() + 1)); else if (k === 'phone') pide('cont'); else if (k === 'copia') pide('copia'); else if (k === 'brz') BRZ.pide(); };
+const trae = k => { if (k === 'music') pide('musica'); else if (k === 'gal') pide('fotos'); else if (k === 'arch') pide('dir', D.arch ? D.arch.p : ''); else if (k === 'caln') pide('cal', mes.getFullYear() + '-' + (mes.getMonth() + 1)); else if (k === 'phone') pide('cont'); else if (k === 'copia') pide('copia'); else if (k === 'brz') BRZ.pide(); else if (k === 'cielo') CIE.abre(); };
 function sirve() { while (cola.length && pidiendo < 3) { const id = cola.shift(); if (mini[id]) continue; pidiendo++; pide('mini', id); } }
 
 // ------------------------------------------------------------ música
@@ -94,7 +95,7 @@ const V = {
   phone: () => '<div class="dos2 tel"><div class="tec"><div class="tn"><b>' + (esc(marca) || '&nbsp;') + '</b>' + z('tb', PalBase.ico('back'), 'rd', 'Borrar') + '</div><div class="tk">' + '123456789*0#'.split('').map(c => '<button data-z="tk:' + c + '">' + c + '<small>' + ({ 2: 'abc', 3: 'def', 4: 'ghi', 5: 'jkl', 6: 'mno', 7: 'pqrs', 8: 'tuv', 9: 'wxyz', 0: '+' }[c] || '') + '</small></button>').join('') + '</div>' + z('tl', ico('phone') + '<span>Llamar</span>', 'big ll') + '</div><div class="lis tl2">' + agenda() + '</div></div>',
   copia: () => '<p>Lo último que has copiado. Lo que no fijes se borra solo en una hora, y nada de esto va a la nube.' + (N ? ' Android solo deja verlo mientras usas PalOS o su teclado.' : '') + '</p>' + (D.copia && D.copia.length ? D.copia.map(c => '<div class="row"><button class="ctx" data-z="cp:' + c.i + '"><span>' + esc(c.t.slice(0, 160)) + '</span></button>' + z('cf:' + c.i, ico('star'), 'rd' + (c.f ? ' g' : ''), c.f ? 'Soltar' : 'Fijar') + z('cb:' + c.i, ico('x'), 'rd', 'Borrar') + '</div>').join('') : '<div class="vacio"><p>Aún no has copiado nada.</p></div>'),
   cam: () => '<div class="cmr">' + camara(1) + '</div>',
-  brz: BRZ.V,
+  brz: BRZ.V, cielo: CIE.V,
   cap: () => ''
 };
 const TRAS = {
@@ -118,7 +119,7 @@ function click(a, b) {
   if (k === 'aon') { const y = S.alr[+x]; y.on = !y.on; save(); alarmas(); if (y.on) toast('Suena en ' + falta(proxima(y))); return draw('alarm'); } if (k === 'aprueba') return despierta('Alarma de prueba');
   if (k === 'tk') { if (marca.length < 18) marca += x; vib(8); suena('tecla'); return tecladoT(); } if (k === 'tb') { marca = marca.slice(0, -1); return tecladoT(); } if (k === 'tl') return llama(marca); if (k === 'lla') return llama(x);
   if (k === 'cp') { const c = D.copia.filter(y => y.i === +x)[0]; if (!c) return; if (N) pide('cpon', c.t); else copiaWeb(c.t); return toast('Copiado'); } if (k === 'cf') return pide('cfija', x); if (k === 'cb') return pide('cborra', x);
-  if (k === 'br') return BRZ.click(x, b); if (k === 'c') return enCam(x, b); if (k === 'v') return enVisor(x, b); if (k === 'e') return enEdi(x, b); if (k === 'h') return enHola(x, b); if (k === 's') return enAjustes(x, b); if (k === 'bl') return enBloq(x); if (k === 'su') return enSuena(x);
+  if (k === 'br') return BRZ.click(x, b); if (k === 'ci') return CIE.click(x); if (k === 'c') return enCam(x, b); if (k === 'v') return enVisor(x, b); if (k === 'e') return enEdi(x, b); if (k === 'h') return enHola(x, b); if (k === 's') return enAjustes(x, b); if (k === 'bl') return enBloq(x); if (k === 'su') return enSuena(x);
 }
 const copiaWeb = t => { try { navigator.clipboard.writeText(t).catch(() => {}); } catch (e) {} demo('cpon', t); };
 function tecladoT() { const v = pane('phone'); if (!v) return; v.querySelector('.tn b').textContent = marca || '\u00a0'; v.querySelector('.tl2').innerHTML = agenda(); v.querySelector('.tl2').scrollTop = 0; }
@@ -223,8 +224,8 @@ document.addEventListener('input', e => { if (e.target.dataset && e.target.datas
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target.id) return; const k = { ce: 'cita', al: 'aok', an: anom === 'c' ? 'hazc' : 'hazn' }[e.target.id]; if (k) { e.preventDefault(); click(k); } });
 
 const arriba = () => ['suena', 'hola', 'edi', 'visor', 'bloq'].filter(k => $(k) && !$(k).hidden)[0];
-return { V, tras: (k, v) => { if (TRAS[k] && (k !== 'alarm' || aed)) TRAS[k](v); }, entra, click, llega, suena, sonidos, alarmas, ajustes, bloquea, abreB, sueltaB: () => { blo = false; cierraC('bloq'); }, brazal: BRZ, despierta, hola, edita, pide, disco, camara, clips: () => D.copia || [], bloqueado: () => blo && !K.SOLO, ocupa: () => !!arriba() || !!(K.pane('cam')),
+return { V, tras: (k, v) => { if (TRAS[k] && (k !== 'alarm' || aed)) TRAS[k](v); }, entra, click, llega, suena, sonidos, alarmas, ajustes, bloquea, abreB, sueltaB: () => { blo = false; cierraC('bloq'); }, brazal: BRZ, cielo: CIE, despierta, hola, edita, pide, disco, camara, clips: () => D.copia || [], bloqueado: () => blo && !K.SOLO, ocupa: () => !!arriba() || !!(K.pane('cam')),
   late: () => { if (!K.SOLO) sonaron(); mira(); pintaDisco(); pintaB(); }, sobre: () => { document.documentElement.style.background = document.body.style.background = $('os').style.background = 'transparent'; $('os').insertAdjacentHTML('beforeend', '<div id="camu"></div>'); $('camu').innerHTML = camara(); $('camu').addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (b) click(b.dataset.z, b); }); },
-  asoma: k => k === 'music' ? (d => d ? d.t : 'Tu música')(disco()) : k === 'alarm' ? (p => p ? 'En ' + falta(p) : 'Ninguna puesta')(S.alr.filter(a => a.on).map(a => proxima(a)).sort()[0]) : k === 'caln' ? (e => e ? (e.h ? e.h + ' ' : '') + e.t : 'Hoy, nada')(citas(dia(new Date()))[0]) : k === 'brz' ? BRZ.asoma() : V[k] ? 'De PalOS' : null,
+  asoma: k => k === 'music' ? (d => d ? d.t : 'Tu música')(disco()) : k === 'alarm' ? (p => p ? 'En ' + falta(p) : 'Ninguna puesta')(S.alr.filter(a => a.on).map(a => proxima(a)).sort()[0]) : k === 'caln' ? (e => e ? (e.h ? e.h + ' ' : '') + e.t : 'Hoy, nada')(citas(dia(new Date()))[0]) : k === 'brz' ? BRZ.asoma() : k === 'cielo' ? CIE.asoma() : V[k] ? 'De PalOS' : null,
   back: () => { const k = arriba(); if (!k) { if (aed && K.cur() === 'alarm') { aed = null; draw('alarm'); return true; } return false; } if (k === 'visor') cierraV(); else if (k === 'edi') { if (!ed || !ed.op.length) { ed = null; cierraC('edi'); } else toast('Usa la equis para descartarla'); } else if (k === 'hola' && hol) { hol--; pintaHola(); } return true; } };
 };

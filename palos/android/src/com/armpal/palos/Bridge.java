@@ -102,6 +102,7 @@ public class Bridge {
             o.put("disk", gb(f.getTotalBytes() - f.getAvailableBytes()) + " de " + gb(f.getTotalBytes()) + " GB");
             AudioManager a = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
             o.put("vol", Math.round(100f * a.getStreamVolume(AudioManager.STREAM_MUSIC) / a.getStreamMaxVolume(AudioManager.STREAM_MUSIC)));
+            Cielo.estado(c, o);
             o.put("model", Build.MODEL).put("torch", torch).put("overOk", Main.overOk(c));
             String on = Settings.Secure.getString(c.getContentResolver(), "enabled_notification_listeners");
             o.put("notOk", on != null && on.contains(c.getPackageName() + "/")).put("nots", Notifs.list()).putOpt("mus", Notifs.musica());
@@ -196,6 +197,10 @@ public class Bridge {
     @JavascriptInterface public String comidos() { return aod != null || Aod.locked(c) ? "[]" : Notifs.comidos(); }
     /** Brazal, la seguridad. Contesta por PalUI.casa('brazal'). */
     @JavascriptInterface public void brazal(String op, String a) { if (main != null) Brazal.cmd(c, op, a); }
+    /** Cielo, el tiempo. Contesta por PalUI.casa('cielo'). */
+    @JavascriptInterface public void cielo(String op, String a) { if (main != null) Cielo.cmd(op, a); }
+    /** Brillo de 0 a 100; -1 cambia entre automático y a mano. Si falta el permiso, false, y al soltar abre su pantalla. */
+    @JavascriptInterface public boolean brillo(int v, boolean fin) { return Cielo.brillo(c, v, fin); }
     /** true una sola vez por cada encendido del móvil. */
     @JavascriptInterface public boolean arranque() { return main != null && arranque(c, android.os.SystemClock.elapsedRealtime()); }
     static synchronized boolean arranque(Context c, long up) {
