@@ -9,7 +9,7 @@ El sistema del **Armpal** sin pantalla plegable. No tiene nada que ver con el ju
 - **Un truco por tema**: Líquido dobla lo de detrás; Armpal es satén con la correa desenfocada; en Ónix una raya de luz cruza la piedra; Vector tiene un planeta al amanecer y mira al tocar; Esmalte refleja una ventana; Porcelana está en relieve y se hunde; Búnker brilla como un tubo; Clásico son cartulinas con sombra. Todo son degradados y transformaciones (`#lz` la luz, `#tq` la huella del dedo, `WALL` en `web/base.js`), y se apaga solo si el móvil no llega.
 - **Movimiento**: cada app es su icono estirado, con muelles (`paso()` y `dibuja()` en `web/palos.js`). Se puede interrumpir, coger con el dedo desde la correa o abrir otra mientras la anterior vuelve. Si el móvil no llega a los fotogramas, quita solo el desenfoque y el giro.
 - **Iconos**: 31 dibujos macizos propios en `web/iconos.js`, con tres tintas. Cada tema los imprime distinto (cristal, cromo, oro grabado, rayado, esmalte, tecla, píxel y color) y se pueden mezclar en Personalizar > Iconos.
-- **Pal suelto**: tócalo y sale de su aro, cae en la correa y salta. Se coge, se lanza y vuelve solo a los 15 segundos. Tiene armario y diez caras. Su bocadillo abre la charla.
+- **Pal suelto**: tócalo y sale de su sitio, cae en la correa y salta. Se coge, se lanza y vuelve solo a los 15 segundos. Tiene armario y diez caras. Su bocadillo abre la charla.
 - **Come avisos**: en el panel, Pal se traga las notificaciones. En Android las quita de verdad, menos las que el sistema no deja.
 - **Modos**: Estudio (25 minutos sin que PalOS te avise), Gym (series y descansos) y Dormir. No cambian el «no molestar» de Android.
 - **Cartel**: letras enormes giradas hacia quien tienes delante. En la línea, «enseña gracias».
@@ -20,7 +20,7 @@ El sistema del **Armpal** sin pantalla plegable. No tiene nada que ver con el ju
 - **Todo en horizontal**: una ventana propia pide giro y arrastra a las demás apps (`Edge.java`). Se apaga en Ajustes.
 - **Temas**: Líquido (cristal, el que sale puesto), Armpal (blanco, celeste y líneas negras), Ónix (negro y champán), Vector (futurista, cinta de minutos), Esmalte (lacado con reflejo soleil), Porcelana (claro), Búnker (terminal retro) y Clásico. Los colores salen de uno solo (`web/base.js`) y el aspecto está en `web/temas.css` e `index.html` (`.lux`).
 - **Mundos**: varias pantallas de inicio, cada una con su tema, color, fondo, reloj, distribución y favoritos. Se cambia desde el panel; deslizando pasas de página.
-- **Pal**: cada tema lo fabrica con su material (`web/pal.js`): goma, cristal, piedra, vinilo, esmalte, porcelana, píxel o papel. Es un aro con dos ojos y sin boca: se expresa con la postura (`POSE`), y al mirar se mueve el hueco. Reacciona a la batería, el calor, la red, los avisos y la hora.
+- **Pal**: cada tema lo fabrica con su material (`web/pal.js`): goma, cristal, piedra, vinilo, esmalte, porcelana, píxel o papel. Es una forma blandita con dos ojos y sin boca: se expresa con la postura (`POSE`) y la mirada. Reacciona a la batería, el calor, la red, los avisos y la hora.
 - **Pal piensa**: charla con Gemini usando la clave gratis de quien lleva el móvil (`Ia.java`, cifrada en el móvil). Los modelos se piden a Google, no hay nombres fijos. Lo que sabe del Armpal está en `web/sabe.js` y cada uno puede añadir apuntes. Las acciones que propone la IA son botones, nunca se hacen solas. Sin clave contesta solo lo del Armpal.
 - **Brújula**: el buscador de Rumbo. Directorio propio, tu rastro (páginas y titulares que has visto, solo en el móvil), Wikipedia y el índice abierto de Mwmbl (`Busca.java`), todo ordenado por `web/brujula.js`. Sin anuncios. El índice es mucho más pequeño que el de Google, así que también se puede preguntar fuera.
 - **Pantalla apagada**: hora y widgets sobre negro puro. En Android puede salir al pulsar el botón de apagar (Personalizar → Apagado); la segunda pulsación apaga de verdad. No sale en llamadas ni con menos del 15 %.
@@ -44,6 +44,15 @@ Sin probar en un móvil de verdad: sensores, voz, micrófono, cámara, alarmas, 
 Compilar: `android/build.sh`. Hace falta `palos.keystore` (no está en el repo) para poder actualizar encima.
 
 Fuentes con licencia SIL OFL, detalle en `web/licencias.txt`.
+
+## Se adapta al móvil (9.2)
+`web/movil.js` es el único sitio donde se decide. `Bridge.movil()` cuenta qué piezas hay (sensores, cámara, linterna, SIM, memoria, versión) y no sale del móvil.
+- **Lo que no puede, no sale**, y si hay otra manera se usa: sin flash, linterna de pantalla; sin sensor de proximidad, dos toques en el fondo; sin acelerómetro, el modo marcha se abre en Ajustes. Para una función nueva: su línea en `LISTA` y, si es una app, en `PIEZA`.
+- **Efectos en tres niveles** (`nivel()` en `web/palos.js`): ligero, normal (sin lente) y a tope. En automático Pal mide medio segundo de fotogramas en la bienvenida; baja si luego va a tirones, si pasa de 43 °C o en ahorro, y a los tres días vuelve a probar uno más. Lo medido va con el modelo y no viaja en la copia de la nube.
+- **Tamaño** (`talla()`): la interfaz está dibujada para unos 640 x 360 y en pantallas muy distintas se escala entera. `EZ` es la escala: quien use coordenadas de pantalla tiene que pasar por `loc()` o `caja()`.
+- **Motor web viejo**: si no entiende el código, sale un aviso que lleva a actualizarlo (al final de `web/index.html`, escrito a la antigua).
+
+En pantallas con agujero, Android deja una franja negra a ese lado: no se dibuja debajo.
 
 ## Un juego de iconos por tema (8.3)
 `web/juegos.js`. Cada tema construye los suyos con otra pieza: Armpal con línea gruesa de cantos redondos, Líquido con una pieza de color bajo otra de vidrio, Ónix con hilo de oro sin caja, Vector con módulos en una rejilla de 4x4, Esmalte con insignias de silueta distinta, Porcelana con objetos en relieve, Clásico con pegatinas y Búnker con píxeles (`iconos.js`). Esmalte y Clásico parten del mismo dibujo base. Se pueden mezclar en Personalizar > Iconos.

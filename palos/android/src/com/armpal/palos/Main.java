@@ -89,6 +89,9 @@ public class Main extends Activity implements android.hardware.SensorEventListen
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
         try { startActivityForResult(i, release ? 3 : 2); } catch (RuntimeException e) { }
     }
+    // los botones de Android de la pantalla sobran: la línea ya trae los suyos. Arrastrando desde el borde vuelven a salir
+    @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) entera(getWindow().getDecorView()); }
+    static void entera(android.view.View v) { v.setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY); }
     static Intent dictado() {
         return new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "es-ES").putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
