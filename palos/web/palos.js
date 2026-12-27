@@ -7,7 +7,7 @@ const { ico, esc, TEMA, SKIN, WALL, WN } = PalBase;
 const two = n => String(n).padStart(2, '0');
 
 // ------------------------------------------------------------ estado
-const S = { left: false, y: 22, aod: true, notes: [], sw: { run: 0, acc: 0 }, agua: { d: '', n: 0 }, dia: { n: '', d: '' }, pan: { vol: true, mundos: true, info: true, nots: true }, wrist: 'no', pal: { m: 'pro', c: 'auto', ropa: false }, brillo: true, modo: null, vib: true, palma: false, gym: { n: 0, r: 90 }, aodw: ['pal', 'bat', 'nots'], off: false, brazo: false, fino: 1, voz: 'hablo', nom: false, giro: true, rec: [], tmp: null, div: 50, w: 0, worlds: [] };
+const S = { tin: true, ori: [], left: false, y: 22, aod: true, notes: [], sw: { run: 0, acc: 0 }, agua: { d: '', n: 0 }, dia: { n: '', d: '' }, pan: { vol: true, mundos: true, info: true, nots: true }, wrist: 'no', pal: { m: 'pro', c: 'auto', ropa: false }, brillo: true, modo: null, vib: true, palma: false, gym: { n: 0, r: 90 }, aodw: ['pal', 'bat', 'nots'], off: false, brazo: false, fino: 1, voz: 'hablo', nom: false, giro: true, rec: [], tmp: null, div: 50, w: 0, worlds: [] };
 const M = () => S.worlds[S.w];
 function load() { Object.assign(S, PalBase.read()); }
 let syncT;
@@ -206,7 +206,14 @@ function fill(d, h, m, day) {
 }
 const rej = (L, c, r) => { let s = ''; for (let y = 0; y < r; y++) { s += '<div>'; for (let x = 0; x < c; x++) s += L[y * c + x] ? app(L[y * c + x]) : '<span class="ap"></span>'; s += '</div>'; } return s; };
 // los iconos de las apps instaladas llegan de Android y se guardan
-function icoPaint(el) { if (N) [].forEach.call((el || $('trk')).querySelectorAll('[data-ic^="p:"]'), i => { if (i.firstChild) return; const u = appIcon(i.dataset.ic.slice(2).split('|')[0]); if (u) { const im = new Image(); im.alt = ''; im.src = u; i.appendChild(im); i.classList.add('im'); } }); }
+// apps instaladas: con el material del tema (tinte.js) o con su icono de siempre
+const capasDe = p => N ? { i: appIcon(p), f: N.capa ? N.capa(p, 'f') : '', m: N.capa ? N.capa(p, 'm') : '' } : { i: appIcon(p) };
+function icoApp(i, p) {
+  const tin = S.tin && !S.ori.includes(p), v = p + '|' + (tin ? pack() + document.body.className.split(' ')[0] + M().c : ''); if (i._v === v && i.firstChild) return; i._v = v;
+  const suyo = () => { const u = appIcon(p); i.innerHTML = u ? '<img alt="" src="' + u + '">' : ''; i.classList.add('im'); };
+  if (!tin) return suyo(); PalBase.tinte(p, pack(), () => capasDe(p), h => { if (i._v !== v) return; if (!h) return suyo(); i.classList.remove('im'); i.innerHTML = h; });
+}
+function icoPaint(el) { [].forEach.call((el || $('trk')).querySelectorAll('[data-ic^="p:"]'), i => icoApp(i, i.dataset.ic.slice(2).split('|')[0])); }
 // ---- colocar cosas
 const choca = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 function hueco(L, it, cx, cy) { let best = null, bd = 1e9; for (let y = 0; y + it.h <= 4; y++) for (let x = 0; x + it.w <= 18; x++) { const t = { x, y, w: it.w, h: it.h }; if (L.some(o => o !== it && choca(o, t))) continue; const d = Math.abs(x - cx) / 2 + Math.abs(y - cy) + (it.w === 2 && x % 2 ? .3 : 0); if (d < bd) { bd = d; best = t; } } return best; }
@@ -246,7 +253,7 @@ function look() {
   $('foto').hidden = !ph; if (ph && $('foto').src !== ph) $('foto').src = ph; $('veil').hidden = !ph; put($('wall'), ph ? '' : (WALL[m.wall] || WALL[TEMA[m.t].wall])('w')); $('wall').style.transform = m.wall === 'soleil' ? 'rotate(' + lx * 24 + 'deg)' : 'none'; $('lz').hidden = !!ph && m.t !== 'bunker';
   eje(); cristal();
 }
-const icoC = {}; const appIcon = p => icoC[p] || (icoC[p] = N ? N.icon(p) : '');
+const icoC = {}; const appIcon = p => icoC[p] || (icoC[p] = N ? N.icon(p) : (PalBase.FALSAS.filter(f => f[0] === p)[0] || [])[2] || '');
 function world(i) { S.w = (i + S.worlds.length) % S.worlds.length; page = 0; sel2 = null; save(); look(); if (PANEL) tick(); else build(); }
 // el reflejo del soleil gira con el dedo o al inclinar el móvil, como una esfera de verdad
 let lx = 0, lp = 0;
@@ -494,7 +501,7 @@ function tools() {
   [].forEach.call($('trk').querySelectorAll('.rm,.hs'), b => b.parentNode.removeChild(b)); [].forEach.call($('trk').querySelectorAll('.t'), t => { const it = find(t), s = it === sel2; t.classList.toggle('sel', s); if (s) t.insertAdjacentHTML('beforeend', '<button class="rm" aria-label="Quitar">' + ico('x') + '</button>' + (it.k.startsWith('a:') ? '' : '<span class="hs" role="button" aria-label="Cambiar tamaño"></span>')); });
 }
 function sheet(k) { tab = k; $('edit').hidden = !k; if (k) { paintEdit(); $('ec').scrollTop = 0; } tools(); }
-const lista = () => { if (!inst) { inst = []; if (N) try { inst = JSON.parse(N.apps()); } catch (e) {} } return inst.map(a => 'p:' + a.p + '|' + a.n); };
+const lista = () => { if (!inst) { inst = []; if (N) try { inst = JSON.parse(N.apps()); } catch (e) {} else inst = PalBase.FALSAS.map(f => ({ p: f[0], n: f[1] })); } return inst.map(a => 'p:' + a.p + '|' + a.n); };
 const opt = (k, v, t, on) => '<button data-' + k + '="' + esc(v) + '" aria-pressed="' + !!on + '">' + t + '</button>';
 const tog = (k, v, t, d, on) => '<button class="row' + (on ? ' on' : '') + '" role="switch" aria-checked="' + !!on + '" data-' + k + '="' + esc(v) + '"><span>' + t + (d ? '<small>' + d + '</small>' : '') + '</span><i class="sw"></i></button>';
 const slid = (i, t, max, g) => '<label>' + t + '<input type="range" id="c' + i + '" data-ch="' + i + '" min="0" max="' + max + '" value="' + M().c[i] + '" style="--g:' + g + '"></label>';
@@ -507,7 +514,7 @@ const E = {
   wall: () => { const T = TEMA[M().t].walls, L = T.concat(['foto'], Object.keys(WN).filter(k => !T.includes(k))); return '<div class="cols">' + L.map(k => '<button class="w" data-wall="' + k + '" aria-pressed="' + (M().wall === k) + '">' + (WALL[k] ? '<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice">' + WALL[k]('p' + k) + '</svg>' : '') + '<span>' + (WN[k] || 'Tu foto') + '</span></button>').join('') + '</div>'; },
   pal: () => '<div class="cols dos">' + [['simple', 'Simple'], ['pro', 'Avanzado']].map(k => '<button class="pk" data-pal="' + k[0] + '" aria-pressed="' + (S.pal.m === k[0]) + '">' + face('bien', k[0], 'e' + k[0]) + '<span>' + k[1] + '</span></button>').join('') + '</div>' +
     '<h2>Hecho de</h2><p>Cada tema lo fabrica a su manera. También puedes quedarte con uno.</p><div class="cols rop">' + [['', 'A juego']].concat(Object.keys(PalBase.PALES).map(k => [k, PalBase.PALES[k]])).map(k => { const d = S.pal.d; S.pal.d = k[0]; const f = face('bien', null, ''); S.pal.d = d; return '<button data-pald="' + k[0] + '" aria-pressed="' + ((d || '') === k[0]) + '">' + f + '<span>' + k[1] + '</span></button>'; }).join('') + '</div>' + (S.pal.m === 'pro' ? tog('ropa', 1, 'Disfraz según el tema', 'Corona, antena, casco, cascos o burbuja', S.pal.ropa === true) + '<h2>Su armario</h2><div class="cols rop">' + [['', 'Nada']].concat(Object.keys(ROPA).map(k => [k, k[0].toUpperCase() + k.slice(1)])).map(k => { const g = S.pal.g, o = S.modo; S.modo = null; S.pal.g = k[0]; const f = face('bien', 'pro', 'r' + k[0]); S.pal.g = g; S.modo = o; return '<button data-ropag="' + k[0] + '" aria-pressed="' + ((g || '') === k[0]) + '">' + f + '<span>' + k[1] + '</span></button>'; }).join('') + '</div>' + '<h2>Sus colores</h2><p>«A juego» busca el tono que más resalta sobre tu fondo, también si es una foto.</p><div class="cols">' + Object.keys(SKIN).map(k => { const c = PalBase.skin(k, M()); return '<button data-palc="' + k + '" aria-pressed="' + (S.pal.c === k) + '" style="background:linear-gradient(160deg,' + c.b + ' 48%,' + c.r + ' 50%);color:' + c.e + ';align-items:flex-start;padding:9px 11px">' + SKIN[k] + '</button>'; }).join('') + '</div>' : '') + (M().pg.some(L => L.some(i => i.k === 'pal')) ? '' : '<button class="big" data-ad="pal">Ponerlo en el inicio</button>'),
-  apps: () => '<h2>Acabado</h2><div class="cols aca">' + [''].concat(Object.keys(PalBase.ACABADO)).map(k => { const x = k || PalBase.tema(M().t); return '<button data-pack="' + k + '" aria-pressed="' + ((M().pack || '') === k) + '"><span class="q-' + x + '">' + ['phone', 'web', 'gal'].map(a => '<i>' + PalBase.icono(a, x) + '</i>').join('') + '</span>' + (k ? PalBase.ACABADO[k] : 'El del tema') + '</button>'; }).join('') + '</div><h2>Forma</h2><div class="cols">' + [['suave', 'Suave'], ['redondo', 'Redonda'], ['hoja', 'Hoja'], ['recto', 'Recta']].map(s => opt('shape', s[0], s[1], M().shape === s[0])).join('') + '</div>' + tog('nom', 1, 'Nombres debajo', 'El icono se hace un poco más pequeño', S.nom),
+  apps: () => '<h2>Acabado</h2><div class="cols aca">' + [''].concat(Object.keys(PalBase.ACABADO)).map(k => { const x = k || PalBase.tema(M().t); return '<button data-pack="' + k + '" aria-pressed="' + ((M().pack || '') === k) + '"><span class="q-' + x + '">' + ['phone', 'web', 'gal'].map(a => '<i>' + PalBase.icono(a, x) + '</i>').join('') + '</span>' + (k ? PalBase.ACABADO[k] : 'El del tema') + '</button>'; }).join('') + '</div><h2>Forma</h2><div class="cols">' + [['suave', 'Suave'], ['redondo', 'Redonda'], ['hoja', 'Hoja'], ['recto', 'Recta']].map(s => opt('shape', s[0], s[1], M().shape === s[0])).join('') + '</div>' + tog('tin', 1, 'Vestir las demás apps', 'Rehace el icono de cualquier app con el material del tema. Mantén pulsada una para devolverle el suyo', S.tin) + tog('nom', 1, 'Nombres debajo', 'El icono se hace un poco más pequeño', S.nom),
   clock: () => '<div class="cols">' + [['grande', 'Grande'], ['cinta', 'Cinta'], ['esfera', 'Índices'], ['baston', 'Bastones'], ['bauhaus', 'Números'], ['doble', 'Apilado'], ['letras', 'Con letras'], ['terminal', 'Terminal']].map(c => opt('clk', c[0], c[1], M().clock === c[0])).join('') + '</div><p>Las esferas redondas lucen más si estiras el reloj.</p>',
   aod: () => '<p>Lo que se ve con PalOS en reposo, sobre negro puro y con los colores del tema.</p><button class="big" data-ver="1">Verlo</button>' + tog('off', 1, 'También al apagar la pantalla', N ? (st.overOk ? 'En vez de quedarse negra. Gasta batería; se corta sola al 15 % o en el bolsillo' : 'Necesita el permiso «Panel encima de otras apps»') : 'Solo funciona en el móvil', S.off) + '<h2>Widgets</h2>' + Object.keys(AODW).map(k => tog('aw', k, AODW[k].n, AODW[k].d, S.aodw.includes(k))).join(''),
   pan: () => '<p>Qué sale en el panel lateral, en todos los mundos.</p>' + [['vol', 'Volumen'], ['mundos', 'Cambiar de mundo'], ['info', 'Datos del móvil'], ['nots', 'Notificaciones']].map(c => tog('pn', c[0], c[1], '', S.pan[c[0]])).join(''),
@@ -516,12 +523,12 @@ const E = {
 function paintEdit() { if (!tab || !editing) return; $('ec').innerHTML = E[tab](); icoPaint($('ec')); }
 $('tb').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; const k = b.dataset.tab; if (k === 'ok') return editMode(false); sheet(k === tab ? null : k); };
 $('ec').oninput = e => { const t = e.target; if (t.dataset.ch) { M().c[+t.dataset.ch] = +t.value; PalBase.paint(M()); tick(); } else if (t.id === 'wn') M().n = t.value.trim() || 'Mundo'; else if (t.id === 'dnm' && sel2) { sel2.n = t.value.trim(); tick(); } save(); };
-$('ec').onchange = e => { if (e.target.dataset.ch) { const y = $('ec').scrollTop; paintEdit(); $('ec').scrollTop = y; } };
+$('ec').onchange = e => { if (e.target.dataset.ch) { icoPaint(); const y = $('ec').scrollTop; paintEdit(); $('ec').scrollTop = y; } };
 $('ec').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const D = b.dataset, m = M(), y = $('ec').scrollTop, flip = (L, k) => { const i = L.indexOf(k); if (i < 0) L.push(k); else L.splice(i, 1); };
   if (D.ad || D.go) { const k = D.ad || 'a:' + D.go, W = WID[k.slice(2)], it = D.go ? { k, w: 2, h: 1 } : k.startsWith('w:') ? { k, w: W.w, h: W.z } : { clock: { k, w: 7, h: 2 }, pal: { k, w: 2, h: 1 }, hot: { k, w: 5, h: 1, a: ['phone', 'msg', 'cam'] }, dir: { k, n: 'Carpeta', w: 6, h: 3, a: ['cam', 'gal', 'music'] } }[k]; if (add(it)) { save(); build(); eje(); tools(); toast((D.go ? nom(D.go) : W && k[1] === ':' ? W.n : b.textContent.trim().split(/(?=[A-ZÁ])/)[0]) + ': puesto en la página ' + (page + 1)); } return; }
   if (D.in) { if (!sel2 || !sel2.a) return; if (sel2.a.length >= 24 && !sel2.a.includes(D.in)) return toast('Caben 24'); flip(sel2.a, D.in); save(); tick(); paintEdit(); $('ec').scrollTop = y; return; }
-  if (D.nom) S.nom = !S.nom;
+  if (D.nom) S.nom = !S.nom; if (D.tin) S.tin = !S.tin;
   if (D.ver) { editMode(false); return rest(true); }
   if (D.tema) { const T = TEMA[D.tema]; if (m.t !== D.tema) { if (m.n === TEMA[m.t].n) m.n = T.n; m.t = D.tema; m.c = T.cols[Object.keys(T.cols)[0]].slice(); if (m.wall !== 'foto') m.wall = T.wall; m.clock = T.clock; m.shape = T.shape; save(); look(); build(); tools(); paintEdit(); $('ec').scrollTop = y; } return; }
   if (D.off) { S.off = !S.off; if (S.off && N && !st.overOk) N.settings('over'); } else if (D.aw) flip(S.aodw, D.aw); else if (D.ropag != null) S.pal.g = D.ropag; else if (D.pald != null) S.pal.d = D.pald; else if (D.ropa) S.pal.ropa = !S.pal.ropa;
@@ -597,8 +604,8 @@ const V = {
       cl.files.map((f, i) => '<button class="row" data-f="' + i + '"><span>' + esc(f.n) + '</span><em>' + size(f.s) + '</em></button>' + (sel === i ? '<div class="two"><button class="big" data-s="cop">Abrir</button><button class="big alt" data-s="cdel">Borrar</button></div>' : '')).join('') + (cl.files.length ? '' : '<p>Todavía no has subido nada.</p>') +
       '<h2>Tu PalOS</h2>' + (cl.hold ? '<p><strong>En esta nube ya hay una copia de otro PalOS. Hasta que elijas no se toca.</strong></p><button class="big alt" data-s="cmi">Quedarme con lo de este móvil</button>' : '') + '<p>Mundos, notas y ajustes se copian solos a tu nube. Las fotos de fondo no.</p><button class="big alt" data-s="cre">Recuperar la copia</button>' + (N ? '<button class="big alt" data-s="cout">Desconectar</button>' : '<p><small>Demo: archivos de ejemplo. En el móvil conectas tu propia nube.</small></p>');
   },
-  apps: () => { let L = []; if (N) { try { L = JSON.parse(N.apps()); } catch (e) {} setTimeout(icons, 30); }
-    return '<h2>De PalOS</h2><div class="drawer own">' + OWN.filter(k => k !== 'apps').map(btn).join('') + '</div><h2>Del móvil</h2><div class="drawer own">' + EXT.map(btn).join('') + '</div>' + (N ? '<div class="drawer">' + L.map(a => '<button class="ap" data-p="' + esc(a.p) + '" data-pn="' + esc(a.n) + '"><i></i><span>' + esc(a.n) + '</span></button>').join('') + '</div>' : '<p>En el móvil aquí salen todas las apps que tengas instaladas.</p>'); },
+  apps: () => { let L = []; if (N) { try { L = JSON.parse(N.apps()); } catch (e) {} } else L = PalBase.FALSAS.map(f => ({ p: f[0], n: f[1] })); setTimeout(icons, 30);
+    return '<h2>De PalOS</h2><div class="drawer own">' + OWN.filter(k => k !== 'apps').map(btn).join('') + '</div><h2>Del móvil</h2><div class="drawer own">' + EXT.map(btn).join('') + '</div>' + (N ? '' : '<p>Estas ocho son inventadas, para probar: PalOS no las conoce y las viste él solo.</p>') + (L.length ? '<div class="drawer">' + L.map(a => '<button class="ap" data-p="' + esc(a.p) + '" data-pn="' + esc(a.n) + '"><i></i><span>' + esc(a.n) + '</span></button>').join('') + '</div>' : ''); },
   rec: () => S.rec.length ? '<div class="cartas">' + S.rec.map(k => '<div class="carta"><button data-go="' + esc(k) + '"><span class="ap"><i data-ic="' + esc(k) + '">' + glyph(k) + '</i></span><b>' + esc(nom(k)) + '</b><small>' + esc(asoma(k)) + '</small></button><button class="cx" data-rx="' + esc(k) + '" aria-label="Quitar ' + esc(nom(k)) + '">' + ico('x') + '</button></div>').join('') + '</div>' : '<p>Aquí sale lo último que abras desde PalOS.</p>',
   set: () => '<button class="big" data-s="pers">Personalizar</button>' +
     '<h2>Panel lateral</h2>' + lnk('side', 'Lado de la pestaña', 'A la izquierda si eres zurdo', S.left ? 'Izquierda' : 'Derecha') + lnk('y', 'Altura de la pestaña', 'Toca para cambiarla', S.y < 15 ? 'Arriba' : S.y < 40 ? 'Centro' : 'Abajo') +
@@ -618,7 +625,7 @@ function draw(k) {
   });
 }
 let icoRun = 0;
-function icons() { const L = [].slice.call(document.querySelectorAll('.drawer [data-p]')), run = ++icoRun; (function next() { const b = L.shift(); if (!b || run !== icoRun || !pane('apps')) return; const u = N.icon(b.dataset.p); if (u) { const im = new Image(); im.alt = ''; im.src = u; b.firstChild.appendChild(im); } setTimeout(next, 0); })(); }
+function icons() { const L = [].slice.call(document.querySelectorAll('.drawer [data-p]')), run = ++icoRun; (function next() { const b = L.shift(); if (!b || run !== icoRun || !pane('apps')) return; icoApp(b.firstChild, b.dataset.p); setTimeout(next, 0); })(); }
 $('view').oninput = e => { if (e.target.id === 'ta') { S.notes[edit].t = e.target.value; save(); } else if (e.target.id === 'is') { S.sabe = e.target.value; save(); } };
 $('view').addEventListener('keydown', e => { if (e.target.id === 'iq' && e.key === 'Enter') { e.preventDefault(); const t = e.target.value; if (!iaBusy) { e.target.value = ''; preg(t); } } else if (e.target.id === 'ik' && e.key === 'Enter') iaDo('key'); });
 function iaDo(a) {
@@ -798,7 +805,7 @@ const ATAJO = {
 };
 let menuL = null;
 function menu(it, tile) {
-  const k = it.k.slice(2), i0 = tile.querySelector('.ap i') || tile, r = caja(i0), L = (ATAJO[k] || []).slice(); if (DOS.includes(k)) L.push(['Abrir con otra al lado', () => juntas(k, 'elige')]); if (!L.length) L.push(['Abrir', () => go(k, i0)]);
+  const k = it.k.slice(2), i0 = tile.querySelector('.ap i') || tile, r = caja(i0), L = (ATAJO[k] || []).slice(); if (DOS.includes(k)) L.push(['Abrir con otra al lado', () => juntas(k, 'elige')]); if (!L.length) L.push(['Abrir', () => go(k, i0)]); if (k[1] === ':' && k[0] === 'p' && S.tin) { const p = k.slice(2).split('|')[0], o = S.ori.includes(p); L.push([o ? 'Vestirla como el tema' : 'Dejarle su icono', () => { S.ori = o ? S.ori.filter(x => x !== p) : S.ori.concat(p); save(); icoPaint(); }]); }
   L.push(['Mover', () => { sel2 = it; editMode(true); }], ['Quitar del inicio', () => { puf(r); quitar(it); save(); build(); }]); menuL = L;
   const M2 = $('menu'); M2.innerHTML = '<div class="lift ap"></div><div class="lm" role="menu">' + L.map((x, i) => '<button role="menuitem" data-m="' + i + '"' + (i === L.length - 1 ? ' class="fin"' : '') + '>' + esc(x[0]) + '</button>').join('') + '</div>'; M2.hidden = false; $('home').classList.toggle('men', !lento && PalBase.tema(M().t) !== 'liquido'); cristal();
   const f = M2.firstChild, l = f.nextSibling, c = i0.cloneNode(true); f.appendChild(c); f.style.left = r.x + 'px'; f.style.top = r.y + 'px'; f.style.width = r.w + 'px'; f.style.height = r.h + 'px';

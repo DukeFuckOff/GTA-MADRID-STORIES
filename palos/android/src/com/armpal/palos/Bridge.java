@@ -126,14 +126,34 @@ public class Bridge {
     }
     @JavascriptInterface public String icon(String comp) {
         try {
-            Drawable d = c.getPackageManager().getActivityIcon(ComponentName.unflattenFromString(comp));
-            Bitmap b = Bitmap.createBitmap(112, 112, Bitmap.Config.ARGB_8888);
-            d.setBounds(0, 0, 112, 112);
-            d.draw(new Canvas(b));
-            ByteArrayOutputStream o = new ByteArrayOutputStream();
-            b.compress(Bitmap.CompressFormat.PNG, 100, o);
-            return "data:image/png;base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
+            return png(c.getPackageManager().getActivityIcon(ComponentName.unflattenFromString(comp)), 0, 144);
         } catch (Exception e) { return ""; }
+    }
+
+    /** Una capa suelta del icono, sin su fondo: "f" el dibujo (Android 8+), "m" la silueta (Android 13+). Vacío si no la tiene. */
+    @JavascriptInterface public String capa(String comp, String cual) {
+        if (Build.VERSION.SDK_INT < 26) return "";
+        try {
+            Drawable d = Capa.de(c.getPackageManager().getActivityIcon(ComponentName.unflattenFromString(comp)), cual.equals("m"));
+            // la capa mide 108 y solo se ven los 72 del centro
+            return d == null ? "" : png(d, -36, 180);
+        } catch (Exception e) { return ""; }
+    }
+    static String png(Drawable d, int a, int b) {
+        Bitmap m = Bitmap.createBitmap(144, 144, Bitmap.Config.ARGB_8888);
+        d.setBounds(a, a, b, b);
+        d.draw(new Canvas(m));
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        m.compress(Bitmap.CompressFormat.PNG, 100, o);
+        return "data:image/png;base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
+    }
+    /** Aparte para que Android 5 a 7 no tenga que cargar una clase que no existe allí. */
+    static final class Capa {
+        static Drawable de(Drawable d, boolean silueta) throws Exception {
+            if (!(d instanceof android.graphics.drawable.AdaptiveIconDrawable)) return null;
+            if (silueta) return Build.VERSION.SDK_INT < 33 ? null : (Drawable) d.getClass().getMethod("getMonochrome").invoke(d);
+            return ((android.graphics.drawable.AdaptiveIconDrawable) d).getForeground();
+        }
     }
 
     volatile int[] desde; volatile long cuando;

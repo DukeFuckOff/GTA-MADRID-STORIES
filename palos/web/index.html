@@ -112,6 +112,7 @@ em.ic { display: flex; align-items: center; justify-content: center; background:
 #ec .aca button { height: 82px; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 0 7px; font-size: 13px; } .aca span { display: flex; margin-bottom: 8px; } .aca i { width: 24px; height: 24px; margin: 0 1.5px; border-radius: 9px; overflow: hidden; display: block; } #ec .th .mr .ti { flex: none; width: 19px; height: 19px; margin: 0 2px 0 0; border-radius: 6px; overflow: hidden; } .aca .q-onix i, #ec .ti.q-onix, #ec .ti.q-orbita, .aca .q-orbita i { background: #141213; }
 /* oro y módulos fuera de su tema: sobre placa oscura, que si no se pierden */
 body.q-onix:not(.t-onix) .ap i:not(.im), body.q-orbita:not(.t-orbita) .ap i:not(.im), body.q-onix:not(.t-onix) .mini4 i, body.q-orbita:not(.t-orbita) .mini4 i { background: #141213 !important; border-radius: 26% !important; overflow: hidden; }
+.ap i img.tn, .mini4 i img.tn, .ap i > svg.i-otra { width: 100%; height: 100%; } .px { image-rendering: pixelated; }
 /* editar */
 .ed .c { pointer-events: none; } .ed .t::before { content: ''; position: absolute; left: 1px; right: 1px; top: 1px; bottom: 1px; border: 1px dashed var(--ink); border-radius: var(--rad); opacity: .28; } .ed .t.sel::before { border: 2px solid var(--acc); opacity: 1; } .t.sel { z-index: 3; } .t.ido { opacity: 0; }
 .rm { position: absolute; left: -8px; top: -8px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; } .rm svg.i { width: 24px; height: 24px; padding: 5px; border-radius: 50%; background: var(--acc); color: var(--on); stroke-width: 2.4 !important; } .t[style*="top:0%"] .rm { top: -4px; }
@@ -349,6 +350,7 @@ dt { font-weight: 500; } dd { margin: 0 0 0 12px; font-weight: 700; text-align: 
 <script src="base.js"></script>
 <script src="iconos.js"></script>
 <script src="juegos.js"></script>
+<script src="tinte.js"></script>
 <script src="vidrio.js"></script>
 <script src="pal.js"></script>
 <script src="brujula.js"></script>

@@ -107,6 +107,7 @@ const JUEGO = {
   neon: k => DIB[k] && insignia(orden.indexOf(k), DIB[k][2]),
   clasico: k => DIB[k] && pega(DIB[k][2], DIB[k][1], oscuro(DIB[k][1]))
 };
+PalBase.insigne = (n, x) => { let h = 0; for (let i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 9973; return abre('neon', 'otra') + insignia(h, x) + '</svg>'; };
 PalBase.icono = (k, p) => { const x = JUEGO[p] && JUEGO[p](k); return x ? hoy(abre(p, k) + x + '</svg>') : viejo(k, p); };
 // las webs llevan su inicial, hecha de lo mismo
 const tx = (c, l, y, s, x) => '<text class="' + c + '" x="32" y="' + y + '" text-anchor="middle" style="font-size:' + s + 'px"' + (x || '') + '>' + l + '</text>';

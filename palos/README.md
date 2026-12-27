@@ -47,3 +47,6 @@ Fuentes con licencia SIL OFL, detalle en `web/licencias.txt`.
 
 ## Un juego de iconos por tema (8.3)
 `web/juegos.js`. Cada tema construye los suyos con otra pieza: Armpal con línea gruesa de cantos redondos, Líquido con una pieza de color bajo otra de vidrio, Ónix con hilo de oro sin caja, Vector con módulos en una rejilla de 4x4, Esmalte con insignias de silueta distinta, Porcelana con objetos en relieve, Clásico con pegatinas y Búnker con píxeles (`iconos.js`). Esmalte y Clásico parten del mismo dibujo base. Se pueden mezclar en Personalizar > Iconos.
+
+## Cualquier app, vestida como el tema (8.5)
+`web/tinte.js`. No hay lista de apps: se coge el icono que trae cada una, se separa el dibujo del fondo (aunque sea un degradado), se reduce a dos tintas y se fabrica con el material del tema. En Android 8 o más se parte de la capa del dibujo que da el sistema (`Bridge.capa`); en Android 13, de la silueta si lo demás falla. Si el icono es una ilustración que no se puede separar, se queda entero en claros y oscuros. Todo en el móvil, sin red. Se apaga en Personalizar > Iconos y, app por app, manteniéndola pulsada.
