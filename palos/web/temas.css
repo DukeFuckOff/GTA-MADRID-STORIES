@@ -10,6 +10,7 @@ body { --font: Gabarito, 'Trebuchet MS', system-ui, sans-serif; --disp: var(--fo
 .lux { --rim: inset 0 0 0 1px var(--ed); --card: transparent; }
 /* la marca: blanco, celeste y líneas negras */
 .t-armpal { --font: Gabarito, 'Trebuchet MS', system-ui, sans-serif; --dw: 500; --rad: 18px; }
+.t-liquido { --font: Hanken, system-ui, sans-serif; --dw: 600; --rad: 24px; }
 .t-orbita { --font: Archivo, system-ui, sans-serif; --dw: 400; --rad: 10px; }
 .t-onix { --font: Jost, system-ui, sans-serif; --dw: 400; --rad: 15px; }
 .t-cristal { --font: Hanken, system-ui, sans-serif; --dw: 400; --rad: 17px; }

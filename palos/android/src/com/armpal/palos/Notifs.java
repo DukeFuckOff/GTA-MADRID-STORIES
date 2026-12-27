@@ -30,6 +30,21 @@ public class Notifs extends NotificationListenerService {
         } catch (Exception e) { }
     }
 
+    /** Lo que está sonando, o null. Sale del mismo permiso de los avisos. */
+    static JSONObject musica() {
+        Notifs s = me;
+        if (s == null) return null;
+        try {
+            java.util.List<android.media.session.MediaController> l = ((android.media.session.MediaSessionManager) s.getSystemService(MEDIA_SESSION_SERVICE)).getActiveSessions(new android.content.ComponentName(s, Notifs.class));
+            for (android.media.session.MediaController m : l) {
+                android.media.MediaMetadata d = m.getMetadata(); android.media.session.PlaybackState p = m.getPlaybackState();
+                CharSequence t = d == null ? null : d.getDescription().getTitle(), a = d == null ? null : d.getDescription().getSubtitle();
+                if (t != null) return new JSONObject().put("t", t.toString()).put("a", a == null ? "" : a.toString()).put("p", p != null && p.getState() == android.media.session.PlaybackState.STATE_PLAYING);
+            }
+        } catch (Exception e) { }
+        return null;
+    }
+
     static JSONArray list() {
         JSONArray out = new JSONArray();
         Notifs s = me;

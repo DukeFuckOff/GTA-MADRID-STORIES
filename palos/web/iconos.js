@@ -73,7 +73,7 @@ const PIX = {
   cartel: ['M2 1h12v1h-12zM1 2h14v1h-14zM0 3h16v1h-16zM0 4h2v1h-2zM14 4h2v1h-2zM0 5h3v1h-3zM13 5h3v1h-3zM0 6h16v1h-16zM0 7h4v1h-4zM12 7h4v1h-4zM0 8h5v1h-5zM11 8h5v1h-5zM0 9h16v1h-16zM1 10h14v1h-14zM3 11h4v1h-4zM9 11h4v1h-4z', 'M7 11h2v1h-2zM7 12h2v1h-2zM7 13h2v1h-2zM7 14h2v1h-2zM7 15h2v1h-2z'],
   pal: ['M5 3h6v1h-6zM4 4h8v1h-8zM3 5h3v1h-3zM7 5h2v1h-2zM10 5h2v1h-2zM3 6h3v1h-3zM7 6h2v1h-2zM10 6h2v1h-2zM3 7h3v1h-3zM7 7h2v1h-2zM10 7h3v1h-3zM3 8h10v1h-10zM4 9h1v1h-1zM4 10h2v1h-2zM5 11h2v1h-2zM9 12h1v1h-1z', 'M12 5h3v1h-3zM12 6h4v1h-4zM14 7h2v1h-2zM13 8h2v1h-2zM2 9h2v1h-2zM11 9h3v1h-3zM1 10h3v1h-3zM10 10h2v1h-2zM0 11h2v1h-2zM7 11h4v1h-4zM0 12h9v1h-9zM1 13h5v1h-5z']
 };
-const ACABADO = { armpal: 'Cromo', onix: 'Oro grabado', orbita: 'Rayado', neon: 'Esmalte', cristal: 'Tecla', bunker: 'Píxel', clasico: 'Color' };
+const ACABADO = { liquido: 'Cristal', armpal: 'Cromo', onix: 'Oro grabado', orbita: 'Rayado', neon: 'Esmalte', cristal: 'Tecla', bunker: 'Píxel', clasico: 'Color' };
 // devuelve el icono de la app `k` en el acabado `p`
 PalBase.ACABADO = ACABADO; PalBase.DIB = DIB;
 PalBase.icono = (k, p) => {

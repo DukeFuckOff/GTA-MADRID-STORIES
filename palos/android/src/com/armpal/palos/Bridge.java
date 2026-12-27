@@ -104,7 +104,7 @@ public class Bridge {
             o.put("vol", Math.round(100f * a.getStreamVolume(AudioManager.STREAM_MUSIC) / a.getStreamMaxVolume(AudioManager.STREAM_MUSIC)));
             o.put("model", Build.MODEL).put("torch", torch).put("overOk", Main.overOk(c));
             String on = Settings.Secure.getString(c.getContentResolver(), "enabled_notification_listeners");
-            o.put("notOk", on != null && on.contains(c.getPackageName() + "/")).put("nots", Notifs.list());
+            o.put("notOk", on != null && on.contains(c.getPackageName() + "/")).put("nots", Notifs.list()).putOpt("mus", Notifs.musica());
         } catch (Exception e) { android.util.Log.e("PalOS", "status", e); }
         return o.toString();
     }
@@ -231,6 +231,22 @@ public class Bridge {
         ui.post(new Runnable() { @Override public void run() { try { main.startActivityForResult(i, 4); } catch (RuntimeException e) { } } });
         return true;
     }
+    /** Modo brazo: encender al levantarlo y pantalla de marcha al andar. */
+    @JavascriptInterface public void brazo(boolean on, int fino) {
+        c.getSharedPreferences("edge", 0).edit().putBoolean("brazo", on).putInt("fino", fino).apply();
+        ui.post(new Runnable() { @Override public void run() { Edge.refresh(); } });
+    }
+    /** Botones de la música, como los de unos cascos. */
+    @JavascriptInterface public void mando(String q) {
+        int k = q.equals("sig") ? android.view.KeyEvent.KEYCODE_MEDIA_NEXT : q.equals("ant") ? android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS : android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE;
+        AudioManager a = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+        a.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, k)); a.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, k));
+    }
+    /** Desde la pantalla de mirar: abre PalOS (Android pide antes el bloqueo) y Pal se pone a escuchar. */
+    @JavascriptInterface public void pal() { start(new Intent(c, Main.class).putExtra("pal", true)); aodClose(); }
+    @JavascriptInterface public void di(final String t) { if (main != null) ui.post(new Runnable() { @Override public void run() { Voz.get(c).di(t, main); } }); }
+    @JavascriptInterface public void calla() { ui.post(new Runnable() { @Override public void run() { if (Voz.me != null) Voz.me.calla(); } }); }
+    @JavascriptInterface public int oye(boolean on) { return main == null ? -1 : main.oye(on); }
     @JavascriptInterface public void turn(boolean on) {
         c.getSharedPreferences("edge", 0).edit().putBoolean("turn", on).apply();
         ui.post(new Runnable() { @Override public void run() { Edge.refresh(); } });

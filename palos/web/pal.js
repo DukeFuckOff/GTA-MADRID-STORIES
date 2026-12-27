@@ -1,11 +1,12 @@
 // Pal. No es un dibujo repintado: cada tema lo fabrica con su material y le cambia el cuerpo, la correa y la cara.
 {
 const n1 = v => +v.toFixed(1), P = (c, d, x) => '<path class="' + c + '" d="' + d + '"' + (x || '') + '/>', El = (c, x, y, rx, ry, z) => '<ellipse class="' + c + '" cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + (ry == null ? rx : ry) + '"' + (z || '') + '/>', R = (c, x, y, w, h, r) => '<rect class="' + c + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (r || 0) + '"/>';
-const NOM = { armpal: 'Tinta', onix: 'Piedra', orbita: 'Rayas', neon: 'Esmalte', cristal: 'Porcelana', bunker: 'Píxel', clasico: 'Papel' };
+const NOM = { liquido: 'Gota', armpal: 'Tinta', onix: 'Piedra', orbita: 'Rayas', neon: 'Esmalte', cristal: 'Porcelana', bunker: 'Píxel', clasico: 'Papel' };
 
 // ---- caras: s separación, w grosor, a(x, k) ojo abierto con apertura k, ar arco
 const arco = (x, r, d) => 'M' + (x - r) + ' ' + (d > 0 ? 4 : -2) + 'q' + r + ' ' + (d > 0 ? -r * 1.6 : r * 1.3) + ' ' + 2 * r + ' 0';
 const CARA = {
+  liquido: { x: 79, y: 56, s: 14, r: 8, a: (x, k) => El('e', x, 0, 6.6, n1(9.5 * k)) + (k > .7 ? El('w', x + 2.2, n1(-3.6 * k), 2.3, 3) : ''), b: 'M-11 21Q0 31 11 21' },
   armpal: { x: 80, y: 45, s: 13, r: 8, a: (x, k) => { const h = 13.5 * k; return El('e', x, 0, 7.8, h) + (k > .7 ? El('b', x + 2.6, n1(-h * .45), 2.5, 3.6) : ''); }, b: 'M-15 24Q-3 37 14 23M11 20.500q3.500 1 4.500 5' },
   onix: { x: 80, y: 50, s: 17, r: 8, a: (x, k) => P('m', 'M' + (x - 10) + ' ' + n1(4 - 6 * k) + 'H' + (x + 10) + 'Q' + (x + 8) + ' ' + n1(4 + 9 * k) + ' ' + x + ' ' + n1(4 + 9 * k) + 'T' + (x - 10) + ' ' + n1(4 - 6 * k) + 'z') + El('l', x + 2, n1(4 + k), 3.4, n1(4.2 * k)) + P('lm', 'M' + (x - 12) + ' ' + n1(4 - 6 * k) + 'h24'), b: 'M-9 28Q3 33 13 24' },
   orbita: { x: 79, y: 50, s: 15, r: 7, a: (x, k) => { const h = Math.max(4, Math.round(19 * k)); return R('m', x - 5, n1(-h / 2), 10, h, 1.5); } },
@@ -35,6 +36,10 @@ const enBanda = (rx, ry, x) => ry * Math.sqrt(1 - x * x / rx / rx);
 
 // ---- cuerpos
 const CUERPO = {
+  // una gota de cristal: lo claro es luz que la atraviesa y se junta abajo, al lado contrario del brillo
+  liquido: () => { const G = 'M80 4C86 17 127 34 127 68 127 96 106 113 79 113S31 96 31 68C31 34 72 17 80 4z'; return [inc(P('gb', atras(62, 15, 13))),
+    P('g0', G) + P('g1', 'M35 76C42 105 116 107 123 74 121 96 104 110 79 110S39 97 35 76z') + P('g2', 'M52 94Q80 108 107 91 101 105 79 105T52 94z') + P('g3', G) + P('gw', 'M45 62C45 45 57 35 67 29') + El('gp', 73, 24, 2.6) + El('gp', 111, 84, 3.6) + El('gp', 104, 94, 2),
+    inc(P('gb', banda(62, 15, 13)) + P('gw', 'M-56 8Q-40 14-20 16') + P('g3', banda(62, 15, 13)))]; },
   // blanco, con la línea negra echada a pincel: gorda abajo a la derecha, casi nada arriba a la izquierda. La correa es la del Armpal, con agujeros y hebilla
   armpal: () => [inc(P('l', atras(63, 15, 15)) + P('rb', atras(60, 13, 10))),
     P('l', 'M57 104q-3 13-12 13-2-1 0-4 5-3 4-10zM99 105q1 12 11 13 4-1 0-5-4-2-3-9z') + P('l', 'M78 13C110 11 130 35 130 64 130 96 109 114 80 114 49 114 30 95 30 64 30 35 48 15 78 13z') + P('b', 'M77 16.500C105 15 123 37 123 63 123 91 104 106 78 106 51 106 33.500 90 33.500 63 33.500 37 50 18 77 16.500z') + P('s', 'M37 82C52 97 96 100 121 74 116 95 99 106 78 106 58 106 43 97 37 82z'),

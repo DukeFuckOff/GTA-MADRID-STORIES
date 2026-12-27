@@ -1,24 +1,25 @@
 // PalOS v5. La misma interfaz corre en la web (demo) y dentro del launcher
 // Android, que expone `window.Pal` con los datos y controles de verdad.
 {
-const N = window.Pal || null, PANEL = location.hash === '#panel', SOLO = location.hash === '#aod';
+const N = window.Pal || null, PANEL = location.hash === '#panel', SOLO = location.hash.indexOf('#aod') === 0;
 const $ = id => document.getElementById(id), q = s => document.querySelector(s);
 const { ico, esc, TEMA, SKIN, WALL, WN } = PalBase;
 const two = n => String(n).padStart(2, '0');
 
 // ------------------------------------------------------------ estado
-const S = { left: false, y: 22, aod: true, notes: [], sw: { run: 0, acc: 0 }, agua: { d: '', n: 0 }, dia: { n: '', d: '' }, pan: { vol: true, mundos: true, info: true, nots: true }, wrist: 'no', pal: { m: 'pro', c: 'auto', ropa: false }, brillo: true, modo: null, vib: true, palma: false, gym: { n: 0, r: 90 }, aodw: ['pal', 'bat', 'nots'], off: false, nom: false, giro: true, rec: [], tmp: null, div: 50, w: 0, worlds: [] };
+const S = { left: false, y: 22, aod: true, notes: [], sw: { run: 0, acc: 0 }, agua: { d: '', n: 0 }, dia: { n: '', d: '' }, pan: { vol: true, mundos: true, info: true, nots: true }, wrist: 'no', pal: { m: 'pro', c: 'auto', ropa: false }, brillo: true, modo: null, vib: true, palma: false, gym: { n: 0, r: 90 }, aodw: ['pal', 'bat', 'nots'], off: false, brazo: false, fino: 1, voz: 'hablo', nom: false, giro: true, rec: [], tmp: null, div: 50, w: 0, worlds: [] };
 const M = () => S.worlds[S.w];
 function load() { Object.assign(S, PalBase.read()); }
 let syncT;
-function save(quiet) { try { localStorage.setItem('palos1', JSON.stringify(S)); } catch (e) { toast('No queda sitio para guardar'); } if (N) { N.keep(JSON.stringify(S)); N.edge(S.left, S.y); N.wrist(S.wrist); N.palma(S.palma); N.screenOff(S.off); N.turn(S.giro); if (!quiet && !PANEL && cl.on) { clearTimeout(syncT); syncT = setTimeout(() => N.cloud('backup', backup()), 4000); } } }
+function save(quiet) { try { localStorage.setItem('palos1', JSON.stringify(S)); } catch (e) { toast('No queda sitio para guardar'); } if (N) { N.keep(JSON.stringify(S)); N.edge(S.left, S.y); N.wrist(S.wrist); N.palma(S.palma); N.screenOff(S.off); N.turn(S.giro); N.brazo(S.brazo, S.fino); if (!quiet && !PANEL && cl.on) { clearTimeout(syncT); syncT = setTimeout(() => N.cloud('backup', backup()), 4000); } } }
 const backup = () => JSON.stringify(Object.assign({}, S, { sw: { run: 0, acc: 0 }, tmp: null }));
 let demoN = [{ a: 'Mensajes', t: 'Lucía', x: '¿Quedamos a las ocho?' }, { a: 'Calendario', t: 'Dentista', x: 'Mañana a las 10:30' }], demoC = null; let webBat = null, demoVol = 60, lamp = false;
 if (!N && navigator.getBattery) navigator.getBattery().then(b => { webBat = b; viva.g = null; b.onlevelchange = b.onchargingchange = tick; tick(); }).catch(() => {});
+let BZ = null, vozOn = false, demoM = null; const DEMOM = ['Primera del disco', 'La que siempre pones', 'Otra más y paro'];
 function status() {
   if (N) try { return JSON.parse(N.status()); } catch (e) {}
   return { demo: true, bat: webBat ? Math.round(webBat.level * 100) : 76, chg: demoC != null ? demoC : webBat ? webBat.charging : false, temp: 31, net: navigator.onLine ? 'WiFi' : 'Sin red', sig: 4, ram: '1,1 de 3 GB', disk: '18 de 32 GB', model: 'Armpal Base', vol: demoVol, torch: lamp,
-    nots: demoN, notOk: true, overOk: true };
+    mus: demoM && { t: DEMOM[demoM.i], a: 'Canción de ejemplo', p: demoM.p }, nots: demoN, notOk: true, overOk: true };
 }
 let st = status(), toastT;
 // El Armpal va tumbado en el antebrazo: todo es apaisado. En la demo, si la ventana es vertical, se gira entero.
@@ -44,7 +45,7 @@ function tick() {
   if (!PANEL) {
     $('st').textContent = (cur || cmdOn || !$('navf').hidden ? h + ':' + m + ' · ' : st.net + ' · ') + st.bat + ' %'; if (!SOLO) viva();
     if (!SOLO) fill(d, h, m, day);
-    if (!$('aod').hidden) aod(d, h, m, day);
+    if (!$('aod').hidden && !BZ) aod(d, h, m, day); if (BZ) pintaBrz(d, h, m, day);
   }
   if (open || PANEL) paintPanel(bt);
 }
@@ -146,7 +147,7 @@ const ROPA = {
   gorro: '<path class="pa" d="M44 28Q58-10 98 0 130 6 140 34 118 18 113 30 78 14 44 28z"/><path class="pf2" d="M40 33Q78 10 117 33q3 6-3 7Q78 20 44 40q-7-2-4-7z"/><circle class="pf2" cx="141" cy="37" r="8"/>',
   burbuja: '<circle cx="80" cy="60" r="60" style="fill:rgba(255,255,255,.07);stroke:var(--m);stroke-width:3"/><path d="M36 38Q46 18 68 11" style="fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round"/>'
 };
-const DETEMA = { onix: 'corona', orbita: 'antena', neon: 'cascos', bunker: 'casco', cristal: 'burbuja', armpal: 'cascos' }, DEMODO = { estudio: 'gafas', gym: 'cinta', dormir: 'gorro' };
+const DETEMA = { liquido: 'burbuja', onix: 'corona', orbita: 'antena', neon: 'cascos', bunker: 'casco', cristal: 'burbuja', armpal: 'cascos' }, DEMODO = { estudio: 'gafas', gym: 'cinta', dormir: 'gorro' };
 const puesto = W => DEMODO[S.modo && S.modo.k] || S.pal.g || (S.pal.ropa === true ? DETEMA[PalBase.tema(W.t)] || '' : '');
 // el muñeco se dibuja en pal.js; `S.pal.d` fija un material, si no va a juego con el tema
 function face(m, kind, id, w, off) {
@@ -180,9 +181,9 @@ const cap = it => it.k === 'hot' ? it.h > 1 ? Math.floor(it.w / 2) * it.h : Math
 function build() {
   if (PANEL || SOLO) return; const P = pgs(); page = Math.max(0, Math.min(page, P.length - 1)); if (S.left) { PG.l = 28; PG.r = 12; } else { PG.l = 12; PG.r = 28; }
   $('trk').innerHTML = P.map((L, p) => '<div class="pg" style="left:' + p * 100 + '%"><div class="gr" style="left:' + PG.l + 'px;right:' + PG.r + 'px">' + L.map((it, i) => '<div class="t k-' + (it.k.startsWith('w:') ? 'w w-' + it.k.slice(2) : it.k.startsWith('a:') ? 'a' : it.k) + (it === sel2 ? ' sel' : '') + (it.w < 2 ? ' fino' : it.w < 3 ? ' mini' : it.w < 6 ? ' medio' : '') + (it.h < 2 ? ' bajo' : '') + '" data-p="' + p + '" data-i="' + i + '" style="left:' + it.x / .18 + '%;top:' + it.y * 25 + '%;width:' + it.w / .18 + '%;height:' + it.h * 25 + '%"><div class="c"></div></div>').join('') + '</div></div>').join('');
-  slide(0); tick(); icoPaint();
+  slide(0); tick(); icoPaint(); cristal();
 }
-function slide(dx, ms) { const T = $('trk'); T.style.transition = ms ? 'transform ' + ms + 'ms cubic-bezier(.22,1,.36,1)' : 'none'; T.style.transform = 'translateX(' + (-page * OW + dx) + 'px)'; put($('dots'), pgs().map((x, i) => '<button data-pg="' + i + '" aria-label="Página ' + (i + 1) + '"' + (i === page ? ' class="on"' : '') + '></button>').join('')); }
+function slide(dx, ms) { if (dx || ms) mide(); const T = $('trk'); T.style.transition = ms ? 'transform ' + ms + 'ms cubic-bezier(.22,1,.36,1)' : 'none'; T.style.transform = 'translateX(' + (-page * OW + dx) + 'px)'; put($('dots'), pgs().map((x, i) => '<button data-pg="' + i + '" aria-label="Página ' + (i + 1) + '"' + (i === page ? ' class="on"' : '') + '></button>').join('')); }
 function toPage(n, ms) { page = Math.max(0, Math.min(pgs().length - 1, n)); slide(0, ms == null ? 380 : ms); }
 function fill(d, h, m, day) {
   const cw = (OW - PG.l - PG.r) / 18, ch = (OH - PG.t - PG.b) / 4;
@@ -233,18 +234,24 @@ function paintPanel() {
   put($('info'), S.pan.info ? [['Red', sig()], ['Memoria en uso', st.ram], ['Espacio usado', st.disk], ['Pulso', 'Sin sensor'], ['Modelo', st.model]].map(r => '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>').join('') : '');
   if (!come) put($('nots'), !S.pan.nots ? '' : '<h2>Notificaciones</h2>' + (!st.notOk ? '<p>PalOS necesita permiso para leerlas.</p><button class="big" data-q="notok">Dar permiso</button>' : (st.nots.length ? st.nots.map(n => '<div class="nt"><small>' + esc(n.a) + '</small><b>' + esc(n.t) + '</b>' + esc(n.x) + '</div>').join('') : '<p>Todo al día.</p>') + (st.nots.length ? '<button class="zam" data-q="zam">' + face('bien', null, 'zm') + '<span>Que se los coma Pal</span></button>' : '') + (st.demo ? '<p><small>Demo: notificaciones, memoria y modelo son de ejemplo.</small></p>' : '')));
 }
+// piezas de cristal del tema Líquido (y de los iconos «Cristal», que se pueden poner en cualquiera)
+function cristal() {
+  if (PANEL || SOLO) return; const T = PalBase.tema(M().t) === 'liquido', I = pack() === 'liquido', no = lento || T && $('os').classList.contains('vuela');
+  PalBase.vidrio(document.querySelectorAll('#trk .k-w .c > button, .k-dir .c, .ho, #viva button'), no || !T); PalBase.vidrio(document.querySelectorAll('.lm, #isla, #fold > div, #oye'), no || !T, 7); PalBase.vidrio(document.querySelectorAll('#trk .k-a .ap i:not(.im)'), no || !I);
+}
 function look() {
   const m = M(); PalBase.paint(m); document.body.className = 't-' + PalBase.tema(m.t) + ' ' + (PANEL ? 'panel ' : '') + (SOLO ? 'solo ' : '') + (m.t === 'clasico' ? '' : 'lux ') + (N ? '' : 'web ') + (S.left ? 'L ' : '') + m.shape + ' q-' + pack() + (S.nom ? ' nom' : '') + (editing ? ' ed' : '');
   $('grip').style.top = S.y + '%'; $('os').classList.toggle('rest', !$('aod').hidden); if (PANEL) return;
   let ph = null; if (m.wall === 'foto') try { ph = localStorage.getItem('palfoto' + S.w); } catch (e) {}
   $('foto').hidden = !ph; if (ph && $('foto').src !== ph) $('foto').src = ph; $('veil').hidden = !ph; put($('wall'), ph ? '' : (WALL[m.wall] || WALL[TEMA[m.t].wall])('w')); $('wall').style.transform = m.wall === 'soleil' ? 'rotate(' + lx * 24 + 'deg)' : 'none';
-  eje();
+  eje(); cristal();
 }
 const icoC = {}; const appIcon = p => icoC[p] || (icoC[p] = N ? N.icon(p) : '');
 function world(i) { S.w = (i + S.worlds.length) % S.worlds.length; page = 0; sel2 = null; save(); look(); if (PANEL) tick(); else build(); }
 // el reflejo del soleil gira con el dedo o al inclinar el móvil, como una esfera de verdad
 let lx = 0, lp = 0;
-function light(x) { if (!S.brillo || PANEL || SOLO || M().wall !== 'soleil' || Math.abs(x - lx) < .02) return; lx = x; if (!lp) lp = requestAnimationFrame(() => { lp = 0; $('wall').style.transform = 'rotate(' + lx * 24 + 'deg)'; }); }
+function light(x) { if (S.brillo && !PANEL && !SOLO && !lento && PalBase.tema(M().t) === 'liquido' && Math.abs(x - lx) > .02) { lx = x; if (!lp) lp = requestAnimationFrame(() => { lp = 0; $('os').style.setProperty('--bx', (lx * 2.2).toFixed(2) + 'px'); if (M().wall !== 'foto') $('wall').style.transform = 'scale(1.05) translateX(' + (lx * 1.6).toFixed(2) + '%)'; }); return; }
+  if (!S.brillo || PANEL || SOLO || M().wall !== 'soleil' || Math.abs(x - lx) < .02) return; lx = x; if (!lp) lp = requestAnimationFrame(() => { lp = 0; $('wall').style.transform = 'rotate(' + lx * 24 + 'deg)'; }); }
 const lim = v => Math.max(-1, Math.min(1, v));
 document.addEventListener('pointermove', e => { light(lim(loc(e).x / OW * 2 - 1)); });
 if (!PANEL && !SOLO) window.addEventListener('deviceorientation', e => { if (e.gamma != null && $('aod').hidden) light(lim(e.beta / 30)); });
@@ -259,6 +266,8 @@ function setX(x, ms) {
   p.style.transform = 'translateX(' + (S.left ? -1 : 1) * (1 - k) * 105 + '%)'; $('scrim').style.opacity = k * .55;
 }
 let closeT;
+// si pasar de página va a tirones, el cristal deja de doblar y se queda liso
+function mide() { if (lento || mide.on || PalBase.tema(M().t) !== 'liquido' && pack() !== 'liquido') return; mide.on = 1; let n = 0, a = 0; const f = t => { if (!a) a = t; if (++n < 22) return requestAnimationFrame(f); mide.on = 0; const m = (t - a) / 21; if (m > 27 && m < 200 && ++tardes > 1) { lento = true; $('os').classList.add('lento'); cristal(); } }; requestAnimationFrame(f); }
 function setOpen(o) {
   clearTimeout(closeT); open = o;
   if (o) { tick(); $('scrim').hidden = false; $('ps').classList.add('cae'); clearTimeout(setOpen.c); setOpen.c = setTimeout(() => $('ps').classList.remove('cae'), 700); if (islaK) isla(); }
@@ -301,7 +310,7 @@ function dim() { if (N && !PANEL && !SOLO) N.dim(!$('aod').hidden && !open, S.ao
 function rest(on) { if (PANEL) return; idle = Date.now(); const a = !$('aod').hidden; $('aod').hidden = !on; look(); dim(); tick(); if (a && !on) amanece(); }
 $('aod').onclick = () => { if (SOLO) { if (N) N.aodClose(); return; } rest(false); };
 for (const t of ['pointerdown', 'keydown', 'pointermove']) document.addEventListener(t, () => idle = Date.now(), true);
-setInterval(() => { if (S.aod && !PANEL && !SOLO && !open && !lamp && !editing && $('navf').hidden && edit < 0 && $('aod').hidden && !cmdOn && !menuL && $('cartel').hidden && cur !== 'gym' && Date.now() - idle > 30000 && !document.hidden) rest(true); }, 1000);
+setInterval(() => { if (S.aod && !PANEL && !SOLO && !open && !lamp && !editing && $('navf').hidden && edit < 0 && $('aod').hidden && !BZ && !vozOn && !cmdOn && !menuL && $('cartel').hidden && cur !== 'gym' && Date.now() - idle > 30000 && !document.hidden) rest(true); }, 1000);
 
 // ------------------------------------------------------------ apps
 const APPS = { time: 'Tiempo', calc: 'Calculadora', note: 'Notas', torch: 'Linterna', web: 'Rumbo', cloud: 'Nube', apps: 'Apps', moon: 'Reposo', set: 'Ajustes', phone: 'Teléfono', msg: 'Mensajes', cam: 'Cámara', music: 'Música', dia: 'Cuenta atrás', gal: 'Galería', mail: 'Correo', cont: 'Contactos', maps: 'Mapas', caln: 'Calendario', alarm: 'Alarmas', store: 'Tienda', down: 'Descargas', sys: 'Móvil', wifi: 'WiFi', bt: 'Bluetooth', panel: 'Panel', edit: 'Personalizar', agua: 'Agua', gym: 'Series', cartel: 'Cartel', rec: 'Recientes', ia: 'Pal', elige: '¿Con cuál?' };
@@ -375,9 +384,9 @@ function dibuja(f) {
   e.clipPath = e.webkitClipPath = 'inset(0px ' + cx.toFixed(2) + 'px ' + Math.max(0, H - h / s).toFixed(2) + 'px round ' + Math.max(0, r).toFixed(1) + 'px)';
   if (f.capa) f.capa.style.opacity = Math.max(0, Math.min(1, 1 - (g - .06) / .3)).toFixed(3); else e.opacity = f.casa.y > OH - 46 ? Math.min(1, g * 4).toFixed(3) : 1;
 }
-function fondo() { const e = $('home').style; $('velo').style.opacity = (lejos * .2).toFixed(3); $('velo').hidden = !lejos || $('home').classList.contains('lejos') && !F.length; if (!lejos) { e.transform = e.opacity = e.filter = ''; return; } e.transform = 'scale(' + (1 - .08 * lejos).toFixed(4) + ')'; e.opacity = (1 - .7 * lejos).toFixed(3); const b = lento ? 0 : Math.round(lejos * 6) * 2; e.filter = b ? 'blur(' + b + 'px)' : ''; }
+function fondo() { const e = $('home').style; $('velo').style.opacity = (lejos * .2).toFixed(3); $('velo').hidden = !lejos || $('home').classList.contains('lejos') && !F.length; if (!lejos) { e.transform = e.opacity = e.filter = ''; return; } e.transform = 'scale(' + (1 - .08 * lejos).toFixed(4) + ')'; if (PalBase.tema(M().t) === 'liquido') { $('velo').style.opacity = (lejos * .5).toFixed(3); return; } e.opacity = (1 - .7 * lejos).toFixed(3); const b = lento ? 0 : Math.round(lejos * 6) * 2; e.filter = b ? 'blur(' + b + 'px)' : ''; }
 function paso(t) {
-  rafT = 0; const real = antes ? t - antes : 16; antes = t; const dt = Math.min(.034, real / 1000); if (real < 200) { cuadros++; suma += real; } if (!lento && cuadros > 14 && suma / cuadros > 27) { cuadros = suma = 0; if (++tardes > 1) { lento = true; $('os').classList.add('lento'); } } // si el móvil no llega, fuera desenfoque y giro
+  rafT = 0; const real = antes ? t - antes : 16; antes = t; const dt = Math.min(.034, real / 1000); if (real < 200) { cuadros++; suma += real; } if (!lento && cuadros > 14 && suma / cuadros > 27) { cuadros = suma = 0; if (++tardes > 1) { lento = true; $('os').classList.add('lento'); cristal(); } } // si el móvil no llega, fuera desenfoque y giro
   const fin = []; F.forEach(f => {
     const A = { x: 0, y: 0, w: OW, h: AL() }, D = f.abre ? A : f.casa; let q2 = 0;
     if (!f.dedo) for (let n = 0, m = Math.max(1, Math.ceil(dt / .008)), d = dt / m; n < m; n++) eje4.forEach(k => { const tam = k === 'w' || k === 'h', K = f.abre ? tam ? 300 : 270 : tam ? 340 : 210, C = 2 * Math.sqrt(K) * (f.abre ? .86 : tam ? 1 : .74); f.v[k] += (-K * (f[k] - D[k]) - C * f.v[k]) * d; f[k] += f.v[k] * d; });
@@ -415,7 +424,7 @@ function go(k, src, enP1) {
   if (k === 'fuera') { $('view')._k = fueraK; const f = enVuelo($('view')); if (f) f.k = fueraK; }
 }
 function home() { if (edit >= 0) endNote(); cur = cur2 = null; S.div = 50; cierra(); tick(); }
-function back() { if (!$('cartel').hidden) $('cartel').hidden = true; else if (menuL) cierraMenu(); else if (open) setOpen(false); else if (islaK) isla(); else if (!$('fold').hidden) cierraDir(); else if (editing && !$('edit').hidden) sheet(null); else if (!$('aod').hidden) rest(false); else if (cmdOn) cmd(false); else if (edit >= 0) { endNote(); draw('note'); } else if (cur2) suelta(1); else if (cur) home(); else if (editing) editMode(false); else if (!$('navf').hidden && !(enVuelo($('navf')) && !enVuelo($('navf')).abre)) { cierra($('navf')); tick(); } else toPage(0); }
+function back() { if (BZ) dejaBrz(); else if (!$('cartel').hidden) $('cartel').hidden = true; else if (menuL) cierraMenu(); else if (open) setOpen(false); else if (islaK) isla(); else if (!$('fold').hidden) cierraDir(); else if (editing && !$('edit').hidden) sheet(null); else if (!$('aod').hidden) rest(false); else if (cmdOn) cmd(false); else if (edit >= 0) { endNote(); draw('note'); } else if (cur2) suelta(1); else if (cur) home(); else if (editing) editMode(false); else if (!$('navf').hidden && !(enVuelo($('navf')) && !enVuelo($('navf')).abre)) { cierra($('navf')); tick(); } else toPage(0); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
 $('trk').onclick = e => {
   if (Date.now() - swiped < 350 || editing) return; const T = s => e.target.closest(s); let b;
@@ -423,7 +432,7 @@ $('trk').onclick = e => {
   else if (T('[data-dir]')) openDir(find(e.target), e.target); else if ((b = T('[data-go]'))) go(b.dataset.go, b.querySelector('i[data-ic]') || b);
 };
 function cierraDir() { const f = $('fold'); if (f.hidden || f._c) return; f._c = 1; $('home').classList.remove('men'); f.style.background = 'transparent'; mengua(f.firstChild, () => { f.hidden = true; f._c = 0; }); }
-function openDir(it, de) { $('fold').innerHTML = '<div><h2>' + esc(it.n || 'Carpeta') + '</h2><div class="drawer">' + it.a.map(app).join('') + '</div></div>'; $('fold').hidden = false; $('home').classList.toggle('men', !lento); $('fold')._c = 0; $('fold').style.background = ''; icoPaint($('fold')); const t = de && de.closest('.t'); crece($('fold').firstChild, t && caja(t.querySelector('.mini4') || t.firstChild)); }
+function openDir(it, de) { $('fold').innerHTML = '<div><h2>' + esc(it.n || 'Carpeta') + '</h2><div class="drawer">' + it.a.map(app).join('') + '</div></div>'; $('fold').hidden = false; $('home').classList.toggle('men', !lento && PalBase.tema(M().t) !== 'liquido'); $('fold')._c = 0; cristal(); $('fold').style.background = ''; icoPaint($('fold')); const t = de && de.closest('.t'); crece($('fold').firstChild, t && caja(t.querySelector('.mini4') || t.firstChild)); }
 $('fold').onclick = e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go, b.querySelector('i[data-ic]')); if (b) { $('fold').hidden = true; $('home').classList.remove('men'); } else if (e.target === $('fold')) cierraDir(); };
 // ---- el dedo en el inicio: tocar, deslizar páginas, mantener para editar, arrastrar y estirar
 let swiped = 0;
@@ -553,11 +562,11 @@ function preg(t) {
   t = String(t).trim().slice(0, 1500); if (!t || iaBusy) return; CH.push({ r: 'yo', t }); const yo = PalBase.sabe.local(t);
   if (iaOn && N) { const id = 'p' + (++iaN), L = CH.filter(m => !m.mal).slice(-12); while (L.length && L[0].r !== 'yo') L.shift(); iaBusy = id; const d = new Date(); N.ia('ask', JSON.stringify({ id, sys: PalBase.sabe.sistema(S.sabe, d.getHours() + ':' + two(d.getMinutes())), turns: L.map(m => ({ r: m.r, t: m.t })) })); setTimeout(() => { if (iaBusy === id) iaIn({ id, err: 'He tardado demasiado. Prueba otra vez' }); }, 90000); }
   else CH.push({ r: 'pal', t: yo || (N ? 'Eso no me lo sé de memoria. Con una clave gratis de Google puedo pensar de verdad: está en los ajustes de arriba a la derecha.' : 'En la demo solo contesto lo del Armpal. En el móvil, con tu clave de Google, pienso de verdad.') });
-  pintaCh();
+  pintaCh(); if (!iaBusy) responde(CH[CH.length - 1].t);
 }
 function iaIn(j) {
   if (j.on != null) { const a = iaOn; iaOn = j.on; if (j.msg) toast(j.msg); if (iaOn && !a && j.msg) iaCfg = false; iaPrueba = false; if (pane('ia') && (j.msg || a !== iaOn)) draw('ia'); return; }
-  if (!iaBusy || j.id !== iaBusy) return; iaBusy = null; CH.push(j.err ? { r: 'pal', t: j.err, mal: 1 } : { r: 'pal', t: j.text }); if (CH.length > 60) CH = CH.slice(-60); vib(8); if (pane('ia')) pintaCh(); else if (!callado()) toast(j.err || 'Pal ya te ha contestado');
+  if (!iaBusy || j.id !== iaBusy) return; iaBusy = null; CH.push(j.err ? { r: 'pal', t: j.err, mal: 1 } : { r: 'pal', t: j.text }); if (CH.length > 60) CH = CH.slice(-60); vib(8); responde(j.err || j.text); if (pane('ia')) pintaCh(); else if (BZ) return; else if (!callado()) toast(j.err || 'Pal ya te ha contestado');
 }
 let iaPrueba = false;
 const V = {
@@ -588,10 +597,12 @@ const V = {
   set: () => '<button class="big" data-s="pers">Personalizar</button>' +
     '<h2>Panel lateral</h2>' + lnk('side', 'Lado de la pestaña', 'A la izquierda si eres zurdo', S.left ? 'Izquierda' : 'Derecha') + lnk('y', 'Altura de la pestaña', 'Toca para cambiarla', S.y < 15 ? 'Arriba' : S.y < 40 ? 'Centro' : 'Abajo') +
     '<h2>Gesto de muñeca</h2>' + lnk('wrist', 'Girar dos veces rápido', N ? 'Con el móvil en el brazo o en la mano' : 'Solo funciona en el móvil', { no: 'Nada', torch: 'Linterna', panel: 'Panel', web: 'Rumbo' }[S.wrist]) +
-    '<h2>Pantalla</h2>' + row('giro', 'Todo en horizontal', N ? st.overOk ? 'Gira también las demás apps, para llevarlo en el brazo' : 'Necesita el permiso «Panel encima de otras apps»' : 'En el móvil gira también las demás apps', S.giro) + row('brillo', 'Reflejo en movimiento', 'El soleil gira al inclinar el móvil. Quítalo si va lento', S.brillo) + row('aod', 'Reposo siempre encendido', 'Hora y batería a los 30 segundos. Gasta más batería.', S.aod) +
+    '<h2>Modo brazo</h2>' + row('brazo', 'Levanta el brazo y míralo', N ? st.overOk ? 'La pantalla se enciende sola con lo justo y, al andar, saca botones enormes. Gasta más batería' : 'Necesita el permiso «Panel encima de otras apps»' : 'Se enciende sola y, al andar, saca botones enormes. Solo en el móvil', S.brazo) + (S.brazo ? lnk('fino', 'Sensibilidad', 'Bájala si se enciende sola; súbela si no te hace caso', ['Poca', 'Normal', 'Mucha'][S.fino]) : '') +
+    '<h2>Voz de Pal</h2>' + lnk('voz', 'Contesta en voz alta', 'Para hablarle, mantén pulsado «Pídeme algo» o a Pal en su charla', { hablo: 'Si le hablo', siempre: 'Siempre', no: 'Nunca' }[S.voz]) +
+    '<h2>Pantalla</h2>' + row('giro', 'Todo en horizontal', N ? st.overOk ? 'Gira también las demás apps, para llevarlo en el brazo' : 'Necesita el permiso «Panel encima de otras apps»' : 'En el móvil gira también las demás apps', S.giro) + row('brillo', 'Reflejo en movimiento', 'El fondo y el cristal se mueven al inclinar el móvil. Quítalo si va lento', S.brillo) + row('aod', 'Reposo siempre encendido', 'Hora y batería a los 30 segundos. Gasta más batería.', S.aod) +
     '<h2>Tacto</h2>' + row('vib', 'Toques de vibración', 'Cortitos, para notarlo en el brazo', S.vib) + row('palma', 'Tápalo para dormirlo', N ? 'Con la palma o la manga. Usa el sensor de encima de la pantalla' : 'En el móvil usa el sensor de encima de la pantalla', S.palma) +
-    (N ? '' : '<h2>Pruébalo en la demo</h2><div class="two"><button class="big" data-pr="av">Llega un aviso</button><button class="big" data-pr="ch">Enchufarlo</button></div>') +
-    (N ? '<h2>Permisos</h2>' + row('over', 'Panel encima de otras apps', 'La pestaña sale en todas partes', st.overOk) + row('notok', 'Leer notificaciones', 'Para enseñarlas en el panel', st.notOk) + lnk('home', 'Launcher por defecto', 'Usa PalOS como pantalla de inicio', 'Elegir') + lnk('all', 'Ajustes de Android', 'Todo lo demás', 'Abrir') : '') + '<h2>PalOS 7</h2><p>Para el Armpal sin pantalla plegable.</p>'
+    (N ? '' : '<h2>Pruébalo en la demo</h2><div class="two"><button class="big" data-pr="mira">Levantar el brazo</button><button class="big" data-pr="marcha">Echar a andar</button><button class="big" data-pr="av">Llega un aviso</button><button class="big" data-pr="ch">Enchufarlo</button></div>') +
+    (N ? '<h2>Permisos</h2>' + row('over', 'Panel encima de otras apps', 'La pestaña sale en todas partes', st.overOk) + row('notok', 'Leer notificaciones', 'Para enseñarlas en el panel', st.notOk) + lnk('home', 'Launcher por defecto', 'Usa PalOS como pantalla de inicio', 'Elegir') + lnk('all', 'Ajustes de Android', 'Todo lo demás', 'Abrir') : '') + '<h2>PalOS 8</h2><p>Para el Armpal sin pantalla plegable.</p>'
 };
 function draw(k) {
   [[cur, 'p0'], [cur2, 'p1']].forEach(([a, id]) => {
@@ -605,7 +616,7 @@ function icons() { const L = [].slice.call(document.querySelectorAll('.drawer [d
 $('view').oninput = e => { if (e.target.id === 'ta') { S.notes[edit].t = e.target.value; save(); } else if (e.target.id === 'is') { S.sabe = e.target.value; save(); } };
 $('view').addEventListener('keydown', e => { if (e.target.id === 'iq' && e.key === 'Enter') { e.preventDefault(); const t = e.target.value; if (!iaBusy) { e.target.value = ''; preg(t); } } else if (e.target.id === 'ik' && e.key === 'Enter') iaDo('key'); });
 function iaDo(a) {
-  if (a === 'env') { const t = $('iq').value; if (!iaBusy) { $('iq').value = ''; preg(t); } } else if (a === 'mic') { if (!N) toast('En el móvil aquí le hablas'); else if (!N.voice()) toast('Este móvil no tiene dictado'); } else if (a === 'cfg') { iaCfg = true; draw('ia'); }
+  if (a === 'env') { const t = $('iq').value; if (!iaBusy) { $('iq').value = ''; preg(t); } } else if (a === 'mic') escucha('dicho'); else if (a === 'cfg') { iaCfg = true; draw('ia'); }
   else if (a === 'studio') { if (N) N.site('https://aistudio.google.com/apikey'); else toast('En tu móvil se abre en Rumbo'); } else if (a === 'off') N.ia('off', '');
   else if (a === 'key') { const k = $('ik').value.trim(); if (!N) return toast('Esto solo va en el móvil. Aquí no pongas tu clave'); if (!k) return toast('Falta la clave'); $('ik').value = ''; $('ik').blur(); iaPrueba = true; draw('ia'); N.ia('key', k); }
 }
@@ -616,12 +627,13 @@ $('view').onclick = e => {
   if (D.go) return go(D.go, cur === 'rec' ? b : null, der); if (D.k) return calc(D.k); if (D.p) return go('p:' + D.p + '|' + D.pn);
   if (D.gr) { S.gym.r = +D.gr; save(true); return draw('gym'); } if (D.car) return ensena(D.car); if (s === 'mens') { document.activeElement.blur(); return ensena($('ctx').value); }
   if (s === 'mser') { S.gym.n++; vib(30); ponT(S.gym.r * 1000); return draw('gym'); } if (s === 'mmenos') { S.gym.n = Math.max(0, S.gym.n - 1); save(true); return draw('gym'); } if (s === 'mcero') { S.gym.n = 0; quitaT(); return draw('gym'); }
+  if (D.pr === 'mira' || D.pr === 'marcha') { home(); return brazo(D.pr); }
   if (D.pr === 'av') { demoN = [{ a: 'Mensajes', t: 'Lucía', x: ['Ya estoy abajo', '¿Bajas?', 'Trae pan'][demoN.length % 3] }].concat(demoN).slice(0, 6); return tick(); } if (D.pr === 'ch') { demoC = false; tick(); demoC = true; tick(); setTimeout(() => { demoC = null; tick(); }, 9000); return; }
   if (D.f) { sel = sel === +D.f ? -1 : +D.f; return draw('cloud'); } if (s && s[0] === 'c' && s !== 'calc') return cloudDo(s, b); if (s === 'pers') return editMode(true);
   if (D.n) edit = +D.n;
   else if (s === 'swgo') { if (S.sw.run) S.sw = { run: 0, acc: swMs() }; else S.sw.run = Date.now(); } else if (s === 'sw0') S.sw = { run: 0, acc: 0 };
   else if (s === 'nnew') { S.notes.unshift({ t: '' }); edit = 0; } else if (s === 'nok') endNote(); else if (s === 'ndel') { S.notes.splice(edit, 1); edit = -1; }
-  else if (s === 'side') S.left = !S.left; else if (s === 'y') S.y = S.y < 15 ? 22 : S.y < 40 ? 48 : 6; else if (s === 'rec0') S.rec = []; else if (s === 'giro') S.giro = !S.giro; else if (s === 'brillo') S.brillo = !S.brillo; else if (s === 'vib') { S.vib = !S.vib; vib(20); } else if (s === 'palma') S.palma = !S.palma; else if (s === 'aod') S.aod = !S.aod; else if (s === 'wrist') { const L = ['no', 'torch', 'panel', 'web']; S.wrist = L[(L.indexOf(S.wrist) + 1) % 4]; }
+  else if (s === 'side') S.left = !S.left; else if (s === 'y') S.y = S.y < 15 ? 22 : S.y < 40 ? 48 : 6; else if (s === 'rec0') S.rec = []; else if (s === 'giro') S.giro = !S.giro; else if (s === 'brillo') S.brillo = !S.brillo; else if (s === 'vib') { S.vib = !S.vib; vib(20); } else if (s === 'palma') S.palma = !S.palma; else if (s === 'brazo') S.brazo = !S.brazo; else if (s === 'fino') S.fino = (S.fino + 1) % 3; else if (s === 'voz') S.voz = { hablo: 'siempre', siempre: 'no', no: 'hablo' }[S.voz] || 'hablo'; else if (s === 'aod') S.aod = !S.aod; else if (s === 'wrist') { const L = ['no', 'torch', 'panel', 'web']; S.wrist = L[(L.indexOf(S.wrist) + 1) % 4]; }
   else if (s === 'dok') { S.dia = { n: $('dn').value.trim(), d: $('dd').value }; save(); if (cur2) return toast('Guardado'); return home(); }
   else if (s) return N.settings(s);
   save(); look(); build(); setX(0); dim(); draw(yo); if (s === 'nnew') $('ta').focus();
@@ -719,7 +731,7 @@ function busca() {
 function haz(r) { if (!r) return; if (!r[3]) return; cmd(false); r[3](); }
 $('cq').oninput = busca; $('cq').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') haz(res[0]); else if (e.key === 'Escape') cmd(false); };
 $('cx').innerHTML = ico('x'); $('mic').innerHTML = ico('mic'); $('cx').onclick = () => { $('cq').value = ''; busca(); };
-$('mic').onclick = () => { if (!N) toast('En el móvil aquí le hablas'); else if (!N.voice()) toast('Este móvil no tiene dictado'); };
+$('mic').onclick = () => escucha('oido');
 $('cr').onclick = e => { const b = e.target.closest('button'); if (!b) return; const D = b.dataset; if (D.r) haz(res[+D.r]); else if (D.e) { $('cq').value = D.e; busca(); } else if (D.go) go(D.go); };
 $('viva').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; const k = b.dataset.l; if (k === 'cmd') cmd(!cmdOn); else if (k === 'torch') torch(false); else isla(k, b); };
 // tirar de la línea: sube con el dedo
@@ -782,7 +794,7 @@ let menuL = null;
 function menu(it, tile) {
   const k = it.k.slice(2), i0 = tile.querySelector('.ap i') || tile, r = caja(i0), L = (ATAJO[k] || []).slice(); if (DOS.includes(k)) L.push(['Abrir con otra al lado', () => juntas(k, 'elige')]); if (!L.length) L.push(['Abrir', () => go(k, i0)]);
   L.push(['Mover', () => { sel2 = it; editMode(true); }], ['Quitar del inicio', () => { puf(r); quitar(it); save(); build(); }]); menuL = L;
-  const M2 = $('menu'); M2.innerHTML = '<div class="lift ap"></div><div class="lm" role="menu">' + L.map((x, i) => '<button role="menuitem" data-m="' + i + '"' + (i === L.length - 1 ? ' class="fin"' : '') + '>' + esc(x[0]) + '</button>').join('') + '</div>'; M2.hidden = false; $('home').classList.toggle('men', !lento);
+  const M2 = $('menu'); M2.innerHTML = '<div class="lift ap"></div><div class="lm" role="menu">' + L.map((x, i) => '<button role="menuitem" data-m="' + i + '"' + (i === L.length - 1 ? ' class="fin"' : '') + '>' + esc(x[0]) + '</button>').join('') + '</div>'; M2.hidden = false; $('home').classList.toggle('men', !lento && PalBase.tema(M().t) !== 'liquido'); cristal();
   const f = M2.firstChild, l = f.nextSibling, c = i0.cloneNode(true); f.appendChild(c); f.style.left = r.x + 'px'; f.style.top = r.y + 'px'; f.style.width = r.w + 'px'; f.style.height = r.h + 'px';
   const lh = l.offsetHeight, lw = l.offsetWidth, x = r.x + r.w + 14 + lw < OW - 8 ? r.x + r.w + 14 : r.x - lw - 14; l.style.left = x + 'px'; l.style.top = Math.max(8, Math.min(OH - 46 - lh - 8, r.y + r.h / 2 - lh / 2)) + 'px'; crece(l, { x: r.x + r.w / 2 - 20, y: r.y + r.h / 2 - 20, w: 40, h: 40 }); vib(20);
 }
@@ -838,14 +850,76 @@ function vive(t) {
     if (mov < 9) { happy = Date.now() + 2200; poke++; B.vy = -520; B.vs -= 4; habla(mood()[1]); vib(10); setTimeout(cara, 2300); } else { B.vx = Math.max(-1500, Math.min(1500, (c.x - a[0]) / dt)); B.vy = Math.max(-1400, Math.min(1400, (c.y - a[1]) / dt)); if (Math.hypot(B.vx, B.vy) > 950) { B.mareo = Date.now() + 3200; habla('Uooooh'); setTimeout(cara, 3300); } } cara(); };
   P.addEventListener('pointerup', f); P.addEventListener('pointercancel', f); }
 
+// ------------------------------------------------------------ modo brazo
+// BZ: 'mira' (has levantado el brazo: lo justo) o 'marcha' (vas andando: hora enorme y cuatro botones). No enseña textos de avisos.
+let bzNo = false;
+function brazo(k) {
+  if (PANEL) return;
+  if (k === 'baja' || k === 'negra') { BZ = null; $('brz').hidden = true; $('aod').classList.toggle('negra', k === 'negra'); if (SOLO) tick(); return; }
+  if (k === 'para') { bzNo = false; if (BZ !== 'marcha') return; if (SOLO) { BZ = 'mira'; tick(); } else dejaBrz(1); return; }
+  if (!SOLO) { if (k === 'mira' && N) { if (!$('aod').hidden) rest(false); return; } if (N && (!S.brazo || bzNo || cur || editing || cmdOn || open || !$('navf').hidden)) return; if (!$('aod').hidden) rest(false); }
+  if (SOLO) { load(); look(); $('aod').classList.remove('negra'); }
+  BZ = k; $('brz').hidden = false; $('brz').classList.remove('sale'); idle = Date.now(); tick();
+}
+function dejaBrz(solo) { const b = $('brz'); if (!BZ) return; if (!solo) bzNo = true; BZ = null; if (SOLO) { if (N) N.aodClose(); return; } b.classList.add('sale'); setTimeout(() => { if (!BZ) b.hidden = true; }, 240); idle = Date.now(); tick(); }
+function pintaBrz(d, h, m, day) {
+  const E = $('brz'), mu = st.mus, an = BZ === 'marcha', L = []; if (E._b !== BZ) { E._b = BZ; E.className = 'fill ' + BZ; E.firstChild.innerHTML = '<div class="bzh"><b class="hh"></b><div class="bzl"></div></div>' + (an ? '<div class="bzb">' + ['mus', 'sw', 'torch', 'pal'].map(k => '<button data-bz="' + k + '"><i></i><span></span></button>').join('') + '</div>' : '<div class="bzi"></div>'); }
+  const B = E.firstChild.children; put(B[0].firstChild, h + ':' + m); const nn = st.nots.map(n => n.a).filter((x, i, l) => l.indexOf(x) === i), av = st.nots.length ? st.nots.length + (st.nots.length === 1 ? ' aviso' : ' avisos') : '';
+  if (an) {
+    put(B[0].children[1], '<span>' + st.bat + ' %' + (av ? ' · ' + av : '') + '</span>' + (S.tmp ? '<span>Quedan ' + fmt(tmMs() + 999) + '</span>' : '') + (mu ? '<span class="can">' + esc(mu.t) + '</span>' : ''));
+    const V = { mus: [ico(mu && mu.p ? 'pau' : 'play'), mu ? mu.p ? 'Desliza: otra' : 'Seguir' : 'Música', mu && mu.p], sw: [ico('time'), swMs() ? fmt(swMs()) : 'Crono', S.sw.run], torch: [ico('torch'), st.torch ? 'Encendida' : 'Linterna', st.torch], pal: [face(vozOn ? 'feliz' : 'bien', null, 'bz'), vozOn ? 'Te escucho' : 'Pal', vozOn] };
+    [].forEach.call(B[1].children, b => { const v = V[b.dataset.bz]; put(b.children[0], v[0]); put(b.children[1], esc(v[1])); b.classList.toggle('on', !!v[2]); });
+  } else {
+    put(B[0].children[1], '<span>' + esc(day) + '</span>'); L.push(['bat', st.bat + ' %', st.chg ? 'Cargando' : 'Batería']); if (S.tmp) L.unshift(['time', fmt(tmMs() + 999), 'Temporizador']); if (S.sw.run) L.unshift(['time', fmt(swMs()), 'Cronómetro']); if (mu) L.unshift([mu.p ? 'pau' : 'music', mu.t, mu.a || 'Música', 'mus']);
+    L.push(['msg', av || 'Todo al día', nn.slice(0, 3).join(', ')]); put(B[1], L.slice(0, 4).map(x => '<' + (x[3] ? 'button data-bz="mus"' : 'div') + ' class="bzr">' + ico(x[0]) + '<span><b>' + esc(x[1]) + '</b>' + esc(x[2]) + '</span></' + (x[3] ? 'button' : 'div') + '>').join(''));
+  }
+}
+function mando(q) { vib(25); if (N) N.mando(q); else { if (!demoM) demoM = { i: 0, p: true }; else if (q === 'play') demoM.p = !demoM.p; else { demoM.i = (demoM.i + (q === 'sig' ? 1 : 2)) % 3; demoM.p = true; } } tick(); setTimeout(tick, 500); }
+{ const E = $('brz'); let D = null, tarde = 0, hecho = 0;
+  E.addEventListener('pointerdown', e => { const c = loc(e), b = e.target.closest('[data-bz="sw"]'); D = { x: c.x, y: c.y }; clearTimeout(tarde); if (b) tarde = setTimeout(() => { S.sw = { run: 0, acc: 0 }; hecho = Date.now(); vib(50); save(true); tick(); }, 700); });
+  E.addEventListener('pointermove', e => { if (!D) return; const c = loc(e); if (Math.abs(c.x - D.x) + Math.abs(c.y - D.y) > 12) clearTimeout(tarde); });
+  const f = e => { clearTimeout(tarde); if (!D) return; const c = loc(e), dx = c.x - D.x, dy = Math.abs(c.y - D.y); D = null; if (Math.abs(dx) > 55 && Math.abs(dx) > dy && !vozOn) { hecho = Date.now(); mando(dx < 0 ? 'sig' : 'ant'); } }; E.addEventListener('pointerup', f); E.addEventListener('pointercancel', f);
+  // un manotazo vale: cualquier barrido de lado, empiece donde empiece, cambia de canción
+  E.addEventListener('click', e => { if (Date.now() - hecho < 350) return; const b = e.target.closest('[data-bz]'), k = b && b.dataset.bz; if (!k) return dejaBrz(); vib(25);
+    if (k === 'mus') mando('play'); else if (k === 'sw') { S.sw = S.sw.run ? { run: 0, acc: swMs() } : { run: Date.now(), acc: S.sw.acc }; save(true); tick(); } else if (k === 'torch') { if (N) N.torch(!st.torch); else lamp = !lamp; tick(); } else if (SOLO) N.pal(); else escucha('dicho'); }); }
+
+// ------------------------------------------------------------ hablarle y que conteste
+let vozA = 'dicho', vozPide = false, vozD = 0;
+function oreja(t) { const o = $('oye'); if (t == null) { vozOn = false; o.hidden = true; $('os').classList.remove('oyendo'); if (BZ) tick(); return; } vozOn = true; o.hidden = false; $('os').classList.add('oyendo'); put(o.firstChild, face('feliz', null, 'oy')); o.lastChild.textContent = t || 'Te escucho'; }
+function escucha(a) {
+  vozA = a; calla(); if (vozOn) { if (N) N.oye(false); return; }
+  if (!N) { oreja('Te escucho (demo)'); const x = ['¿Qué es el Armpal?', 'Avísame en 5 minutos', '¿Qué viene después?'][vozD++ % 3]; clearTimeout(escucha.t); escucha.t = setTimeout(() => { oreja(x); setTimeout(() => { if (vozOn) oido2(x); }, 700); }, 900); return; }
+  const r = N.oye(true); if (r === 1) { oreja(''); vib(20); } else if (r < 0 && !N.voice()) toast('Este móvil no tiene dictado');
+}
+function oido2(t) { oreja(); t = t.trim(); if (!t) return toast('No te he pillado'); if (vozA === 'oido') return PalUI.oido(t); dicho(t); }
+// lo que se dice de viva voz se hace si está claro y no molesta a nadie; llamar, enseñar o buscar siguen pidiendo un toque
+function dicho(t) {
+  const z = t.replace(/[.!]+$/, ''), R = pide(z)[0], l = llano(z); let f = null;
+  if (R && R[3] && !R[5]) f = R[0] === 'time' ? 'Vale, te aviso en ' + R[1].slice(12) : R[0] === 'note' && /^Apuntar/.test(R[1]) ? 'Apuntado' : R[0] === 'calc' ? 'Son ' + R[1] : R[0] === 'vol' || R[0] === 'dos' || /^(M|Quitar m)odo/.test(R[1]) ? 'Hecho' : null; else if (R && R[0] === 'size') f = 'Son ' + R[1]; else if (R && R[5] && R[5] !== 'ia' && (/^(abre|abrir|enciende|apaga|pon) /.test(l) || llano(R[1]) === l)) f = 'Hecho';
+  if (f) { if (R[0] !== 'calc' && R[3]) R[3](); vozPide = true; toast(f === 'Hecho' ? R[1] : f); responde(f); return; }
+  vozPide = true; if (!BZ && !pane('ia')) go('ia'); iaCfg = false; preg(t);
+}
+function responde(t) { const v = vozPide; vozPide = false; if (S.voz === 'no' || S.voz !== 'siempre' && !v) { if (BZ) toast(t); return; } di(t); if (BZ) toast(t.slice(0, 120)); }
+function di(t) {
+  t = String(t).replace(/\[\[[^\]]*\]\]/g, '').replace(/https?:\S+/g, '').replace(/[*_#`]/g, '').replace(/[\ud800-\udfff\u2600-\u27bf\ufe0f]/g, '').replace(/\s+/g, ' ').trim(); if (!t) return; $('os').classList.add('dice2');
+  if (N) return N.di(t); const F = () => $('os').classList.remove('dice2'), s = window.speechSynthesis; if (!s) return F(); try { const u = new SpeechSynthesisUtterance(t), V = s.getVoices().filter(v => /^es[-_]ES/i.test(v.lang))[0]; u.lang = 'es-ES'; if (V) u.voice = V; u.pitch = 1.18; u.onend = u.onerror = F; s.cancel(); s.speak(u); setTimeout(F, 1500 + t.length * 90); } catch (e) { F(); }
+}
+function calla() { if (!$('os').classList.contains('dice2')) return; $('os').classList.remove('dice2'); if (N) N.calla(); else if (window.speechSynthesis) speechSynthesis.cancel(); }
+{ let T2 = 0, X = 0, Y = 0, man = false, fin = 0; const D = document; // mantener pulsado
+  D.addEventListener('pointerdown', e => { calla(); clearTimeout(T2); if (SOLO || PANEL || editing) return; const b = e.target.closest('#mic, [data-ia="mic"], [data-l="cmd"], [data-bz="pal"], .chp'); if (!b) return; X = e.clientX; Y = e.clientY; T2 = setTimeout(() => { if (vozOn) return; man = true; escucha(b.id === 'mic' ? 'oido' : 'dicho'); }, 320); }, true);
+  D.addEventListener('pointermove', e => { if (man) return e.stopPropagation(); if (Math.abs(e.clientX - X) + Math.abs(e.clientY - Y) > 10) clearTimeout(T2); }, true);
+  const f = () => { clearTimeout(T2); if (!man) return; man = false; fin = Date.now(); if (N && vozOn) N.oye(false); }; D.addEventListener('pointerup', f, true); D.addEventListener('pointercancel', f, true);
+  D.addEventListener('click', e => { if (Date.now() - fin < 350) { e.stopPropagation(); e.preventDefault(); } }, true); }
+$('oye').onclick = () => { if (N) N.oye(false); oreja(); };
+
 // ------------------------------------------------------------ lo que llama Android
 window.addEventListener('message', e => { if (e.source === $('navi').contentWindow && e.data === 'cerrar') cierra($('navf')); });
-window.PalUI = { back, oido: t => { if (cur === 'ia' && !iaCfg) preg(String(t)); else cmd(true, String(t)); }, ia: iaIn, pide: () => { rest(false); cmd(true); }, cloud: cloudIn, open: () => { rest(false); setOpen(true); }, palma: () => { if (S.palma && $('aod').hidden && !editing) rest(true); }, home: () => { cierraMenu(); isla(); $('cartel').hidden = true; $('fold').hidden = true; $('home').classList.remove('men'); cmd(false); cierra($('navf')); if (editing) editMode(false); if (open) setOpen(false); rest(false); home(); }, rest: () => { if (open) setOpen(false); rest(true); }, start: () => { load(); look(); tick(); begin(); }, drag: x => setX(x), drop, resume: () => { load(); inst = null; idle = Date.now(); fit(); look(); dim(); if (!editing) build(); if (pane('set')) draw('set'); aterriza(); }, close: () => setOpen(false) };
+window.PalUI = { back, brazo, brazoPal: () => { rest(false); go('ia'); setTimeout(() => escucha('dicho'), 350); }, oyendo: t => oreja(t), dicho: t => oido2(String(t)), sordo: t => { oreja(); toast(t); }, micro: ok => toast(ok ? 'Listo. Mantén pulsado y háblale' : 'Sin micrófono no te puedo oír'), finDi: mal => { $('os').classList.remove('dice2'); if (mal) toast(mal); }, oido: t => { if (cur === 'ia' && !iaCfg) preg(String(t)); else cmd(true, String(t)); }, ia: iaIn, pide: () => { rest(false); cmd(true); }, cloud: cloudIn, open: () => { rest(false); setOpen(true); }, palma: () => { if (S.palma && $('aod').hidden && !editing) rest(true); }, home: () => { cierraMenu(); isla(); $('cartel').hidden = true; $('fold').hidden = true; $('home').classList.remove('men'); cmd(false); cierra($('navf')); if (editing) editMode(false); if (open) setOpen(false); rest(false); home(); }, rest: () => { if (open) setOpen(false); rest(true); }, start: () => { load(); look(); tick(); begin(); }, drag: x => setX(x), drop, resume: () => { load(); inst = null; idle = Date.now(); fit(); look(); dim(); if (!editing) build(); if (pane('set')) draw('set'); aterriza(); }, close: () => setOpen(false) };
 // al enfocar un campo el navegador intenta desplazar la pantalla: aquí no se mueve
 $('os').addEventListener('scroll', () => { $('os').scrollLeft = $('os').scrollTop = 0; });
 load(); fit();
 if (N && !S.fill && !SOLO && !PANEL) { S.fill = 1; const L = lista().filter(k => k.indexOf('com.armpal.') < 0); S.worlds.forEach(w => { let n = 0; (w.pg[1] || []).forEach(i => { if (i.x > 5 && i.y > 1 && i.k.startsWith('a:') && i.k.slice(0, 4) !== 'a:p:' && L[n]) i.k = 'a:' + L[n++]; }); }); save(true); } // primera vez: la página 2 se llena con tus apps
-if (SOLO) $('aod').hidden = false; look(); build(); tick(); setX(0); dim(); if (N && !SOLO) { N.edge(S.left, S.y); if (!PANEL) { N.wrist(S.wrist); N.palma(S.palma); N.screenOff(S.off); N.turn(S.giro); if (!SOLO) N.cloud('state', ''); } }
+if (SOLO) { $('aod').hidden = false; $('aod').classList.toggle('negra', location.hash === '#aod-negra'); } look(); build(); tick(); setX(0); dim(); if (N && !SOLO) { N.edge(S.left, S.y); if (!PANEL) { N.wrist(S.wrist); N.palma(S.palma); N.screenOff(S.off); N.turn(S.giro); N.brazo(S.brazo, S.fino); if (!SOLO) N.cloud('state', ''); } }
 setInterval(() => { if (document.hidden) return; if (!PANEL || open) tick(); }, 1000);
 setInterval(() => { if ($('sw')) $('sw').textContent = fmt(swMs()); if ($('tm') && S.tmp) $('tm').textContent = fmt(tmMs() + 999); }, 200);
 entra();

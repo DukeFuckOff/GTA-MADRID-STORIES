@@ -62,19 +62,23 @@ public class Main extends Activity implements android.hardware.SensorEventListen
         js("resume()");
         startEdge();
         Edge.refresh();
+        if (getIntent().getBooleanExtra("pal", false)) { getIntent().removeExtra("pal"); js("brazoPal()"); }
+        else if (Edge.me != null && Edge.me.brazo.marcha) js("brazo('marcha')");
         if (getIntent().getBooleanExtra("rest", false)) { getIntent().removeExtra("rest"); js("rest()"); }
     }
     @Override protected void onPause() {
         super.onPause();
         front = false;
         siente();
+        oido.cierra();
+        if (Voz.me != null) Voz.me.calla();
         web.onPause();
         Edge.refresh();
     }
     @Override protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
         setIntent(i);
-        if (!i.getBooleanExtra("rest", false)) js("home()");
+        if (!i.getBooleanExtra("rest", false) && !i.getBooleanExtra("pal", false)) js("home()");
     }
     @Override public void onBackPressed() { js("back()"); }
     @Override protected void onDestroy() { if (me == this) me = null; web.destroy(); super.onDestroy(); }
@@ -100,6 +104,16 @@ public class Main extends Activity implements android.hardware.SensorEventListen
         else if (d.getData() != null) l.add(d.getData());
         if (!l.isEmpty()) Cloud.get(this).upload(l, q == 3);
     }
+
+    final Oido oido = new Oido(this);
+    /** 1 escucha, 0 pide permiso, -1 este móvil no sabe. */
+    int oye(final boolean on) {
+        if (!android.speech.SpeechRecognizer.isRecognitionAvailable(this)) return -1;
+        if (on && Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) { requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 7); return 0; }
+        runOnUiThread(new Runnable() { @Override public void run() { oido.oye(on); } });
+        return 1;
+    }
+    @Override public void onRequestPermissionsResult(int q, String[] p, int[] g) { if (q == 7) js("micro(" + (g.length > 0 && g[0] == 0) + ")"); }
 
     void js(String c) { web.evaluateJavascript("window.PalUI&&PalUI." + c, null); }
 

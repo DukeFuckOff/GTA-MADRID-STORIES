@@ -27,7 +27,8 @@ import android.widget.FrameLayout;
 
 /** Pestaña en el borde + panel, dibujados por encima de cualquier app. */
 public class Edge extends Service implements SensorEventListener {
-    final Twist twist = new Twist(); boolean sensing;
+    final Twist twist = new Twist(); final Brazo brazo = new Brazo(); boolean sensing, conGiro, conBrazo;
+    android.os.PowerManager.WakeLock vela; long mirado;
     static Edge me;
     WindowManager wm;
     FrameLayout grip, panel;
@@ -68,6 +69,7 @@ public class Edge extends Service implements SensorEventListener {
         layout();
         off = new Aod.Off();
         IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
+        f.addAction(Intent.ACTION_SCREEN_ON);
         f.addAction(Intent.ACTION_USER_PRESENT);
         registerReceiver(off, f);
     }
@@ -97,7 +99,11 @@ public class Edge extends Service implements SensorEventListener {
     /** Coloca la pestaña, o la quita si PalOS está delante (ya pinta la suya). */
     void layout() {
         SharedPreferences s = getSharedPreferences("edge", 0);
-        sense(!"no".equals(s.getString("wrist", "no")));
+        conGiro = !"no".equals(s.getString("wrist", "no"));
+        conBrazo = s.getBoolean("brazo", false);
+        brazo.fino = Math.max(0, Math.min(2, s.getInt("fino", 1)));
+        if (!conBrazo) { vela(false); if (brazo.marcha) { brazo.marcha = false; marcha(); } }
+        sense(conGiro || conBrazo);
         left = s.getBoolean("left", false);
         boolean want = !Main.front && !panelOn && Aod.me == null;
         if (!want) { if (gripOn) { wm.removeView(grip); gripOn = false; } return; }
@@ -118,7 +124,27 @@ public class Edge extends Service implements SensorEventListener {
         sensing = on;
     }
     @Override public void onAccuracyChanged(Sensor s, int a) { }
-    @Override public void onSensorChanged(SensorEvent e) { if (twist.feed(e.values[0], e.timestamp / 1000000)) wrist(); }
+    @Override public void onSensorChanged(SensorEvent e) { siente(e.values[0], e.values[1], e.values[2], e.timestamp / 1000000); }
+    void siente(float x, float y, float z, long ms) {
+        if (conGiro && twist.feed(x, ms)) wrist();
+        if (!conBrazo) return;
+        if (vela != null && vela.isHeld() && ms - mirado > 60000) { mirado = ms; if (Aod.low(this)) { vela(false); return; } }
+        int q = brazo.feed(x, y, z, ms);
+        if (q == Brazo.SUBE) { if (Aod.me != null) Aod.me.sube(brazo.marcha); else if (Main.front && Main.me != null) Main.me.js("brazo('mira')"); }
+        else if (q == Brazo.BAJA) { if (Aod.me != null) Aod.me.baja(); }
+        else if (q != Brazo.NADA) marcha();
+    }
+    void marcha() {
+        String k = "brazo('" + (brazo.marcha ? "marcha" : "para") + "')";
+        if (Aod.me != null) Aod.me.js(k); else if (Main.front && Main.me != null) Main.me.js(k);
+    }
+    void toca() { brazo.toca(android.os.SystemClock.elapsedRealtime()); }
+    /** Con la pantalla apagada Android duerme también el sensor: para notar el brazo hay que tenerlo despierto. */
+    void vela(boolean on) {
+        if (on && vela == null) { vela = ((android.os.PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "palos:brazo"); vela.setReferenceCounted(false); }
+        if (vela == null || vela.isHeld() == on) return;
+        if (on) vela.acquire(); else vela.release();
+    }
     void wrist() {
         String a = getSharedPreferences("edge", 0).getString("wrist", "no");
         Bridge b = new Bridge(this, null, this);
@@ -183,6 +209,7 @@ public class Edge extends Service implements SensorEventListener {
         me = null;
         if (off != null) unregisterReceiver(off);
         sense(false);
+        vela(false);
         if (gripOn) wm.removeView(grip);
         if (panelOn) wm.removeView(panel);
         if (web != null) web.destroy();

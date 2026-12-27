@@ -25,19 +25,29 @@ import android.webkit.WebView;
 public class Aod extends Activity implements SensorEventListener, Runnable {
     static final int LOW = 15;
     static Aod me;
-    WebView web; long born; boolean near;
+    static long mia = -10000; // cuándo la encendimos nosotros
+    WebView web; long born; boolean near, negra;
     final Handler h = new Handler();
 
     /** Escucha el botón de apagar mientras el panel lateral está activo. */
     static class Off extends BroadcastReceiver {
         @Override public void onReceive(Context c, Intent i) {
             if (Intent.ACTION_USER_PRESENT.equals(i.getAction())) { if (me != null) me.finish(); return; }
+            boolean brazo = brazo(c) && !low(c);
+            if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) {
+                if (Edge.me != null) Edge.me.vela(false);
+                if (me != null && me.negra && SystemClock.elapsedRealtime() - mia > 2500) me.finish(); // la has encendido tú con el botón
+                return;
+            }
+            if (Edge.me != null) Edge.me.vela(brazo);
+            if (me != null && brazo) { if (SystemClock.elapsedRealtime() - me.born > 1500) me.negro(); return; }
             if (me != null) { // ya estaba puesta: la segunda pulsación apaga de verdad
                 if (SystemClock.elapsedRealtime() - me.born > 1500) me.finish();
                 return;
             }
-            if (wanted(c)) try {
-                c.startActivity(new Intent(c, Aod.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION | Intent.FLAG_ACTIVITY_NO_USER_ACTION));
+            boolean q = wanted(c);
+            if (q || brazo && !llamada(c)) try {
+                c.startActivity(new Intent(c, Aod.class).putExtra("negra", !q).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION | Intent.FLAG_ACTIVITY_NO_USER_ACTION));
             } catch (RuntimeException e) { }
         }
     }
@@ -45,8 +55,10 @@ public class Aod extends Activity implements SensorEventListener, Runnable {
     static boolean wanted(Context c) {
         if (!c.getSharedPreferences("edge", 0).getBoolean("off", false) || low(c)) return false;
         // en una llamada la pantalla se apaga sola al acercar el móvil: ahí no pintamos nada
-        return ((AudioManager) c.getSystemService(AUDIO_SERVICE)).getMode() == AudioManager.MODE_NORMAL;
+        return !llamada(c);
     }
+    static boolean llamada(Context c) { return ((AudioManager) c.getSystemService(AUDIO_SERVICE)).getMode() != AudioManager.MODE_NORMAL; }
+    static boolean brazo(Context c) { return c.getSharedPreferences("edge", 0).getBoolean("brazo", false); }
     static boolean low(Context c) {
         Intent b = c.getApplicationContext().registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         return b != null && b.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) == 0 && b.getIntExtra(BatteryManager.EXTRA_LEVEL, 100) * 100 / Math.max(1, b.getIntExtra(BatteryManager.EXTRA_SCALE, 100)) <= LOW;
@@ -61,13 +73,12 @@ public class Aod extends Activity implements SensorEventListener, Runnable {
         super.onCreate(b);
         me = this;
         born = SystemClock.elapsedRealtime();
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        WindowManager.LayoutParams p = getWindow().getAttributes();
-        p.screenBrightness = 0.04f; p.buttonBrightness = 0f;
-        getWindow().setAttributes(p);
+        negra = getIntent().getBooleanExtra("negra", false); // se deja preparada sin encender nada, para que levantar el brazo sea inmediato
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | (negra ? 0 : WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON));
+        brillo(0.04f);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         Bridge br = new Bridge(this, null, null); br.aod = this;
-        web = Bridge.webView(this, br, "#aod");
+        web = Bridge.webView(this, br, negra ? "#aod-negra" : "#aod");
         web.setBackgroundColor(Color.BLACK);
         setContentView(web);
         SensorManager m = (SensorManager) getSystemService(SENSOR_SERVICE);
@@ -88,13 +99,37 @@ public class Aod extends Activity implements SensorEventListener, Runnable {
         super.onDestroy();
     }
 
+    void js(String s) { web.evaluateJavascript("window.PalUI&&PalUI." + s, null); }
+    void brillo(float v) { WindowManager.LayoutParams p = getWindow().getAttributes(); p.screenBrightness = v; p.buttonBrightness = 0f; getWindow().setAttributes(p); }
+    /** Has levantado el brazo. Enciende la pantalla sin quitar el bloqueo. */
+    @SuppressWarnings("deprecation") void sube(boolean marcha) {
+        if (near || llamada(this) || low(this)) return;
+        negra = false; mia = SystemClock.elapsedRealtime();
+        ((android.os.PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK | android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP, "palos:mira").acquire(2000);
+        brillo(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE);
+        awake(true);
+        js("brazo('" + (marcha ? "marcha" : "mira") + "')");
+    }
+    void baja() { if (wanted(this)) { brillo(0.04f); js("brazo('baja')"); } else negro(); }
+    /** Negra del todo: Android la apaga cuando toque, según el tiempo que tengas puesto. */
+    void negro() {
+        negra = true;
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+        awake(false); brillo(0.01f); js("brazo('negra')");
+    }
+
     /** En el bolsillo no cuentan los toques, y la pantalla se deja apagar. */
-    @Override public boolean dispatchTouchEvent(MotionEvent e) { return near || super.dispatchTouchEvent(e); }
+    @Override public boolean dispatchTouchEvent(MotionEvent e) {
+        if (near) return true;
+        if (negra) { if (e.getActionMasked() == MotionEvent.ACTION_UP) finish(); return true; }
+        if (Edge.me != null) Edge.me.toca();
+        return super.dispatchTouchEvent(e);
+    }
     @Override public void onAccuracyChanged(Sensor s, int a) { }
     @Override public void onSensorChanged(SensorEvent e) { covered(e.values[0] < Math.min(5f, e.sensor.getMaximumRange())); }
-    void covered(boolean n) { near = n; awake(!n && !low(this)); }
+    void covered(boolean n) { near = n; awake(!negra && !n && !low(this)); }
     void awake(boolean on) {
         if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
-    @Override public void run() { awake(!near && !low(this)); h.postDelayed(this, 60000); }
+    @Override public void run() { awake(!negra && !near && !low(this)); h.postDelayed(this, 60000); }
 }
