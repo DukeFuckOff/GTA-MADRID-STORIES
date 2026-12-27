@@ -71,7 +71,7 @@ public class Main extends Activity implements android.hardware.SensorEventListen
     @Override protected void onPause() {
         super.onPause();
         front = false;
-        siente();
+        siente(); Prueba.cierra();
         oido.cierra();
         if (Voz.me != null) Voz.me.calla();
         web.onPause();

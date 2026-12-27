@@ -126,6 +126,11 @@ public class Bridge {
         } catch (Exception e) { android.util.Log.e("PalOS", "movil", e); }
         return o.toString();
     }
+    /** Modo TEST: "info" devuelve los datos técnicos; "on" y "off" encienden y apagan los sensores en directo. */
+    @JavascriptInterface public String prueba(final String op) {
+        if (op.equals("info")) return Prueba.info(c);
+        ui.post(new Runnable() { @Override public void run() { if (op.equals("on") && main != null && Main.front) Prueba.abre(c); else Prueba.cierra(); } }); return "{}";
+    }
     /** El motor web es demasiado viejo para PalOS: lleva a su ficha en la tienda. */
     @JavascriptInterface public void visor() {
         String p = "com.google.android.webview"; if (Build.VERSION.SDK_INT >= 26) try { p = WebView.getCurrentWebViewPackage().packageName; } catch (RuntimeException e) { } // sin motor puesto no hay a quién preguntar

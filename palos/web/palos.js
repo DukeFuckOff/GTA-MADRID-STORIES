@@ -8,7 +8,7 @@ const two = n => String(n).padStart(2, '0'), MV = PalBase.movil, mov = MV.lee(N)
 
 // ------------------------------------------------------------ estado
 const S = { casa: true, son: true, vs: 45, kl: 'R', bloq: true, aho: 'auto', letra: 0, contra: false, dal: false, alr: [], eve: [], lla: [], tin: true, ori: [], left: false, y: 22, aod: true, notes: [], sw: { run: 0, acc: 0 }, agua: { d: '', n: 0 }, dia: { n: '', d: '' }, pan: { vol: true, mundos: true, info: true, nots: true }, wrist: 'no', pal: { m: 'pro', c: 'auto', ropa: false }, brillo: true, modo: null, vib: true, palma: false, gym: { n: 0, r: 90 }, aodw: ['pal', 'bat', 'nots'], off: false, brazo: false, fino: 1, voz: 'hablo', nom: false, giro: true, fx: 'auto', niv: null, rec: [], tmp: null, div: 50, w: 0, worlds: [] };
-const M = () => S.worlds[S.w];
+let puesta = null; const M = () => puesta || S.worlds[S.w]; // `puesta`: el tema de paso del modo TEST, que nunca se guarda
 function load() { Object.assign(S, PalBase.read()); if (N && MV.poda(mov, S.worlds)) try { localStorage.setItem('palos1', JSON.stringify(S)); } catch (e) {} }
 let syncT;
 function save(quiet) { try { localStorage.setItem('palos1', JSON.stringify(S)); } catch (e) { toast('No queda sitio para guardar'); } if (N) { N.keep(JSON.stringify(S)); N.edge(S.left, S.y); N.wrist(S.wrist); N.palma(S.palma); N.screenOff(S.off); N.turn(S.giro); N.brazo(S.brazo, S.fino); N.bloqueo(S.bloq); if (!quiet && !PANEL && cl.on) { clearTimeout(syncT); syncT = setTimeout(() => N.cloud('backup', backup()), 4000); } } }
@@ -16,7 +16,8 @@ const backup = () => JSON.stringify(Object.assign({}, S, { sw: { run: 0, acc: 0 
 let demoN = [{ a: 'Mensajes', t: 'Lucía', x: '¿Quedamos a las ocho?' }, { a: 'Calendario', t: 'Dentista', x: 'Mañana a las 10:30' }], demoC = null; let webBat = null, demoVol = 60, lamp = false;
 if (!N && navigator.getBattery) navigator.getBattery().then(b => { webBat = b; viva.g = null; b.onlevelchange = b.onchargingchange = tick; tick(); }).catch(() => {});
 let BZ = null, vozOn = false, demoM = null; const DEMOM = ['Primera del disco', 'La que siempre pones', 'Otra más y paro'];
-function status() {
+let PRU = null; const status = () => PRU ? PRU.finge(real()) : real();
+function real() {
   if (N) try { const o = JSON.parse(N.status()); if (lamp) o.torch = true; return o; } catch (e) {}
   return { demo: true, bat: webBat ? Math.round(webBat.level * 100) : 76, chg: demoC != null ? demoC : webBat ? webBat.charging : false, temp: 31, net: navigator.onLine ? 'WiFi' : 'Sin red', sig: 4, ram: '1,1 de 3 GB', disk: '18 de 32 GB', model: 'Armpal Base', vol: demoVol, torch: lamp,
     mus: demoM && { t: DEMOM[demoM.i], a: 'Canción de ejemplo', p: demoM.p }, nots: demoN, notOk: true, overOk: true };
@@ -347,10 +348,10 @@ function dim() { if (N && !PANEL && !SOLO) N.dim(!$('aod').hidden && !open, S.ao
 function rest(on) { if (PANEL) return; if (!on && !$('aod').hidden && !N && S.bloq && rest.toque) CASA.bloquea(); if (on && $('aod').hidden) CASA.suena('cierra', .7); idle = Date.now(); const a = !$('aod').hidden; $('aod').hidden = !on; look(); dim(); tick(); if (a && !on) amanece(); }
 $('aod').onclick = () => { if (SOLO) { if (N) { if (S.bloq) N.aBloqueo(); else N.aodClose(); } return; } rest.toque = 1; rest(false); rest.toque = 0; };
 for (const t of ['pointerdown', 'keydown', 'pointermove']) document.addEventListener(t, () => idle = Date.now(), true);
-setInterval(() => { if (S.aod && !aho && !CASA.ocupa() && !PANEL && !SOLO && !open && !lamp && !editing && $('navf').hidden && edit < 0 && $('aod').hidden && !BZ && !vozOn && !cmdOn && !menuL && $('cartel').hidden && cur !== 'gym' && Date.now() - idle > 30000 && !document.hidden) rest(true); }, 1000);
+setInterval(() => { if (S.aod && !aho && !PRU.ocupa() && !CASA.ocupa() && !PANEL && !SOLO && !open && !lamp && !editing && $('navf').hidden && edit < 0 && $('aod').hidden && !BZ && !vozOn && !cmdOn && !menuL && $('cartel').hidden && cur !== 'gym' && Date.now() - idle > 30000 && !document.hidden) rest(true); }, 1000);
 
 // ------------------------------------------------------------ apps
-const APPS = { time: 'Tiempo', calc: 'Calculadora', note: 'Notas', torch: 'Linterna', web: 'Rumbo', cloud: 'Nube', apps: 'Apps', moon: 'Reposo', set: 'Ajustes', phone: 'Teléfono', msg: 'Mensajes', cam: 'Cámara', music: 'Música', dia: 'Cuenta atrás', gal: 'Galería', mail: 'Correo', cont: 'Contactos', maps: 'Mapas', caln: 'Calendario', alarm: 'Alarmas', store: 'Tienda', down: 'Descargas', sys: 'Móvil', wifi: 'WiFi', bt: 'Bluetooth', panel: 'Panel', edit: 'Personalizar', agua: 'Agua', gym: 'Series', cartel: 'Cartel', rec: 'Recientes', ia: 'Pal', arch: 'Archivos', copia: 'Copiado', cap: 'Captura', elige: '¿Con cuál?', movil: 'Tu Armpal' };
+const APPS = { time: 'Tiempo', calc: 'Calculadora', note: 'Notas', torch: 'Linterna', web: 'Rumbo', cloud: 'Nube', apps: 'Apps', moon: 'Reposo', set: 'Ajustes', phone: 'Teléfono', msg: 'Mensajes', cam: 'Cámara', music: 'Música', dia: 'Cuenta atrás', gal: 'Galería', mail: 'Correo', cont: 'Contactos', maps: 'Mapas', caln: 'Calendario', alarm: 'Alarmas', store: 'Tienda', down: 'Descargas', sys: 'Móvil', wifi: 'WiFi', bt: 'Bluetooth', panel: 'Panel', edit: 'Personalizar', agua: 'Agua', gym: 'Series', cartel: 'Cartel', rec: 'Recientes', ia: 'Pal', arch: 'Archivos', copia: 'Copiado', cap: 'Captura', elige: '¿Con cuál?', movil: 'Tu Armpal', test: 'Modo TEST' };
 const puede = k => MV.hay(mov, k), EXT = ['phone', 'msg', 'cam', 'music', 'gal', 'mail', 'cont', 'maps', 'caln', 'alarm', 'store', 'down', 'sys', 'wifi', 'bt'].filter(puede), MIAS = ['music', 'gal', 'caln', 'alarm', 'phone', 'cam'].filter(puede), propia = k => S.casa && MIAS.includes(k), OWN = ['web', 'ia', 'cloud', 'arch', 'copia', 'cap', 'note', 'calc', 'time', 'torch', 'moon', 'gym', 'cartel', 'apps', 'set', 'dia', 'agua', 'panel', 'edit', 'rec'];
 // claves de app: 'web' (de PalOS o del sistema), 'p:componente|Nombre' (instalada), 's:Nombre|https://...' (web)
 const nom = k => /^[ps]:/.test(k) ? k.slice(2).split('|')[k[0] === 'p' ? 1 : 0] : APPS[k] || k, pack = () => M().pack || PalBase.tema(M().t), glyph = k => k[1] === ':' ? k[0] === 's' ? PalBase.letra(nom(k), pack()) : '' : k === 'ia' ? face('bien', 'pro', 'ic') : PalBase.icono(k, pack());
@@ -447,7 +448,7 @@ function navega(u, src) { $('navi').src = 'nav.html' + (u ? '#' + encodeURICompo
 let fueraK = '';
 function go(k, src, enP1) {
   cmd(false);
-  if (!k) return; if (APPS[k] && !['rec', 'panel', 'edit', 'moon', 'agua', 'apps', 'movil'].includes(k) || k[1] === ':') { S.rec = [k].concat(S.rec.filter(x => x !== k)).slice(0, 12); save(true); }
+  if (!k) return; if (APPS[k] && !['rec', 'panel', 'edit', 'moon', 'agua', 'apps', 'movil', 'test'].includes(k) || k[1] === ':') { S.rec = [k].concat(S.rec.filter(x => x !== k)).slice(0, 12); save(true); }
   if (k.slice(0, 2) === 'p:') { if (N) { deDonde(k, src); N.open(k.slice(2).split('|')[0]); } return; }
   if (k.slice(0, 2) === 's:') { const u = k.split('|')[1]; if (N) { deDonde(k, src); N.site(u); } else { navega(u, src); $('navf')._k = k; const f = enVuelo($('navf')); if (f) f.k = k; } return; }
   if (k === 'edit') { if (cur) home(); return editMode(true); }
@@ -472,8 +473,8 @@ function deVuelta() {
   if (v.nav) { cur = cur2 = null; cierra(); lanza($('navf'), v.nav, null); return tick(); }
   cur = v.a; cur2 = v.b; S.div = v.d; abre(null);
 }
-function home() { if (edit >= 0) endNote(); cur = cur2 = vengo = null; S.div = 50; cierra(); tick(); }
-function back() { if (CASA.back()) return; if (BZ) dejaBrz(); else if (!$('cartel').hidden) $('cartel').hidden = true; else if (menuL) cierraMenu(); else if (open) setOpen(false); else if (islaK) isla(); else if (!$('fold').hidden) cierraDir(); else if (editing && !$('edit').hidden) sheet(null); else if (!$('aod').hidden) rest(false); else if (cmdOn) cmd(false); else if (edit >= 0) { endNote(); draw('note'); } else if (cur2) suelta(1); else if (cur === 'rec') deVuelta(); else if (cur) home(); else if (editing) editMode(false); else if (!$('navf').hidden && !(enVuelo($('navf')) && !enVuelo($('navf')).abre)) { cierra($('navf')); tick(); } else toPage(0); }
+function home() { PRU.fuera(); if (edit >= 0) endNote(); cur = cur2 = vengo = null; S.div = 50; cierra(); tick(); }
+function back() { if (PRU.atras() || CASA.back()) return; if (BZ) dejaBrz(); else if (!$('cartel').hidden) $('cartel').hidden = true; else if (menuL) cierraMenu(); else if (open) setOpen(false); else if (islaK) isla(); else if (!$('fold').hidden) cierraDir(); else if (editing && !$('edit').hidden) sheet(null); else if (!$('aod').hidden) rest(false); else if (cmdOn) cmd(false); else if (edit >= 0) { endNote(); draw('note'); } else if (cur2) suelta(1); else if (cur === 'rec') deVuelta(); else if (cur) home(); else if (editing) editMode(false); else if (!$('navf').hidden && !(enVuelo($('navf')) && !enVuelo($('navf')).abre)) { cierra($('navf')); tick(); } else toPage(0); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
 $('trk').onclick = e => {
   if (Date.now() - swiped < 350 || editing) return; const T = s => e.target.closest(s); let b;
@@ -631,7 +632,7 @@ const V = {
   note: () => edit >= 0 ? '<textarea id="ta" aria-label="Nota" placeholder="Escribe aquí">' + esc(S.notes[edit].t) + '</textarea><button class="big" data-s="nok">Listo</button><button class="big alt" data-s="ndel">Borrar nota</button>'
     : '<button class="big" data-s="nnew">Nueva nota</button>' + S.notes.map((n, i) => '<button class="row" data-n="' + i + '"><span>' + esc(n.t.slice(0, 90)) + '</span></button>').join(''),
   dia: () => '<input class="in" id="dn" maxlength="24" aria-label="Qué esperas" placeholder="Qué esperas" value="' + esc(S.dia.n) + '"><input class="in" id="dd" type="date" aria-label="Fecha" value="' + esc(S.dia.d) + '"><button class="big" data-s="dok">Guardar</button>',
-  calc: () => '<div id="calc"><div id="cd"><small></small><b></b></div><div id="ck">' + ['C', '⌫', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '±', '0', ',', '='].map(k => '<button data-k="' + k + '"' + (k === '=' ? ' class="e"' : '÷×−+'.includes(k) ? ' class="o"' : '') + '>' + k + '</button>').join('') + '</div></div>',
+  calc: () => '<div id="calc"><div id="cd"><small></small><b></b></div><div id="ck">' + ['√', 'C', '⌫', '%', '÷', 'sin', '7', '8', '9', '×', 'cos', '4', '5', '6', '−', 'tan', '1', '2', '3', '+', 'π', '±', '0', ',', '='].map(k => '<button data-k="' + k + '"' + (k === '=' ? ' class="e"' : '÷×−+'.includes(k) ? ' class="o"' : FUN[k] || k === 'π' ? ' class="f"' : '') + '>' + k + '</button>').join('') + '</div></div>',
   cloud: () => {
     const B = busy ? '<p><strong>' + esc(busy) + '</strong></p>' : '';
     if (!cl.on) return '<p>Tus archivos viven en tu nube y aquí solo se bajan cuando los abres. Vale cualquiera con WebDAV, como Koofr o Nextcloud.</p><input class="in" id="cu" type="url" aria-label="Dirección WebDAV" value="https://app.koofr.net/dav/Koofr"><input class="in" id="cn" type="email" autocomplete="off" aria-label="Usuario" placeholder="Usuario o correo"><input class="in" id="cp" type="password" autocomplete="off" aria-label="Contraseña de aplicación" placeholder="Contraseña de aplicación"><button class="big" data-s="cin">Conectar</button>' + B;
@@ -650,6 +651,7 @@ const V = {
       '<h2>Efectos</h2><div class="cols mvf">' + F.map(f => '<button data-fx="' + f[0] + '" aria-pressed="' + (S.fx === f[0]) + '">' + f[1] + '</button>').join('') + '</div><p>' + por + '.</p><button class="big alt" data-fx="mide">Que Pal lo mire otra vez</button>' +
       (no.length ? '<h2>Lo hace de otra manera</h2>' + no.map(x => '<div class="row"><span>' + x[0] + '<small>' + x[2] + '</small></span></div>').join('') : '') + '<h2>Puede</h2><p>' + si.map(x => x[0]).join(', ') + '.</p><p><small>PalOS se ajusta solo a esto. No sale del móvil.</small></p>';
   },
+  test: () => PRU.V(),
   set: () => '<button class="big" data-s="pers">Personalizar</button>' + lnk('movil', 'Tu Armpal', 'Lo que puede hacer este móvil y cuántos efectos lleva', S.fx === 'auto' ? 'Automático' : MV.NIVEL[S.fx]) + CASA.ajustes.son() + CASA.ajustes.tecl() + CASA.ajustes.bloq() +
     '<h2>Panel lateral</h2>' + lnk('side', 'Lado de la pestaña', 'A la izquierda si eres zurdo', S.left ? 'Izquierda' : 'Derecha') + lnk('y', 'Altura de la pestaña', 'Toca para cambiarla', S.y < 15 ? 'Arriba' : S.y < 40 ? 'Centro' : 'Abajo') +
     (mov.acc ? '<h2>Gesto de muñeca</h2>' + lnk('wrist', 'Girar dos veces rápido', N ? 'Con el móvil en el brazo o en la mano' : 'Solo funciona en el móvil', { no: 'Nada', torch: 'Linterna', panel: 'Panel', web: 'Rumbo' }[S.wrist]) : '') +
@@ -678,7 +680,7 @@ function iaDo(a) {
   else if (a === 'key') { const k = $('ik').value.trim(); if (!N) return toast('Esto solo va en el móvil. Aquí no pongas tu clave'); if (!k) return toast('Falta la clave'); $('ik').value = ''; $('ik').blur(); iaPrueba = true; draw('ia'); N.ia('key', k); }
 }
 $('view').onclick = e => {
-  const b = e.target.closest('button'); if (!b) return; const D = b.dataset, s = D.s, der = !!b.closest('#p1'), yo = der ? cur2 : cur; if (D.z != null) return CASA.click(D.z, b);
+  const b = e.target.closest('button'); if (!b) return; const D = b.dataset, s = D.s, der = !!b.closest('#p1'), yo = der ? cur2 : cur; if (D.z != null) return CASA.click(D.z, b); if (D.pt) return PRU.click(D.pt, b);
   if (D.h === 'dos') return juntas(cur, 'elige'); if (D.h === 'x') return suelta(der); if (D.h === 'ia') { iaCfg = !iaCfg; return draw('ia'); } if (D.ia) return iaDo(D.ia); if (D.pq) return preg(D.pq); if (D.ord) { const R = pide(D.ord)[0]; if (R && R[3]) R[3](); return; } if (D.h === 'rec0') { S.rec = []; vengo = null; save(true); return draw(); }
   if (D.par) return juntas(cur, D.par); if (D.rx) { S.rec = S.rec.filter(x => x !== D.rx); if (vengo && vengo.k === D.rx) vengo = null; save(true); return draw('rec'); } if (D.tm) { ponT(D.tm * 60000); return draw('time'); } if (s === 'tm0') { quitaT(); return draw('time'); }
   if (D.go) return go(D.go, cur === 'rec' ? b : null, der); if (D.k) return calc(D.k); if (D.p) return go('p:' + D.p + '|' + D.pn);
@@ -704,20 +706,24 @@ function cloudDo(s, b) {
   else if (s === 'cup') N.pick(false); else if (s === 'cmv') N.pick(true); else if (s === 'cop') N.cloud('open', f.n); else if (s === 'cdel') N.cloud('delete', f.n); else if (s === 'cmi') N.cloud('mine', ''); else if (s === 'cre') N.cloud('restore', ''); else if (s === 'cout') N.cloud('logout', '');
 }
 // calculadora: números y operadores en una lista, × ÷ antes que + −
-let T = ['0'], done = false;
+let T = ['0'], done = false, huella = '';
+const gr = Math.PI / 180, cero = x => Math.abs(x) < 1e-12 ? 0 : x, FUN = { 'sin': x => cero(Math.sin(x * gr)), 'cos': x => cero(Math.cos(x * gr)), 'tan': x => cero(Math.cos(x * gr)) ? cero(Math.tan(x * gr)) : NaN, '√': x => Math.sqrt(x) }; // en grados
 const num = s => parseFloat(s.replace(',', '.')), show = n => isFinite(n) ? String(+n.toPrecision(11)).replace('.', ',') : 'Error';
 function solve(t) { const a = t.map((x, i) => i % 2 ? x : num(x)); for (let i = 1; i < a.length;) if (a[i] === '×' || a[i] === '÷') a.splice(i - 1, 3, a[i] === '×' ? a[i - 1] * a[i + 1] : a[i - 1] / a[i + 1]); else i += 2; let r = a[0]; for (let i = 1; i < a.length; i += 2) r = a[i] === '+' ? r + a[i + 1] : r - a[i + 1]; return r; }
 function calc(k) {
-  let l = T.length - 1, op = l % 2 === 1, ex = '';
+  let l = T.length - 1, op = l % 2 === 1, ex = '', fijo = false;
+  huella = (huella + (k || '')).slice(-8); if (huella === '×5727cos') { huella = ''; T = ['0']; done = false; vib(60); CASA.suena('hola'); return go('test'); } // la puerta del modo TEST
   if (T[0] === 'Error' || k === 'C') { T = ['0']; l = 0; op = false; }
-  if (k && /[0-9]/.test(k)) { if (done) T = [k]; else if (op) T.push(k); else if (T[l].length < 12) T[l] = T[l] === '0' ? k : T[l] === '-0' ? '-' + k : T[l] + k; }
-  else if (k === ',') { if (done) T = ['0,']; else if (op) T.push('0,'); else if (!T[l].includes(',')) T[l] += ','; }
+  if (k && /[0-9]/.test(k)) { if (done) T[l] = k; else if (op) T.push(k); else if (T[l].length < 12) T[l] = T[l] === '0' ? k : T[l] === '-0' ? '-' + k : T[l] + k; }
+  else if (k === ',') { if (done) T[l] = '0,'; else if (op) T.push('0,'); else if (!T[l].includes(',')) T[l] += ','; }
   else if (k && '÷×−+'.includes(k)) { if (op) T[l] = k; else T.push(k); }
   else if (k === '±') { if (!op) T[l] = T[l][0] === '-' ? T[l].slice(1) : '-' + T[l]; }
   else if (k === '%') { if (!op) T[l] = show(num(T[l]) / 100); }
   else if (k === '⌫') { if (op) T.pop(); else { T[l] = T[l].slice(0, -1); if (!T[l] || T[l] === '-') { if (l) T.pop(); else T[l] = '0'; } } }
+  else if (k === 'π') { if (op) T.push(show(Math.PI)); else T[l] = show(Math.PI); fijo = true; }
+  else if (FUN[k]) { if (!op) { ex = T.slice(0, l).join(' ') + (l ? ' ' : '') + k + ' ' + T[l] + (k === '√' ? '' : '°') + ' ='; T[l] = show(FUN[k](num(T[l]))); if (T[l] === 'Error') T = ['Error']; fijo = true; } }
   else if (k === '=') { if (op) T.pop(); ex = T.join(' ') + ' ='; T = [show(solve(T))]; }
-  done = k === '='; q('#cd small').textContent = ex || (T.length > 1 ? T.join(' ') : ''); const n = T.length % 2 ? T[T.length - 1] : T[T.length - 2]; q('#cd b').textContent = n; q('#cd b').style.fontSize = n.length > 9 ? '38px' : '';
+  done = k === '=' || fijo; q('#cd small').textContent = ex || (T.length > 1 ? T.join(' ') : ''); const n = T.length % 2 ? T[T.length - 1] : T[T.length - 2]; q('#cd b').textContent = n; q('#cd b').style.fontSize = n.length > 9 ? '38px' : '';
 }
 
 // ------------------------------------------------------------ la línea
@@ -950,7 +956,7 @@ function escucha(a) {
   if (!N) { oreja('Te escucho (demo)'); const x = ['¿Qué es el Armpal?', 'Avísame en 5 minutos', '¿Qué viene después?'][vozD++ % 3]; clearTimeout(escucha.t); escucha.t = setTimeout(() => { oreja(x); setTimeout(() => { if (vozOn) oido2(x); }, 700); }, 900); return; }
   const r = N.oye(true); if (r === 1) { oreja(''); vib(20); } else if (r < 0 && !N.voice()) toast('Este móvil no tiene dictado');
 }
-function oido2(t) { oreja(); t = t.trim(); if (!t) return toast('No te he pillado'); if (vozA === 'oido') return PalUI.oido(t); dicho(t); }
+function oido2(t) { oreja(); t = t.trim(); if (!t) return toast('No te he pillado'); if (vozA === 'prueba') return PRU.oido(t); if (vozA === 'oido') return PalUI.oido(t); dicho(t); }
 // lo que se dice de viva voz se hace si está claro y no molesta a nadie; llamar, enseñar o buscar siguen pidiendo un toque
 function dicho(t) {
   const z = t.replace(/[.!]+$/, ''), R = pide(z)[0], l = llano(z); let f = null;
@@ -973,12 +979,16 @@ $('oye').onclick = () => { if (N) N.oye(false); oreja(); };
 
 // ------------------------------------------------------------ lo que llama Android
 window.addEventListener('message', e => { if (e.source === $('navi').contentWindow && e.data === 'cerrar') cierra($('navf')); });
-window.PalUI = { casa: (op, d) => CASA.llega(op, d), nueva: d => CASA.llega('nueva', d), bloqueo: () => { $('aod').hidden = true; load(); look(); tick(); CASA.bloquea(); }, despierta: t => CASA.despierta(t), foto: () => CASA.click('c:foto'), abre: k => { rest(false); go(k); }, back, brazo, brazoPal: () => { rest(false); go('ia'); setTimeout(() => escucha('dicho'), 350); }, oyendo: t => oreja(t), dicho: t => oido2(String(t)), sordo: t => { oreja(); toast(t); }, micro: ok => toast(ok ? 'Listo. Mantén pulsado y háblale' : 'Sin micrófono no te puedo oír'), finDi: mal => { $('os').classList.remove('dice2'); if (mal) toast(mal); }, oido: t => { if (cur === 'ia' && !iaCfg) preg(String(t)); else cmd(true, String(t)); }, ia: iaIn, pide: () => { rest(false); cmd(true); }, cloud: cloudIn, open: () => { rest(false); setOpen(true); }, palma: () => { if (S.palma && $('aod').hidden && !editing) rest(true); }, home: () => { cierraMenu(); isla(); $('cartel').hidden = true; $('fold').hidden = true; $('home').classList.remove('men'); cmd(false); cierra($('navf')); if (editing) editMode(false); if (open) setOpen(false); rest(false); home(); }, rest: () => { if (open) setOpen(false); rest(true); }, start: () => { load(); look(); tick(); begin(); }, drag: x => setX(x / EZ), drop: (d, v) => drop(d / EZ, v / EZ), resume: () => { load(); inst = null; idle = Date.now(); fit(); look(); dim(); if (!editing) build(); if (pane('set')) draw('set'); aterriza(); CASA.sonidos(); if (N) CASA.pide('copia'); ['gal', 'arch'].forEach(k => { if (pane(k)) CASA.entra(k); }); CASA.llega('perm', {}); }, close: () => setOpen(false) };
+window.PalUI = { casa: (op, d) => op === 'sens' ? PRU.llega(d) : CASA.llega(op, d), nueva: d => CASA.llega('nueva', d), bloqueo: () => { $('aod').hidden = true; load(); look(); tick(); CASA.bloquea(); }, despierta: t => CASA.despierta(t), foto: () => CASA.click('c:foto'), abre: k => { rest(false); go(k); }, back, brazo, brazoPal: () => { rest(false); go('ia'); setTimeout(() => escucha('dicho'), 350); }, oyendo: t => oreja(t), dicho: t => oido2(String(t)), sordo: t => { oreja(); toast(t); }, micro: ok => toast(ok ? 'Listo. Mantén pulsado y háblale' : 'Sin micrófono no te puedo oír'), finDi: mal => { $('os').classList.remove('dice2'); if (mal) toast(mal); }, oido: t => { if (cur === 'ia' && !iaCfg) preg(String(t)); else cmd(true, String(t)); }, ia: iaIn, pide: () => { rest(false); cmd(true); }, cloud: cloudIn, open: () => { rest(false); setOpen(true); }, palma: () => { if (S.palma && $('aod').hidden && !editing) rest(true); }, home: () => { cierraMenu(); isla(); $('cartel').hidden = true; $('fold').hidden = true; $('home').classList.remove('men'); cmd(false); cierra($('navf')); if (editing) editMode(false); if (open) setOpen(false); rest(false); home(); }, rest: () => { if (open) setOpen(false); rest(true); }, start: () => { load(); look(); tick(); begin(); }, drag: x => setX(x / EZ), drop: (d, v) => drop(d / EZ, v / EZ), resume: () => { load(); inst = null; idle = Date.now(); fit(); look(); dim(); if (!editing) build(); if (pane('set')) draw('set'); aterriza(); CASA.sonidos(); if (N) CASA.pide('copia'); ['gal', 'arch'].forEach(k => { if (pane(k)) CASA.entra(k); }); CASA.llega('perm', {}); }, close: () => setOpen(false) };
 // al enfocar un campo el navegador intenta desplazar la pantalla: aquí no se mueve
 $('os').addEventListener('scroll', () => { $('os').scrollLeft = $('os').scrollTop = 0; });
 const cop = u => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width || 1280, im.height || 720)), c = document.createElement('canvas'); c.width = (im.width || 1280) * k; c.height = (im.height || 720) * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); try { localStorage.setItem('palfoto' + S.w, c.toDataURL('image/jpeg', .72)); M().wall = 'foto'; M().ph = avg(c); save(); look(); } catch (x) { toast('La foto no cabe'); } }; im.src = u; };
-let KB = null;
-const CASA = PalBase.casa({ VER: '9.2.1', N, S, $, ico, esc, two, fmt, size, toast, save, draw, pane, go, vib, row, lnk, face, loc, M, quieto, tick, look: () => look(), build, home, entra, torch, mando, ahorra, SOLO, PANEL, fondo: cop, st: () => st, cur: () => cur, rot: () => ROT, EZ: () => EZ, mov, examina, nivel, OW: () => OW, OH: () => OH, kb: () => KB });
+let KB = null; const VER = '9.2.2';
+const CASA = PalBase.casa({ VER, N, S, $, ico, esc, two, fmt, size, toast, save, draw, pane, go, vib, row, lnk, face, loc, M, quieto, tick, look: () => look(), build, home, entra, torch, mando, ahorra, SOLO, PANEL, fondo: cop, st: () => st, cur: () => cur, rot: () => ROT, EZ: () => EZ, mov, examina, nivel, OW: () => OW, OH: () => OH, kb: () => KB });
+PRU = PalBase.prueba({ VER, N, S, $, esc, ico, toast, vib, loc, M, tick, draw, pane, go, home, entra, torch, nivel, mov, luz, carga, rest, brazo, ensena, escucha, di, ponT, cmd, real, panel: setOpen, casa: () => CASA, st: () => st, OW: () => OW, OH: () => OH, EZ: () => EZ,
+  apps: () => OWN.concat(EXT), ponte: t => { const w = S.worlds[S.w]; puesta = t ? Object.assign({}, w, { t, c: Object.keys(TEMA[t].cols).map(k => TEMA[t].cols[k])[0].slice(), wall: TEMA[t].wall, pack: null }) : null; look(); build(); tick(); },
+  vistas: () => { const f = []; let n = 0; [CASA.V, V].forEach(L => Object.keys(L).forEach(k => { if (k === 'test' || k === 'fuera') return; try { const h = L[k](); if (typeof h !== 'string' || /NaN|undefined|\[object/.test(h)) f.push(k); else n++; } catch (e) { f.push(k); } })); return { n, f }; },
+  cuentas: () => [[['12', '×', '3', '+', '4'], '40'], [['10', '÷', '4'], '2,5'], [['0,1', '+', '0,2'], '0,3'], [['7', '−', '9'], '-2']].filter(x => show(solve(x[0])) !== x[1]).map(x => x[0].join(' ')).concat(show(FUN.cos(60)) === '0,5' && show(FUN.sin(180)) === '0' && show(FUN.tan(90)) === 'Error' && show(FUN['√'](81)) === '9' ? [] : ['las funciones']) });
 // ---- el teclado, dentro de la demo. En el móvil lo pone Android en todas las apps (teclado.html)
 if (!N && !PANEL && !SOLO) {
   const e = document.createElement('div'); e.id = 'kb'; e.hidden = true; $('os').insertBefore(e, $('toast')); let c = null, dedo = false;

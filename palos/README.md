@@ -54,6 +54,15 @@ Fuentes con licencia SIL OFL, detalle en `web/licencias.txt`.
 
 En pantallas con agujero, Android deja una franja negra a ese lado: no se dibuja debajo.
 
+## Modo TEST (9.2.2)
+En la calculadora: `×5727` y `cos`. Está en `web/prueba.js` y no sale en Recientes ni en la lista de apps.
+- **Solo**: 20 comprobaciones automáticas (`AUTO`). Una nueva es una línea que devuelve `bien`, `ojo` o `mal`.
+- **A mano** (`MANO`): lo que hay que mirar o tocar, con su visto o su equis.
+- **Simular** (`SIM`): datos de mentira un minuto; no se guardan.
+- **Informe**: texto para copiar, sin avisos, contactos, notas ni apps. Los fallos de la interfaz se apuntan siempre, con lo que va entre comillas tachado. Nada sale del móvil ni entra en la copia de la nube.
+
+`Prueba.java` da los sensores en directo y los datos técnicos; se apagan al salir.
+
 ## Un juego de iconos por tema (8.3)
 `web/juegos.js`. Cada tema construye los suyos con otra pieza: Armpal con línea gruesa de cantos redondos, Líquido con una pieza de color bajo otra de vidrio, Ónix con hilo de oro sin caja, Vector con módulos en una rejilla de 4x4, Esmalte con insignias de silueta distinta, Porcelana con objetos en relieve, Clásico con pegatinas y Búnker con píxeles (`iconos.js`). Esmalte y Clásico parten del mismo dibujo base. Se pueden mezclar en Personalizar > Iconos.
 

@@ -1,6 +1,6 @@
 {
- "code": 23,
- "v": "9.2.1",
- "n": "Pal nuevo: solo él y sus ojos",
- "sha": "4dddc4d1bd8e4a49fafa83160fa117d5b1b0efc1fa6dc0579ac180e282b6d050"
+ "code": 24,
+ "v": "9.2.2",
+ "n": "Modo TEST escondido en la calculadora, que ahora tiene más teclas",
+ "sha": "17c579f828554fc589ce5429b40fa06d6e14c9e99ec61df4a37a41878a74ef1f"
 }
