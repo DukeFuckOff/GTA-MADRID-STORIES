@@ -35,6 +35,7 @@ const AUTO = [
   ['Sonidos', () => { const F = TEMAS.filter(t => { const b = son.hace(PalBase.tema(t), 'aviso'); let m = 0; for (let i = 0; i < b.length; i += 7) m = Math.max(m, Math.abs(b[i])); return !(m > .2 && m <= 1); }); return F.length ? mal('Mudos: ' + F.join(', ')) : bien('Un aviso para cada tema'); }],
   ['Pantallas de dentro', () => { const F = K.vistas(); return F.f.length ? mal('Fallan ' + F.f.slice(0, 3).join(', ')) : bien(F.n + ' se dibujan bien'); }],
   ['Inicio ordenado', () => { let n = 0; const F = []; S.worlds.forEach((w, i) => w.pg.forEach((L, j) => { const o = {}; L.forEach(t => { n++; for (let x = t.x; x < t.x + t.w; x++) for (let y = t.y; y < t.y + t.h; y++) { if (x < 0 || x > 17 || y < 0 || y > 3 || o[x + '.' + y]) return F.push('mundo ' + (i + 1) + ', página ' + (j + 1)); o[x + '.' + y] = 1; } }); })); return F.length ? mal('Algo montado en el ' + F[0]) : bien(n + ' piezas en su sitio'); }],
+  ['Brazal', f => { if (N && !N.brazal) return f(mal('La app no lo trae')); const B = K.brazal(); f(B.piezas({ clave: false, parche: '2015-01-01', cifra: 1, usb: true, l: [{ n: 'x', p: 'x', r: ['fuera', 'acc'], v: [], e: 'mal' }], n: 1 }).filter(p => p[1] === 'ok').length ? mal('No ve un móvil inseguro') : bien('Seis piezas vigilando')); }],
   ['Calculadora', () => { const F = K.cuentas(); return F.length ? mal('Falla ' + F.join(', ')) : bien('Le salen las cuentas'); }],
   ['Fallos apuntados', () => G.e.length ? ojo(G.e.length + ', están en el informe') : bien('Ninguno')]
 ];
@@ -78,6 +79,7 @@ const MANO = [
   ['Piezas del móvil'],
   ['lin', 'Linterna', 'Se enciende. Toca otra vez para apagarla', () => K.torch(!K.st().torch)], ['sen', 'Sensores en directo', 'Mueve el móvil y tapa la parte de arriba', sensores], ['cam', 'Cámara', 'Haz una foto y mira que se guarde', () => K.go('cam'), () => mov.cam], ['cap', 'Captura', 'Hace una y abre el editor', () => K.go('cap')],
   ['Movimiento'],
+  ['enc', 'Encendido', 'La correa se tiende, Pal salta y se abre el inicio', () => { K.home(); setTimeout(K.enciende, 450); }], ['vol', 'Barra de volumen', 'Baja y sube sola. En el móvil, dale también a los botones', () => { [60, 45, 30, 45, 60].forEach((p, i) => setTimeout(() => K.vol(p), i * 260)); }],
   ['luz', 'Luz de aviso', 'Una luz recorre el borde', K.luz], ['car', 'Enchufarlo', 'La energía sube y Pal come', K.carga], ['ent', 'Iconos que llegan', 'Al volver al inicio caen en su sitio', () => { K.home(); setTimeout(K.entra, 500); }], ['tem', 'Paseo por los temas', 'Pasa por los ocho en el inicio y vuelve al tuyo. Toca para parar', pasea],
   ['Pal'], ['pal', 'Las diez caras', 'Toca para cambiar de tema', caras],
   ['Pantallas'],

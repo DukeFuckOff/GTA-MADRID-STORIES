@@ -191,6 +191,24 @@ public class Bridge {
         if (v != null && ms > 0) v.vibrate(Math.min(80, ms));
     }
     @JavascriptInterface public void clearNots() { Notifs.clear(); }
+    /** Un aviso concreto: quitarlo, abrirlo o contestarlo. Sobre el bloqueo, nada. */
+    @JavascriptInterface public boolean aviso(String op, String k, String t) { return aod == null && !Aod.locked(c) && Notifs.cmd(c, op, k, t); }
+    @JavascriptInterface public String comidos() { return aod != null || Aod.locked(c) ? "[]" : Notifs.comidos(); }
+    /** Brazal, la seguridad. Contesta por PalUI.casa('brazal'). */
+    @JavascriptInterface public void brazal(String op, String a) { if (main != null) Brazal.cmd(c, op, a); }
+    /** true una sola vez por cada encendido del móvil. */
+    @JavascriptInterface public boolean arranque() { return main != null && arranque(c, android.os.SystemClock.elapsedRealtime()); }
+    static synchronized boolean arranque(Context c, long up) {
+        android.content.SharedPreferences p = c.getSharedPreferences("edge", 0); int n = Build.VERSION.SDK_INT >= 24 ? Settings.Global.getInt(c.getContentResolver(), "boot_count", 0) : 0; long t = (System.currentTimeMillis() - up) / 60000;
+        boolean q = n > 0 ? n != p.getInt("bn", -1) : Math.abs(t - p.getLong("bt", 0)) > 3; p.edit().putInt("bn", n).putLong("bt", t).apply(); return q && up < 900000;
+    }
+    /** El color de detrás, para que Android no enseñe blanco mientras la interfaz se pinta. */
+    @JavascriptInterface public void fondo(final String h) {
+        if (main == null || !h.matches("#[0-9a-fA-F]{6}")) return; c.getSharedPreferences("edge", 0).edit().putString("fondo", h).apply();
+        ui.post(new Runnable() { @Override public void run() { main.fondo(); } });
+    }
+    /** La pantalla de reposo o de bloqueo ya está dibujada. */
+    @JavascriptInterface public void listo() { if (aod != null) ui.post(new Runnable() { @Override public void run() { aod.lista(); } }); }
     @JavascriptInterface public void palma(final boolean on) {
         if (main != null) ui.post(new Runnable() { @Override public void run() { main.palma(on); } });
     }

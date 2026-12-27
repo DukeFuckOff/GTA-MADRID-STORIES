@@ -31,10 +31,20 @@ public class Main extends Activity implements android.hardware.SensorEventListen
                 return true;
             }
         });
-        setContentView(web);
+        setContentView(web); fondo();
         me = this;
         Cloud.clean(this); Copias.abre(this);
     }
+    /** Sin esto la WebView nace blanca y da un fogonazo al volver. */
+    void fondo() { int f = 0xff000000; try { f = android.graphics.Color.parseColor(getSharedPreferences("edge", 0).getString("fondo", "#000000")); } catch (RuntimeException e) { } web.setBackgroundColor(f); getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(f)); }
+    /** Los botones de volumen con nuestra barra. En llamada o sonando el móvil, los de Android. */
+    static boolean vol(int k) { return k == android.view.KeyEvent.KEYCODE_VOLUME_UP || k == android.view.KeyEvent.KEYCODE_VOLUME_DOWN; }
+    @Override public boolean onKeyDown(int k, android.view.KeyEvent e) {
+        android.media.AudioManager a = (android.media.AudioManager) getSystemService(AUDIO_SERVICE); if (!vol(k) || a.getMode() != android.media.AudioManager.MODE_NORMAL) return super.onKeyDown(k, e);
+        int s = android.media.AudioManager.STREAM_MUSIC; try { a.adjustStreamVolume(s, k == android.view.KeyEvent.KEYCODE_VOLUME_UP ? android.media.AudioManager.ADJUST_RAISE : android.media.AudioManager.ADJUST_LOWER, 0); } catch (SecurityException x) { return super.onKeyDown(k, e); }
+        js("vol(" + Math.round(100f * a.getStreamVolume(s) / a.getStreamMaxVolume(s)) + ")"); return true;
+    }
+    @Override public boolean onKeyUp(int k, android.view.KeyEvent e) { return vol(k) && ((android.media.AudioManager) getSystemService(AUDIO_SERVICE)).getMode() == android.media.AudioManager.MODE_NORMAL || super.onKeyUp(k, e); }
     // tapar la pantalla con la palma o la manga la duerme
     boolean palma, oye;
     final android.os.Handler reloj = new android.os.Handler();
@@ -64,7 +74,7 @@ public class Main extends Activity implements android.hardware.SensorEventListen
         Edge.refresh();
         if (getIntent().getBooleanExtra("pal", false)) { getIntent().removeExtra("pal"); js("brazoPal()"); }
         else if (Edge.me != null && Edge.me.brazo.marcha) js("brazo('marcha')");
-        String app = getIntent().getStringExtra("app"); if (app != null) { getIntent().removeExtra("app"); if (app.equals("gal")) js("abre('gal')"); }
+        String app = getIntent().getStringExtra("app"); if (app != null) { getIntent().removeExtra("app"); if (app.equals("gal") || app.equals("brz")) js("abre('" + app + "')"); }
         Captura.entrega(); Nueva.cadaDia(this);
         if (getIntent().getBooleanExtra("rest", false)) { getIntent().removeExtra("rest"); js("rest()"); }
     }
@@ -127,10 +137,11 @@ public class Main extends Activity implements android.hardware.SensorEventListen
 
     static boolean overOk(android.content.Context c) { return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(c); }
 
-    void startEdge() {
-        if (!overOk(this)) return;
-        Intent i = new Intent(this, Edge.class);
-        if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
+    void startEdge() { edge(this); }
+    static void edge(android.content.Context c) {
+        if (!overOk(c)) return;
+        Intent i = new Intent(c, Edge.class);
+        if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
     }
     void dim(boolean dim, boolean keep) {
         if (keep || dim) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);

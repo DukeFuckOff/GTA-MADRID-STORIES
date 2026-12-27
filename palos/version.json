@@ -1,6 +1,6 @@
 {
- "code": 24,
- "v": "9.2.2",
- "n": "Modo TEST escondido en la calculadora, que ahora tiene más teclas",
- "sha": "17c579f828554fc589ce5429b40fa06d6e14c9e99ec61df4a37a41878a74ef1f"
+ "code": 25,
+ "v": "9.3",
+ "n": "Encendido del Armpal, Brazal (tu seguridad), contestar avisos, barra de volumen y un bloqueo que no parpadea",
+ "sha": "80500a15bff2913049d43161b5675ceffc9bbd1a22efc56d6ad9cf8cd5ef0f52"
 }

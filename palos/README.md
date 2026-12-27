@@ -56,12 +56,19 @@ En pantallas con agujero, Android deja una franja negra a ese lado: no se dibuja
 
 ## Modo TEST (9.2.2)
 En la calculadora: `×5727` y `cos`. Está en `web/prueba.js` y no sale en Recientes ni en la lista de apps.
-- **Solo**: 20 comprobaciones automáticas (`AUTO`). Una nueva es una línea que devuelve `bien`, `ojo` o `mal`.
+- **Solo**: 21 comprobaciones automáticas (`AUTO`). Una nueva es una línea que devuelve `bien`, `ojo` o `mal`.
 - **A mano** (`MANO`): lo que hay que mirar o tocar, con su visto o su equis.
 - **Simular** (`SIM`): datos de mentira un minuto; no se guardan.
 - **Informe**: texto para copiar, sin avisos, contactos, notas ni apps. Los fallos de la interfaz se apuntan siempre, con lo que va entre comillas tachado. Nada sale del móvil ni entra en la copia de la nube.
 
 `Prueba.java` da los sensores en directo y los datos técnicos; se apagan al salir.
+
+## Encendido, Brazal y avisos (9.3)
+- **Encendido** (`PalBase.enciende` en `web/brazal.js`): la correa se tiende, Pal salta y se abre el inicio. Una vez por arranque (`Bridge.arranque`), siempre con los colores de la marca. Un toque lo salta. Se repite en Ajustes > PalOS.
+- **Brazal** (`web/brazal.js`, `Brazal.java`): la seguridad. Seis piezas: cerradura, parches, cifrado, puertas, apps y llaves. Repasa ajustes y permisos; **no es un antivirus** y la interfaz lo dice. Java da los hechos y la nota de cada app (`nota()`); PalOS no cambia nada, solo lleva al ajuste de Android. De guardia mira cada app nueva mientras `Edge` está vivo. En Rumbo, `Brazal.raro()` huele la dirección antes de entrar. Las apps de las que te fías se guardan con su firma en `localStorage.palbrz`, fuera de la copia de la nube. No pide ningún permiso nuevo.
+- **Avisos**: tocar uno en el panel saca abrir, quitar y contestar (`Notifs.cmd`). La respuesta la manda la app que avisó, con el mismo botón que ya trae el aviso; si no lo trae, no sale. Con el móvil bloqueado, nada. Lo que se come Pal se puede releer hasta cerrar PalOS (solo en memoria).
+- **Volumen**: con PalOS delante, los botones sacan nuestra barra. En llamada, los de Android.
+- **Bloqueo**: se dibuja con la pantalla apagada (`Aod.prepara`), y el reposo no enciende la pantalla hasta estar pintado (`Aod.lista`), para que no se cuele el de Android. La interfaz le dice a Android su color de fondo (`Bridge.fondo`) y así no hay fogonazo blanco. Falta verlo en el móvil. El PIN o el patrón los sigue pidiendo Android, en vertical si el móvil es así.
 
 ## Un juego de iconos por tema (8.3)
 `web/juegos.js`. Cada tema construye los suyos con otra pieza: Armpal con línea gruesa de cantos redondos, Líquido con una pieza de color bajo otra de vidrio, Ónix con hilo de oro sin caja, Vector con módulos en una rejilla de 4x4, Esmalte con insignias de silueta distinta, Porcelana con objetos en relieve, Clásico con pegatinas y Búnker con píxeles (`iconos.js`). Esmalte y Clásico parten del mismo dibujo base. Se pueden mezclar en Personalizar > Iconos.
