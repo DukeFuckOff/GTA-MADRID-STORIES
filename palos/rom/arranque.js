@@ -10,7 +10,7 @@ const FPS = 24, ENTRA = 49, BUCLE = 24, FONDO = '#C6E4EF', AN = 1280, AL = 400, 
     await p.goto('file://' + path.resolve(__dirname, '../web/index.html') + '#ya'); await p.waitForTimeout(800);
     await p.evaluate(async ([AN, AL, F]) => {
       const K = PalBase.skin('auto', { t: 'armpal', c: [198, 78, 66] });
-      document.head.insertAdjacentHTML('beforeend', '<style>body *{animation:none!important;transition:none!important}</style>');
+      document.head.insertAdjacentHTML('beforeend', '<style>body *{animation:none!important;transition:none!important}#p .so{display:none}</style>');
       document.body.className = ''; document.body.style.cssText = 'margin:0;overflow:hidden;background:' + F;
       document.body.innerHTML = '<div id="e" style="position:absolute;left:' + AL + 'px;top:0;width:' + AN + 'px;height:' + AL + 'px;transform-origin:0 0;transform:rotate(90deg);overflow:hidden;color:#0b0f12">' +
         '<div style="position:absolute;left:0;right:0;top:0;height:276px;overflow:hidden"><b id="n" style="position:absolute;left:0;top:96px;font:600 190px/1 Archivo;letter-spacing:-.055em;white-space:nowrap">PalOS</b></div>' +
