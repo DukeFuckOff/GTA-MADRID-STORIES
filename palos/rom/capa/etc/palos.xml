@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android lo lee en el primer arranque con los datos limpios: PalOS es el inicio, sin preguntar -->
+<preferred-activities>
+  <item name="com.armpal.palos/.Main" match="100000" always="true" set="1">
+    <set name="com.armpal.palos/.Main" />
+    <filter>
+      <action name="android.intent.action.MAIN" />
+      <cat name="android.intent.category.HOME" />
+      <cat name="android.intent.category.DEFAULT" />
+    </filter>
+  </item>
+</preferred-activities>

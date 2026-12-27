@@ -1,0 +1,25 @@
+#!/bin/bash
+# Hace los dos zips de TWRP: el que pone PalOS como parte del sistema y el que lo quita.
+# Uso: ./build.sh [PalOS.apk]     Necesita: aapt, apksigner, zip, node con playwright
+set -euo pipefail
+cd "$(dirname "$0")"
+APK=$(realpath "${1:-../PalOS-v8.apk}")
+FIRMA=dfed629861a333a566b57c6e2480275b7c227a94c02fad7d8e9c6a5d199bf636
+apksigner verify --print-certs "$APK" 2>/dev/null | grep -q "$FIRMA" || { echo "Ese APK no lleva la firma de PalOS: luego no se podría actualizar encima"; exit 1; }
+VER=$(aapt dump badging "$APK" | sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p")
+# En Android 9+, un permiso de sistema sin declarar en una app privilegiada deja el móvil en bucle de arranque.
+# Si PalOS pide uno nuevo hay que mirar que no sea de los «privileged» antes de añadirlo aquí.
+VALE=' SYSTEM_ALERT_WINDOW FOREGROUND_SERVICE ACCESS_NETWORK_STATE ACCESS_WIFI_STATE BLUETOOTH INTERNET VIBRATE WAKE_LOCK RECORD_AUDIO '
+for p in $(aapt dump badging "$APK" | sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p"); do
+  [[ $VALE == *" ${p#android.permission.} "* ]] || { echo "Permiso sin revisar: $p"; exit 1; }
+done
+rm -rf build; mkdir -p build
+node arranque.js build
+haz() { # carpeta nombre
+  (cd "$1" && find . -type f ! -path './META-INF/*' ! -name sumas | sort | xargs sha256sum >sumas && zip -qrX "$2" .); }
+cp -r capa build/pon; cp "$APK" build/pon/PalOS.apk; cp build/arranque-*.zip build/pon/; echo "$VER" >build/pon/version
+mkdir -p build/quita; cp -r capa/META-INF build/quita/; echo "$VER" >build/quita/version; echo si >build/quita/quitar
+chmod 755 build/*/META-INF/com/google/android/update-binary
+rm -f PalOS-ROM-*.zip PalOS-quitar.zip
+haz build/pon "$PWD/PalOS-ROM-$VER.zip"; haz build/quita "$PWD/PalOS-quitar.zip"
+ls -l PalOS-*.zip

@@ -1,0 +1,83 @@
+#!/sbin/sh
+# Instalador de la capa PalOS para TWRP. $2 = salida, $3 = este zip.
+# Con el fichero `quitar` dentro del zip hace lo contrario: lo deja como estaba.
+OUT=$2; ZIP=$3; T=${PALOS_TMP:-/tmp}/palos; MONTADO=
+di() { if [ -n "$OUT" ]; then printf 'ui_print %s\nui_print\n' "$1" >>/proc/self/fd/$OUT; else echo "$1"; fi; }
+fin() { cd /; rm -rf "$T"; [ -n "$MONTADO" ] && { sync; umount "$MONTADO" 2>/dev/null; }; exit "$1"; }
+no() { di " "; di "NO SE HA INSTALADO: $1"; shift; for l in "$@"; do di "$l"; done; fin 1; }
+prop() { sed -n "s/^$1=//p" "$SYS/build.prop" | head -n 1; }
+
+di " "; di "  PalOS · capa del sistema"; di "  ------------------------"
+rm -rf "$T"; mkdir -p "$T" || no "no hay memoria temporal"
+unzip -o "$ZIP" -d "$T" >/dev/null 2>&1; [ -f "$T/version" ] || no "el zip está dañado, vuelve a bajarlo"
+( cd "$T" && sha256sum -c sumas >/dev/null 2>&1 ) || no "algún fichero ha llegado mal, vuelve a bajar el zip"
+VER=$(cat "$T/version")
+
+# --- encontrar /system (según el Android, la raíz de la partición es / o es /system)
+busca() { SYS=; for d in $PALOS_SYS /system_root/system /system/system /system /mnt/system/system /mnt/system; do [ -f "$d/build.prop" ] && { SYS=$d; return 0; }; done; return 1; }
+if ! busca; then
+  for p in /system_root /system /mnt/system; do [ -d "$p" ] && mount "$p" 2>/dev/null && { MONTADO=$p; busca && break; umount "$p" 2>/dev/null; MONTADO=; }; done
+fi
+[ -n "$SYS" ] || no "no encuentro el sistema" "Instala antes la ROM base, y en TWRP marca System en Montar."
+SDK=$(prop ro.build.version.sdk); case "$SDK" in ''|*[!0-9]*) no "no sé qué Android es" ;; esac
+di "Android $(prop ro.build.version.release) (API $SDK)"
+
+if ! touch "$SYS/.palos" 2>/dev/null; then
+  mount -o rw,remount "${MONTADO:-$SYS}" 2>/dev/null || mount -o rw,remount "$(dirname "$SYS")" 2>/dev/null
+  touch "$SYS/.palos" 2>/dev/null || no "la partición de sistema es de solo lectura"
+fi
+rm -f "$SYS/.palos"
+
+APP=$SYS/priv-app/PalOS; DATOS=$SYS/etc/palos
+limpia_prop() { sed '/^# PalOS>/,/^# <PalOS/d' "$SYS/build.prop" >"$T/bp" && [ -s "$T/bp" ] && cat "$T/bp" >"$SYS/build.prop"; }
+animaciones() { for d in "$SYS/product/media" "$SYS/media"; do [ -f "$d/bootanimation.zip" ] && echo "$d"; done; }
+
+if [ -f "$T/quitar" ]; then
+  [ -d "$APP" ] || no "PalOS no está puesto en este sistema"
+  di "Quitando PalOS..."
+  for d in "$SYS/product/media" "$SYS/media"; do
+    if [ -f "$d/bootanimation.palos-orig" ]; then mv -f "$d/bootanimation.palos-orig" "$d/bootanimation.zip"
+    elif [ -f "$d/bootanimation.palos-nueva" ]; then rm -f "$d/bootanimation.zip" "$d/bootanimation.palos-nueva"; fi
+  done
+  rm -rf "$APP" "$DATOS" "$SYS/etc/preferred-apps/palos.xml" "$SYS/addon.d/70-palos.sh"; limpia_prop
+  di "Listo. Al reiniciar vuelve el inicio de tu ROM."; fin 0
+fi
+
+[ "$SDK" -ge 21 ] || no "hace falta Android 5 o más"
+[ -z "$(prop ro.build.PDA)$(prop ro.build.version.sem)" ] || no "esto es el Android de Samsung" "Tocarlo puede dejar el móvil en bucle de arranque." "Instala antes una ROM libre para tu modelo exacto."
+
+# --- que quepa (el doble de lo que ocupa, por si acaso)
+set -- $(du -sk "$T"); HACE=$(( $1 * 2 )); set -- $(df -k "$SYS" | tail -n 1)
+while [ $# -gt 3 ]; do case "$2$3$4" in *%*) case "$3" in *%*) LIBRE=$2; break ;; esac ;; esac; shift; done
+if [ -n "$LIBRE" ] && [ "$LIBRE" -lt "$HACE" ] 2>/dev/null; then no "no cabe en el sistema (libres $LIBRE KB, hacen falta $HACE)"; fi
+
+pon() { # origen destino
+  mkdir -p "$(dirname "$2")" && cp -f "$1" "$2" && cmp -s "$1" "$2" || no "no he podido escribir $2"
+  chown 0:0 "$2" 2>/dev/null; chmod "${3:-644}" "$2"; chcon u:object_r:system_file:s0 "$2" 2>/dev/null; }
+carpeta() { chown 0:0 "$1" 2>/dev/null; chmod 755 "$1"; chcon u:object_r:system_file:s0 "$1" 2>/dev/null; }
+
+di "Poniendo PalOS $VER..."
+rm -rf "$APP"; pon "$T/PalOS.apk" "$APP/PalOS.apk"; carpeta "$APP"
+pon "$T/etc/palos.xml" "$SYS/etc/preferred-apps/palos.xml"; carpeta "$SYS/etc/preferred-apps"
+
+ANCHO=$PALOS_ANCHO; [ -n "$ANCHO" ] || ANCHO=$(sed 's/,.*//' /sys/class/graphics/fb0/virtual_size 2>/dev/null)
+B=720; [ "${ANCHO:-0}" -ge 1000 ] 2>/dev/null && B=1080
+di "Animación de arranque ($B)..."
+DM=$(animaciones); if [ -z "$DM" ]; then DM=$SYS/media; mkdir -p "$DM"; carpeta "$DM"; : >"$DM/bootanimation.palos-nueva"; fi
+for d in $DM; do
+  [ -f "$d/bootanimation.palos-orig" ] || [ -f "$d/bootanimation.palos-nueva" ] || cp -f "$d/bootanimation.zip" "$d/bootanimation.palos-orig" || no "no he podido guardar la animación original"
+  pon "$T/arranque-$B.zip" "$d/bootanimation.zip"
+done
+limpia_prop; [ -z "$(tail -c 1 "$SYS/build.prop")" ] || echo >>"$SYS/build.prop"
+printf '# PalOS>\nro.palos.version=%s\n# <PalOS\n' "$VER" >>"$SYS/build.prop"
+
+# --- sobrevivir a las actualizaciones de LineageOS
+if [ -d "$SYS/addon.d" ]; then
+  mkdir -p "$DATOS"; carpeta "$DATOS"; echo "$VER" >"$T/v"; pon "$T/v" "$DATOS/version"
+  pon "$T/etc/70-palos.sh" "$SYS/addon.d/70-palos.sh" 755
+  di "Aguantará las actualizaciones de tu ROM."
+fi
+sync
+di " "; di "PalOS $VER instalado."
+di "Si es la primera vez: Limpiar > Deslizar para"; di "restablecer. Así PalOS sale como inicio."
+fin 0
