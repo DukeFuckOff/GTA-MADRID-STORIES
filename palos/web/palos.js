@@ -143,7 +143,7 @@ const ROPA = {
   antena: '<path class="pc" d="M64 18Q60 4 52-2"/><circle class="pa" cx="50" cy="-4" r="7"/>',
   cascos: '<path class="pc" style="stroke-width:11" d="M32 54A48 48 0 0 1 126 48"/><path class="pq" d="M32 54A48 48 0 0 1 126 48"/><rect class="pa" x="22" y="46" width="17" height="30" rx="8"/><rect class="pa" x="119" y="40" width="17" height="30" rx="8"/>',
   casco: '<path class="pa" d="M35 42Q43 10 80 10T125 40Q80 26 35 42z"/><circle class="pa" cx="80" cy="20" r="7" style="fill:var(--rw)"/>',
-  gafas: '<g transform="translate(0 -5) rotate(5 76 48)"><rect class="pv" x="38" y="28" width="36" height="38" rx="15"/><rect class="pv" x="80" y="28" width="36" height="38" rx="15"/><path class="pc" style="stroke-width:4" d="M74 44q3-4 6 0"/></g>',
+  gafas: '<rect class="pv" x="48" y="42" width="31" height="42" rx="14"/><rect class="pv" x="83" y="42" width="31" height="42" rx="14"/><path class="pc" style="stroke-width:4" d="M79 60q2-3 4 0"/>',
   cinta: '<path class="pa" d="M36 44Q40 30 47 24 80 12 114 26 121 33 124 43 80 25 36 44z"/><path class="pa" d="M121 33l17-9-3 13 9 9-19-2z"/>',
   gorro: '<path class="pa" d="M44 28Q58-10 98 0 130 6 140 34 118 18 113 30 78 14 44 28z"/><path class="pf2" d="M40 33Q78 10 117 33q3 6-3 7Q78 20 44 40q-7-2-4-7z"/><circle class="pf2" cx="141" cy="37" r="8"/>',
   burbuja: '<circle cx="80" cy="60" r="60" style="fill:rgba(255,255,255,.07);stroke:var(--m);stroke-width:3"/><path d="M36 38Q46 18 68 11" style="fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round"/>'
@@ -155,7 +155,7 @@ function face(m, kind, id, w, off) {
   w = w || M(); const t = PalBase.PALES[S.pal.d] ? S.pal.d : PalBase.tema(w.t); if ((kind || S.pal.m) !== 'pro') return PalBase.carita(m, t);
   const r = puesto(w); return PalBase.muneco(m, t, PalBase.skin(S.pal.c, w, off), { off, auto: S.pal.c === 'auto', ropa: r ? /casco$|gorro|cinta/.test(r) ? '<g transform="translate(0 -5)">' + ROPA[r] + '</g>' : ROPA[r] : '', z: r === 'burbuja' });
 }
-document.addEventListener('pointermove', e => { const g = q('#palo .look') || q('#trk .look'); if (!g) return; const r = g.getBoundingClientRect(), a = e.clientX - r.left - r.width / 2, b = e.clientY - r.top - r.height / 2, x = ROT ? b : a, y = ROT ? -a : b, l = Math.max(60, Math.sqrt(x * x + y * y)); g.setAttribute('transform', 'translate(' + x / l * 9 + ',' + y / l * 7 + ')'); });
+document.addEventListener('pointermove', e => { const g = q('#palo .look') || q('#trk .look'); if (!g) return; const r = g.getBoundingClientRect(), a = e.clientX - r.left - r.width / 2, b = e.clientY - r.top - r.height / 2, x = ROT ? b : a, y = ROT ? -a : b, l = Math.max(60, Math.sqrt(x * x + y * y)); g.setAttribute('transform', 'translate(' + x / l * 9 + ',' + y / l * 7 + ')'); const o = g.querySelector('.ojs'); if (o) o.setAttribute('transform', 'translate(' + x / l * 3.5 + ',' + y / l * 3 + ')'); });
 // ------------------------------------------------------------ widgets
 function month() { const d = new Date(), y = d.getFullYear(), m = d.getMonth(), o = (new Date(y, m, 1).getDay() + 6) % 7, L = new Date(y, m + 1, 0).getDate(); let s = ''; for (let i = 0; i < 7; i++) s += '<b>' + 'LMXJVSD'[i] + '</b>'; for (let i = 0; i < o; i++) s += '<span></span>'; for (let i = 1; i <= L; i++) s += i === d.getDate() ? '<u>' + i + '</u>' : '<span>' + i + '</span>'; return '<span class="cal">' + s + '</span>'; }
 function daysTo() { if (!S.dia.d) return null; const a = S.dia.d.split('-'), d = new Date(); return Math.round((Date.UTC(a[0], a[1] - 1, a[2]) - Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); }
@@ -956,7 +956,7 @@ window.PalUI = { casa: (op, d) => CASA.llega(op, d), nueva: d => CASA.llega('nue
 $('os').addEventListener('scroll', () => { $('os').scrollLeft = $('os').scrollTop = 0; });
 const cop = u => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width || 1280, im.height || 720)), c = document.createElement('canvas'); c.width = (im.width || 1280) * k; c.height = (im.height || 720) * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); try { localStorage.setItem('palfoto' + S.w, c.toDataURL('image/jpeg', .72)); M().wall = 'foto'; M().ph = avg(c); save(); look(); } catch (x) { toast('La foto no cabe'); } }; im.src = u; };
 let KB = null;
-const CASA = PalBase.casa({ VER: '9.0', N, S, $, ico, esc, two, fmt, size, toast, save, draw, pane, go, vib, row, lnk, face, loc, M, quieto, tick, look: () => look(), build, home, entra, torch, mando, ahorra, SOLO, PANEL, fondo: cop, st: () => st, cur: () => cur, rot: () => ROT, OW: () => OW, OH: () => OH, kb: () => KB });
+const CASA = PalBase.casa({ VER: '9.1', N, S, $, ico, esc, two, fmt, size, toast, save, draw, pane, go, vib, row, lnk, face, loc, M, quieto, tick, look: () => look(), build, home, entra, torch, mando, ahorra, SOLO, PANEL, fondo: cop, st: () => st, cur: () => cur, rot: () => ROT, OW: () => OW, OH: () => OH, kb: () => KB });
 // ---- el teclado, dentro de la demo. En el móvil lo pone Android en todas las apps (teclado.html)
 if (!N && !PANEL && !SOLO) {
   const e = document.createElement('div'); e.id = 'kb'; e.hidden = true; $('os').insertBefore(e, $('toast')); let c = null, dedo = false;
