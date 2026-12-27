@@ -39,11 +39,14 @@ class Cielo {
         ContentResolver r = c.getContentResolver();
         o.put("bri", aqui(Settings.System.getInt(r, Settings.System.SCREEN_BRIGHTNESS, 128))).put("aut", Settings.System.getInt(r, Settings.System.SCREEN_BRIGHTNESS_MODE, 0) == 1).put("luz", sensor(c));
     }
+    /** ¿Nos deja Android tocar sus ajustes? Si no y `pide`, abre la pantalla donde se da. */
+    static boolean puede(Context c, boolean pide) {
+        if (Build.VERSION.SDK_INT < 23 || Settings.System.canWrite(c)) return true;
+        if (pide) try { c.startActivity(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (ActivityNotFoundException e) { }
+        return false;
+    }
     static boolean brillo(Context c, int v, boolean fin) {
-        if (Build.VERSION.SDK_INT >= 23 && !Settings.System.canWrite(c)) {
-            if (fin) try { c.startActivity(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (ActivityNotFoundException e) { }
-            return false;
-        }
+        if (!puede(c, fin)) return false;
         ContentResolver r = c.getContentResolver(); String m = Settings.System.SCREEN_BRIGHTNESS_MODE;
         if (v < 0) { if (sensor(c)) Settings.System.putInt(r, m, Settings.System.getInt(r, m, 0) == 1 ? 0 : 1); return true; }
         Settings.System.putInt(r, m, 0); Settings.System.putInt(r, Settings.System.SCREEN_BRIGHTNESS, alli(v)); return true;

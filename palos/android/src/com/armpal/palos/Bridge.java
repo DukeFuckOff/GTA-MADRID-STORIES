@@ -102,7 +102,7 @@ public class Bridge {
             o.put("disk", gb(f.getTotalBytes() - f.getAvailableBytes()) + " de " + gb(f.getTotalBytes()) + " GB");
             AudioManager a = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
             o.put("vol", Math.round(100f * a.getStreamVolume(AudioManager.STREAM_MUSIC) / a.getStreamMaxVolume(AudioManager.STREAM_MUSIC)));
-            Cielo.estado(c, o);
+            Cielo.estado(c, o); o.put("toff", Settings.System.getInt(c.getContentResolver(), Settings.System.SCREEN_OFF_TIMEOUT, 30000) / 1000).putOpt("gra", Graba.json());
             o.put("model", Build.MODEL).put("torch", torch).put("overOk", Main.overOk(c));
             String on = Settings.Secure.getString(c.getContentResolver(), "enabled_notification_listeners");
             o.put("notOk", on != null && on.contains(c.getPackageName() + "/")).put("nots", Notifs.list()).putOpt("mus", Notifs.musica());
@@ -197,6 +197,15 @@ public class Bridge {
     @JavascriptInterface public String comidos() { return aod != null || Aod.locked(c) ? "[]" : Notifs.comidos(); }
     /** Brazal, la seguridad. Contesta por PalUI.casa('brazal'). */
     @JavascriptInterface public void brazal(String op, String a) { if (main != null) Brazal.cmd(c, op, a); }
+    /** Grabadora. "mira" contesta al momento; lo demás, por PalUI.casa('graba'). Bloqueado no graba ni enseña nada. */
+    @JavascriptInterface public String graba(String op, String a) { if (op.equals("mira")) return Graba.mira(); if (main != null && !Aod.locked(c)) Graba.cmd(main, op, a); return ""; }
+    @JavascriptInterface public String volumenes() { return Trastos.volumenes(c); }
+    @JavascriptInterface public void volumen(String k, int v) { Trastos.volumen(c, k, v); }
+    /** 0 silencio, 1 vibrar, 2 sonar. false si falta el permiso de «no molestar» y se ha abierto su pantalla. */
+    @JavascriptInterface public boolean modoSon(int m) { return Trastos.modo(c, m); }
+    /** Segundos hasta que la pantalla se apaga sola. */
+    @JavascriptInterface public boolean apaga(int s) { return Trastos.apaga(c, s); }
+    @JavascriptInterface public void calida(String k, int f) { c.getSharedPreferences("edge", 0).edit().putString("calida", k).putInt("calidaf", f).apply(); ui.post(new Runnable() { @Override public void run() { if (Edge.me != null && Edge.me.calor != null) Edge.me.calor.mira(); } }); }
     /** Cielo, el tiempo. Contesta por PalUI.casa('cielo'). */
     @JavascriptInterface public void cielo(String op, String a) { if (main != null) Cielo.cmd(op, a); }
     /** Brillo de 0 a 100; -1 cambia entre automático y a mano. Si falta el permiso, false, y al soltar abre su pantalla. */

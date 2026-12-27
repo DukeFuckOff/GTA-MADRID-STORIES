@@ -24,14 +24,15 @@ class Tonos {
         Casa.ex.execute(new Runnable() { @Override public void run() {
             try {
                 if (k.equals("quita")) { for (String x : OK.split("\\|")) de(c, x).delete(); }
-                else if (k.equals("tonos")) pon(c);
+                else if (k.equals("tonos")) pon(c, !"callado".equals(b));
                 else if (k.matches(OK)) { File f = de(c, k), t = new File(f.getPath() + ".n"); f.getParentFile().mkdirs(); byte[] d = Base64.decode(b, 0); if (d.length < 100 || d.length > 2000000) return; copia(new ByteArrayInputStream(d), t); t.renameTo(f); }
             } catch (Exception e) { if (k.equals("tonos")) Casa.dice("nada", "Android no deja cambiar los tonos"); }
         } });
     }
     static void copia(InputStream i, File f) throws IOException { OutputStream o = new FileOutputStream(f); try { Cloud.copy(i, o); } finally { o.close(); i.close(); } }
 
-    static void pon(Context c) throws IOException {
+    static void pon(Context c, boolean avisa) throws IOException {
+        if (!avisa && !(Casa.puede(c, "fich") && Cielo.puede(c, false))) return;
         if (Build.VERSION.SDK_INT >= 23 && !Settings.System.canWrite(c)) { Casa.dice("nada", "Deja a PalOS cambiar los ajustes y vuelve a tocar"); c.startActivity(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; }
         if (!Casa.puede(c, "fich")) { Casa.dice("nada", "Falta el permiso de archivos"); return; }
         String[][] L = {{"tono", Environment.DIRECTORY_RINGTONES, "PalOS, llamada"}, {"aviso", Environment.DIRECTORY_NOTIFICATIONS, "PalOS, aviso"}, {"alarma", Environment.DIRECTORY_ALARMS, "PalOS, alarma"}}; int[] T = {RingtoneManager.TYPE_RINGTONE, RingtoneManager.TYPE_NOTIFICATION, RingtoneManager.TYPE_ALARM};
@@ -41,7 +42,7 @@ class Tonos {
             ContentValues v = new ContentValues(); v.put(MediaStore.MediaColumns.DATA, g.getPath()); v.put(MediaStore.MediaColumns.TITLE, L[k][2]); v.put(MediaStore.MediaColumns.MIME_TYPE, "audio/x-wav"); v.put(MediaStore.MediaColumns.SIZE, g.length()); v.put(MediaStore.Audio.Media.IS_RINGTONE, k == 0); v.put(MediaStore.Audio.Media.IS_NOTIFICATION, k == 1); v.put(MediaStore.Audio.Media.IS_ALARM, k == 2); v.put(MediaStore.Audio.Media.IS_MUSIC, false);
             Uri u = c.getContentResolver().insert(t, v); if (u == null) throw new IOException(); RingtoneManager.setActualDefaultRingtoneUri(c, T[k], u);
         }
-        Casa.dice("nada", "Tonos puestos");
+        if (avisa) Casa.dice("nada", "Tonos puestos");
     }
     /** Un toque corto. En silencio o vibración no suena. */
     static void toca(Context c, String k) {

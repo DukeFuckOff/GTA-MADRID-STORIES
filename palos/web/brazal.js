@@ -49,23 +49,3 @@ function click(x, b) {
 }
 return { V, click, llega, pide, piezas, vuelve: () => { if (pane('brz') && D) pide(); }, asoma: () => { if (!D || D.err) return 'Repasa tu seguridad'; const n = piezas(D).filter(p => p[1] !== 'ok').length; return n ? n === 1 ? 'Una pieza para mirar' : n + ' piezas para mirar' : 'Bien atado'; } };
 };
-
-// ---- encender el Armpal. Una vez por arranque: la correa se tiende, Pal asoma, salta, y la correa se abre
-PalBase.enciende = K => {
-const { N, $, son, quieto, fin } = K; let T = [], e = null;
-const cara = m => PalBase.muneco(m, 'armpal', PalBase.skin('auto', { t: 'armpal', c: PalBase.TEMA.armpal.cols[Object.keys(PalBase.TEMA.armpal.cols)[0]] }), { auto: true }), luego = (f, ms) => T.push(setTimeout(f, ms));
-function acaba(ya) {
-  if (!e || e._f) return; e._f = 1; T.forEach(clearTimeout); T = []; e.classList.add('abre'); fin(); setTimeout(() => { if (e) e.parentNode.removeChild(e); e = null; }, ya || quieto() ? 420 : 720);
-}
-function corre() {
-  if (!e || e._c) return; e._c = 1; const q = quieto(); e.classList.add(q ? 'fija' : 'va'); son();
-  const P = e.querySelector('.epa'), pon = m => { P.innerHTML = cara(m); }; if (q) return luego(() => acaba(), 1300);
-  luego(() => pon('susto'), 1250); luego(() => pon('feliz'), 1750); luego(() => pon('bien'), 2500); luego(() => pon('guiño'), 2900); luego(() => pon('feliz'), 3150); luego(() => acaba(), 3450);
-}
-return () => {
-  if (e) return; e = document.createElement('section'); e.id = 'enc'; e.className = 'fill'; e.setAttribute('role', 'img'); e.setAttribute('aria-label', 'PalOS se enciende');
-  e.innerHTML = '<div class="eha"><div class="eve"><div class="epa">' + cara('bien') + '</div><div class="eno">' + 'PalOS'.split('').map((l, i) => '<b style="animation-delay:' + (1.85 + i * .07) + 's">' + l + '</b>').join('') + '</div></div></div><div class="ehb"></div><div class="eli"><i></i></div>';
-  $('os').appendChild(e); e.onclick = () => acaba(true);
-  if (!document.hidden) return corre(); const v = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', v); corre(); }; document.addEventListener('visibilitychange', v); // detrás del bloqueo, espera a que lo quites
-};
-};

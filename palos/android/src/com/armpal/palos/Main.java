@@ -124,13 +124,15 @@ public class Main extends Activity implements android.hardware.SensorEventListen
     /** 1 escucha, 0 pide permiso, -1 este móvil no sabe. */
     int oye(final boolean on) {
         if (!android.speech.SpeechRecognizer.isRecognitionAvailable(this)) return -1;
-        if (on && Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) { requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 7); return 0; }
+        if (on && Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) { vela(true); requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 7); return 0; }
         runOnUiThread(new Runnable() { @Override public void run() { oido.oye(on); } });
         return 1;
     }
-    @Override public void onRequestPermissionsResult(int q, String[] p, int[] g) { if (q == 7) js("micro(" + (g.length > 0 && g[0] == 0) + ")"); else if (q == 8) { boolean ok = g.length > 0 && g[0] == 0; js("casa('perm',{no:" + !ok + "})");
+    /** Con un velo delante, Android no deja tocar el diálogo de permisos. */
+    static void vela(boolean q) { if (Edge.me != null && Edge.me.calor != null) Edge.me.calor.aparta(q); }
+    @Override public void onRequestPermissionsResult(int q, String[] p, int[] g) { vela(false); if (q == 9) { if (g.length > 0 && g[0] == 0) Graba.cmd(this, "empieza", ""); else Casa.dice("nada", "Sin micrófono no puedo grabar"); return; } if (q == 7) js("micro(" + (g.length > 0 && g[0] == 0) + ")"); else if (q == 8) { boolean ok = g.length > 0 && g[0] == 0; js("casa('perm',{no:" + !ok + "})");
         if (!ok && g.length > 0 && Build.VERSION.SDK_INT >= 23 && !shouldShowRequestPermissionRationale(p[0])) startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } } // si dijo «no volver a preguntar», solo se puede ahí
-    void pidePerm(String k) { if (Casa.puede(this, k) || Build.VERSION.SDK_INT < 23) js("casa('perm',{})"); else requestPermissions(Casa.permisos(k), 8); }
+    void pidePerm(String k) { if (Casa.puede(this, k) || Build.VERSION.SDK_INT < 23) js("casa('perm',{})"); else { vela(true); requestPermissions(Casa.permisos(k), 8); } }
     static void manda(final String s) { final Main m = me; if (m != null) m.runOnUiThread(new Runnable() { @Override public void run() { if (me == m) m.js(s); } }); }
 
     void js(String c) { web.evaluateJavascript("window.PalUI&&PalUI." + c, null); }
