@@ -332,7 +332,7 @@ const EXT = ['phone', 'msg', 'cam', 'music', 'gal', 'mail', 'cont', 'maps', 'cal
 const nom = k => /^[ps]:/.test(k) ? k.slice(2).split('|')[k[0] === 'p' ? 1 : 0] : APPS[k] || k, pack = () => M().pack || PalBase.tema(M().t), glyph = k => k[1] === ':' ? k[0] === 's' ? PalBase.letra(nom(k), pack()) : '' : k === 'ia' ? face('bien', 'pro', 'ic') : PalBase.icono(k, pack());
 const app = k => '<button class="ap" data-go="' + esc(k) + '" aria-label="' + esc(nom(k)) + '"><i data-ic="' + esc(k) + '">' + glyph(k) + '</i><span>' + esc(nom(k)) + '</span></button>', btn = app;
 $('nav').innerHTML = [['rec', 'Recientes', '<path d="M5 12h14"/>'], ['home', 'Inicio', '<circle cx="12" cy="12" r="7"/>'], ['back', 'Atrás', '<path d="M18 5L6 12l12 7"/>']].map(b => '<button data-nb="' + b[0] + '" aria-label="' + b[1] + '"><svg class="i" viewBox="0 0 24 24">' + b[2] + '</svg></button>').join('');
-$('nav').onclick = e => { const b = e.target.closest('[data-nb]'); if (!b) return; const k = b.dataset.nb; vib(6); if (k === 'back') back(); else { cmd(false); cierra($('navf')); if (k === 'rec') { if (cur === 'rec') home(); else go('rec'); } else { if (cur) home(); else toPage(0); tick(); } } };
+$('nav').onclick = e => { const b = e.target.closest('[data-nb]'); if (!b) return; const k = b.dataset.nb; vib(6); if (k === 'back') back(); else { cmd(false); const v = deAqui(); cierra($('navf')); if (k === 'rec') { if (cur === 'rec') deVuelta(); else { go('rec'); vengo = v; } } else { if (cur) home(); else toPage(0); tick(); } } };
 $('dots').onclick = e => { const b = e.target.closest('[data-pg]'); if (b) toPage(+b.dataset.pg); };
 let cur = null, cur2 = null, edit = -1;
 const DOS = ['note', 'calc', 'time', 'cloud', 'dia', 'apps', 'set', 'ia']; // las que caben a medias: las de PalOS
@@ -366,6 +366,8 @@ function capa(f, src) {
 function quitaCapa(f) { if (f.capa) { f.el.removeChild(f.capa); f.capa = null; } }
 function tapa(f, src) { if (f.src === src) return; if (f.src) f.src.style.visibility = ''; f.src = src; if (src) src.style.visibility = 'hidden'; }
 const eje4 = ['x', 'y', 'w', 'h'];
+// quita una ficha sin esperar a que aterrice
+function baja(f) { if (f) { tapa(f, null); F = F.filter(x => x !== f); } }
 function vuela(f) { if (!F.includes(f)) F.push(f); if (!rafT) { antes = 0; cuadros = suma = 0; rafT = requestAnimationFrame(paso); } }
 function abre(src) {
   const v = $('view'); reparte(); draw(); $('p0').querySelector('.vb').scrollTop = 0; lanza(v, cur, src); tick();
@@ -373,19 +375,20 @@ function abre(src) {
 function lanza(el, k, src) {
   let f = enVuelo(el); if (f && f.k !== k && !f.abre) { fantasma(f); f = null; } // la anterior sigue volviendo a su sitio mientras esta sale
   if (!f && !el.hidden && el._k !== undefined && !src) { el._k = k; return; } // ya estaba abierta: solo cambia lo de dentro
-  el._k = k; if (quieto()) { F = F.filter(x => x !== f); asienta({ el, abre: true, k }); return; }
+  el._k = k; if (quieto()) { baja(f); el.hidden = false; asienta({ el, abre: true, k }); return; }
   if (!f) { const r = src ? caja(src) : correa(); f = { el, k, v: { x: 0, y: 0, w: 0, h: 0 }, x: r.x, y: r.y, w: r.w, h: r.h, r: r.r }; capa(f, src); }
+  if (f.k !== k) { f.k = k; if (!src) { quitaCapa(f); tapa(f, null); } }
   if (src && $('home').contains(src)) tapa(f, src); f.casa = src ? caja(src) : f.casa || correa(); f.abre = true; f.dedo = false; el.hidden = false; $('home').classList.remove('lejos'); dibuja(f); vuela(f);
 }
 function cierra(el, vel) {
-  el = el || $('view'); if (el.hidden) return; let f = enVuelo(el); if (quieto()) { F = F.filter(x => x !== f); asienta({ el, abre: false }); return; }
+  el = el || $('view'); if (el.hidden) return; let f = enVuelo(el); if (quieto()) { baja(f); asienta({ el, abre: false }); return; }
   if (!f) { f = { el, k: el._k, v: { x: 0, y: 0, w: 0, h: 0 }, x: 0, y: 0, w: OW, h: AL(), r: 0 }; }
   const src = icono(f.k); if (src) { f.casa = caja(src); if (!f.capa) capa(f, src); tapa(f, src); } else { f.casa = correa(); quitaCapa(f); tapa(f, null); }
   if (vel) { f.v.x += vel.x; f.v.y += vel.y; } f.abre = false; f.dedo = false; $('home').classList.remove('lejos'); vuela(f);
 }
 function fantasma(f) { const g = f.el.cloneNode(true), c = g.querySelector('.capa'); g.removeAttribute('id'); g.className += ' fant'; g.setAttribute('aria-hidden', 'true'); if (g.querySelector('iframe')) g.removeChild(g.querySelector('iframe')); f.el.parentNode.insertBefore(g, $('nb')); quitaCapa(f); f.capa = c; f.el = g; }
 function asienta(f) {
-  const s = f.el.style; s.transform = s.clipPath = s.webkitClipPath = s.opacity = ''; quitaCapa(f); if (f.abre) { $('home').classList.add('lejos'); $('velo').hidden = !F.length; } else { tapa(f, null); if (f.el.classList.contains('fant')) f.el.parentNode.removeChild(f.el); else { f.el.hidden = true; delete f.el._k; } if (!F.some(x => x !== f && x.abre) && $('view').hidden && $('navf').hidden) { $('home').classList.remove('lejos'); lejos = 0; fondo(); } }
+  const s = f.el.style; s.transform = s.clipPath = s.webkitClipPath = s.opacity = ''; quitaCapa(f); tapa(f, null); if (f.abre) { $('home').classList.add('lejos'); $('velo').hidden = !F.length; } else { if (f.el.classList.contains('fant')) f.el.parentNode.removeChild(f.el); else { f.el.hidden = true; delete f.el._k; } if (!F.some(x => x !== f && x.abre) && $('view').hidden && $('navf').hidden) { $('home').classList.remove('lejos'); lejos = 0; fondo(); } }
 }
 const abierto = f => Math.max(0, Math.min(1, (f.w - f.casa.w) / Math.max(1, OW - f.casa.w)));
 function dibuja(f) {
@@ -433,11 +436,19 @@ function go(k, src, enP1) {
   if (EXT.includes(k)) { deDonde(k, src); if (k === 'wifi' || k === 'bt') N.settings(k); else if (k === 'sys') N.settings('all'); else if (!N.launch(k)) toast('No hay app de ' + APPS[k].toLowerCase()); return; }
   if (edit >= 0) endNote();
   if (cur && cur2 && DOS.includes(k)) { if (pane(k)) return; if (enP1) cur2 = k; else cur = k; reparte(); return draw(k); }
-  const rec = cur === 'rec'; cur = k; cur2 = null; S.div = 50; if (rec && src && !quieto() && !enVuelo($('view'))) { const r = caja(src), f = { el: $('view'), k, v: { x: 0, y: 0, w: 0, h: 0 }, x: r.x, y: r.y, w: r.w, h: r.h, r: r.r, casa: r, abre: true }; capa(f, src); abre(null); $('view')._k = k; $('home').classList.remove('lejos'); dibuja(f); vuela(f); } else abre(src);
+  const rec = cur === 'rec'; vengo = null; cur = k; cur2 = null; S.div = 50; if (rec && src && !quieto() && !enVuelo($('view'))) { const r = caja(src), f = { el: $('view'), k, v: { x: 0, y: 0, w: 0, h: 0 }, x: r.x, y: r.y, w: r.w, h: r.h, r: r.r, casa: r, abre: true }; capa(f, src); abre(null); $('view')._k = k; $('home').classList.remove('lejos'); dibuja(f); vuela(f); } else abre(src);
   if (k === 'fuera') { $('view')._k = fueraK; const f = enVuelo($('view')); if (f) f.k = fueraK; }
 }
-function home() { if (edit >= 0) endNote(); cur = cur2 = null; S.div = 50; cierra(); tick(); }
-function back() { if (BZ) dejaBrz(); else if (!$('cartel').hidden) $('cartel').hidden = true; else if (menuL) cierraMenu(); else if (open) setOpen(false); else if (islaK) isla(); else if (!$('fold').hidden) cierraDir(); else if (editing && !$('edit').hidden) sheet(null); else if (!$('aod').hidden) rest(false); else if (cmdOn) cmd(false); else if (edit >= 0) { endNote(); draw('note'); } else if (cur2) suelta(1); else if (cur) home(); else if (editing) editMode(false); else if (!$('navf').hidden && !(enVuelo($('navf')) && !enVuelo($('navf')).abre)) { cierra($('navf')); tick(); } else toPage(0); }
+// Recientes recuerda desde dónde se abrió: Atrás te devuelve ahí
+let vengo = null;
+const deAqui = () => !$('navf').hidden && $('navf')._k && !(enVuelo($('navf')) && !enVuelo($('navf')).abre) ? { nav: $('navf')._k, k: $('navf')._k } : cur && cur !== 'rec' ? { a: cur, b: cur2, d: S.div, k: cur === 'fuera' ? fueraK : cur } : null;
+function deVuelta() {
+  const v = vengo; vengo = null; if (!v) return home();
+  if (v.nav) { cur = cur2 = null; cierra(); lanza($('navf'), v.nav, null); return tick(); }
+  cur = v.a; cur2 = v.b; S.div = v.d; abre(null);
+}
+function home() { if (edit >= 0) endNote(); cur = cur2 = vengo = null; S.div = 50; cierra(); tick(); }
+function back() { if (BZ) dejaBrz(); else if (!$('cartel').hidden) $('cartel').hidden = true; else if (menuL) cierraMenu(); else if (open) setOpen(false); else if (islaK) isla(); else if (!$('fold').hidden) cierraDir(); else if (editing && !$('edit').hidden) sheet(null); else if (!$('aod').hidden) rest(false); else if (cmdOn) cmd(false); else if (edit >= 0) { endNote(); draw('note'); } else if (cur2) suelta(1); else if (cur === 'rec') deVuelta(); else if (cur) home(); else if (editing) editMode(false); else if (!$('navf').hidden && !(enVuelo($('navf')) && !enVuelo($('navf')).abre)) { cierra($('navf')); tick(); } else toPage(0); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
 $('trk').onclick = e => {
   if (Date.now() - swiped < 350 || editing) return; const T = s => e.target.closest(s); let b;
@@ -635,8 +646,8 @@ function iaDo(a) {
 }
 $('view').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const D = b.dataset, s = D.s, der = !!b.closest('#p1'), yo = der ? cur2 : cur;
-  if (D.h === 'dos') return juntas(cur, 'elige'); if (D.h === 'x') return suelta(der); if (D.h === 'ia') { iaCfg = !iaCfg; return draw('ia'); } if (D.ia) return iaDo(D.ia); if (D.pq) return preg(D.pq); if (D.ord) { const R = pide(D.ord)[0]; if (R && R[3]) R[3](); return; } if (D.h === 'rec0') { S.rec = []; save(true); return draw(); }
-  if (D.par) return juntas(cur, D.par); if (D.rx) { S.rec = S.rec.filter(x => x !== D.rx); save(true); return draw('rec'); } if (D.tm) { ponT(D.tm * 60000); return draw('time'); } if (s === 'tm0') { quitaT(); return draw('time'); }
+  if (D.h === 'dos') return juntas(cur, 'elige'); if (D.h === 'x') return suelta(der); if (D.h === 'ia') { iaCfg = !iaCfg; return draw('ia'); } if (D.ia) return iaDo(D.ia); if (D.pq) return preg(D.pq); if (D.ord) { const R = pide(D.ord)[0]; if (R && R[3]) R[3](); return; } if (D.h === 'rec0') { S.rec = []; vengo = null; save(true); return draw(); }
+  if (D.par) return juntas(cur, D.par); if (D.rx) { S.rec = S.rec.filter(x => x !== D.rx); if (vengo && vengo.k === D.rx) vengo = null; save(true); return draw('rec'); } if (D.tm) { ponT(D.tm * 60000); return draw('time'); } if (s === 'tm0') { quitaT(); return draw('time'); }
   if (D.go) return go(D.go, cur === 'rec' ? b : null, der); if (D.k) return calc(D.k); if (D.p) return go('p:' + D.p + '|' + D.pn);
   if (D.gr) { S.gym.r = +D.gr; save(true); return draw('gym'); } if (D.car) return ensena(D.car); if (s === 'mens') { document.activeElement.blur(); return ensena($('ctx').value); }
   if (s === 'mser') { S.gym.n++; vib(30); ponT(S.gym.r * 1000); return draw('gym'); } if (s === 'mmenos') { S.gym.n = Math.max(0, S.gym.n - 1); save(true); return draw('gym'); } if (s === 'mcero') { S.gym.n = 0; quitaT(); return draw('gym'); }
