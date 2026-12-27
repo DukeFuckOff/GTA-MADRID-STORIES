@@ -33,7 +33,7 @@ public class Main extends Activity implements android.hardware.SensorEventListen
         });
         setContentView(web);
         me = this;
-        Cloud.clean(this);
+        Cloud.clean(this); Copias.abre(this);
     }
     // tapar la pantalla con la palma o la manga la duerme
     boolean palma, oye;
@@ -64,6 +64,8 @@ public class Main extends Activity implements android.hardware.SensorEventListen
         Edge.refresh();
         if (getIntent().getBooleanExtra("pal", false)) { getIntent().removeExtra("pal"); js("brazoPal()"); }
         else if (Edge.me != null && Edge.me.brazo.marcha) js("brazo('marcha')");
+        String app = getIntent().getStringExtra("app"); if (app != null) { getIntent().removeExtra("app"); if (app.equals("gal")) js("abre('gal')"); }
+        Captura.entrega(); Nueva.cadaDia(this);
         if (getIntent().getBooleanExtra("rest", false)) { getIntent().removeExtra("rest"); js("rest()"); }
     }
     @Override protected void onPause() {
@@ -78,7 +80,7 @@ public class Main extends Activity implements android.hardware.SensorEventListen
     @Override protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
         setIntent(i);
-        if (!i.getBooleanExtra("rest", false) && !i.getBooleanExtra("pal", false)) js("home()");
+        if (!i.getBooleanExtra("rest", false) && !i.getBooleanExtra("pal", false) && i.getStringExtra("app") == null) js("home()");
     }
     @Override public void onBackPressed() { js("back()"); }
     @Override protected void onDestroy() { if (me == this) me = null; web.destroy(); super.onDestroy(); }
@@ -113,7 +115,10 @@ public class Main extends Activity implements android.hardware.SensorEventListen
         runOnUiThread(new Runnable() { @Override public void run() { oido.oye(on); } });
         return 1;
     }
-    @Override public void onRequestPermissionsResult(int q, String[] p, int[] g) { if (q == 7) js("micro(" + (g.length > 0 && g[0] == 0) + ")"); }
+    @Override public void onRequestPermissionsResult(int q, String[] p, int[] g) { if (q == 7) js("micro(" + (g.length > 0 && g[0] == 0) + ")"); else if (q == 8) { boolean ok = g.length > 0 && g[0] == 0; js("casa('perm',{no:" + !ok + "})");
+        if (!ok && g.length > 0 && Build.VERSION.SDK_INT >= 23 && !shouldShowRequestPermissionRationale(p[0])) startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } } // si dijo «no volver a preguntar», solo se puede ahí
+    void pidePerm(String k) { if (Casa.puede(this, k) || Build.VERSION.SDK_INT < 23) js("casa('perm',{})"); else requestPermissions(Casa.permisos(k), 8); }
+    static void manda(final String s) { final Main m = me; if (m != null) m.runOnUiThread(new Runnable() { @Override public void run() { if (me == m) m.js(s); } }); }
 
     void js(String c) { web.evaluateJavascript("window.PalUI&&PalUI." + c, null); }
 

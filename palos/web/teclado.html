@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Teclado de PalOS</title>
+<link rel="stylesheet" href="temas.css">
+<style>
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; } html, body { margin: 0; height: 100%; overflow: hidden; } body { --ln: var(--ink); background: var(--lo); color: var(--ink); } button { font: inherit; color: inherit; background: none; border: 0; padding: 0; } [hidden] { display: none !important; }
+svg.i { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+</style>
+<link rel="stylesheet" href="casa.css">
+<style>#kb { height: 100%; } #kb .kt { width: 72%; max-width: 480px; } @media (max-width: 480px) { #kb .kt { width: 100%; max-width: none; } #kb .klado { display: none; } }</style>
+</head>
+<body><div id="kb"></div>
+<script src="base.js"></script><script src="sonido.js"></script><script src="palabras.js"></script><script src="teclado.js"></script>
+<script>
+// El teclado dentro de Android. `Tec` es su único puente: escribir, borrar, mover el cursor y lo copiado (Tecla.java)
+(function () {
+  var D = {}, e = document.getElementById('kb');
+  function mira() { try { D = JSON.parse(Tec.datos()); } catch (x) { D = {}; } var t = PalBase.TEMA[D.t] ? D.t : 'liquido', c = D.c || PalBase.TEMA[t].cols[Object.keys(PalBase.TEMA[t].cols)[0]]; if (D.dal && c[1] >= 12) { var h = (c[0] + 360) % 360, a = h < 100 || h > 320; c = [a ? 40 : 214, Math.max(c[1], 70), c[2]]; } D.t = t; PalBase.paint({ t: t, c: c }); document.body.className = 't-' + t + (t === 'clasico' ? '' : ' lux') + (D.contra ? ' contra' : ''); }
+  mira();
+  var K = PalBase.teclado(e, { txt: function (s) { Tec.txt(s); }, borra: function (n) { Tec.borra(n); }, entra: function () { Tec.entra(); }, mueve: function (n) { Tec.mueve(n); }, clips: function () { try { return JSON.parse(Tec.clips()); } catch (x) { return []; } }, pega: function (i) { var c = this.clips().filter(function (x) { return x.i === i; })[0]; if (c) Tec.txt(c.t); return c && c.t; },
+    son: function (k) { if (D.son !== false && !D.sil) PalBase.son.toca(D.t, k, (D.vs || 45) / 125); }, vib: function (n) { if (D.vib !== false) Tec.vib(n); }, lado: function () { return D.kl || 'R'; }, cambia: function () { D.kl = D.kl === 'L' ? 'R' : 'L'; Tec.lado(D.kl); }, cierra: function () { Tec.cierra(); }, loc: function (x) { return { x: x.clientX, y: x.clientY }; } });
+  window.abre = function (i, a) { mira(); K.abre(i, a); }; window.pon = function (a) { K.pon(a); }; window.addEventListener('resize', function () { K.mide(); }); K.abre({}, ''); Tec.lista();
+})();
+</script>
+</body>
+</html>

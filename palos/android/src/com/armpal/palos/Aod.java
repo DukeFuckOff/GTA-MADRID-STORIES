@@ -26,27 +26,27 @@ public class Aod extends Activity implements SensorEventListener, Runnable {
     static final int LOW = 15;
     static Aod me;
     static long mia = -10000; // cuándo la encendimos nosotros
-    WebView web; long born; boolean near, negra;
+    WebView web; long born; boolean near, negra, blo;
     final Handler h = new Handler();
 
     /** Escucha el botón de apagar mientras el panel lateral está activo. */
     static class Off extends BroadcastReceiver {
         @Override public void onReceive(Context c, Intent i) {
-            if (Intent.ACTION_USER_PRESENT.equals(i.getAction())) { if (me != null) me.finish(); return; }
+            if (Intent.ACTION_USER_PRESENT.equals(i.getAction())) { if (me != null) me.finish(); Tonos.toca(c, "abre"); return; }
             boolean brazo = brazo(c) && !low(c);
             if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) {
                 if (Edge.me != null) Edge.me.vela(false);
-                if (me != null && me.negra && SystemClock.elapsedRealtime() - mia > 2500) me.finish(); // la has encendido tú con el botón
+                if (me != null && me.negra && SystemClock.elapsedRealtime() - mia > 2500) { if (candado(c)) me.bloqueo(); else me.finish(); } // la has encendido tú con el botón
                 return;
             }
             if (Edge.me != null) Edge.me.vela(brazo);
-            if (me != null && brazo) { if (SystemClock.elapsedRealtime() - me.born > 1500) me.negro(); return; }
+            if (me != null && (brazo || me.blo || bloq(c))) { if (SystemClock.elapsedRealtime() - me.born > 1500) me.negro(); return; }
             if (me != null) { // ya estaba puesta: la segunda pulsación apaga de verdad
                 if (SystemClock.elapsedRealtime() - me.born > 1500) me.finish();
                 return;
             }
             boolean q = wanted(c);
-            if (q || brazo && !llamada(c)) try {
+            if (q || (brazo || bloq(c)) && !llamada(c)) try {
                 c.startActivity(new Intent(c, Aod.class).putExtra("negra", !q).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION | Intent.FLAG_ACTIVITY_NO_USER_ACTION));
             } catch (RuntimeException e) { }
         }
@@ -59,7 +59,11 @@ public class Aod extends Activity implements SensorEventListener, Runnable {
     }
     static boolean llamada(Context c) { return ((AudioManager) c.getSystemService(AUDIO_SERVICE)).getMode() != AudioManager.MODE_NORMAL; }
     static boolean brazo(Context c) { return c.getSharedPreferences("edge", 0).getBoolean("brazo", false); }
+    static boolean bloq(Context c) { return c.getSharedPreferences("edge", 0).getBoolean("bloq", false); }
+    /** Nuestra pantalla de bloqueo solo pinta algo si Android tiene puesto el suyo. */
+    static boolean candado(Context c) { return bloq(c) && ((KeyguardManager) c.getSystemService(KEYGUARD_SERVICE)).isKeyguardLocked(); }
     static boolean low(Context c) {
+        if (c.getSharedPreferences("edge", 0).getBoolean("ahorro", false)) return true;
         Intent b = c.getApplicationContext().registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         return b != null && b.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) == 0 && b.getIntExtra(BatteryManager.EXTRA_LEVEL, 100) * 100 / Math.max(1, b.getIntExtra(BatteryManager.EXTRA_SCALE, 100)) <= LOW;
     }
@@ -89,7 +93,7 @@ public class Aod extends Activity implements SensorEventListener, Runnable {
     }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
     @Override protected void onPause() { super.onPause(); web.onPause(); }
-    @Override public void onBackPressed() { finish(); }
+    @Override public void onBackPressed() { if (!blo) finish(); }
     @Override protected void onDestroy() {
         if (me == this) me = null;
         h.removeCallbacks(this);
@@ -111,9 +115,16 @@ public class Aod extends Activity implements SensorEventListener, Runnable {
         js("brazo('" + (marcha ? "marcha" : "mira") + "')");
     }
     void baja() { if (wanted(this)) { brillo(0.04f); js("brazo('baja')"); } else negro(); }
+    void bloqueo() { if (!candado(this)) { finish(); return; } negra = false; blo = true; mia = SystemClock.elapsedRealtime(); brillo(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE); awake(false); js("bloqueo()"); }
+    /** Has tirado de la correa. El PIN o la huella los pide Android: aquí no se quita nada. */
+    @SuppressWarnings("deprecation") void entra() {
+        KeyguardManager k = (KeyguardManager) getSystemService(KEYGUARD_SERVICE); if (!k.isKeyguardLocked()) { finish(); return; }
+        if (android.os.Build.VERSION.SDK_INT >= 26) { k.requestDismissKeyguard(this, null); return; }
+        if (k.isKeyguardSecure()) { finish(); return; } getWindow().addFlags(WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD); h.postDelayed(new Runnable() { @Override public void run() { finish(); } }, 350);
+    }
     /** Negra del todo: Android la apaga cuando toque, según el tiempo que tengas puesto. */
     void negro() {
-        negra = true;
+        negra = true; blo = false;
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
         awake(false); brillo(0.01f); js("brazo('negra')");
     }
@@ -121,15 +132,15 @@ public class Aod extends Activity implements SensorEventListener, Runnable {
     /** En el bolsillo no cuentan los toques, y la pantalla se deja apagar. */
     @Override public boolean dispatchTouchEvent(MotionEvent e) {
         if (near) return true;
-        if (negra) { if (e.getActionMasked() == MotionEvent.ACTION_UP) finish(); return true; }
+        if (negra) { if (e.getActionMasked() == MotionEvent.ACTION_UP) { if (candado(this)) bloqueo(); else finish(); } return true; }
         if (Edge.me != null) Edge.me.toca();
         return super.dispatchTouchEvent(e);
     }
     @Override public void onAccuracyChanged(Sensor s, int a) { }
     @Override public void onSensorChanged(SensorEvent e) { covered(e.values[0] < Math.min(5f, e.sensor.getMaximumRange())); }
-    void covered(boolean n) { near = n; awake(!negra && !n && !low(this)); }
+    void covered(boolean n) { near = n; awake(!negra && !blo && !n && !low(this)); }
     void awake(boolean on) {
         if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
-    @Override public void run() { awake(!negra && !near && !low(this)); h.postDelayed(this, 60000); }
+    @Override public void run() { awake(!negra && !blo && !near && !low(this)); h.postDelayed(this, 60000); }
 }
