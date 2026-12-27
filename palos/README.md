@@ -45,6 +45,15 @@ Compilar: `android/build.sh`. Hace falta `palos.keystore` (no está en el repo) 
 
 Fuentes con licencia SIL OFL, detalle en `web/licencias.txt`.
 
+## Se adapta al móvil (9.2)
+`web/movil.js` es el único sitio donde se decide. `Bridge.movil()` cuenta qué piezas hay (sensores, cámara, linterna, SIM, memoria, versión) y no sale del móvil.
+- **Lo que no puede, no sale**, y si hay otra manera se usa: sin flash, linterna de pantalla; sin sensor de proximidad, dos toques en el fondo; sin acelerómetro, el modo marcha se abre en Ajustes. Para una función nueva: su línea en `LISTA` y, si es una app, en `PIEZA`.
+- **Efectos en tres niveles** (`nivel()` en `web/palos.js`): ligero, normal (sin lente) y a tope. En automático Pal mide medio segundo de fotogramas en la bienvenida; baja si luego va a tirones, si pasa de 43 °C o en ahorro, y a los tres días vuelve a probar uno más. Lo medido va con el modelo y no viaja en la copia de la nube.
+- **Tamaño** (`talla()`): la interfaz está dibujada para unos 640 x 360 y en pantallas muy distintas se escala entera. `EZ` es la escala: quien use coordenadas de pantalla tiene que pasar por `loc()` o `caja()`.
+- **Motor web viejo**: si no entiende el código, sale un aviso que lleva a actualizarlo (al final de `web/index.html`, escrito a la antigua).
+
+En pantallas con agujero, Android deja una franja negra a ese lado: no se dibuja debajo.
+
 ## Un juego de iconos por tema (8.3)
 `web/juegos.js`. Cada tema construye los suyos con otra pieza: Armpal con línea gruesa de cantos redondos, Líquido con una pieza de color bajo otra de vidrio, Ónix con hilo de oro sin caja, Vector con módulos en una rejilla de 4x4, Esmalte con insignias de silueta distinta, Porcelana con objetos en relieve, Clásico con pegatinas y Búnker con píxeles (`iconos.js`). Esmalte y Clásico parten del mismo dibujo base. Se pueden mezclar en Personalizar > Iconos.
 

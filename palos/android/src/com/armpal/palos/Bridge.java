@@ -111,6 +111,26 @@ public class Bridge {
         } catch (Exception e) { android.util.Log.e("PalOS", "status", e); }
         return o.toString();
     }
+    /** Las piezas que tiene este móvil. La interfaz decide con esto (web/movil.js); no sale de aquí. */
+    @JavascriptInterface public String movil() {
+        JSONObject o = new JSONObject();
+        try {
+            PackageManager p = c.getPackageManager(); ActivityManager a = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE); ActivityManager.MemoryInfo m = new ActivityManager.MemoryInfo(); a.getMemoryInfo(m);
+            android.hardware.SensorManager s = (android.hardware.SensorManager) c.getSystemService(Context.SENSOR_SERVICE); android.os.Vibrator v = (android.os.Vibrator) c.getSystemService(Context.VIBRATOR_SERVICE);
+            o.put("sdk", Build.VERSION.SDK_INT).put("ver", Build.VERSION.RELEASE).put("ram", m.totalMem / 1048576).put("baja", a.isLowRamDevice()).put("nuc", Runtime.getRuntime().availableProcessors());
+            o.put("acc", s.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER) != null).put("prox", s.getDefaultSensor(android.hardware.Sensor.TYPE_PROXIMITY) != null).put("vib", v != null && v.hasVibrator());
+            o.put("flash", Build.VERSION.SDK_INT >= 23 && p.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)).put("cam", p.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)).put("bt", BluetoothAdapter.getDefaultAdapter() != null);
+            android.telephony.TelephonyManager t = (android.telephony.TelephonyManager) c.getSystemService(Context.TELEPHONY_SERVICE);
+            o.put("tel", p.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)).put("sims", t == null || Build.VERSION.SDK_INT < 23 ? 1 : t.getPhoneCount());
+            o.put("oido", android.speech.SpeechRecognizer.isRecognitionAvailable(c) || Main.dictado().resolveActivity(p) != null).put("sis", (c.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0);
+        } catch (Exception e) { android.util.Log.e("PalOS", "movil", e); }
+        return o.toString();
+    }
+    /** El motor web es demasiado viejo para PalOS: lleva a su ficha en la tienda. */
+    @JavascriptInterface public void visor() {
+        String p = "com.google.android.webview"; if (Build.VERSION.SDK_INT >= 26) try { p = WebView.getCurrentWebViewPackage().packageName; } catch (RuntimeException e) { } // sin motor puesto no hay a quién preguntar
+        if (!start(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + p)))) start(new Intent(Settings.ACTION_SETTINGS));
+    }
     static String gb(long b) { return String.format(new Locale("es"), "%.1f", b / 1073741824.0); }
 
     @JavascriptInterface public String apps() {
