@@ -105,3 +105,6 @@ PalOS es la pantalla de inicio: si no arranca, no hay móvil. Tres redes: `cura(
 - **Actualizaciones** (`Nueva.java`): mira `version.json` una vez al día. Antes de instalar comprueba la suma, la firma y que sea más nueva; Android pide permiso siempre.
 
 Para sacar versión: subir `versionCode` y `versionName` en el manifiesto y `VER` en `web/palos.js`, compilar, `python3 version.py "novedades"` y subir juntos el APK y `version.json`.
+
+## Presentación en 3D (`muestra/`)
+Página aparte con el modelo del plegable (Roblox Studio > `modelo.py` > `modelo.json`), que se abre por su bisagra, y PalOS funcionando dentro. `img/` son capturas reales de PalOS con la forma de cada pantalla. Para verla en local hace falta un enlace `muestra/palos` a `web/`; en la página publicada van los archivos de `web/` en `palos/`. Los colores del cuerpo son nuestros: el modelo llegó sin su `.mtl`.
