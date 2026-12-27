@@ -1,12 +1,13 @@
 #!/bin/bash
 # Prueba el instalador sobre sistemas de mentira, con las shells que lleva un recovery. No sustituye a probar en un móvil.
-cd "$(dirname "$0")"; Z=$PWD/$(ls PalOS-ROM-*.zip | tail -1); Q=$PWD/PalOS-quitar.zip; W=$(mktemp -d); trap 'rm -rf "$W"' EXIT; F=0
+# ./prueba.sh [system.img de una ROM de verdad, sin comprimir]
+cd "$(dirname "$0")"; IMG=${1:+$(realpath "$1")}; Z=$PWD/$(ls PalOS-ROM-*.zip | tail -1); Q=$PWD/PalOS-quitar.zip; W=$(mktemp -d); trap 'rm -rf "$W"' EXIT; F=0
 VER=$(unzip -p "$Z" version)
 ok() { if eval "$2"; then echo "  ok   $1"; else echo "  MAL  $1"; F=1; fi; }
 sis() { rm -rf "$W/s"; mkdir -p "$W/s/media" "$W/s/addon.d" "$W/s/priv-app"; printf 'ro.build.version.sdk=%s\nro.build.version.release=x\n%s' "$1" "$2" >"$W/s/build.prop"; echo original >"$W/s/media/bootanimation.zip"; }
 corre() { unzip -p "$1" META-INF/com/google/android/update-binary >"$W/ub"; mkdir -p "$W/t"; PALOS_TMP=$W/t PALOS_SYS=$W/s PALOS_ANCHO=${A:-720} $SH "$W/ub" 3 1 "$1" >"$W/log" 2>&1; R=$?; }
 foto() { (cd "$W/s" && find . -type f | sort | xargs md5sum); }
-for SH in "mksh" "busybox ash" "dash"; do echo "[$SH]"
+una() { SH=$1; W=$W/$2; mkdir -p "$W"; echo "[$SH]"
   sis 29; A=1080; foto >"$W/antes"; corre "$Z"
   ok "instala" '[ $R = 0 ] && unzip -p "$Z" PalOS.apk | cmp -s - "$W/s/priv-app/PalOS/PalOS.apk"'
   ok "animación de 1080" 'unzip -p "$Z" arranque-1080.zip | cmp -s - "$W/s/media/bootanimation.zip"'
@@ -29,8 +30,31 @@ X
   # partición de verdad, demasiado pequeña
   if [ "$(id -u)" = 0 ] && truncate -s 9M "$W/i" && mkfs.ext4 -qF "$W/i" && rm -rf "$W/s" && mkdir "$W/s" && mount -o loop "$W/i" "$W/s" 2>/dev/null; then
     printf 'ro.build.version.sdk=29\n' >"$W/s/build.prop"; corre "$Z"; ok "sin sitio no toca nada" '[ $R = 1 ] && grep -q "no cabe" "$W/log" && [ ! -d "$W/s/priv-app" ]'; umount "$W/s"
-  else echo "  --   sin sitio: aquí no puedo montar particiones"; fi
-done
+    # el recovery no la tiene montada: encontrarla por su nombre, con la raíz de Android 10 (/system/build.prop dentro de la partición)
+    truncate -s 40M "$W/i"; mkfs.ext4 -qF "$W/i"; mount -o loop "$W/i" "$W/s"; mkdir -p "$W/s/system/media" "$W/n"; printf 'ro.build.version.sdk=29\n' >"$W/s/system/build.prop"; umount "$W/s"; ln -sf "$W/i" "$W/n/SYSTEM"
+    unzip -p "$Z" META-INF/com/google/android/update-binary >"$W/ub"
+    PALOS_TMP=$W/t PALOS_BLOQUE=$W/n PALOS_MONTA="-o loop" $SH "$W/ub" 3 1 "$Z" >"$W/log" 2>&1; R=$?; mount -o loop "$W/i" "$W/s"
+    ok "encuentra la partición por su nombre" '[ $R = 0 ] && [ -f "$W/s/system/priv-app/PalOS/PalOS.apk" ] && ! grep -q "$W/t" /proc/mounts'; umount "$W/s"
+    if [ -n "$IMG" ]; then (real; exit $F) || F=1; fi
+  else echo "  --   particiones: aquí no puedo montarlas"; fi
+  return $F
+}
+# la ROM de verdad: se trabaja sobre una copia
+real() {
+  [ -s "$W/../real" ] || return; cp --reflink=auto --sparse=always "$IMG" "$W/r"; mount -o loop "$W/r" "$W/s" || { ok "monta la ROM real" false; return; }
+  B=$W/s; [ -f "$B/build.prop" ] || B=$W/s/system; umount "$W/s"; cp "$W/../real" "$W/antes"
+  ln -sf "$W/r" "$W/n/SYSTEM"; export PALOS_TMP=$W/t PALOS_BLOQUE=$W/n PALOS_MONTA="-o loop" PALOS_ANCHO=1080
+  $SH "$W/ub" 3 1 "$Z" >"$W/log" 2>&1; R=$?; mount -o loop "$W/r" "$W/s"
+  ok "ROM real: instala ($(sed -n 's/^ui_print Android/Android/p;/^Android/p' "$W/log" | head -1))" '[ $R = 0 ] && [ -f "$B/priv-app/PalOS/PalOS.apk" ] && [ -f "$B/addon.d/70-palos.sh" ]'
+  ok "ROM real: solo toca lo suyo" '[ -z "$(cd "$B" && md5sum --quiet -c "$W/antes" 2>/dev/null | grep -v "build.prop\|bootanimation.zip")" ]'
+  ok "ROM real: etiquetas de SELinux" '[ "$(getfattr --only-values -n security.selinux "$B/priv-app/PalOS/PalOS.apk" 2>/dev/null | tr -d "\0")" = u:object_r:system_file:s0 ]'
+  echo "       queda libre: $(df -h "$W/s" | tail -1 | awk '{print $4" de "$2}')"; umount "$W/s"
+  unzip -p "$Q" META-INF/com/google/android/update-binary >"$W/ubq"; PALOS_TMP=$W/t $SH "$W/ubq" 3 1 "$Q" >"$W/log" 2>&1; R=$?; mount -o loop "$W/r" "$W/s"; sed -i -e '$a\' "$B/build.prop"
+  (cd "$B" && find . -type f -print0 | sort -z | xargs -0 md5sum | sort -k2) >"$W/fin"; ok "ROM real: quitar lo deja idéntico" '[ $R = 0 ] && diff -q <(grep -v build.prop "$W/antes") <(grep -v build.prop "$W/fin") >/dev/null'; umount "$W/s"
+}
+if [ -n "$IMG" ]; then mkdir "$W/m"; mount -o loop,ro "$IMG" "$W/m"; (cd "$W/m"; [ -f build.prop ] || cd system; find . -type f -print0 | sort -z | xargs -0 -P4 -n200 md5sum | sort -k2) >"$W/real"; umount "$W/m"; fi
+N=0; P=(); for SH in "mksh" "busybox ash" "dash"; do N=$((N+1)); una "$SH" $N >"$W/sal$N" 2>&1 & P+=($!); done
+N=0; for p in "${P[@]}"; do N=$((N+1)); wait $p || F=1; cat "$W/sal$N"; done; touch "$W/log"
 for n in 720 1080; do unzip -p "$Z" arranque-$n.zip >"$W/a.zip"; ok "animación $n sin comprimir" '! unzip -v "$W/a.zip" | grep -q Defl'; unzip -p "$W/a.zip" desc.txt; done
 ok "xml de inicio válido" 'python3 -c "import sys,xml.dom.minidom as m;m.parse(sys.argv[1])" capa/etc/palos.xml'
 [ $F = 0 ] && echo "TODO BIEN" || { echo "HAY FALLOS"; tail -5 "$W/log"; exit 1; }

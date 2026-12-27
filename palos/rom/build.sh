@@ -9,7 +9,11 @@ apksigner verify --print-certs "$APK" 2>/dev/null | grep -q "$FIRMA" || { echo "
 VER=$(aapt dump badging "$APK" | sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p")
 # En Android 9+, un permiso de sistema sin declarar en una app privilegiada deja el móvil en bucle de arranque.
 # Si PalOS pide uno nuevo hay que mirar que no sea de los «privileged» antes de añadirlo aquí.
-VALE=' SYSTEM_ALERT_WINDOW FOREGROUND_SERVICE ACCESS_NETWORK_STATE ACCESS_WIFI_STATE BLUETOOTH INTERNET VIBRATE WAKE_LOCK RECORD_AUDIO '
+# Estos están mirados uno a uno en el framework-res de Android 9, 10, 11 y 12 (android-all de Robolectric, en Maven Central): ninguno lo es.
+VALE=' SYSTEM_ALERT_WINDOW FOREGROUND_SERVICE ACCESS_NETWORK_STATE ACCESS_WIFI_STATE BLUETOOTH INTERNET VIBRATE WAKE_LOCK RECORD_AUDIO
+ READ_EXTERNAL_STORAGE WRITE_EXTERNAL_STORAGE READ_CONTACTS CALL_PHONE READ_CALENDAR CAMERA RECEIVE_BOOT_COMPLETED WRITE_SETTINGS
+ REQUEST_INSTALL_PACKAGES USE_FULL_SCREEN_INTENT '
+VALE=${VALE//$'\n'/ }
 for p in $(aapt dump badging "$APK" | sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p"); do
   [[ $VALE == *" ${p#android.permission.} "* ]] || { echo "Permiso sin revisar: $p"; exit 1; }
 done

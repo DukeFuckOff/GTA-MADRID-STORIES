@@ -3,20 +3,31 @@
 # Con el fichero `quitar` dentro del zip hace lo contrario: lo deja como estaba.
 OUT=$2; ZIP=$3; T=${PALOS_TMP:-/tmp}/palos; MONTADO=
 di() { if [ -n "$OUT" ]; then printf 'ui_print %s\nui_print\n' "$1" >>/proc/self/fd/$OUT; else echo "$1"; fi; }
-fin() { cd /; rm -rf "$T"; [ -n "$MONTADO" ] && { sync; umount "$MONTADO" 2>/dev/null; }; exit "$1"; }
+fin() { # nunca se borra la carpeta temporal con el sistema montado dentro
+  cd /; [ -n "$MONTADO" ] && { sync; umount "$MONTADO" 2>/dev/null || [ "$MONTADO" != "$T/raiz" ] || exit "$1"; }; rm -rf "$T"; exit "$1"; }
 no() { di " "; di "NO SE HA INSTALADO: $1"; shift; for l in "$@"; do di "$l"; done; fin 1; }
 prop() { sed -n "s/^$1=//p" "$SYS/build.prop" | head -n 1; }
 
 di " "; di "  PalOS · capa del sistema"; di "  ------------------------"
+if grep -q " $T/raiz " /proc/mounts 2>/dev/null; then umount "$T/raiz" || { di "Reinicia el recovery y vuelve a probar"; exit 1; }; fi
 rm -rf "$T"; mkdir -p "$T" || no "no hay memoria temporal"
 unzip -o "$ZIP" -d "$T" >/dev/null 2>&1; [ -f "$T/version" ] || no "el zip está dañado, vuelve a bajarlo"
 ( cd "$T" && sha256sum -c sumas >/dev/null 2>&1 ) || no "algún fichero ha llegado mal, vuelve a bajar el zip"
-VER=$(cat "$T/version")
+VER=$(cat "$T/version"); set -- $(du -sk "$T"); HACE=$(( $1 * 2 )) # antes de montar nada dentro de $T
 
 # --- encontrar /system (según el Android, la raíz de la partición es / o es /system)
 busca() { SYS=; for d in $PALOS_SYS /system_root/system /system/system /system /mnt/system/system /mnt/system; do [ -f "$d/build.prop" ] && { SYS=$d; return 0; }; done; return 1; }
 if ! busca; then
   for p in /system_root /system /mnt/system; do [ -d "$p" ] && mount "$p" 2>/dev/null && { MONTADO=$p; busca && break; umount "$p" 2>/dev/null; MONTADO=; }; done
+fi
+if [ -z "$SYS" ]; then # el recovery no sabe montarla: se busca la partición por su nombre
+  for b in ${PALOS_BLOQUE:-/dev/block/by-name /dev/block/bootdevice/by-name /dev/block/platform/*/by-name}; do
+    for n in SYSTEM system; do
+      [ -e "$b/$n" ] && mkdir -p "$T/raiz" && mount -t ext4 -o rw $PALOS_MONTA "$b/$n" "$T/raiz" 2>/dev/null || continue
+      MONTADO=$T/raiz; for d in "$T/raiz/system" "$T/raiz"; do [ -f "$d/build.prop" ] && { SYS=$d; break 3; }; done
+      umount "$T/raiz"; MONTADO=
+    done
+  done
 fi
 [ -n "$SYS" ] || no "no encuentro el sistema" "Instala antes la ROM base, y en TWRP marca System en Montar."
 SDK=$(prop ro.build.version.sdk); case "$SDK" in ''|*[!0-9]*) no "no sé qué Android es" ;; esac
@@ -47,7 +58,7 @@ fi
 [ -z "$(prop ro.build.PDA)$(prop ro.build.version.sem)" ] || no "esto es el Android de Samsung" "Tocarlo puede dejar el móvil en bucle de arranque." "Instala antes una ROM libre para tu modelo exacto."
 
 # --- que quepa (el doble de lo que ocupa, por si acaso)
-set -- $(du -sk "$T"); HACE=$(( $1 * 2 )); set -- $(df -k "$SYS" | tail -n 1)
+set -- $(df -k "$SYS" | tail -n 1)
 while [ $# -gt 3 ]; do case "$2$3$4" in *%*) case "$3" in *%*) LIBRE=$2; break ;; esac ;; esac; shift; done
 if [ -n "$LIBRE" ] && [ "$LIBRE" -lt "$HACE" ] 2>/dev/null; then no "no cabe en el sistema (libres $LIBRE KB, hacen falta $HACE)"; fi
 
@@ -75,7 +86,8 @@ printf '# PalOS>\nro.palos.version=%s\n# <PalOS\n' "$VER" >>"$SYS/build.prop"
 if [ -d "$SYS/addon.d" ]; then
   mkdir -p "$DATOS"; carpeta "$DATOS"; echo "$VER" >"$T/v"; pon "$T/v" "$DATOS/version"
   pon "$T/etc/70-palos.sh" "$SYS/addon.d/70-palos.sh" 755
-  di "Aguantará las actualizaciones de tu ROM."
+  # el actualizador de la base solo guarda lo de addon.d si su versión es la de LineageOS; en /e/OS no coincide y se pierde
+  case "$(prop ro.lineage.version)" in 1[4-9].*|2[0-9].*) di "Aguantará las actualizaciones de tu ROM." ;; *) di "Si actualizas la ROM base, vuelve a poner"; di "este zip justo después." ;; esac
 fi
 sync
 di " "; di "PalOS $VER instalado."
