@@ -39,14 +39,14 @@ const PalBase = (() => {
   // ---------------------------------------------------------------- temas
   // cada uno trae sus colores, fondos, reloj y forma de icono; el aspecto está en temas.css
   const TEMA = {
-    armpal: { n: 'Armpal', d: 'Blanco y celeste', wall: 'correa', walls: ['correa', 'anillo', 'liso', 'olas'], clock: 'grande', shape: 'suave', cols: { Celeste: [198, 90, 68], Menta: [164, 62, 62], Lila: [258, 80, 78], Chicle: [338, 88, 78] } },
+    armpal: { n: 'Armpal', d: 'Blanco y celeste', wall: 'bruma', walls: ['bruma', 'correa', 'anillo', 'liso', 'olas'], clock: 'grande', shape: 'suave', cols: { Celeste: [198, 90, 68], Menta: [164, 62, 62], Lila: [258, 80, 78], Chicle: [338, 88, 78] } },
     liquido: { n: 'Líquido', d: 'Cristal que dobla la luz', wall: 'cauce', walls: ['cauce', 'burbujas', 'anillo', 'olas'], clock: 'grande', shape: 'suave', cols: { Agua: [198, 90, 66], Menta: [166, 62, 58], Coral: [12, 88, 70], Limón: [48, 92, 60] } },
-    onix: { n: 'Ónix', d: 'Negro y champán', wall: 'cepillado', walls: ['cepillado', 'ginebra', 'guilloche', 'liso'], clock: 'grande', shape: 'suave', cols: { Champán: [38, 34, 66], Acero: [210, 6, 74], 'Oro rosa': [16, 36, 68], Bronce: [27, 42, 52] } },
-    orbita: { n: 'Vector', d: 'Futurista', wall: 'liso', walls: ['liso', 'cepillado', 'relieve'], clock: 'cinta', shape: 'suave', cols: { Señal: [14, 92, 58], Blanco: [0, 0, 92], Cobalto: [222, 85, 66], Lima: [74, 72, 58] } },
+    onix: { n: 'Ónix', d: 'Negro y champán', wall: 'brasa', walls: ['brasa', 'cepillado', 'ginebra', 'guilloche', 'liso'], clock: 'grande', shape: 'suave', cols: { Champán: [38, 34, 66], Acero: [210, 6, 74], 'Oro rosa': [16, 36, 68], Bronce: [27, 42, 52] } },
+    orbita: { n: 'Vector', d: 'Futurista', wall: 'horizonte', walls: ['horizonte', 'liso', 'cepillado', 'relieve'], clock: 'cinta', shape: 'suave', cols: { Señal: [14, 92, 58], Blanco: [0, 0, 92], Cobalto: [222, 85, 66], Lima: [74, 72, 58] } },
     neon: { n: 'Esmalte', d: 'Lacado con reflejo', wall: 'soleil', walls: ['soleil', 'ginebra', 'liso'], clock: 'grande', shape: 'suave', cols: { 'Verde inglés': [156, 62, 16], Burdeos: [350, 62, 20], Cobalto: [222, 66, 24], Petróleo: [192, 62, 18], Tabaco: [24, 50, 20] } },
-    cristal: { n: 'Porcelana', d: 'Claro y exacto', wall: 'liso', walls: ['liso', 'cepillado', 'soleil'], clock: 'grande', shape: 'suave', cols: { Bermellón: [12, 84, 46], Tinta: [216, 52, 34], Pino: [158, 45, 28], Grafito: [210, 4, 25] } },
-    bunker: { n: 'Búnker', d: 'Terminal retro', wall: 'liso', walls: ['liso', 'relieve', 'guilloche'], clock: 'grande', shape: 'recto', cols: { Fósforo: [124, 48, 62], Ámbar: [36, 82, 58], Papel: [60, 10, 78] } },
-    clasico: { n: 'Clásico', d: 'Colores planos', wall: 'olas', walls: ['olas', 'sierra', 'arcos', 'placas', 'lunares', 'liso'], clock: 'grande', shape: 'suave', cols: { 'Rojo Volcán': [8, 75, 40], 'Azul Oscuro': [223, 65, 25], 'Verde Menta': [154, 47, 77], 'Rosa Pastel': [344, 71, 84], Titanio: [40, 5, 50], Nebulosa: [268, 45, 34], Mar: [192, 80, 24], Limón: [54, 88, 62], Carbón: [20, 6, 11] } }
+    cristal: { n: 'Porcelana', d: 'Claro y exacto', wall: 'nata', walls: ['nata', 'liso', 'cepillado', 'soleil'], clock: 'grande', shape: 'suave', cols: { Bermellón: [12, 84, 46], Tinta: [216, 52, 34], Pino: [158, 45, 28], Grafito: [210, 4, 25] } },
+    bunker: { n: 'Búnker', d: 'Terminal retro', wall: 'tubo', walls: ['tubo', 'liso', 'relieve', 'guilloche'], clock: 'grande', shape: 'recto', cols: { Fósforo: [124, 48, 62], Ámbar: [36, 82, 58], Papel: [60, 10, 78] } },
+    clasico: { n: 'Clásico', d: 'Colores planos', wall: 'capas', walls: ['capas', 'olas', 'sierra', 'arcos', 'placas', 'lunares', 'liso'], clock: 'grande', shape: 'suave', cols: { 'Rojo Volcán': [8, 75, 40], 'Azul Oscuro': [223, 65, 25], 'Verde Menta': [154, 47, 77], 'Rosa Pastel': [344, 71, 84], Titanio: [40, 5, 50], Nebulosa: [268, 45, 34], Mar: [192, 80, 24], Limón: [54, 88, 62], Carbón: [20, 6, 11] } }
   };
   const COL = TEMA.clasico.cols, OLD = { volcan: 'Rojo Volcán', azul: 'Azul Oscuro', menta: 'Verde Menta', rosa: 'Rosa Pastel', titanio: 'Titanio', nebulosa: 'Nebulosa' };
   const tema = t => TEMA[t] ? t : 'clasico';
@@ -116,7 +116,20 @@ const PalBase = (() => {
   const stop = (o, v, a) => '<stop offset="' + o + '" style="stop-color:var(--' + v + ');stop-opacity:' + (a == null ? 1 : a) + '"/>';
   const lin = (id, a, b, dir) => '<linearGradient id="' + id + '" ' + (dir || 'x1="0" y1="0" x2="0" y2="1"') + '>' + a + b + '</linearGradient>';
   const all = '<rect x="-60" y="-60" width="760" height="480"', u = (id, k) => ' fill="url(#' + id + k + ')"', us = (id, k, w, o) => ' fill="none" stroke="url(#' + id + k + ')" stroke-width="' + w + '"' + (o ? ' opacity="' + o + '"' : '');
+  const bl = (i, s) => '<defs><filter id="' + i + 'd" filterUnits="userSpaceOnUse" x="-160" y="-160" width="960" height="680"><feGaussianBlur stdDeviation="' + s + '"/></filter></defs>', bg = (i, x) => '<g filter="url(#' + i + 'd)">' + x + '</g>';
   const WALL = {
+    // Armpal: la correa celeste cruzando el blanco, desenfocada
+    bruma: i => bl(i, 32) + all + f('bg') + '/>' + bg(i, '<path d="M-160 420C120 300 260 330 420 190S640 20 820-20"' + st('ag', 150) + '/><path d="M-160 540C160 430 330 440 520 300S700 170 820 150"' + st('hi', 90) + '/>'),
+    // Ónix: metal al rojo muy lejos, en la oscuridad
+    brasa: i => bl(i, 26) + all + f('bg') + '/>' + bg(i, '<path d="M250-160L760 420"' + st('ac2', 74) + ' opacity=".5"/><path d="M330-160L820 350"' + st('acc', 16) + ' opacity=".75"/><circle cx="40" cy="400" r="130"' + f('hi') + '/>'),
+    // Vector: amanece detrás de un planeta
+    horizonte: i => bl(i, 20) + all + f('bg') + '/>' + bg(i, '<ellipse cx="450" cy="640" rx="700" ry="446"' + f('acc', .85) + '/>') + '<ellipse cx="450" cy="655" rx="716" ry="446"' + f('bg') + '/><ellipse cx="450" cy="655" rx="716" ry="446"' + st('acc', 1.1) + ' opacity=".9"/>',
+    // Porcelana: barniz blanco con el color asomando por debajo
+    nata: i => bl(i, 44) + all + f('bg') + '/>' + bg(i, '<circle cx="80" cy="40" r="170"' + f('hi') + '/><circle cx="600" cy="330" r="150"' + f('acc', .5) + '/><circle cx="430" cy="400" r="120"' + f('hi') + '/><circle cx="610" cy="-20" r="110"' + f('hi') + '/>'),
+    // Búnker: el resplandor de un tubo de rayos
+    tubo: i => bl(i, 50) + all + f('bg') + '/>' + bg(i, '<ellipse cx="320" cy="180" rx="250" ry="105"' + f('ac2', .42) + '/>'),
+    // Clásico: cartulinas unas encima de otras, cada una con su sombra
+    capas: i => bl(i, 11) + all + f('bg') + '/><circle cx="545" cy="80" r="150"' + f('hi') + '/>' + [['M-20 205C130 120 260 300 420 210S600 90 680 130V400H-20z', 'hi', 1], ['M-20 270C120 200 260 350 430 270S600 190 680 220V400H-20z', 'lo', .55], ['M-20 330C160 260 300 390 460 325S620 270 680 290V400H-20z', 'lo', 1]].map(c => bg(i, '<path transform="translate(0-7)" d="' + c[0] + '" style="fill:#000" opacity=".34"/>') + '<path d="' + c[0] + '"' + f('bg') + '/><path d="' + c[0] + '"' + f(c[1], c[2]) + '/>').join(''),
     // el cauce: la corriente desenfocada, solo manchas de color que se funden
     cauce: i => { const c = (y, k) => 'M-160 ' + (y + 90) + 'C90 ' + (y + 150 * k) + ' 200 ' + (y + 190 * k) + ' 350 ' + (y + 40) + 'S560 ' + (y - 110) + ' 820 ' + (y - 60) + 'V560H-160z'; return '<defs><filter id="' + i + 'd" filterUnits="userSpaceOnUse" x="-160" y="-160" width="960" height="680"><feGaussianBlur stdDeviation="30"/></filter></defs>' + all + f('hi') + '/><g filter="url(#' + i + 'd)"><path d="' + c(190, 1) + '"' + f('ag') + '/><path d="' + c(262, .8) + '"' + f('hi') + '/><path d="' + c(318, .6) + '"' + f('ag') + '/><circle cx="566" cy="70" r="92"' + f('ag') + '/></g>'; },
     burbujas: () => all + f('bg') + '/>' + [[90, 60, 120], [330, 250, 170], [560, 40, 110], [600, 330, 90], [120, 340, 70], [420, 60, 46]].map((c, i) => '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '"' + f(i % 2 ? 'ag' : 'hi') + '/><circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] * .62 + '"' + f(i % 2 ? 'hi' : 'ag', .8) + '/><circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] * .3 + '"' + st('ink', 2) + '/>').join(''),
@@ -138,7 +151,7 @@ const PalBase = (() => {
     lunares: () => seq(4, y => seq(6, x => '<circle cx="' + (x * 122 + (y % 2) * 61 - 10) + '" cy="' + (y * 112 + 20) + '" r="' + (12 + ((x * 3 + y * 5) % 4) * 10) + '"' + f((x + y) % 3 ? 'hi' : 'lo', .8) + '/>')),
     liso: () => ''
   };
-  const WN = { cauce: 'Cauce', burbujas: 'Burbujas', anillo: 'Anillo', correa: 'Correa', soleil: 'Soleil', guilloche: 'Guilloché', ginebra: 'Ginebra', cepillado: 'Cepillado', relieve: 'Relieve', olas: 'Olas', sierra: 'Sierra', arcos: 'Arcos', placas: 'Placas', lunares: 'Lunares', liso: 'Liso' };
+  const WN = { bruma: 'Bruma', brasa: 'Brasa', horizonte: 'Horizonte', nata: 'Nata', tubo: 'Tubo', capas: 'Capas', cauce: 'Cauce', burbujas: 'Burbujas', anillo: 'Anillo', correa: 'Correa', soleil: 'Soleil', guilloche: 'Guilloché', ginebra: 'Ginebra', cepillado: 'Cepillado', relieve: 'Relieve', olas: 'Olas', sierra: 'Sierra', arcos: 'Arcos', placas: 'Placas', lunares: 'Lunares', liso: 'Liso' };
   // La plantilla del Armpal: 18 medias columnas por 4 filas. k dice qué es: clock, pal, hot, dir, w:widget o a:app
   function plantilla(mias) {
     const fila = (L, x, y) => L.map((k, i) => ({ k: 'a:' + k, x: x + i * 2, y, w: 2, h: 1 })), m = (mias || []).slice(0, 12);
@@ -177,6 +190,8 @@ const PalBase = (() => {
     o.v41 = 1;
     // 8: el mundo de cristal líquido se añade al final (las fotos van por número de mundo) y se queda puesto
     if (!o.v8) { if (!o.worlds.some(w => w.t === 'liquido')) { o.worlds.push(nuevo('liquido')); o.w = o.worlds.length - 1; } o.v8 = 1; }
+    // 8.2: cada tema estrena fondo; solo cambia quien llevaba el que venía puesto
+    if (!o.v82) { const A = { armpal: 'correa', onix: 'cepillado', orbita: 'liso', cristal: 'liso', bunker: 'liso', clasico: 'olas' }; o.worlds.forEach(w => { if (A[w.t] && w.wall === A[w.t]) w.wall = TEMA[w.t].wall; }); o.v82 = 1; }
     if (!o.worlds[o.w]) o.w = 0;
     return o;
   }

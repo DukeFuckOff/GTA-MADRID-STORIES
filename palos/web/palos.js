@@ -243,15 +243,21 @@ function look() {
   const m = M(); PalBase.paint(m); document.body.className = 't-' + PalBase.tema(m.t) + ' ' + (PANEL ? 'panel ' : '') + (SOLO ? 'solo ' : '') + (m.t === 'clasico' ? '' : 'lux ') + (N ? '' : 'web ') + (S.left ? 'L ' : '') + m.shape + ' q-' + pack() + (S.nom ? ' nom' : '') + (editing ? ' ed' : '');
   $('grip').style.top = S.y + '%'; $('os').classList.toggle('rest', !$('aod').hidden); if (PANEL) return;
   let ph = null; if (m.wall === 'foto') try { ph = localStorage.getItem('palfoto' + S.w); } catch (e) {}
-  $('foto').hidden = !ph; if (ph && $('foto').src !== ph) $('foto').src = ph; $('veil').hidden = !ph; put($('wall'), ph ? '' : (WALL[m.wall] || WALL[TEMA[m.t].wall])('w')); $('wall').style.transform = m.wall === 'soleil' ? 'rotate(' + lx * 24 + 'deg)' : 'none';
+  $('foto').hidden = !ph; if (ph && $('foto').src !== ph) $('foto').src = ph; $('veil').hidden = !ph; put($('wall'), ph ? '' : (WALL[m.wall] || WALL[TEMA[m.t].wall])('w')); $('wall').style.transform = m.wall === 'soleil' ? 'rotate(' + lx * 24 + 'deg)' : 'none'; $('lz').hidden = !!ph && m.t !== 'bunker';
   eje(); cristal();
 }
 const icoC = {}; const appIcon = p => icoC[p] || (icoC[p] = N ? N.icon(p) : '');
 function world(i) { S.w = (i + S.worlds.length) % S.worlds.length; page = 0; sel2 = null; save(); look(); if (PANEL) tick(); else build(); }
 // el reflejo del soleil gira con el dedo o al inclinar el móvil, como una esfera de verdad
 let lx = 0, lp = 0;
-function light(x) { if (S.brillo && !PANEL && !SOLO && !lento && PalBase.tema(M().t) === 'liquido' && Math.abs(x - lx) > .02) { lx = x; if (!lp) lp = requestAnimationFrame(() => { lp = 0; $('os').style.setProperty('--bx', (lx * 2.2).toFixed(2) + 'px'); if (M().wall !== 'foto') $('wall').style.transform = 'scale(1.05) translateX(' + (lx * 1.6).toFixed(2) + '%)'; }); return; }
-  if (!S.brillo || PANEL || SOLO || M().wall !== 'soleil' || Math.abs(x - lx) < .02) return; lx = x; if (!lp) lp = requestAnimationFrame(() => { lp = 0; $('wall').style.transform = 'rotate(' + lx * 24 + 'deg)'; }); }
+function light(x) {
+  if (!S.brillo || PANEL || SOLO || lento || Math.abs(x - lx) < .02) return; lx = x; if (!lp) lp = requestAnimationFrame(() => { lp = 0; const m = M(), t = PalBase.tema(m.t);
+    if (t === 'liquido' || t === 'onix') $('os').style.setProperty('--bx', (lx * 2.2).toFixed(2) + 'px');
+    if (m.wall === 'soleil') $('wall').style.transform = 'rotate(' + lx * 24 + 'deg)'; else if (m.wall !== 'foto') $('wall').style.transform = 'scale(1.05) translateX(' + (lx * 1.6).toFixed(2) + '%)';
+    $('lz').style.transform = 'translateX(' + (lx * -16).toFixed(2) + '%)'; }); // la luz va al revés que el fondo: por eso parece que hay fondo
+}
+// tocar el fondo o una app deja huella, y en cada material es distinta
+document.addEventListener('pointerdown', e => { if (PANEL || SOLO || lento || quieto() || editing || cur || !e.target.closest('#home')) return; const c = loc(e), q = $('tq'); q.style.left = c.x + 'px'; q.style.top = c.y + 'px'; q.className = ''; q.offsetWidth; q.className = 'va'; }, true);
 const lim = v => Math.max(-1, Math.min(1, v));
 document.addEventListener('pointermove', e => { light(lim(loc(e).x / OW * 2 - 1)); });
 if (!PANEL && !SOLO) window.addEventListener('deviceorientation', e => { if (e.gamma != null && $('aod').hidden) light(lim(e.beta / 30)); });
