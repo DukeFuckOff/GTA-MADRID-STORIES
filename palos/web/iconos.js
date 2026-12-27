@@ -38,10 +38,16 @@ const DIB = {
   rec: [2, '#66717c', R(20, 7, 37, 32, 8, 'b') + R(7, 20, 40, 36, 9, 'a') + D('M16 32h22M16 42h13', 'zs', 5)],
   gym: [3, '#d8522f', R(18, 28, 28, 8, 0, 'b') + R(12, 13, 11, 38, 5, 'a') + R(41, 13, 11, 38, 5, 'a') + R(3, 21, 8, 22, 4, 'a') + R(53, 21, 8, 22, 4, 'a')],
   cartel: [0, '#ef6f3c', R(28, 40, 8, 20, 3, 'b') + R(5, 9, 54, 35, 9, 'a') + D('M15 21h34M22 32h20', 'zs', 5.5)],
-  pal: [1, '#22a7e0', C(32, 31, 18, 'a') + D('M27 23v8M38 23v8M25 37q7 6 14 0', 'zs', 4) + D('M15 38C-2 50 14 54 34 45S66 22 48 25', 'bs', 5)]
+  pal: [1, '#22a7e0', C(32, 31, 18, 'a') + D('M27 23v8M38 23v8M25 37q7 6 14 0', 'zs', 4) + D('M15 38C-2 50 14 54 34 45S66 22 48 25', 'bs', 5)],
+  arch: [1, '#e0a02a', D('M7 17a7 7 0 0 1 7-7h11q3 0 5 2l4 5h16a7 7 0 0 1 7 7v6H7z', 'b') + D('M7 25h50v22a7 7 0 0 1-7 7H14a7 7 0 0 1-7-7z', 'a') + R(23, 40, 18, 5, 2.5, 'z')],
+  copia: [3, '#4c7d9c', R(11, 9, 42, 49, 9, 'a') + R(21, 4, 22, 12, 4.5, 'b') + D('M21 28h22M21 38h22M21 48h12', 'zs', 5)],
+  cap: [2, '#8a5ad0', R(8, 8, 48, 48, 13, 'a') + D('M18 28v-6a4 4 0 0 1 4-4h6M46 36v6a4 4 0 0 1-4 4h-6', 'zs', 5.5) + C(32, 32, 6, 'b')]
 };
 const mez = h => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.substr(i, 2), 16) * .52 + 255 * .48).toString(16)).join('');
 const PIX = {
+  arch: ['M1 7h14v1h-14zM1 8h14v1h-14zM1 9h14v1h-14zM1 10h14v1h-14zM1 11h5v1h-5zM10 11h5v1h-5zM1 12h14v1h-14zM1 13h14v1h-14z', 'M1 2h6v1h-6zM1 3h7v1h-7zM1 4h14v1h-14zM1 5h14v1h-14z'],
+  copia: ['M2 2h2v1h-2zM12 2h2v1h-2zM2 3h2v1h-2zM12 3h2v1h-2zM2 4h12v1h-12zM2 5h12v1h-12zM2 6h2v1h-2zM12 6h2v1h-2zM2 7h12v1h-12zM2 8h2v1h-2zM12 8h2v1h-2zM2 9h12v1h-12zM2 10h2v1h-2zM9 10h5v1h-5zM2 11h12v1h-12zM2 12h12v1h-12zM2 13h12v1h-12z', 'M5 1h6v1h-6zM5 2h6v1h-6zM5 3h6v1h-6z'],
+  cap: ['M1 1h5v1h-5zM10 1h5v1h-5zM1 2h5v1h-5zM10 2h5v1h-5zM1 3h2v1h-2zM13 3h2v1h-2zM1 4h2v1h-2zM13 4h2v1h-2zM1 5h2v1h-2zM13 5h2v1h-2zM1 10h2v1h-2zM13 10h2v1h-2zM1 11h2v1h-2zM13 11h2v1h-2zM1 12h2v1h-2zM13 12h2v1h-2zM1 13h5v1h-5zM10 13h5v1h-5zM1 14h5v1h-5zM10 14h5v1h-5z', 'M6 5h4v1h-4zM5 6h6v1h-6zM5 7h6v1h-6zM5 8h6v1h-6zM5 9h6v1h-6zM6 10h4v1h-4z'],
   phone: ['M4 0h1v1h-1zM4 1h1v1h-1zM3 2h3v1h-3zM2 3h4v1h-4zM2 4h4v1h-4zM2 5h4v1h-4zM3 6h3v1h-3zM3 7h3v1h-3zM3 8h4v1h-4zM10 8h2v1h-2zM4 9h10v1h-10zM5 10h9v1h-9zM6 11h8v1h-8zM7 12h7v1h-7zM10 13h3v1h-3z', 'M9 2h2v1h-2zM10 3h3v1h-3zM12 4h2v1h-2zM12 5h2v1h-2zM13 6h1v1h-1z'],
   msg: ['M5 2h6v1h-6zM3 3h10v1h-10zM2 4h12v1h-12zM2 5h12v1h-12zM1 6h3v1h-3zM5 6h2v1h-2zM9 6h5v1h-5zM1 7h3v1h-3zM6 7h1v1h-1zM9 7h1v1h-1zM12 7h3v1h-3zM2 8h12v1h-12zM2 9h12v1h-12zM2 10h12v1h-12zM3 11h10v1h-10zM3 12h8v1h-8zM3 13h1v1h-1z', 'M10 7h2v1h-2z'],
   cam: ['M6 2h4v1h-4zM5 3h6v1h-6zM3 4h10v1h-10zM1 5h14v1h-14zM1 6h5v1h-5zM10 6h2v1h-2zM14 6h1v1h-1zM1 7h4v1h-4zM11 7h4v1h-4zM1 8h3v1h-3zM12 8h3v1h-3zM1 9h3v1h-3zM12 9h3v1h-3zM1 10h4v1h-4zM11 10h4v1h-4zM1 11h4v1h-4zM11 11h4v1h-4zM1 12h6v1h-6zM9 12h6v1h-6zM2 13h12v1h-12z', 'M7 7h2v1h-2zM6 8h4v1h-4zM6 9h4v1h-4zM7 10h2v1h-2z'],

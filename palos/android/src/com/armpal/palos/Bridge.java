@@ -44,7 +44,7 @@ import org.json.JSONObject;
 public class Bridge {
     static volatile boolean torch;
     final Context c; final Main main; final Edge edge; Aod aod;
-    final Handler ui = new Handler(Looper.getMainLooper());
+    final Handler ui = new Handler(Looper.getMainLooper()); String que;
 
     Bridge(Context c, Main main, Edge edge) { this.c = c; this.main = main; this.edge = edge; }
 
@@ -60,7 +60,7 @@ public class Bridge {
         };
         w.getSettings().setJavaScriptEnabled(true);
         w.getSettings().setDomStorageEnabled(true);
-        w.getSettings().setTextZoom(100);
+        w.getSettings().setTextZoom(100); w.getSettings().setMediaPlaybackRequiresUserGesture(false);
         w.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
         w.setVerticalScrollBarEnabled(false);
         // solo se carga lo que va dentro del APK
@@ -105,6 +105,9 @@ public class Bridge {
             o.put("model", Build.MODEL).put("torch", torch).put("overOk", Main.overOk(c));
             String on = Settings.Secure.getString(c.getContentResolver(), "enabled_notification_listeners");
             o.put("notOk", on != null && on.contains(c.getPackageName() + "/")).put("nots", Notifs.list()).putOpt("mus", Notifs.musica());
+            o.put("sil", a.getRingerMode() != AudioManager.RINGER_MODE_NORMAL).putOpt("dis", Disco.json()).put("hechas", Citas.hechas(c));
+            String te = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD); ResolveInfo ho = c.getPackageManager().resolveActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY);
+            o.put("perm", new JSONObject().put("fich", Casa.puede(c, "fich")).put("cont", Casa.puede(c, "cont")).put("cal", Casa.puede(c, "cal")).put("tecl", te != null && te.startsWith(c.getPackageName() + "/")).put("home", ho != null && ho.activityInfo.packageName.equals(c.getPackageName())));
         } catch (Exception e) { android.util.Log.e("PalOS", "status", e); }
         return o.toString();
     }
@@ -196,6 +199,7 @@ public class Bridge {
         else if (k.equals("bt")) start(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
         else if (k.equals("notok")) start(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
         else if (k.equals("over")) { if (Build.VERSION.SDK_INT >= 23) start(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, me)); }
+        else if (k.equals("tecl")) { String l = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ENABLED_INPUT_METHODS); if (l != null && l.contains(c.getPackageName() + "/")) ui.post(new Runnable() { @Override public void run() { ((android.view.inputmethod.InputMethodManager) c.getSystemService(Context.INPUT_METHOD_SERVICE)).showInputMethodPicker(); } }); else start(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)); }
         else if (k.equals("home")) start(new Intent(Settings.ACTION_HOME_SETTINGS));
         else start(new Intent(Settings.ACTION_SETTINGS));
     }
@@ -276,4 +280,29 @@ public class Bridge {
         if (aod != null) ui.post(new Runnable() { @Override public void run() { aod.finish(); } });
     }
     @JavascriptInterface public void rest() { start(new Intent(c, Main.class).putExtra("rest", true)); }
+
+    // ---- apps de la casa y sistema (v9)
+    @JavascriptInterface public void casa(final String op, final String a) {
+        if (op.equals("toca") || op.equals("disco")) Disco.cmd(c, op, a);
+        else if (op.equals("copia") || op.startsWith("c") && op.matches("cpon|cfija|cborra")) ui.post(new Runnable() { @Override public void run() { Copias.cmd(c, op, a); } });
+        else if (op.equals("captura")) ui.post(new Runnable() { @Override public void run() { Captura.pide(c); } });
+        else if (op.equals("perm")) { if (main != null && Casa.permisos(a) != null) ui.post(new Runnable() { @Override public void run() { main.pidePerm(a); } }); }
+        else Casa.cmd(c, op, a);
+    }
+    /** Llama. Solo desde el teclado de números o un contacto que tocas; la IA y la voz no llegan aquí. */
+    @JavascriptInterface public boolean llama(String n) {
+        if (!n.matches("\\+?[0-9]{2,16}")) return false; Uri u = Uri.parse("tel:" + n);
+        return Casa.tiene(c, android.Manifest.permission.CALL_PHONE) && start(new Intent(Intent.ACTION_CALL, u)) || start(new Intent(Intent.ACTION_DIAL, u));
+    }
+    @JavascriptInterface public void alarmas(String j) { Citas.pon(c, j); }
+    @JavascriptInterface public void sonido(String k, String b) { Tonos.cmd(c, k, b); }
+    @JavascriptInterface public void nueva(String op) { Nueva.cmd(c, op.equals("pon") ? "pon" : "mira"); }
+    @JavascriptInterface public void camara(final String op) { if (op.equals("abre")) start(new Intent(c, Camara.class)); else ui.post(new Runnable() { @Override public void run() { if (Camara.me != null) Camara.me.cmd(op); } }); }
+    @JavascriptInterface public void bloqueo(boolean on) { c.getSharedPreferences("edge", 0).edit().putBoolean("bloq", on).apply(); }
+    @JavascriptInterface public void ahorro(boolean on) { c.getSharedPreferences("edge", 0).edit().putBoolean("ahorro", on).apply(); ui.post(new Runnable() { @Override public void run() { Edge.refresh(); } }); }
+    /** Del reposo al bloqueo, y del bloqueo a lo de Android (que pide el PIN si lo hay). */
+    @JavascriptInterface public void aBloqueo() { if (aod != null) ui.post(new Runnable() { @Override public void run() { aod.bloqueo(); } }); }
+    @JavascriptInterface public void entra() { if (aod != null) ui.post(new Runnable() { @Override public void run() { aod.entra(); } }); }
+    @JavascriptInterface public String que() { return que == null ? "Alarma" : que; }
+    @JavascriptInterface public void suena(String op) { Intent i = new Intent(c, Sonando.class).putExtra("op", op.equals("luego") ? "luego" : "para"); if (Sonando.me != null) c.startService(i); if (Suena.me != null) ui.post(new Runnable() { @Override public void run() { if (Suena.me != null) Suena.me.finish(); } }); }
 }

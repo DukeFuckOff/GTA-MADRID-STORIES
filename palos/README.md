@@ -1,4 +1,4 @@
-# PalOS v8
+# PalOS 9
 
 El sistema del **Armpal** sin pantalla plegable. No tiene nada que ver con el juego, solo comparte repo.
 
@@ -31,10 +31,10 @@ El sistema del **Armpal** sin pantalla plegable. No tiene nada que ver con el ju
 
 `web/` es la interfaz (en el navegador, demo con datos de ejemplo) y `android/` el launcher para Android 5 o más. Las webs de Rumbo van en WebViews sin acceso a `window.Pal`.
 
-Sin probar en un móvil de verdad: sensores, voz, micrófono y lo que rinde el cristal.
+Sin probar en un móvil de verdad: sensores, voz, micrófono, cámara, alarmas, teclado, bloqueo, actualizador y lo que rinde el cristal.
 
 ## Instalar
-1. Abre `PalOS-v8.apk` y acepta instalar apps desconocidas. Va encima de las anteriores sin perder nada.
+1. Abre `PalOS-v8.apk` y acepta instalar apps desconocidas. Va encima de las anteriores sin perder nada. Desde la 9.0, las siguientes se instalan solas en Ajustes → PalOS.
 2. Ajustes → Permisos: «Panel encima de otras apps» y «Leer notificaciones».
 3. «Launcher por defecto» → PalOS.
 4. Nube: pide una contraseña **de aplicación** a tu proveedor, no uses la principal.
@@ -50,3 +50,16 @@ Fuentes con licencia SIL OFL, detalle en `web/licencias.txt`.
 
 ## Cualquier app, vestida como el tema (8.5)
 `web/tinte.js`. No hay lista de apps: se coge el icono que trae cada una, se separa el dibujo del fondo (aunque sea un degradado), se reduce a dos tintas y se fabrica con el material del tema. En Android 8 o más se parte de la capa del dibujo que da el sistema (`Bridge.capa`); en Android 13, de la silueta si lo demás falla. Si el icono es una ilustración que no se puede separar, se queda entero en claros y oscuros. Todo en el móvil, sin red. Se apaga en Personalizar > Iconos y, app por app, manteniéndola pulsada.
+
+## Un sistema entero (9.0)
+- **Bienvenida**: tema, brazo, permisos y tres gestos. Se repite desde Ajustes.
+- **Sonidos** (`web/sonido.js`): la misma melodía calculada con el material de cada tema, sin grabaciones. `Tonos.java` los guarda para la alarma y puede ponerlos como tonos del móvil.
+- **Teclado** (`web/teclado.js`, `web/teclado.html`, `Tecla.java`): letras a un lado para una mano, escritura arrastrando, tildes y lo copiado al otro lado. Funciona en todas las apps. No tiene red, no aprende ni guarda lo que escribes, y en las contraseñas no hay sugerencias ni copias. El diccionario es `web/palabras.js` (licencia en `licencias.txt`).
+- **Bloqueo**: es `Aod.java`, delante del bloqueo de Android. Enseña qué app avisa, nunca el texto. El PIN lo sigue pidiendo Android.
+- **Apps de la casa** (`web/casa.js`, `Casa.java`, `Disco.java`, `Citas.java`, `Camara.java`): música, galería, archivos, calendario, alarmas, teléfono y cámara. La cámara hace fotos, no vídeo. El calendario del móvil solo se lee; las citas nuevas se quedan en PalOS. Se puede volver a las apps del móvil en Ajustes.
+- **Copiado** (`Copias.java`): en memoria y una hora; solo lo fijado se guarda. No sube a la nube ni lo ve Gemini. Desde Android 10 solo se puede leer con PalOS delante o con su teclado puesto.
+- **Captura** (`Captura.java`): directa en PalOS; en otras apps Android pregunta cada vez. El editor pinta, tapa con un bloque macizo y recorta.
+- **Ahorro y accesibilidad**: fondo negro y sin efectos al 20 %, letra más grande, más contraste y modo daltónico.
+- **Actualizaciones** (`Nueva.java`): mira `version.json` una vez al día. Antes de instalar comprueba la suma, la firma y que sea más nueva; Android pide permiso siempre.
+
+Para sacar versión: subir `versionCode` y `versionName` en el manifiesto y `VER` en `web/palos.js`, compilar, `python3 version.py "novedades"` y subir juntos el APK y `version.json`.

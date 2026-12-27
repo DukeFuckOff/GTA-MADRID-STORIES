@@ -98,3 +98,12 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+-----------------------------------------------------------
+Palabras del teclado (palabras.js)
+-----------------------------------------------------------
+Lista de palabras frecuentes sacada de wordfreq, de Robyn Speer (https://github.com/rspeer/wordfreq).
+Los datos tienen licencia Creative Commons Attribution-ShareAlike 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+Cambios: solo las 14.000 más usadas en español, sin cifras, sin palabras sueltas de una o dos letras raras y sin las que solo son otra a la que le falta la tilde.
+La lista resultante se comparte con la misma licencia.
