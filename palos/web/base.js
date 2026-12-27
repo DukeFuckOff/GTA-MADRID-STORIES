@@ -169,10 +169,24 @@ const PalBase = (() => {
   const W0 = () => ['armpal', 'orbita', 'neon', 'cristal', 'bunker'].map(nuevo);
   // los tres mundos con los que venía la v2, por si nadie los ha tocado
   const V2 = '8,75,40,olas|192,80,24,sierra|268,45,18,arcos';
+  // PalOS es la pantalla de inicio: con lo guardado a medias tiene que arrancar igual. Lo que no se entiende se aparta en `palrota`
   function read() {
-    let o = {}, t = null; try { t = localStorage.getItem('palos1'); } catch (e) {}
-    if (!t && window.Pal) t = window.Pal.kept(); // copia de Android por si el almacén web se pierde
-    try { o = JSON.parse(t || '{}') || {}; } catch (e) {}
+    let t = null; try { t = localStorage.getItem('palos1'); } catch (e) {}
+    const K = () => { try { return window.Pal && window.Pal.kept() || ''; } catch (e) { return ''; } }; // copia de Android por si el almacén web se pierde
+    if (!t) t = K(); else try { const x = JSON.parse(t); if (!x || typeof x !== 'object' || Array.isArray(x)) throw 0; } catch (e) { aparta(t); t = K(); }
+    try { return pon(t); } catch (e) { aparta(t); return pon('{}'); }
+  }
+  const aparta = t => { try { localStorage.setItem('palrota', t); } catch (e) {} };
+  // quita de los mundos lo que no se puede dibujar
+  function cura(o) {
+    if (!o.worlds) return; const n = x => typeof x === 'number' && isFinite(x), obj = x => x && typeof x === 'object' && !Array.isArray(x);
+    let L = (Array.isArray(o.worlds) ? o.worlds : []).filter(obj); if (!L.length) { delete o.worlds; return; }
+    if (o.v31) L.forEach(w => { const T = TEMA[tema(w.t)] || TEMA.armpal; if (!TEMA[tema(w.t)]) w.t = 'armpal'; if (!Array.isArray(w.c) || w.c.length < 3 || !w.c.every(n)) w.c = T.cols[Object.keys(T.cols)[0]].slice(); if (typeof w.n !== 'string') w.n = T.n; });
+    L.forEach(w => { if (w.pg == null) return; w.pg = (Array.isArray(w.pg) ? w.pg : []).filter(Array.isArray).map(P => P.filter(i => obj(i) && typeof i.k === 'string' && n(i.x) && n(i.y) && n(i.w) && n(i.h)).map(i => { if (i.a || i.k === 'hot' || i.k === 'dir') i.a = (Array.isArray(i.a) ? i.a : []).filter(k => k && typeof k === 'string'); return i; })); });
+    o.worlds = L;
+  }
+  function pon(t) {
+    let o = {}; try { o = JSON.parse(t || '{}') || {}; } catch (e) {} if (typeof o !== 'object' || Array.isArray(o)) o = {}; cura(o);
     if (!o.worlds) { o.worlds = W0(); o.w = 0; if (OLD[o.c]) { const v = nuevo('clasico'); v.c = COL[OLD[o.c]].slice(); o.worlds.push(v); } } // quien venga de la v1 conserva su color
     else if (!o.v3) { // de la v2 a la 3: los mundos tuyos se quedan y se suman los temas nuevos
       if (o.worlds.map(w => w.c + ',' + w.wall).join('|') === V2) o.worlds = W0(); else { const n = o.worlds.length; o.worlds = o.worlds.concat(W0()).slice(0, 6); o.w = Math.min(n, 5); }

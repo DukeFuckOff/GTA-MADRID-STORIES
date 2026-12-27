@@ -9,7 +9,16 @@ const two = n => String(n).padStart(2, '0'), MV = PalBase.movil, mov = MV.lee(N)
 // ------------------------------------------------------------ estado
 const S = { casa: true, son: true, vs: 45, kl: 'R', bloq: true, aho: 'auto', letra: 0, contra: false, dal: false, alr: [], eve: [], lla: [], tin: true, ori: [], left: false, y: 22, aod: true, notes: [], sw: { run: 0, acc: 0 }, agua: { d: '', n: 0 }, dia: { n: '', d: '' }, pan: { vol: true, mundos: true, info: true, nots: true }, wrist: 'no', pal: { m: 'pro', c: 'auto', ropa: false }, brillo: true, modo: null, vib: true, palma: false, gym: { n: 0, r: 90 }, aodw: ['pal', 'bat', 'nots'], off: false, brazo: false, fino: 1, voz: 'hablo', nom: false, giro: true, fx: 'auto', niv: null, rec: [], tmp: null, div: 50, w: 0, worlds: [] };
 let puesta = null; const M = () => puesta || S.worlds[S.w]; // `puesta`: el tema de paso del modo TEST, que nunca se guarda
-function load() { Object.assign(S, PalBase.read()); if (N && MV.poda(mov, S.worlds)) try { localStorage.setItem('palos1', JSON.stringify(S)); } catch (e) {} }
+const DEF = JSON.stringify(S), PLANO = ['rec', 'ori', 'aodw'];
+// cada dato tiene que ser de su clase; si no, vuelve al de serie. Vale también para las copias que se recuperan de la nube
+function sana() {
+  const D = JSON.parse(DEF), tipo = x => x === null ? 'nada' : Array.isArray(x) ? 'lista' : typeof x === 'object' ? 'caja' : 'dato';
+  Object.keys(D).forEach(k => { const d = tipo(D[k]), v = tipo(S[k] === undefined ? null : S[k]);
+    if (d === 'nada') { if (v === 'lista' || (k === 'modo' || k === 'tmp') && v === 'dato') S[k] = null; return; } if (d !== v) { S[k] = D[k]; return; }
+    if (d === 'caja') Object.keys(D[k]).forEach(j => { if (S[k][j] == null) S[k][j] = D[k][j]; }); else if (d === 'lista') S[k] = S[k].filter(x => PLANO.includes(k) ? x && typeof x === 'string' : tipo(x) === 'caja'); });
+  S.notes = S.notes.filter(n => typeof n.t === 'string'); S.eve = S.eve.filter(e => typeof e.t === 'string' && typeof e.d === 'string'); S.alr = S.alr.filter(a => isFinite(a.h) && isFinite(a.m)); S.alr.forEach(a => { if (!Array.isArray(a.di)) a.di = []; });
+}
+function load() { Object.assign(S, PalBase.read()); sana(); if (N && MV.poda(mov, S.worlds)) try { localStorage.setItem('palos1', JSON.stringify(S)); } catch (e) {} }
 let syncT;
 function save(quiet) { try { localStorage.setItem('palos1', JSON.stringify(S)); } catch (e) { toast('No queda sitio para guardar'); } if (N) { N.keep(JSON.stringify(S)); N.edge(S.left, S.y); N.wrist(S.wrist); N.palma(S.palma); N.screenOff(S.off); N.turn(S.giro); N.brazo(S.brazo, S.fino); N.bloqueo(S.bloq); if (!quiet && !PANEL && cl.on) { clearTimeout(syncT); syncT = setTimeout(() => N.cloud('backup', backup()), 4000); } } }
 const backup = () => JSON.stringify(Object.assign({}, S, { sw: { run: 0, acc: 0 }, tmp: null, lla: [], fx: 'auto', niv: null })); // lo medido es de este móvil, no viaja a otro
@@ -371,7 +380,7 @@ const DOS = ['note', 'calc', 'time', 'cloud', 'dia', 'apps', 'set', 'ia', 'music
 const pane = k => cur === k ? $('p0') : cur2 === k ? $('p1') : null;
 // la línea también parte la pantalla
 function reparte() { const o = $('view'); o.classList.toggle('dosp', !!cur2); $('p1').hidden = $('raya').hidden = !cur2; $('p0').style.width = cur2 ? S.div + '%' : ''; $('raya').style.left = S.div + '%'; }
-function juntas(a, b) { if (edit >= 0) endNote(); cur = a; cur2 = b; S.div = Math.max(35, Math.min(65, S.div)); abre(null); if (b !== 'elige') { S.rec = [a, b].concat(S.rec.filter(x => x !== a && x !== b)).slice(0, 12); save(true); } }
+function juntas(a, b) { if (!a || !b) return; if (edit >= 0) endNote(); cur = a; cur2 = b; S.div = Math.max(35, Math.min(65, S.div)); abre(null); if (b !== 'elige') { S.rec = [a, b].concat(S.rec.filter(x => x !== a && x !== b)).slice(0, 12); save(true); } }
 function suelta(n) { if (edit >= 0) endNote(); if (n) cur2 = null; else { cur = cur2; cur2 = null; } S.div = 50; reparte(); draw(); }
 // ------------------------------------------------------------ movimiento
 // La app es su icono, estirado. Cada ficha en vuelo es un rectángulo con muelles, así que se puede frenar, coger con el dedo
@@ -687,7 +696,7 @@ function iaDo(a) {
   else if (a === 'key') { const k = $('ik').value.trim(); if (!N) return toast('Esto solo va en el móvil. Aquí no pongas tu clave'); if (!k) return toast('Falta la clave'); $('ik').value = ''; $('ik').blur(); iaPrueba = true; draw('ia'); N.ia('key', k); }
 }
 $('view').onclick = e => {
-  const b = e.target.closest('button'); if (!b) return; const D = b.dataset, s = D.s, der = !!b.closest('#p1'), yo = der ? cur2 : cur; if (D.z != null) return CASA.click(D.z, b); if (D.pt) return PRU.click(D.pt, b);
+  const b = e.target.closest('button'); if (!b) return; const D = b.dataset, s = D.s, der = !!b.closest('#p1'), yo = der ? cur2 : cur; if (!yo) return; /* se está cerrando: ya no hay app detrás del dedo */ if (D.z != null) return CASA.click(D.z, b); if (D.pt) return PRU.click(D.pt, b);
   if (D.h === 'dos') return juntas(cur, 'elige'); if (D.h === 'x') return suelta(der); if (D.h === 'ia') { iaCfg = !iaCfg; return draw('ia'); } if (D.ia) return iaDo(D.ia); if (D.pq) return preg(D.pq); if (D.ord) { const R = pide(D.ord)[0]; if (R && R[3]) R[3](); return; } if (D.h === 'rec0') { S.rec = []; vengo = null; save(true); return draw(); }
   if (D.par) return juntas(cur, D.par); if (D.rx) { S.rec = S.rec.filter(x => x !== D.rx); if (vengo && vengo.k === D.rx) vengo = null; save(true); return draw('rec'); } if (D.tm) { ponT(D.tm * 60000); return draw('time'); } if (s === 'tm0') { quitaT(); return draw('time'); }
   if (D.go) return go(D.go, cur === 'rec' ? b : null, der); if (D.k) return calc(D.k); if (D.p) return go('p:' + D.p + '|' + D.pn);
@@ -1006,7 +1015,7 @@ window.PalUI = { vol, casa: (op, d) => op === 'sens' ? PRU.llega(d) : CASA.llega
 // al enfocar un campo el navegador intenta desplazar la pantalla: aquí no se mueve
 $('os').addEventListener('scroll', () => { $('os').scrollLeft = $('os').scrollTop = 0; });
 const cop = u => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width || 1280, im.height || 720)), c = document.createElement('canvas'); c.width = (im.width || 1280) * k; c.height = (im.height || 720) * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); try { localStorage.setItem('palfoto' + S.w, c.toDataURL('image/jpeg', .72)); M().wall = 'foto'; M().ph = avg(c); save(); look(); } catch (x) { toast('La foto no cabe'); } }; im.src = u; };
-let KB = null; const VER = '9.4';
+let KB = null; const VER = '9.4.1';
 const CASA = PalBase.casa({ VER, N, S, $, ico, esc, two, fmt, size, toast, save, draw, pane, go, vib, row, lnk, face, loc, M, quieto, tick, look: () => look(), build, home, entra, torch, mando, ahorra, SOLO, PANEL, fondo: cop, st: () => st, cur: () => cur, rot: () => ROT, EZ: () => EZ, mov, examina, nivel, enciende: () => ENC(), web: u => { if (N) N.site(u); else toast('En el móvil se abre en Rumbo'); }, OW: () => OW, OH: () => OH, kb: () => KB });
 const ENC = PalBase.enciende({ N, $, quieto, son: () => { if (N || navigator.userActivation && navigator.userActivation.hasBeenActive) setTimeout(() => CASA.suena('hola'), 500); }, fin: () => { idle = Date.now(); if (!cur && !$('hola')) entra(); } });
 CIE = CASA.cielo;
@@ -1032,7 +1041,9 @@ if (SOLO && location.hash.indexOf('#aod') === 0) { $('aod').hidden = false; $('a
 setInterval(() => { if (document.hidden) return; if (!PANEL || open) tick(); }, 1000);
 setInterval(() => { if ($('sw')) $('sw').textContent = fmt(swMs()); if ($('tm') && S.tmp) $('tm').textContent = fmt(tmMs() + 999); }, 200);
 if (location.hash === '#suena') CASA.despierta(N ? N.que() : ''); else if (location.hash === '#cam') CASA.sobre();
+try { if (sessionStorage.getItem('palsos')) { sessionStorage.removeItem('palsos'); toast('Algo estaba roto: he vuelto a los ajustes de serie'); } } catch (e) {}
 entra(); if (!PANEL && !SOLO) { CASA.sonidos(); if (N) { CASA.alarmas(); CASA.pide('copia'); } if (!S.hola && location.hash !== '#ya') CASA.hola(); if (N ? N.arranque && N.arranque() === true : location.hash !== '#ya') ENC(); }
 if (SOLO && N && N.listo) N.listo();
 window.addEventListener('resize', () => { fit(); vuelve(true); cierraMenu(); setX(open ? W() : 0); look(); if (!$('drg').hidden) return; build(); tools(); });
 }
+window.PalVivo = 1; // ha arrancado entero; si no, index.html hace de red

@@ -368,6 +368,15 @@ dt { font-weight: 500; } dd { margin: 0 0 0 12px; font-weight: 700; text-align: 
 <script src="palos.js"></script>
 <script>
 // Si el motor web del móvil es tan viejo que no entiende lo de arriba, al menos que se pueda arreglar. Escrito a la antigua a propósito.
+if (window.PalUI && !window.PalVivo && (!location.hash || location.hash === '#ya')) (function () {
+  // ha petado al arrancar: una vez se prueba con los ajustes de serie, guardando los de antes; si tampoco, se devuelven y se dice
+  var L, v = null, s = null; try { L = localStorage; v = L.getItem('palos1'); s = sessionStorage.getItem('palsos'); } catch (e) { return; }
+  if (!s) { sessionStorage.setItem('palsos', '1'); if (v) L.setItem('palrota', v); L.setItem('palos1', '{"hola":1}'); return location.reload(); }
+  if (L.getItem('palrota')) L.setItem('palos1', L.getItem('palrota'));
+  var d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;background:#fff;color:#0d1b26;font:17px/1.45 sans-serif;z-index:99;overflow:auto';
+  d.innerHTML = '<div style="max-width:470px;margin:0 auto;padding:34px 24px"><b style="font-size:27px;line-height:1.2">PalOS no arranca</b><p>Tus cosas siguen guardadas. Prueba otra vez o entra en los ajustes de Android para elegir otro inicio mientras tanto.</p><button id="vs1" style="font:bold 17px sans-serif;border:0;border-radius:26px;padding:15px 26px;margin:6px 10px 0 0;background:#4fc1f5;color:#0d1b26">Probar otra vez</button><button id="vs2" style="font:bold 17px sans-serif;border:0;border-radius:26px;padding:15px 26px;margin-top:6px;background:#e6eef3;color:#0d1b26">Ajustes de Android</button></div>';
+  document.body.appendChild(d); document.getElementById('vs1').onclick = function () { sessionStorage.removeItem('palsos'); location.reload(); }; document.getElementById('vs2').onclick = function () { if (window.Pal) Pal.settings('all'); };
+})();
 if (!window.PalUI) (function () {
   var d = document.createElement('div'), P = window.Pal; d.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;background:#fff;color:#0d1b26;font:17px/1.45 sans-serif;z-index:99;overflow:auto';
   d.innerHTML = '<div style="max-width:470px;margin:0 auto;padding:34px 24px"><b style="font-size:27px;line-height:1.2">Falta una actualización</b><p>PalOS se dibuja con «Android System WebView» y la de este móvil es demasiado antigua. Actualízala, que es gratis, y vuelve a abrir PalOS.</p><button id="vw1" style="font:bold 17px sans-serif;border:0;border-radius:26px;padding:15px 26px;margin:6px 10px 0 0;background:#4fc1f5;color:#0d1b26">Actualizar</button><button id="vw2" style="font:bold 17px sans-serif;border:0;border-radius:26px;padding:15px 26px;margin-top:6px;background:#e6eef3;color:#0d1b26">Ajustes de Android</button></div>';

@@ -75,6 +75,9 @@ En la calculadora: `×5727` y `cos`. Está en `web/prueba.js` y no sale en Recie
 - Los datos son de [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, hay que citarlos). **El servicio gratis es solo para uso no comercial**: si el Armpal se vende, hay que pagar su plan o montar el servidor propio, que es de código abierto.
 - **Brillo**: en el panel, debajo del volumen. El sol lo pone en automático si el móvil tiene sensor de luz. Pide «modificar ajustes del sistema» la primera vez.
 
+## Arranca siempre (9.4.1)
+PalOS es la pantalla de inicio: si no arranca, no hay móvil. Tres redes: `cura()` en `web/base.js` quita de los mundos lo que no se puede dibujar; `sana()` en `web/palos.js` devuelve al valor de serie cada dato que no sea de su clase (también en las copias de la nube); y si aun así peta, `index.html` prueba una vez con los ajustes de serie. Lo roto queda en `localStorage.palrota`. Un dato nuevo en `S` ya va protegido por el valor con el que nace.
+
 ## Un juego de iconos por tema (8.3)
 `web/juegos.js`. Cada tema construye los suyos con otra pieza: Armpal con línea gruesa de cantos redondos, Líquido con una pieza de color bajo otra de vidrio, Ónix con hilo de oro sin caja, Vector con módulos en una rejilla de 4x4, Esmalte con insignias de silueta distinta, Porcelana con objetos en relieve, Clásico con pegatinas y Búnker con píxeles (`iconos.js`). Esmalte y Clásico parten del mismo dibujo base. Se pueden mezclar en Personalizar > Iconos.
 

@@ -1,6 +1,6 @@
 {
- "code": 26,
- "v": "9.4",
- "n": "Cielo, el tiempo que hace, con widget y Pal avisando de la lluvia, y brillo en el panel",
- "sha": "06fc21f740bf21fb1332af38861ba0a740ac2a480038ba2bb1eb3c62a208c1c4"
+ "code": 27,
+ "v": "9.4.1",
+ "n": "Arranca siempre, aunque algo guardado se rompa, y tres errores menos",
+ "sha": "d998d16632d3be1d8e89f17494fb23a3ac8692a4a5d693218637470688caf516"
 }
