@@ -1,0 +1,84 @@
+@ca Català
+Telèfon|Missatges|Càmera|Núvol|Notes|Calculadora|Rellotge|Llanterna|Música|Configuració|Galeria|Correu|Contactes|Mapes|Calendari|Alarmes
+Botiga|Baixades|Cel|Gravadora|Fitxers|Captura|Personalitza|Recents|El temps|Notícies|Pantalla|Bateria|Aigua|Fotos|Carpeta nova|Tauler lateral
+Demana'm|Cerca, calcula, apunta…|Cerca|Cerca al web|Pregunta a en Pal|T'escolto|Pensant|Envia|Tot al dia|Avisos|Notificacions|Carregant|Avui|Demà|Ahir|Ara
+Inici|Enrere|Obre|Tanca|Desa|Desat|Esborra|Afegeix|Edita|Comparteix|Canvia el nom|Desfés|Fet|D'acord|Torna a tocar|Mostra|Dona permís
+Idioma|Automàtic|Sons|Tons i volum|Volum|Brillantor|Brillantor automàtica|Llum càlida|Teclat|Pantalla de bloqueig|Bloqueja|Desbloqueja|Vibra|Silenci|Sona|Estalvi de bateria
+Accessibilitat|Mida del text|Normal|Gran|Enorme|Més contrast|Mode daltònic|Dreta|Esquerra|A dalt|Centre|A baix|Sempre|Mai|Res|Efectes|Actualitzacions|Configuració d'Android
+Temporitzador|Cronòmetre|Compte enrere|Hora mundial|Comença|Atura|Pausa|Continua|Posa a zero|Alarma nova|Hora|Minuts|Una vegada|Cada dia|De dilluns a divendres|Cap de setmana
+Truca|Trucada|Trucades|Alarma|Música i vídeos|Tria una cançó|Tot barrejat|Anterior|Següent|Nota nova|Sense notes|Cita nova|Foto|Tot el dia
+Tema|Color|Fons|Icones|Forma|Esmalt|Porcellana|Búnquer|Líquid|Ònix|Clàssic|Estudi|Dormir|Mode braç|Dues alhora
+Serè|Núvols i clarianes|Ennuvolat|Boira|Plugim|Pluja|Neu|Tempesta|Els propers dies|Ciutat o poble|Sense xarxa|Xarxa|Memòria|Espai|Temperatura
+Bon dia|Bona tarda|Bona nit|Gràcies|Hola, soc en Pal|De què està fet el teu?|En quin braç el portes?|A l'esquerre|Al dret|L'Armpal s'encén|Va al teu braç|Pestanyes|Recarrega|Cap a on anem?|Cerca o escriu un web|Surt
+@gl Galego
+Teléfono|Mensaxes|Cámara|Nube|Notas|Calculadora|Reloxo|Lanterna|Música|Axustes|Galería|Correo|Contactos|Mapas|Calendario|Alarmas
+Tenda|Descargas|Ceo|Gravadora|Ficheiros|Captura|Personalizar|Recentes|O tempo|Noticias|Pantalla|Batería|Auga|Fotos|Cartafol novo|Panel lateral
+Pídeme algo|Busca, calcula, anota…|Buscar|Buscar na web|Preguntarlle a Pal|Escóitote|Pensando|Enviar|Todo ao día|Avisos|Notificacións|Cargando|Hoxe|Mañá|Onte|Agora
+Inicio|Atrás|Abrir|Pechar|Gardar|Gardado|Borrar|Engadir|Editar|Compartir|Cambiar o nome|Desfacer|Listo|Vale|Toca outra vez|Ver|Dar permiso
+Idioma|Automático|Sons|Tons e volume|Volume|Brillo|Brillo automático|Luz cálida|Teclado|Pantalla de bloqueo|Bloquear|Desbloquear|Vibrar|Silencio|Soar|Aforro
+Accesibilidade|Tamaño da letra|Normal|Grande|Enorme|Máis contraste|Modo daltónico|Dereita|Esquerda|Arriba|Centro|Abaixo|Sempre|Nunca|Nada|Efectos|Actualizacións|Axustes de Android
+Temporizador|Cronómetro|Conta atrás|Hora no mundo|Comezar|Parar|Pausar|Seguir|Poñer a cero|Alarma nova|Hora|Minutos|Unha vez|Todos os días|De luns a venres|A fin de semana
+Chamar|Chamada|Chamadas|Alarma|Música e vídeos|Escolle unha canción|Todo mesturado|Anterior|Seguinte|Nota nova|Sen notas|Cita nova|Foto|Todo o día
+Tema|Cor|Fondo|Iconas|Forma|Esmalte|Porcelana|Búnker|Líquido|Ónix|Clásico|Estudo|Durmir|Modo brazo|Dúas á vez
+Despexado|Nubes e claros|Anubrado|Néboa|Orballo|Chuvia|Neve|Treboada|Os próximos días|Cidade ou vila|Sen rede|Rede|Memoria|Espazo|Temperatura
+Bos días|Boas tardes|Boas noites|Grazas|Ola, son Pal|De que está feito o teu?|En que brazo o levas?|No esquerdo|No dereito|O Armpal acéndese|Vai no teu brazo|Lapelas|Recargar|A onde imos?|Busca ou escribe unha web|Saír
+@eu Euskara
+Telefonoa|Mezuak|Kamera|Hodeia|Oharrak|Kalkulagailua|Erlojua|Linterna|Musika|Ezarpenak|Galeria|Posta|Kontaktuak|Mapak|Egutegia|Alarmak
+Denda|Deskargak|Zerua|Grabagailua|Fitxategiak|Pantaila-argazkia|Pertsonalizatu|Azkenak|Eguraldia|Albisteak|Pantaila|Bateria|Ura|Argazkiak|Karpeta berria|Alboko panela
+Eskatu zerbait|Bilatu, kalkulatu, idatzi…|Bilatu|Bilatu webean|Galdetu Pali|Entzuten ari naiz|Pentsatzen|Bidali|Dena egunean|Abisuak|Jakinarazpenak|Kargatzen|Gaur|Bihar|Atzo|Orain
+Hasiera|Atzera|Ireki|Itxi|Gorde|Gordeta|Ezabatu|Gehitu|Editatu|Partekatu|Aldatu izena|Desegin|Eginda|Ados|Ukitu berriro|Ikusi|Eman baimena
+Hizkuntza|Automatikoa|Soinuak|Tonuak eta bolumena|Bolumena|Distira|Distira automatikoa|Argi epela|Teklatua|Blokeo-pantaila|Blokeatu|Desblokeatu|Dardara|Isilik|Soinua|Bateria-aurrezpena
+Irisgarritasuna|Testuaren tamaina|Normala|Handia|Erraldoia|Kontraste gehiago|Daltonismo modua|Eskuina|Ezkerra|Goian|Erdian|Behean|Beti|Inoiz ez|Ezer ez|Efektuak|Eguneraketak|Android ezarpenak
+Tenporizadorea|Kronometroa|Atzerako kontaketa|Munduko ordua|Hasi|Gelditu|Pausatu|Jarraitu|Jarri zeroan|Alarma berria|Ordua|Minutuak|Behin|Egunero|Astelehenetik ostiralera|Asteburua
+Deitu|Deia|Deiak|Alarma|Musika eta bideoak|Aukeratu abesti bat|Dena nahasian|Aurrekoa|Hurrengoa|Ohar berria|Oharrik ez|Hitzordu berria|Argazkia|Egun osoa
+Gaia|Kolorea|Atzealdea|Ikonoak|Forma|Esmaltea|Portzelana|Bunkerra|Likidoa|Onixa|Klasikoa|Ikasketa|Lo|Beso modua|Biak batera
+Oskarbi|Hodei-tarteak|Hodeitsu|Lainoa|Zirimiria|Euria|Elurra|Ekaitza|Hurrengo egunak|Hiria edo herria|Sarerik ez|Sarea|Memoria|Biltegia|Tenperatura
+Egun on|Arratsalde on|Gabon|Eskerrik asko|Kaixo, Pal naiz|Zerez egina dago zurea?|Zein besotan daramazu?|Ezkerrekoan|Eskuinekoan|Armpal pizten da|Zure besoan doa|Fitxak|Kargatu berriro|Nora goaz?|Bilatu edo idatzi webgune bat|Irten
+@pt Português
+Telefone|Mensagens|Câmera|Nuvem|Notas|Calculadora|Relógio|Lanterna|Música|Configurações|Galeria|E-mail|Contatos|Mapas|Calendário|Alarmes
+Loja|Downloads|Céu|Gravador|Arquivos|Captura|Personalizar|Recentes|Clima|Notícias|Tela|Bateria|Água|Fotos|Nova pasta|Painel lateral
+Peça algo|Busque, calcule, anote…|Buscar|Buscar na web|Perguntar ao Pal|Estou ouvindo|Pensando|Enviar|Tudo em dia|Avisos|Notificações|Carregando|Hoje|Amanhã|Ontem|Agora
+Início|Voltar|Abrir|Fechar|Salvar|Salvo|Apagar|Adicionar|Editar|Compartilhar|Renomear|Desfazer|Pronto|OK|Toque de novo|Ver|Permitir
+Idioma|Automático|Sons|Toques e volume|Volume|Brilho|Brilho automático|Luz quente|Teclado|Tela de bloqueio|Bloquear|Desbloquear|Vibrar|Silencioso|Tocar|Economia de bateria
+Acessibilidade|Tamanho do texto|Normal|Grande|Enorme|Mais contraste|Modo daltônico|Direita|Esquerda|Em cima|Centro|Embaixo|Sempre|Nunca|Nada|Efeitos|Atualizações|Configurações do Android
+Temporizador|Cronômetro|Contagem regressiva|Relógio mundial|Começar|Parar|Pausar|Continuar|Zerar|Novo alarme|Hora|Minutos|Uma vez|Todos os dias|De segunda a sexta|Fim de semana
+Ligar|Chamada|Chamadas|Alarme|Música e vídeos|Escolha uma música|Tudo aleatório|Anterior|Próxima|Nova nota|Sem notas|Novo evento|Foto|O dia todo
+Tema|Cor|Papel de parede|Ícones|Forma|Esmalte|Porcelana|Bunker|Líquido|Ônix|Clássico|Estudo|Dormir|Modo braço|Duas de uma vez
+Céu limpo|Parcialmente nublado|Nublado|Neblina|Garoa|Chuva|Neve|Tempestade|Próximos dias|Cidade|Sem rede|Rede|Memória|Armazenamento|Temperatura
+Bom dia|Boa tarde|Boa noite|Obrigado|Oi, eu sou o Pal|Do que é feito o seu?|Em qual braço você usa?|No esquerdo|No direito|O Armpal liga|Vai no seu braço|Abas|Recarregar|Aonde vamos?|Busque ou digite um site|Sair
+@fr Français
+Téléphone|Messages|Appareil photo|Nuage|Notes|Calculatrice|Horloge|Lampe torche|Musique|Paramètres|Galerie|E-mail|Contacts|Plans|Calendrier|Alarmes
+Boutique|Téléchargements|Ciel|Dictaphone|Fichiers|Capture d'écran|Personnaliser|Récents|Météo|Actualités|Écran|Batterie|Eau|Photos|Nouveau dossier|Panneau latéral
+Demande-moi|Cherche, calcule, note…|Rechercher|Rechercher sur le Web|Demander à Pal|Je t'écoute|Je réfléchis|Envoyer|Tout est à jour|Alertes|Notifications|En charge|Aujourd'hui|Demain|Hier|Maintenant
+Accueil|Retour|Ouvrir|Fermer|Enregistrer|Enregistré|Supprimer|Ajouter|Modifier|Partager|Renommer|Annuler|Terminé|OK|Touche encore une fois|Voir|Autoriser
+Langue|Automatique|Sons|Sonneries et volume|Volume|Luminosité|Luminosité automatique|Lumière chaude|Clavier|Écran de verrouillage|Verrouiller|Déverrouiller|Vibreur|Silencieux|Sonnerie|Économie de batterie
+Accessibilité|Taille du texte|Normal|Grand|Énorme|Plus de contraste|Mode daltonien|Droite|Gauche|En haut|Centre|En bas|Toujours|Jamais|Rien|Effets|Mises à jour|Paramètres Android
+Minuteur|Chronomètre|Compte à rebours|Horloge mondiale|Démarrer|Arrêter|Pause|Reprendre|Réinitialiser|Nouvelle alarme|Heure|Minutes|Une fois|Tous les jours|Du lundi au vendredi|Le week-end
+Appeler|Appel|Appels|Alarme|Musique et vidéos|Choisis une chanson|Tout en aléatoire|Précédent|Suivant|Nouvelle note|Aucune note|Nouvel événement|Photo|Toute la journée
+Thème|Couleur|Fond d'écran|Icônes|Forme|Émail|Porcelaine|Bunker|Liquide|Onyx|Classique|Études|Sommeil|Mode bras|Écran partagé
+Dégagé|Éclaircies|Nuageux|Brouillard|Bruine|Pluie|Neige|Orage|Les prochains jours|Ville ou village|Hors ligne|Réseau|Mémoire|Stockage|Température
+Bonjour|Bon après-midi|Bonne nuit|Merci|Salut, moi c'est Pal|En quoi est fait le tien ?|À quel bras le portes-tu ?|Au bras gauche|Au bras droit|L'Armpal s'allume|Sur ton bras|Onglets|Recharger|On va où ?|Cherche ou tape un site|Quitter
+@it Italiano
+Telefono|Messaggi|Fotocamera|Cloud|Note|Calcolatrice|Orologio|Torcia|Musica|Impostazioni|Galleria|Posta|Contatti|Mappe|Calendario|Sveglie
+Negozio|Download|Cielo|Registratore|File|Screenshot|Personalizza|Recenti|Meteo|Notizie|Schermo|Batteria|Acqua|Foto|Nuova cartella|Pannello laterale
+Chiedimi|Cerca, calcola, annota…|Cerca|Cerca sul web|Chiedi a Pal|Ti ascolto|Ci penso|Invia|Tutto in ordine|Avvisi|Notifiche|In carica|Oggi|Domani|Ieri|Adesso
+Home|Indietro|Apri|Chiudi|Salva|Salvato|Elimina|Aggiungi|Modifica|Condividi|Rinomina|Annulla|Fatto|OK|Tocca di nuovo|Vedi|Consenti
+Lingua|Automatico|Suoni|Suonerie e volume|Volume|Luminosità|Luminosità automatica|Luce calda|Tastiera|Schermata di blocco|Blocca|Sblocca|Vibrazione|Silenzioso|Suoneria|Risparmio energetico
+Accessibilità|Dimensione testo|Normale|Grande|Enorme|Più contrasto|Modalità daltonici|Destra|Sinistra|In alto|Centro|In basso|Sempre|Mai|Niente|Effetti|Aggiornamenti|Impostazioni Android
+Timer|Cronometro|Conto alla rovescia|Orologio mondiale|Inizia|Ferma|Pausa|Riprendi|Azzera|Nuova sveglia|Ora|Minuti|Una volta|Ogni giorno|Dal lunedì al venerdì|Fine settimana
+Chiama|Chiamata|Chiamate|Sveglia|Musica e video|Scegli una canzone|Tutto casuale|Precedente|Successivo|Nuova nota|Nessuna nota|Nuovo evento|Foto|Tutto il giorno
+Tema|Colore|Sfondo|Icone|Forma|Smalto|Porcellana|Bunker|Liquido|Onice|Classico|Studio|Sonno|Modalità braccio|Due alla volta
+Sereno|Parzialmente nuvoloso|Nuvoloso|Nebbia|Pioggerella|Pioggia|Neve|Temporale|I prossimi giorni|Città o paese|Senza rete|Rete|Memoria|Spazio|Temperatura
+Buongiorno|Buon pomeriggio|Buonanotte|Grazie|Ciao, sono Pal|Di cosa è fatto il tuo?|Su quale braccio lo porti?|Sul sinistro|Sul destro|L'Armpal si accende|Sul tuo braccio|Schede|Ricarica|Dove andiamo?|Cerca o scrivi un sito|Esci
+@ro Română
+Telefon|Mesaje|Cameră|Cloud|Note|Calculator|Ceas|Lanternă|Muzică|Setări|Galerie|E-mail|Contacte|Hărți|Calendar|Alarme
+Magazin|Descărcări|Cer|Reportofon|Fișiere|Captură de ecran|Personalizează|Recente|Vremea|Știri|Ecran|Baterie|Apă|Fotografii|Dosar nou|Panou lateral
+Cere-mi ceva|Caută, calculează, notează…|Caută|Caută pe web|Întreabă-l pe Pal|Te ascult|Mă gândesc|Trimite|Totul la zi|Alerte|Notificări|Se încarcă|Astăzi|Mâine|Ieri|Acum
+Acasă|Înapoi|Deschide|Închide|Salvează|Salvat|Șterge|Adaugă|Editează|Distribuie|Redenumește|Anulează|Gata|OK|Atinge din nou|Vezi|Permite
+Limbă|Automat|Sunete|Tonuri și volum|Volum|Luminozitate|Luminozitate automată|Lumină caldă|Tastatură|Ecran de blocare|Blochează|Deblochează|Vibrații|Silențios|Sonerie|Economisire baterie
+Accesibilitate|Dimensiunea textului|Normal|Mare|Uriaș|Mai mult contrast|Mod pentru daltonism|Dreapta|Stânga|Sus|Centru|Jos|Întotdeauna|Niciodată|Nimic|Efecte|Actualizări|Setări Android
+Temporizator|Cronometru|Numărătoare inversă|Ora în lume|Pornește|Oprește|Pauză|Continuă|Resetează|Alarmă nouă|Oră|Minute|O dată|În fiecare zi|De luni până vineri|În weekend
+Sună|Apel|Apeluri|Alarmă|Muzică și videoclipuri|Alege o melodie|Amestecă tot|Anterior|Următor|Notă nouă|Nicio notă|Eveniment nou|Fotografie|Toată ziua
+Temă|Culoare|Fundal|Pictograme|Formă|Email|Porțelan|Buncăr|Lichid|Onix|Clasic|Studiu|Somn|Mod braț|Ecran împărțit
+Senin|Parțial noros|Noros|Ceață|Burniță|Ploaie|Ninsoare|Furtună|Zilele următoare|Oraș sau sat|Fără rețea|Rețea|Memorie|Spațiu|Temperatură
+Bună dimineața|Bună ziua|Noapte bună|Mulțumesc|Salut, sunt Pal|Din ce e făcut al tău?|Pe ce braț îl porți?|Pe stângul|Pe dreptul|Armpal pornește|Pe brațul tău|File|Reîncarcă|Unde mergem?|Caută sau scrie un site|Ieși

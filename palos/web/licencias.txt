@@ -1,3 +1,5 @@
+Nombres de días y meses de algunos idiomas: Unicode CLDR, licencia Unicode v3 (https://www.unicode.org/license.txt)
+
 Fuentes incluidas en PalOS, todas con licencia SIL Open Font License 1.1
 
 Gabarito: Copyright 2023 The Gabarito Project Authors (https://github.com/naipefoundry/gabarito)

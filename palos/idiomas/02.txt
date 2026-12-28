@@ -1,0 +1,96 @@
+@de Deutsch
+Telefon|Nachrichten|Kamera|Cloud|Notizen|Rechner|Uhr|Taschenlampe|Musik|Einstellungen|Galerie|E-Mail|Kontakte|Karten|Kalender|Wecker
+Store|Downloads|Himmel|Rekorder|Dateien|Screenshot|Anpassen|Zuletzt|Wetter|Nachrichten|Display|Akku|Wasser|Fotos|Neuer Ordner|Seitenleiste
+Frag mich|Suchen, rechnen, notieren…|Suchen|Im Web suchen|Pal fragen|Ich höre zu|Ich denke nach|Senden|Alles erledigt|Hinweise|Benachrichtigungen|Lädt|Heute|Morgen|Gestern|Jetzt
+Start|Zurück|Öffnen|Schließen|Speichern|Gespeichert|Löschen|Hinzufügen|Bearbeiten|Teilen|Umbenennen|Rückgängig|Fertig|OK|Noch einmal tippen|Ansehen|Erlauben
+Sprache|Automatisch|Töne|Klingeltöne und Lautstärke|Lautstärke|Helligkeit|Automatische Helligkeit|Warmes Licht|Tastatur|Sperrbildschirm|Sperren|Entsperren|Vibrieren|Lautlos|Klingeln|Energiesparen
+Bedienungshilfen|Schriftgröße|Normal|Groß|Riesig|Mehr Kontrast|Farbenblind-Modus|Rechts|Links|Oben|Mitte|Unten|Immer|Nie|Nichts|Effekte|Updates|Android-Einstellungen
+Timer|Stoppuhr|Countdown|Weltuhr|Starten|Stoppen|Pause|Fortsetzen|Zurücksetzen|Neuer Wecker|Stunde|Minuten|Einmal|Jeden Tag|Montag bis Freitag|Am Wochenende
+Anrufen|Anruf|Anrufe|Alarm|Musik und Videos|Wähl einen Song|Alles gemischt|Vorheriger|Nächster|Neue Notiz|Keine Notizen|Neuer Termin|Foto|Ganztägig
+Design|Farbe|Hintergrund|Symbole|Form|Emaille|Porzellan|Bunker|Flüssig|Onyx|Klassisch|Lernen|Schlafen|Armmodus|Geteilter Bildschirm
+Klar|Teils bewölkt|Bewölkt|Nebel|Nieselregen|Regen|Schnee|Gewitter|Die nächsten Tage|Stadt oder Ort|Offline|Netzwerk|Speicher|Speicherplatz|Temperatur
+Guten Morgen|Guten Tag|Gute Nacht|Danke|Hi, ich bin Pal|Woraus ist deiner?|An welchem Arm trägst du ihn?|Am linken|Am rechten|Der Armpal geht an|An deinem Arm|Tabs|Neu laden|Wohin geht's?|Suchen oder Adresse eingeben|Beenden
+@nl Nederlands
+Telefoon|Berichten|Camera|Cloud|Notities|Rekenmachine|Klok|Zaklamp|Muziek|Instellingen|Galerij|E-mail|Contacten|Kaarten|Agenda|Wekkers
+Winkel|Downloads|Hemel|Recorder|Bestanden|Schermafbeelding|Aanpassen|Recent|Weer|Nieuws|Scherm|Batterij|Water|Foto's|Nieuwe map|Zijpaneel
+Vraag maar|Zoek, reken, noteer…|Zoeken|Zoeken op internet|Vraag het Pal|Ik luister|Even denken|Versturen|Helemaal bij|Meldingen|Meldingen|Opladen|Vandaag|Morgen|Gisteren|Nu
+Start|Terug|Openen|Sluiten|Opslaan|Opgeslagen|Verwijderen|Toevoegen|Bewerken|Delen|Naam wijzigen|Ongedaan maken|Klaar|OK|Tik nog een keer|Bekijken|Toestaan
+Taal|Automatisch|Geluiden|Tonen en volume|Volume|Helderheid|Automatische helderheid|Warm licht|Toetsenbord|Vergrendelscherm|Vergrendelen|Ontgrendelen|Trillen|Stil|Bellen|Batterijbesparing
+Toegankelijkheid|Tekstgrootte|Normaal|Groot|Enorm|Meer contrast|Kleurenblindmodus|Rechts|Links|Boven|Midden|Onder|Altijd|Nooit|Niets|Effecten|Updates|Android-instellingen
+Timer|Stopwatch|Aftellen|Wereldklok|Starten|Stoppen|Pauzeren|Hervatten|Resetten|Nieuwe wekker|Uur|Minuten|Eén keer|Elke dag|Maandag t/m vrijdag|In het weekend
+Bellen|Oproep|Oproepen|Alarm|Muziek en video's|Kies een nummer|Alles door elkaar|Vorige|Volgende|Nieuwe notitie|Geen notities|Nieuwe afspraak|Foto|Hele dag
+Thema|Kleur|Achtergrond|Pictogrammen|Vorm|Emaille|Porselein|Bunker|Vloeibaar|Onyx|Klassiek|Studeren|Slapen|Armmodus|Gesplitst scherm
+Helder|Halfbewolkt|Bewolkt|Mist|Motregen|Regen|Sneeuw|Onweer|De komende dagen|Stad of dorp|Offline|Netwerk|Geheugen|Opslag|Temperatuur
+Goedemorgen|Goedemiddag|Goedenacht|Dank je|Hoi, ik ben Pal|Waar is die van jou van gemaakt?|Om welke arm draag je hem?|Om de linker|Om de rechter|De Armpal gaat aan|Om je arm|Tabbladen|Vernieuwen|Waarheen?|Zoek of typ een site|Afsluiten
+@sv Svenska
+Telefon|Meddelanden|Kamera|Moln|Anteckningar|Kalkylator|Klocka|Ficklampa|Musik|Inställningar|Galleri|E-post|Kontakter|Kartor|Kalender|Alarm
+Butik|Nedladdningar|Himmel|Inspelare|Filer|Skärmbild|Anpassa|Senaste|Väder|Nyheter|Skärm|Batteri|Vatten|Foton|Ny mapp|Sidopanel
+Fråga mig|Sök, räkna, anteckna…|Sök|Sök på webben|Fråga Pal|Jag lyssnar|Tänker|Skicka|Allt är klart|Aviseringar|Aviseringar|Laddar|Idag|Imorgon|Igår|Nu
+Hem|Tillbaka|Öppna|Stäng|Spara|Sparat|Radera|Lägg till|Redigera|Dela|Byt namn|Ångra|Klar|OK|Tryck igen|Visa|Tillåt
+Språk|Automatiskt|Ljud|Signaler och volym|Volym|Ljusstyrka|Automatisk ljusstyrka|Varmt ljus|Tangentbord|Låsskärm|Lås|Lås upp|Vibrera|Ljudlös|Ring|Batterisparläge
+Tillgänglighet|Textstorlek|Normal|Stor|Enorm|Mer kontrast|Färgblindhetsläge|Höger|Vänster|Uppe|Mitten|Nere|Alltid|Aldrig|Inget|Effekter|Uppdateringar|Android-inställningar
+Timer|Stoppur|Nedräkning|Världsklocka|Starta|Stoppa|Pausa|Fortsätt|Nollställ|Nytt alarm|Timme|Minuter|En gång|Varje dag|Måndag till fredag|Helger
+Ring|Samtal|Samtal|Alarm|Musik och video|Välj en låt|Blanda allt|Föregående|Nästa|Ny anteckning|Inga anteckningar|Ny händelse|Foto|Hela dagen
+Tema|Färg|Bakgrund|Ikoner|Form|Emalj|Porslin|Bunker|Flytande|Onyx|Klassisk|Studier|Sova|Armläge|Delad skärm
+Klart|Halvklart|Molnigt|Dimma|Duggregn|Regn|Snö|Åska|De närmaste dagarna|Stad eller ort|Offline|Nätverk|Minne|Lagring|Temperatur
+God morgon|God eftermiddag|God natt|Tack|Hej, jag är Pal|Vad är din gjord av?|Vilken arm har du den på?|Den vänstra|Den högra|Armpal startar|På din arm|Flikar|Ladda om|Vart ska vi?|Sök eller skriv en adress|Avsluta
+@nb Norsk
+Telefon|Meldinger|Kamera|Sky|Notater|Kalkulator|Klokke|Lommelykt|Musikk|Innstillinger|Galleri|E-post|Kontakter|Kart|Kalender|Alarmer
+Butikk|Nedlastinger|Himmel|Opptaker|Filer|Skjermbilde|Tilpass|Nylige|Været|Nyheter|Skjerm|Batteri|Vann|Bilder|Ny mappe|Sidepanel
+Spør meg|Søk, regn, noter…|Søk|Søk på nettet|Spør Pal|Jeg lytter|Tenker|Send|Alt er i orden|Varsler|Varsler|Lader|I dag|I morgen|I går|Nå
+Hjem|Tilbake|Åpne|Lukk|Lagre|Lagret|Slett|Legg til|Rediger|Del|Gi nytt navn|Angre|Ferdig|OK|Trykk igjen|Vis|Tillat
+Språk|Automatisk|Lyder|Ringetoner og volum|Volum|Lysstyrke|Automatisk lysstyrke|Varmt lys|Tastatur|Låseskjerm|Lås|Lås opp|Vibrer|Lydløs|Ring|Batterisparing
+Tilgjengelighet|Tekststørrelse|Normal|Stor|Enorm|Mer kontrast|Fargeblindmodus|Høyre|Venstre|Oppe|Midten|Nede|Alltid|Aldri|Ingenting|Effekter|Oppdateringer|Android-innstillinger
+Nedteller|Stoppeklokke|Nedtelling|Verdensklokke|Start|Stopp|Pause|Fortsett|Nullstill|Ny alarm|Time|Minutter|Én gang|Hver dag|Mandag til fredag|Helgen
+Ring|Anrop|Anrop|Alarm|Musikk og video|Velg en sang|Bland alt|Forrige|Neste|Nytt notat|Ingen notater|Ny avtale|Bilde|Hele dagen
+Tema|Farge|Bakgrunn|Ikoner|Form|Emalje|Porselen|Bunker|Flytende|Onyks|Klassisk|Studier|Søvn|Armmodus|Delt skjerm
+Klart|Delvis skyet|Skyet|Tåke|Yr|Regn|Snø|Torden|De neste dagene|By eller sted|Frakoblet|Nettverk|Minne|Lagring|Temperatur
+God morgen|God ettermiddag|God natt|Takk|Hei, jeg er Pal|Hva er din laget av?|Hvilken arm har du den på?|Den venstre|Den høyre|Armpal slås på|På armen din|Faner|Last inn på nytt|Hvor skal vi?|Søk eller skriv en adresse|Avslutt
+@da Dansk
+Telefon|Beskeder|Kamera|Sky|Noter|Lommeregner|Ur|Lommelygte|Musik|Indstillinger|Galleri|E-mail|Kontakter|Kort|Kalender|Alarmer
+Butik|Downloads|Himmel|Optager|Filer|Skærmbillede|Tilpas|Seneste|Vejret|Nyheder|Skærm|Batteri|Vand|Billeder|Ny mappe|Sidepanel
+Spørg mig|Søg, regn, notér…|Søg|Søg på nettet|Spørg Pal|Jeg lytter|Tænker|Send|Alt er klaret|Advarsler|Notifikationer|Oplader|I dag|I morgen|I går|Nu
+Hjem|Tilbage|Åbn|Luk|Gem|Gemt|Slet|Tilføj|Rediger|Del|Omdøb|Fortryd|Færdig|OK|Tryk igen|Vis|Tillad
+Sprog|Automatisk|Lyde|Toner og lydstyrke|Lydstyrke|Lysstyrke|Automatisk lysstyrke|Varmt lys|Tastatur|Låseskærm|Lås|Lås op|Vibrer|Lydløs|Ring|Batterisparer
+Tilgængelighed|Tekststørrelse|Normal|Stor|Enorm|Mere kontrast|Farveblindtilstand|Højre|Venstre|Øverst|Midten|Nederst|Altid|Aldrig|Intet|Effekter|Opdateringer|Android-indstillinger
+Timer|Stopur|Nedtælling|Verdensur|Start|Stop|Pause|Fortsæt|Nulstil|Ny alarm|Time|Minutter|Én gang|Hver dag|Mandag til fredag|Weekend
+Ring op|Opkald|Opkald|Alarm|Musik og video|Vælg en sang|Bland alt|Forrige|Næste|Ny note|Ingen noter|Ny aftale|Billede|Hele dagen
+Tema|Farve|Baggrund|Ikoner|Form|Emalje|Porcelæn|Bunker|Flydende|Onyks|Klassisk|Studier|Søvn|Armtilstand|Delt skærm
+Klart|Delvist skyet|Skyet|Tåge|Støvregn|Regn|Sne|Torden|De næste dage|By eller sted|Offline|Netværk|Hukommelse|Lager|Temperatur
+Godmorgen|God eftermiddag|Godnat|Tak|Hej, jeg er Pal|Hvad er din lavet af?|Hvilken arm har du den på?|Den venstre|Den højre|Armpal tænder|På din arm|Faner|Genindlæs|Hvor skal vi hen?|Søg eller skriv en adresse|Afslut
+@fi Suomi
+Puhelin|Viestit|Kamera|Pilvi|Muistiinpanot|Laskin|Kello|Taskulamppu|Musiikki|Asetukset|Galleria|Sähköposti|Yhteystiedot|Kartat|Kalenteri|Herätykset
+Kauppa|Lataukset|Taivas|Tallennin|Tiedostot|Kuvakaappaus|Mukauta|Viimeisimmät|Sää|Uutiset|Näyttö|Akku|Vesi|Kuvat|Uusi kansio|Sivupaneeli
+Kysy minulta|Hae, laske, kirjoita…|Hae|Hae verkosta|Kysy Palilta|Kuuntelen|Mietin|Lähetä|Kaikki kunnossa|Ilmoitukset|Ilmoitukset|Ladataan|Tänään|Huomenna|Eilen|Nyt
+Koti|Takaisin|Avaa|Sulje|Tallenna|Tallennettu|Poista|Lisää|Muokkaa|Jaa|Nimeä uudelleen|Kumoa|Valmis|OK|Napauta uudelleen|Näytä|Salli
+Kieli|Automaattinen|Äänet|Soittoäänet ja äänenvoimakkuus|Äänenvoimakkuus|Kirkkaus|Automaattinen kirkkaus|Lämmin valo|Näppäimistö|Lukitusnäyttö|Lukitse|Avaa lukitus|Värinä|Äänetön|Soitto|Virransäästö
+Esteettömyys|Tekstin koko|Normaali|Suuri|Valtava|Lisää kontrastia|Värisokeustila|Oikea|Vasen|Ylhäällä|Keskellä|Alhaalla|Aina|Ei koskaan|Ei mitään|Tehosteet|Päivitykset|Android-asetukset
+Ajastin|Sekuntikello|Lähtölaskenta|Maailmankello|Aloita|Pysäytä|Tauko|Jatka|Nollaa|Uusi herätys|Tunti|Minuutit|Kerran|Joka päivä|Maanantaista perjantaihin|Viikonloppuna
+Soita|Puhelu|Puhelut|Herätys|Musiikki ja videot|Valitse kappale|Sekoita kaikki|Edellinen|Seuraava|Uusi muistiinpano|Ei muistiinpanoja|Uusi tapahtuma|Kuva|Koko päivä
+Teema|Väri|Taustakuva|Kuvakkeet|Muoto|Emali|Posliini|Bunkkeri|Neste|Onyksi|Klassinen|Opiskelu|Uni|Käsivarsitila|Jaettu näyttö
+Selkeää|Puolipilvistä|Pilvistä|Sumua|Tihkusadetta|Sadetta|Lumisadetta|Ukkosta|Seuraavat päivät|Kaupunki tai kylä|Ei verkkoa|Verkko|Muisti|Tallennustila|Lämpötila
+Hyvää huomenta|Hyvää päivää|Hyvää yötä|Kiitos|Hei, olen Pal|Mistä sinun on tehty?|Kummassa käsivarressa pidät sitä?|Vasemmassa|Oikeassa|Armpal käynnistyy|Käsivarressasi|Välilehdet|Lataa uudelleen|Minne mennään?|Hae tai kirjoita osoite|Poistu
+@is Íslenska
+Sími|Skilaboð|Myndavél|Ský|Minnispunktar|Reiknivél|Klukka|Vasaljós|Tónlist|Stillingar|Myndasafn|Póstur|Tengiliðir|Kort|Dagatal|Vekjarar
+Verslun|Niðurhal|Himinn|Upptaka|Skrár|Skjámynd|Sérsníða|Nýlegt|Veðrið|Fréttir|Skjár|Rafhlaða|Vatn|Myndir|Ný mappa|Hliðarspjald
+Spurðu mig|Leita, reikna, skrifa…|Leita|Leita á vefnum|Spyrja Pal|Ég hlusta|Hugsa|Senda|Allt afgreitt|Tilkynningar|Tilkynningar|Í hleðslu|Í dag|Á morgun|Í gær|Núna
+Heim|Til baka|Opna|Loka|Vista|Vistað|Eyða|Bæta við|Breyta|Deila|Endurnefna|Afturkalla|Lokið|Í lagi|Ýttu aftur|Skoða|Leyfa
+Tungumál|Sjálfvirkt|Hljóð|Tónar og hljóðstyrkur|Hljóðstyrkur|Birta|Sjálfvirk birta|Hlýtt ljós|Lyklaborð|Lásskjár|Læsa|Opna lás|Titringur|Hljóðlaust|Hringja|Rafhlöðusparnaður
+Aðgengi|Leturstærð|Venjulegt|Stórt|Risastórt|Meiri birtuskil|Litblinduhamur|Hægri|Vinstri|Efst|Miðja|Neðst|Alltaf|Aldrei|Ekkert|Áhrif|Uppfærslur|Android-stillingar
+Tímastillir|Skeiðklukka|Niðurtalning|Heimsklukka|Byrja|Stöðva|Gera hlé|Halda áfram|Núllstilla|Nýr vekjari|Klukkustund|Mínútur|Einu sinni|Alla daga|Mánudaga til föstudaga|Um helgar
+Hringja|Símtal|Símtöl|Vekjari|Tónlist og myndbönd|Veldu lag|Stokka allt|Fyrra|Næsta|Nýr minnispunktur|Engir minnispunktar|Nýr viðburður|Mynd|Allan daginn
+Þema|Litur|Bakgrunnur|Tákn|Lögun|Glerungur|Postulín|Byrgi|Fljótandi|Ónyx|Klassískt|Nám|Svefn|Handleggshamur|Skiptur skjár
+Heiðskírt|Hálfskýjað|Skýjað|Þoka|Súld|Rigning|Snjór|Þrumuveður|Næstu dagar|Borg eða bær|Án nets|Net|Minni|Geymsla|Hitastig
+Góðan daginn|Góðan dag|Góða nótt|Takk|Hæ, ég er Pal|Úr hverju er þinn?|Á hvorum handlegg ertu með hann?|Þeim vinstri|Þeim hægri|Armpal kveikir á sér|Á handleggnum þínum|Flipar|Endurhlaða|Hvert förum við?|Leitaðu eða skrifaðu vefslóð|Hætta
+@af Afrikaans
+Foon|Boodskappe|Kamera|Wolk|Notas|Sakrekenaar|Horlosie|Flitslig|Musiek|Instellings|Galery|E-pos|Kontakte|Kaarte|Kalender|Wekkers
+Winkel|Aflaaie|Lug|Opnemer|Lêers|Skermskoot|Pasmaak|Onlangs|Weer|Nuus|Skerm|Battery|Water|Foto's|Nuwe vouer|Sypaneel
+Vra my|Soek, bereken, skryf…|Soek|Soek op die web|Vra Pal|Ek luister|Dink|Stuur|Alles op datum|Waarskuwings|Kennisgewings|Laai|Vandag|Môre|Gister|Nou
+Tuis|Terug|Maak oop|Maak toe|Stoor|Gestoor|Vee uit|Voeg by|Wysig|Deel|Hernoem|Ontdoen|Klaar|OK|Tik weer|Bekyk|Laat toe
+Taal|Outomaties|Klanke|Luitone en volume|Volume|Helderheid|Outomatiese helderheid|Warm lig|Sleutelbord|Sluitskerm|Sluit|Ontsluit|Vibreer|Stil|Lui|Batterybespaarder
+Toeganklikheid|Teksgrootte|Normaal|Groot|Reusagtig|Meer kontras|Kleurblindmodus|Regs|Links|Bo|Middel|Onder|Altyd|Nooit|Niks|Effekte|Opdaterings|Android-instellings
+Tydhouer|Stophorlosie|Aftelling|Wêreldhorlosie|Begin|Stop|Wag|Hervat|Stel terug|Nuwe wekker|Uur|Minute|Een keer|Elke dag|Maandag tot Vrydag|Naweke
+Bel|Oproep|Oproepe|Wekker|Musiek en video's|Kies 'n liedjie|Skommel alles|Vorige|Volgende|Nuwe nota|Geen notas|Nuwe afspraak|Foto|Heeldag
+Tema|Kleur|Agtergrond|Ikone|Vorm|Emalje|Porselein|Bunker|Vloeibaar|Oniks|Klassiek|Studeer|Slaap|Armmodus|Verdeelde skerm
+Helder|Gedeeltelik bewolk|Bewolk|Mis|Motreën|Reën|Sneeu|Storm|Die volgende dae|Stad of dorp|Vanlyn|Netwerk|Geheue|Berging|Temperatuur
+Goeiemôre|Goeiemiddag|Goeienag|Dankie|Hallo, ek is Pal|Waarvan is joune gemaak?|Aan watter arm dra jy dit?|Linkerarm|Regterarm|Die Armpal skakel aan|Op jou arm|Oortjies|Herlaai|Waarheen?|Soek of tik 'n webwerf|Verlaat

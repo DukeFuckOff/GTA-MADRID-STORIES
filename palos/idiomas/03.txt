@@ -1,0 +1,216 @@
+@pl Polski
+Telefon|Wiadomości|Aparat|Chmura|Notatki|Kalkulator|Zegar|Latarka|Muzyka|Ustawienia|Galeria|Poczta|Kontakty|Mapy|Kalendarz|Alarmy
+Sklep|Pobrane|Niebo|Dyktafon|Pliki|Zrzut ekranu|Dostosuj|Ostatnie|Pogoda|Wiadomości|Ekran|Bateria|Woda|Zdjęcia|Nowy folder|Panel boczny
+Zapytaj mnie|Szukaj, licz, notuj…|Szukaj|Szukaj w internecie|Zapytaj Pala|Słucham|Myślę|Wyślij|Wszystko na bieżąco|Alerty|Powiadomienia|Ładowanie|Dzisiaj|Jutro|Wczoraj|Teraz
+Ekran główny|Wstecz|Otwórz|Zamknij|Zapisz|Zapisano|Usuń|Dodaj|Edytuj|Udostępnij|Zmień nazwę|Cofnij|Gotowe|OK|Dotknij ponownie|Pokaż|Zezwól
+Język|Automatycznie|Dźwięki|Dzwonki i głośność|Głośność|Jasność|Automatyczna jasność|Ciepłe światło|Klawiatura|Ekran blokady|Zablokuj|Odblokuj|Wibracje|Cisza|Dzwonek|Oszczędzanie baterii
+Dostępność|Rozmiar tekstu|Normalny|Duży|Ogromny|Większy kontrast|Tryb dla daltonistów|Prawo|Lewo|Góra|Środek|Dół|Zawsze|Nigdy|Nic|Efekty|Aktualizacje|Ustawienia Androida
+Minutnik|Stoper|Odliczanie|Zegar światowy|Start|Stop|Pauza|Wznów|Wyzeruj|Nowy alarm|Godzina|Minuty|Jeden raz|Codziennie|Od poniedziałku do piątku|W weekend
+Zadzwoń|Połączenie|Połączenia|Alarm|Muzyka i filmy|Wybierz utwór|Odtwarzaj losowo|Poprzedni|Następny|Nowa notatka|Brak notatek|Nowe wydarzenie|Zdjęcie|Cały dzień
+Motyw|Kolor|Tapeta|Ikony|Kształt|Emalia|Porcelana|Bunkier|Płynny|Onyks|Klasyczny|Nauka|Sen|Tryb na ramieniu|Podzielony ekran
+Bezchmurnie|Częściowe zachmurzenie|Pochmurno|Mgła|Mżawka|Deszcz|Śnieg|Burza|Najbliższe dni|Miasto lub wieś|Brak sieci|Sieć|Pamięć|Miejsce|Temperatura
+Dzień dobry|Dzień dobry|Dobranoc|Dziękuję|Cześć, jestem Pal|Z czego jest twój?|Na której ręce go nosisz?|Na lewej|Na prawej|Armpal się włącza|Na twojej ręce|Karty|Odśwież|Dokąd idziemy?|Szukaj lub wpisz adres|Wyjdź
+@cs Čeština
+Telefon|Zprávy|Fotoaparát|Cloud|Poznámky|Kalkulačka|Hodiny|Svítilna|Hudba|Nastavení|Galerie|E-mail|Kontakty|Mapy|Kalendář|Budíky
+Obchod|Stažené|Obloha|Diktafon|Soubory|Snímek obrazovky|Přizpůsobit|Poslední|Počasí|Zprávy|Displej|Baterie|Voda|Fotky|Nová složka|Boční panel
+Zeptej se mě|Hledej, počítej, piš…|Hledat|Hledat na webu|Zeptat se Pala|Poslouchám|Přemýšlím|Odeslat|Vše vyřízeno|Upozornění|Oznámení|Nabíjení|Dnes|Zítra|Včera|Teď
+Domů|Zpět|Otevřít|Zavřít|Uložit|Uloženo|Smazat|Přidat|Upravit|Sdílet|Přejmenovat|Vrátit zpět|Hotovo|OK|Klepni znovu|Zobrazit|Povolit
+Jazyk|Automaticky|Zvuky|Tóny a hlasitost|Hlasitost|Jas|Automatický jas|Teplé světlo|Klávesnice|Zamykací obrazovka|Zamknout|Odemknout|Vibrace|Ticho|Vyzvánění|Úspora baterie
+Přístupnost|Velikost textu|Normální|Velké|Obrovské|Vyšší kontrast|Režim pro barvoslepé|Vpravo|Vlevo|Nahoře|Uprostřed|Dole|Vždy|Nikdy|Nic|Efekty|Aktualizace|Nastavení Androidu
+Časovač|Stopky|Odpočet|Světový čas|Spustit|Zastavit|Pozastavit|Pokračovat|Vynulovat|Nový budík|Hodina|Minuty|Jednou|Každý den|Od pondělí do pátku|O víkendu
+Zavolat|Hovor|Hovory|Budík|Hudba a videa|Vyber skladbu|Vše náhodně|Předchozí|Další|Nová poznámka|Žádné poznámky|Nová událost|Fotka|Celý den
+Motiv|Barva|Pozadí|Ikony|Tvar|Smalt|Porcelán|Bunkr|Tekutý|Onyx|Klasický|Studium|Spánek|Režim na paži|Rozdělená obrazovka
+Jasno|Polojasno|Zataženo|Mlha|Mrholení|Déšť|Sníh|Bouřka|Příští dny|Město nebo obec|Bez připojení|Síť|Paměť|Úložiště|Teplota
+Dobré ráno|Dobré odpoledne|Dobrou noc|Děkuji|Ahoj, jsem Pal|Z čeho je ten tvůj?|Na které paži ho nosíš?|Na levé|Na pravé|Armpal se zapíná|Na tvé paži|Karty|Obnovit|Kam to bude?|Hledej nebo zadej adresu|Odejít
+@sk Slovenčina
+Telefón|Správy|Fotoaparát|Cloud|Poznámky|Kalkulačka|Hodiny|Baterka|Hudba|Nastavenia|Galéria|E-mail|Kontakty|Mapy|Kalendár|Budíky
+Obchod|Stiahnuté|Obloha|Diktafón|Súbory|Snímka obrazovky|Prispôsobiť|Nedávne|Počasie|Správy|Displej|Batéria|Voda|Fotky|Nový priečinok|Bočný panel
+Opýtaj sa ma|Hľadaj, počítaj, píš…|Hľadať|Hľadať na webe|Opýtať sa Pala|Počúvam|Premýšľam|Odoslať|Všetko vybavené|Upozornenia|Oznámenia|Nabíja sa|Dnes|Zajtra|Včera|Teraz
+Domov|Späť|Otvoriť|Zavrieť|Uložiť|Uložené|Odstrániť|Pridať|Upraviť|Zdieľať|Premenovať|Vrátiť späť|Hotovo|OK|Ťukni znova|Zobraziť|Povoliť
+Jazyk|Automaticky|Zvuky|Tóny a hlasitosť|Hlasitosť|Jas|Automatický jas|Teplé svetlo|Klávesnica|Uzamknutá obrazovka|Zamknúť|Odomknúť|Vibrovanie|Ticho|Zvonenie|Šetrenie batérie
+Dostupnosť|Veľkosť textu|Normálne|Veľké|Obrovské|Vyšší kontrast|Režim pre farboslepých|Vpravo|Vľavo|Hore|V strede|Dole|Vždy|Nikdy|Nič|Efekty|Aktualizácie|Nastavenia Androidu
+Časovač|Stopky|Odpočet|Svetový čas|Spustiť|Zastaviť|Pozastaviť|Pokračovať|Vynulovať|Nový budík|Hodina|Minúty|Raz|Každý deň|Od pondelka do piatka|Cez víkend
+Zavolať|Hovor|Hovory|Budík|Hudba a videá|Vyber skladbu|Všetko náhodne|Predchádzajúce|Ďalšie|Nová poznámka|Žiadne poznámky|Nová udalosť|Fotka|Celý deň
+Motív|Farba|Pozadie|Ikony|Tvar|Smalt|Porcelán|Bunker|Tekutý|Ónyx|Klasický|Štúdium|Spánok|Režim na ruke|Rozdelená obrazovka
+Jasno|Polooblačno|Zamračené|Hmla|Mrholenie|Dážď|Sneh|Búrka|Najbližšie dni|Mesto alebo obec|Bez pripojenia|Sieť|Pamäť|Úložisko|Teplota
+Dobré ráno|Dobré popoludnie|Dobrú noc|Ďakujem|Ahoj, som Pal|Z čoho je ten tvoj?|Na ktorej ruke ho nosíš?|Na ľavej|Na pravej|Armpal sa zapína|Na tvojej ruke|Karty|Obnoviť|Kam ideme?|Hľadaj alebo zadaj adresu|Odísť
+@hu Magyar
+Telefon|Üzenetek|Kamera|Felhő|Jegyzetek|Számológép|Óra|Zseblámpa|Zene|Beállítások|Galéria|E-mail|Névjegyek|Térkép|Naptár|Ébresztők
+Áruház|Letöltések|Égbolt|Hangrögzítő|Fájlok|Képernyőkép|Testreszabás|Legutóbbiak|Időjárás|Hírek|Kijelző|Akkumulátor|Víz|Fotók|Új mappa|Oldalsó panel
+Kérdezz tőlem|Keress, számolj, jegyzetelj…|Keresés|Keresés a weben|Kérdezd Palt|Figyelek|Gondolkodom|Küldés|Minden rendben|Jelzések|Értesítések|Töltés|Ma|Holnap|Tegnap|Most
+Kezdőképernyő|Vissza|Megnyitás|Bezárás|Mentés|Mentve|Törlés|Hozzáadás|Szerkesztés|Megosztás|Átnevezés|Visszavonás|Kész|OK|Koppints újra|Megtekintés|Engedélyezés
+Nyelv|Automatikus|Hangok|Csengőhangok és hangerő|Hangerő|Fényerő|Automatikus fényerő|Meleg fény|Billentyűzet|Lezárási képernyő|Zárolás|Feloldás|Rezgés|Néma|Csörgés|Akkukímélő
+Kisegítő lehetőségek|Szövegméret|Normál|Nagy|Óriási|Nagyobb kontraszt|Színtévesztő mód|Jobb|Bal|Fent|Középen|Lent|Mindig|Soha|Semmi|Effektek|Frissítések|Android-beállítások
+Időzítő|Stopper|Visszaszámlálás|Világóra|Indítás|Leállítás|Szünet|Folytatás|Nullázás|Új ébresztő|Óra|Perc|Egyszer|Minden nap|Hétfőtől péntekig|Hétvégén
+Hívás|Hívás|Hívások|Ébresztő|Zene és videók|Válassz egy dalt|Mind keverve|Előző|Következő|Új jegyzet|Nincs jegyzet|Új esemény|Fotó|Egész nap
+Téma|Szín|Háttérkép|Ikonok|Forma|Zománc|Porcelán|Bunker|Folyékony|Ónix|Klasszikus|Tanulás|Alvás|Kar mód|Osztott képernyő
+Derült|Részben felhős|Felhős|Köd|Szitálás|Eső|Havazás|Vihar|A következő napok|Város vagy falu|Nincs hálózat|Hálózat|Memória|Tárhely|Hőmérséklet
+Jó reggelt|Jó napot|Jó éjszakát|Köszönöm|Szia, Pal vagyok|Miből van a tiéd?|Melyik karodon viseled?|A bal karomon|A jobb karomon|Az Armpal bekapcsol|A karodon|Lapok|Újratöltés|Hová megyünk?|Keress vagy írj be egy címet|Kilépés
+@hr Hrvatski
+Telefon|Poruke|Kamera|Oblak|Bilješke|Kalkulator|Sat|Svjetiljka|Glazba|Postavke|Galerija|E-pošta|Kontakti|Karte|Kalendar|Alarmi
+Trgovina|Preuzimanja|Nebo|Snimač|Datoteke|Snimka zaslona|Prilagodi|Nedavno|Vrijeme|Vijesti|Zaslon|Baterija|Voda|Fotografije|Nova mapa|Bočna ploča
+Pitaj me|Traži, računaj, zapiši…|Traži|Traži na webu|Pitaj Pala|Slušam te|Razmišljam|Pošalji|Sve je riješeno|Upozorenja|Obavijesti|Punjenje|Danas|Sutra|Jučer|Sada
+Početna|Natrag|Otvori|Zatvori|Spremi|Spremljeno|Izbriši|Dodaj|Uredi|Podijeli|Preimenuj|Poništi|Gotovo|U redu|Dodirni ponovno|Prikaži|Dopusti
+Jezik|Automatski|Zvukovi|Melodije i glasnoća|Glasnoća|Svjetlina|Automatska svjetlina|Toplo svjetlo|Tipkovnica|Zaključani zaslon|Zaključaj|Otključaj|Vibracija|Tiho|Zvono|Štednja baterije
+Pristupačnost|Veličina teksta|Normalno|Veliko|Ogromno|Veći kontrast|Način za daltoniste|Desno|Lijevo|Gore|Sredina|Dolje|Uvijek|Nikad|Ništa|Efekti|Ažuriranja|Postavke Androida
+Mjerač vremena|Štoperica|Odbrojavanje|Svjetski sat|Pokreni|Zaustavi|Pauziraj|Nastavi|Poništi vrijeme|Novi alarm|Sat|Minute|Jednom|Svaki dan|Od ponedjeljka do petka|Vikendom
+Nazovi|Poziv|Pozivi|Alarm|Glazba i videozapisi|Odaberi pjesmu|Sve nasumično|Prethodno|Sljedeće|Nova bilješka|Nema bilješki|Novi događaj|Fotografija|Cijeli dan
+Tema|Boja|Pozadina|Ikone|Oblik|Emajl|Porculan|Bunker|Tekuće|Oniks|Klasično|Učenje|Spavanje|Način za ruku|Podijeljeni zaslon
+Vedro|Djelomično oblačno|Oblačno|Magla|Rosulja|Kiša|Snijeg|Grmljavina|Sljedeći dani|Grad ili mjesto|Nema mreže|Mreža|Memorija|Prostor|Temperatura
+Dobro jutro|Dobar dan|Laku noć|Hvala|Bok, ja sam Pal|Od čega je tvoj?|Na kojoj ga ruci nosiš?|Na lijevoj|Na desnoj|Armpal se uključuje|Na tvojoj ruci|Kartice|Osvježi|Kamo idemo?|Traži ili upiši adresu|Izađi
+@sr Српски
+Телефон|Поруке|Камера|Облак|Белешке|Калкулатор|Сат|Лампа|Музика|Подешавања|Галерија|Е-пошта|Контакти|Мапе|Календар|Аларми
+Продавница|Преузимања|Небо|Снимач|Датотеке|Снимак екрана|Прилагоди|Недавно|Време|Вести|Екран|Батерија|Вода|Слике|Нова фасцикла|Бочни панел
+Питај ме|Тражи, рачунај, запиши…|Тражи|Тражи на вебу|Питај Пала|Слушам те|Размишљам|Пошаљи|Све је решено|Упозорења|Обавештења|Пуњење|Данас|Сутра|Јуче|Сада
+Почетна|Назад|Отвори|Затвори|Сачувај|Сачувано|Избриши|Додај|Измени|Подели|Преименуј|Опозови|Готово|У реду|Додирни поново|Прикажи|Дозволи
+Језик|Аутоматски|Звукови|Мелодије и јачина|Јачина звука|Осветљеност|Аутоматска осветљеност|Топло светло|Тастатура|Закључан екран|Закључај|Откључај|Вибрација|Тихо|Звоно|Штедња батерије
+Приступачност|Величина текста|Нормално|Велико|Огромно|Већи контраст|Режим за далтонисте|Десно|Лево|Горе|Средина|Доле|Увек|Никад|Ништа|Ефекти|Ажурирања|Подешавања Андроида
+Тајмер|Штоперица|Одбројавање|Светски сат|Покрени|Заустави|Паузирај|Настави|Поништи време|Нови аларм|Сат|Минути|Једном|Сваки дан|Од понедељка до петка|Викендом
+Позови|Позив|Позиви|Аларм|Музика и видео|Изабери песму|Све насумично|Претходно|Следеће|Нова белешка|Нема белешки|Нови догађај|Слика|Цео дан
+Тема|Боја|Позадина|Иконе|Облик|Емајл|Порцелан|Бункер|Течно|Оникс|Класично|Учење|Спавање|Режим за руку|Подељен екран
+Ведро|Делимично облачно|Облачно|Магла|Ромињање|Киша|Снег|Олуја|Наредни дани|Град или место|Нема мреже|Мрежа|Меморија|Простор|Температура
+Добро јутро|Добар дан|Лаку ноћ|Хвала|Здраво, ја сам Пал|Од чега је твој?|На којој руци га носиш?|На левој|На десној|Armpal се укључује|На твојој руци|Картице|Освежи|Куда идемо?|Тражи или упиши адресу|Изађи
+@sl Slovenščina
+Telefon|Sporočila|Kamera|Oblak|Zapiski|Kalkulator|Ura|Svetilka|Glasba|Nastavitve|Galerija|E-pošta|Stiki|Zemljevidi|Koledar|Alarmi
+Trgovina|Prenosi|Nebo|Snemalnik|Datoteke|Posnetek zaslona|Prilagodi|Nedavno|Vreme|Novice|Zaslon|Baterija|Voda|Fotografije|Nova mapa|Stranska plošča
+Vprašaj me|Išči, računaj, zapiši…|Išči|Išči v spletu|Vprašaj Pala|Poslušam te|Razmišljam|Pošlji|Vse je urejeno|Opozorila|Obvestila|Polnjenje|Danes|Jutri|Včeraj|Zdaj
+Domov|Nazaj|Odpri|Zapri|Shrani|Shranjeno|Izbriši|Dodaj|Uredi|Deli|Preimenuj|Razveljavi|Končano|V redu|Tapni znova|Prikaži|Dovoli
+Jezik|Samodejno|Zvoki|Melodije in glasnost|Glasnost|Svetlost|Samodejna svetlost|Topla svetloba|Tipkovnica|Zaklenjen zaslon|Zakleni|Odkleni|Vibriranje|Tiho|Zvonjenje|Varčevanje z baterijo
+Dostopnost|Velikost besedila|Običajno|Veliko|Ogromno|Večji kontrast|Način za barvno slepe|Desno|Levo|Zgoraj|Sredina|Spodaj|Vedno|Nikoli|Nič|Učinki|Posodobitve|Nastavitve Androida
+Časovnik|Štoparica|Odštevanje|Svetovna ura|Začni|Ustavi|Premor|Nadaljuj|Ponastavi|Nov alarm|Ura|Minute|Enkrat|Vsak dan|Od ponedeljka do petka|Ob koncu tedna
+Pokliči|Klic|Klici|Alarm|Glasba in videi|Izberi skladbo|Vse naključno|Prejšnje|Naslednje|Nov zapisek|Ni zapiskov|Nov dogodek|Fotografija|Ves dan
+Tema|Barva|Ozadje|Ikone|Oblika|Emajl|Porcelan|Bunker|Tekoče|Oniks|Klasično|Učenje|Spanje|Način za roko|Razdeljen zaslon
+Jasno|Delno oblačno|Oblačno|Megla|Rosenje|Dež|Sneg|Nevihta|Naslednji dnevi|Mesto ali kraj|Brez povezave|Omrežje|Pomnilnik|Prostor|Temperatura
+Dobro jutro|Dober dan|Lahko noč|Hvala|Živjo, jaz sem Pal|Iz česa je tvoj?|Na kateri roki ga nosiš?|Na levi|Na desni|Armpal se vklaplja|Na tvoji roki|Zavihki|Osveži|Kam gremo?|Išči ali vpiši naslov|Izhod
+@bg Български
+Телефон|Съобщения|Камера|Облак|Бележки|Калкулатор|Часовник|Фенерче|Музика|Настройки|Галерия|Поща|Контакти|Карти|Календар|Аларми
+Магазин|Изтегляния|Небе|Диктофон|Файлове|Екранна снимка|Персонализиране|Скорошни|Времето|Новини|Екран|Батерия|Вода|Снимки|Нова папка|Страничен панел
+Попитай ме|Търси, смятай, записвай…|Търсене|Търсене в мрежата|Попитай Пал|Слушам те|Мисля|Изпращане|Всичко е наред|Сигнали|Известия|Зареждане|Днес|Утре|Вчера|Сега
+Начало|Назад|Отваряне|Затваряне|Запазване|Запазено|Изтриване|Добавяне|Редактиране|Споделяне|Преименуване|Отмяна|Готово|ОК|Докосни отново|Преглед|Разрешаване
+Език|Автоматично|Звуци|Мелодии и звук|Сила на звука|Яркост|Автоматична яркост|Топла светлина|Клавиатура|Заключен екран|Заключване|Отключване|Вибрация|Тихо|Звънене|Пестене на батерия
+Достъпност|Размер на текста|Нормален|Голям|Огромен|По-голям контраст|Режим за далтонисти|Дясно|Ляво|Горе|Център|Долу|Винаги|Никога|Нищо|Ефекти|Актуализации|Настройки на Android
+Таймер|Хронометър|Обратно броене|Световен часовник|Старт|Стоп|Пауза|Продължаване|Нулиране|Нова аларма|Час|Минути|Веднъж|Всеки ден|От понеделник до петък|През уикенда
+Обаждане|Обаждане|Обаждания|Аларма|Музика и видео|Избери песен|Всичко разбъркано|Предишна|Следваща|Нова бележка|Няма бележки|Ново събитие|Снимка|Цял ден
+Тема|Цвят|Фон|Икони|Форма|Емайл|Порцелан|Бункер|Течност|Оникс|Класика|Учене|Сън|Режим за ръка|Разделен екран
+Ясно|Променлива облачност|Облачно|Мъгла|Ръмеж|Дъжд|Сняг|Буря|Следващите дни|Град или село|Няма мрежа|Мрежа|Памет|Място|Температура
+Добро утро|Добър ден|Лека нощ|Благодаря|Здравей, аз съм Пал|От какво е направен твоят?|На коя ръка го носиш?|На лявата|На дясната|Armpal се включва|На твоята ръка|Раздели|Презареждане|Накъде?|Търси или въведи адрес|Изход
+@ru Русский
+Телефон|Сообщения|Камера|Облако|Заметки|Калькулятор|Часы|Фонарик|Музыка|Настройки|Галерея|Почта|Контакты|Карты|Календарь|Будильники
+Магазин|Загрузки|Небо|Диктофон|Файлы|Снимок экрана|Настроить|Недавние|Погода|Новости|Экран|Батарея|Вода|Фото|Новая папка|Боковая панель
+Спроси меня|Ищи, считай, записывай…|Поиск|Искать в интернете|Спросить Пала|Слушаю|Думаю|Отправить|Всё просмотрено|Оповещения|Уведомления|Зарядка|Сегодня|Завтра|Вчера|Сейчас
+Главный экран|Назад|Открыть|Закрыть|Сохранить|Сохранено|Удалить|Добавить|Изменить|Поделиться|Переименовать|Отменить|Готово|ОК|Нажми ещё раз|Показать|Разрешить
+Язык|Автоматически|Звуки|Мелодии и громкость|Громкость|Яркость|Автояркость|Тёплый свет|Клавиатура|Экран блокировки|Заблокировать|Разблокировать|Вибрация|Без звука|Звонок|Экономия заряда
+Специальные возможности|Размер текста|Обычный|Крупный|Огромный|Больше контраста|Режим для дальтоников|Справа|Слева|Сверху|По центру|Снизу|Всегда|Никогда|Ничего|Эффекты|Обновления|Настройки Android
+Таймер|Секундомер|Обратный отсчёт|Мировое время|Старт|Стоп|Пауза|Продолжить|Сбросить|Новый будильник|Час|Минуты|Один раз|Каждый день|С понедельника по пятницу|По выходным
+Позвонить|Звонок|Звонки|Будильник|Музыка и видео|Выбери песню|Всё вперемешку|Предыдущая|Следующая|Новая заметка|Нет заметок|Новое событие|Фото|Весь день
+Тема|Цвет|Обои|Значки|Форма|Эмаль|Фарфор|Бункер|Жидкость|Оникс|Классика|Учёба|Сон|Режим на руке|Разделённый экран
+Ясно|Переменная облачность|Облачно|Туман|Морось|Дождь|Снег|Гроза|Ближайшие дни|Город или посёлок|Нет сети|Сеть|Память|Хранилище|Температура
+Доброе утро|Добрый день|Доброй ночи|Спасибо|Привет, я Пал|Из чего сделан твой?|На какой руке ты его носишь?|На левой|На правой|Armpal включается|На твоей руке|Вкладки|Обновить|Куда идём?|Введи запрос или адрес|Выйти
+@uk Українська
+Телефон|Повідомлення|Камера|Хмара|Нотатки|Калькулятор|Годинник|Ліхтарик|Музика|Налаштування|Галерея|Пошта|Контакти|Карти|Календар|Будильники
+Магазин|Завантаження|Небо|Диктофон|Файли|Знімок екрана|Налаштувати вигляд|Останні|Погода|Новини|Екран|Батарея|Вода|Фото|Нова папка|Бічна панель
+Запитай мене|Шукай, рахуй, записуй…|Пошук|Шукати в інтернеті|Запитати Пала|Слухаю|Думаю|Надіслати|Усе переглянуто|Сповіщення|Сповіщення|Заряд|Сьогодні|Завтра|Вчора|Зараз
+Головний екран|Назад|Відкрити|Закрити|Зберегти|Збережено|Видалити|Додати|Редагувати|Поділитися|Перейменувати|Скасувати|Готово|ОК|Торкнися ще раз|Показати|Дозволити
+Мова|Автоматично|Звуки|Мелодії та гучність|Гучність|Яскравість|Автояскравість|Тепле світло|Клавіатура|Екран блокування|Заблокувати|Розблокувати|Вібрація|Без звуку|Дзвінок|Економія заряду
+Доступність|Розмір тексту|Звичайний|Великий|Величезний|Більше контрасту|Режим для дальтоніків|Праворуч|Ліворуч|Вгорі|По центру|Внизу|Завжди|Ніколи|Нічого|Ефекти|Оновлення|Налаштування Android
+Таймер|Секундомір|Зворотний відлік|Світовий час|Старт|Стоп|Пауза|Продовжити|Скинути|Новий будильник|Година|Хвилини|Один раз|Щодня|З понеділка до п'ятниці|У вихідні
+Зателефонувати|Дзвінок|Дзвінки|Будильник|Музика та відео|Обери пісню|Усе впереміш|Попередня|Наступна|Нова нотатка|Немає нотаток|Нова подія|Фото|Весь день
+Тема|Колір|Шпалери|Значки|Форма|Емаль|Порцеляна|Бункер|Рідина|Онікс|Класика|Навчання|Сон|Режим на руці|Розділений екран
+Ясно|Мінлива хмарність|Хмарно|Туман|Мряка|Дощ|Сніг|Гроза|Найближчі дні|Місто або село|Немає мережі|Мережа|Пам'ять|Сховище|Температура
+Доброго ранку|Добрий день|На добраніч|Дякую|Привіт, я Пал|З чого зроблений твій?|На якій руці ти його носиш?|На лівій|На правій|Armpal вмикається|На твоїй руці|Вкладки|Оновити|Куди йдемо?|Введи запит або адресу|Вийти
+@el Ελληνικά
+Τηλέφωνο|Μηνύματα|Κάμερα|Σύννεφο|Σημειώσεις|Αριθμομηχανή|Ρολόι|Φακός|Μουσική|Ρυθμίσεις|Συλλογή|Email|Επαφές|Χάρτες|Ημερολόγιο|Ξυπνητήρια
+Κατάστημα|Λήψεις|Ουρανός|Εγγραφή ήχου|Αρχεία|Στιγμιότυπο|Προσαρμογή|Πρόσφατα|Καιρός|Ειδήσεις|Οθόνη|Μπαταρία|Νερό|Φωτογραφίες|Νέος φάκελος|Πλαϊνό πάνελ
+Ρώτησέ με|Ψάξε, υπολόγισε, σημείωσε…|Αναζήτηση|Αναζήτηση στον ιστό|Ρώτα τον Pal|Σε ακούω|Σκέφτομαι|Αποστολή|Όλα εντάξει|Ειδοποιήσεις|Ειδοποιήσεις|Φόρτιση|Σήμερα|Αύριο|Χθες|Τώρα
+Αρχική|Πίσω|Άνοιγμα|Κλείσιμο|Αποθήκευση|Αποθηκεύτηκε|Διαγραφή|Προσθήκη|Επεξεργασία|Κοινοποίηση|Μετονομασία|Αναίρεση|Έτοιμο|OK|Πάτα ξανά|Προβολή|Να επιτραπεί
+Γλώσσα|Αυτόματα|Ήχοι|Ήχοι κλήσης και ένταση|Ένταση|Φωτεινότητα|Αυτόματη φωτεινότητα|Ζεστό φως|Πληκτρολόγιο|Οθόνη κλειδώματος|Κλείδωμα|Ξεκλείδωμα|Δόνηση|Σίγαση|Κουδούνισμα|Εξοικονόμηση μπαταρίας
+Προσβασιμότητα|Μέγεθος κειμένου|Κανονικό|Μεγάλο|Τεράστιο|Περισσότερη αντίθεση|Λειτουργία αχρωματοψίας|Δεξιά|Αριστερά|Πάνω|Κέντρο|Κάτω|Πάντα|Ποτέ|Τίποτα|Εφέ|Ενημερώσεις|Ρυθμίσεις Android
+Χρονοδιακόπτης|Χρονόμετρο|Αντίστροφη μέτρηση|Παγκόσμια ώρα|Έναρξη|Διακοπή|Παύση|Συνέχεια|Μηδενισμός|Νέο ξυπνητήρι|Ώρα|Λεπτά|Μία φορά|Κάθε μέρα|Δευτέρα έως Παρασκευή|Σαββατοκύριακο
+Κλήση|Κλήση|Κλήσεις|Ξυπνητήρι|Μουσική και βίντεο|Διάλεξε τραγούδι|Τυχαία όλα|Προηγούμενο|Επόμενο|Νέα σημείωση|Καμία σημείωση|Νέο συμβάν|Φωτογραφία|Όλη μέρα
+Θέμα|Χρώμα|Φόντο|Εικονίδια|Σχήμα|Σμάλτο|Πορσελάνη|Καταφύγιο|Υγρό|Όνυχας|Κλασικό|Μελέτη|Ύπνος|Λειτουργία χεριού|Διαίρεση οθόνης
+Αίθριος|Λίγα σύννεφα|Συννεφιά|Ομίχλη|Ψιλόβροχο|Βροχή|Χιόνι|Καταιγίδα|Οι επόμενες μέρες|Πόλη ή χωριό|Χωρίς δίκτυο|Δίκτυο|Μνήμη|Χώρος|Θερμοκρασία
+Καλημέρα|Καλό απόγευμα|Καληνύχτα|Ευχαριστώ|Γεια, είμαι ο Pal|Από τι είναι το δικό σου;|Σε ποιο χέρι το φοράς;|Στο αριστερό|Στο δεξί|Το Armpal ανάβει|Στο χέρι σου|Καρτέλες|Ανανέωση|Πού πάμε;|Ψάξε ή γράψε διεύθυνση|Έξοδος
+@lt Lietuvių
+Telefonas|Žinutės|Kamera|Debesis|Užrašai|Skaičiuotuvas|Laikrodis|Žibintuvėlis|Muzika|Nustatymai|Galerija|El. paštas|Kontaktai|Žemėlapiai|Kalendorius|Žadintuvai
+Parduotuvė|Atsisiuntimai|Dangus|Diktofonas|Failai|Ekrano kopija|Tinkinti|Naujausi|Orai|Naujienos|Ekranas|Baterija|Vanduo|Nuotraukos|Naujas aplankas|Šoninis skydelis
+Klausk manęs|Ieškok, skaičiuok, rašyk…|Ieškoti|Ieškoti internete|Klausti Pal|Klausau|Galvoju|Siųsti|Viskas peržiūrėta|Įspėjimai|Pranešimai|Kraunama|Šiandien|Rytoj|Vakar|Dabar
+Pradžia|Atgal|Atidaryti|Uždaryti|Išsaugoti|Išsaugota|Ištrinti|Pridėti|Redaguoti|Bendrinti|Pervadinti|Anuliuoti|Atlikta|Gerai|Paliesk dar kartą|Rodyti|Leisti
+Kalba|Automatiškai|Garsai|Melodijos ir garsumas|Garsumas|Ryškumas|Automatinis ryškumas|Šilta šviesa|Klaviatūra|Užrakinimo ekranas|Užrakinti|Atrakinti|Vibruoti|Tyla|Skambėti|Baterijos tausojimas
+Pritaikymas neįgaliesiems|Teksto dydis|Įprastas|Didelis|Milžiniškas|Daugiau kontrasto|Daltonikų režimas|Dešinė|Kairė|Viršuje|Centre|Apačioje|Visada|Niekada|Nieko|Efektai|Naujiniai|„Android“ nustatymai
+Laikmatis|Chronometras|Atgalinis skaičiavimas|Pasaulio laikas|Pradėti|Stabdyti|Pauzė|Tęsti|Nustatyti iš naujo|Naujas žadintuvas|Valanda|Minutės|Vieną kartą|Kasdien|Nuo pirmadienio iki penktadienio|Savaitgaliais
+Skambinti|Skambutis|Skambučiai|Žadintuvas|Muzika ir vaizdo įrašai|Pasirink dainą|Viską maišyti|Ankstesnis|Kitas|Naujas užrašas|Užrašų nėra|Naujas įvykis|Nuotrauka|Visą dieną
+Tema|Spalva|Fonas|Piktogramos|Forma|Emalis|Porcelianas|Bunkeris|Skystis|Oniksas|Klasika|Mokslai|Miegas|Rankos režimas|Padalytas ekranas
+Giedra|Debesuota su pragiedruliais|Debesuota|Rūkas|Dulksna|Lietus|Sniegas|Audra|Artimiausios dienos|Miestas ar kaimas|Nėra ryšio|Tinklas|Atmintis|Saugykla|Temperatūra
+Labas rytas|Laba diena|Labanakt|Ačiū|Labas, aš Pal|Iš ko pagamintas tavo?|Ant kurios rankos jį nešioji?|Ant kairės|Ant dešinės|„Armpal“ įsijungia|Ant tavo rankos|Kortelės|Įkelti iš naujo|Kur keliaujam?|Ieškok arba įvesk adresą|Išeiti
+@lv Latviešu
+Tālrunis|Ziņas|Kamera|Mākonis|Piezīmes|Kalkulators|Pulkstenis|Lukturītis|Mūzika|Iestatījumi|Galerija|E-pasts|Kontakti|Kartes|Kalendārs|Modinātāji
+Veikals|Lejupielādes|Debesis|Diktofons|Faili|Ekrānuzņēmums|Pielāgot|Nesenie|Laikapstākļi|Jaunumi|Ekrāns|Akumulators|Ūdens|Fotoattēli|Jauna mape|Sānu panelis
+Jautā man|Meklē, rēķini, pieraksti…|Meklēt|Meklēt tīmeklī|Jautāt Pal|Klausos|Domāju|Sūtīt|Viss apskatīts|Brīdinājumi|Paziņojumi|Uzlāde|Šodien|Rīt|Vakar|Tagad
+Sākums|Atpakaļ|Atvērt|Aizvērt|Saglabāt|Saglabāts|Dzēst|Pievienot|Rediģēt|Kopīgot|Pārdēvēt|Atsaukt|Gatavs|Labi|Pieskaries vēlreiz|Skatīt|Atļaut
+Valoda|Automātiski|Skaņas|Melodijas un skaļums|Skaļums|Spilgtums|Automātisks spilgtums|Silta gaisma|Tastatūra|Bloķēšanas ekrāns|Bloķēt|Atbloķēt|Vibrēt|Klusums|Zvanīt|Akumulatora taupīšana
+Pieejamība|Teksta lielums|Parasts|Liels|Milzīgs|Lielāks kontrasts|Daltoniķu režīms|Pa labi|Pa kreisi|Augšā|Centrā|Apakšā|Vienmēr|Nekad|Nekas|Efekti|Atjauninājumi|Android iestatījumi
+Taimeris|Hronometrs|Atpakaļskaitīšana|Pasaules laiks|Sākt|Apturēt|Pauze|Turpināt|Atiestatīt|Jauns modinātājs|Stunda|Minūtes|Vienreiz|Katru dienu|No pirmdienas līdz piektdienai|Brīvdienās
+Zvanīt|Zvans|Zvani|Modinātājs|Mūzika un video|Izvēlies dziesmu|Viss jauktā secībā|Iepriekšējais|Nākamais|Jauna piezīme|Nav piezīmju|Jauns notikums|Fotoattēls|Visu dienu
+Motīvs|Krāsa|Fons|Ikonas|Forma|Emalja|Porcelāns|Bunkurs|Šķidrums|Onikss|Klasika|Mācības|Miegs|Rokas režīms|Dalīts ekrāns
+Skaidrs|Daļēji mākoņains|Mākoņains|Migla|Smidzina|Lietus|Sniegs|Negaiss|Tuvākās dienas|Pilsēta vai ciems|Nav tīkla|Tīkls|Atmiņa|Krātuve|Temperatūra
+Labrīt|Labdien|Ar labu nakti|Paldies|Čau, es esmu Pal|No kā ir taisīts tavējais?|Uz kuras rokas tu to nēsā?|Uz kreisās|Uz labās|Armpal ieslēdzas|Uz tavas rokas|Cilnes|Pārlādēt|Kurp dodamies?|Meklē vai ieraksti adresi|Iziet
+@et Eesti
+Telefon|Sõnumid|Kaamera|Pilv|Märkmed|Kalkulaator|Kell|Taskulamp|Muusika|Seaded|Galerii|E-post|Kontaktid|Kaardid|Kalender|Äratused
+Pood|Allalaadimised|Taevas|Diktofon|Failid|Ekraanipilt|Kohanda|Hiljutised|Ilm|Uudised|Ekraan|Aku|Vesi|Fotod|Uus kaust|Külgpaneel
+Küsi minult|Otsi, arvuta, kirjuta…|Otsi|Otsi veebist|Küsi Palilt|Kuulan|Mõtlen|Saada|Kõik on vaadatud|Hoiatused|Märguanded|Laadimine|Täna|Homme|Eile|Praegu
+Avakuva|Tagasi|Ava|Sulge|Salvesta|Salvestatud|Kustuta|Lisa|Muuda|Jaga|Nimeta ümber|Võta tagasi|Valmis|OK|Puuduta uuesti|Vaata|Luba
+Keel|Automaatne|Helid|Helinad ja helitugevus|Helitugevus|Heledus|Automaatne heledus|Soe valgus|Klaviatuur|Lukustuskuva|Lukusta|Ava lukk|Vibratsioon|Hääletu|Helin|Akusääst
+Juurdepääsetavus|Teksti suurus|Tavaline|Suur|Hiiglaslik|Rohkem kontrasti|Värvipimeda režiim|Paremal|Vasakul|Üleval|Keskel|All|Alati|Mitte kunagi|Mitte midagi|Efektid|Värskendused|Androidi seaded
+Taimer|Stopper|Tagasilugemine|Maailmakell|Alusta|Peata|Paus|Jätka|Nulli|Uus äratus|Tund|Minutid|Üks kord|Iga päev|Esmaspäevast reedeni|Nädalavahetusel
+Helista|Kõne|Kõned|Äratus|Muusika ja videod|Vali laul|Kõik segamini|Eelmine|Järgmine|Uus märge|Märkmeid pole|Uus sündmus|Foto|Terve päev
+Teema|Värv|Taust|Ikoonid|Kuju|Email|Portselan|Punker|Vedelik|Oonüks|Klassika|Õppimine|Uni|Käerežiim|Jagatud ekraan
+Selge|Vahelduv pilvisus|Pilves|Udu|Uduvihm|Vihm|Lumi|Äike|Lähipäevad|Linn või küla|Võrku pole|Võrk|Mälu|Salvestusruum|Temperatuur
+Tere hommikust|Tere päevast|Head ööd|Aitäh|Tere, mina olen Pal|Millest sinu oma tehtud on?|Kummal käel sa seda kannad?|Vasakul käel|Paremal käel|Armpal lülitub sisse|Sinu käel|Vahelehed|Laadi uuesti|Kuhu läheme?|Otsi või sisesta aadress|Välju
+@sq Shqip
+Telefoni|Mesazhet|Kamera|Reja|Shënimet|Llogaritësi|Ora|Elektriku|Muzika|Cilësimet|Galeria|Posta|Kontaktet|Hartat|Kalendari|Alarmet
+Dyqani|Shkarkimet|Qielli|Regjistruesi|Skedarët|Pamja e ekranit|Personalizo|Të fundit|Moti|Lajmet|Ekrani|Bateria|Uji|Fotot|Dosje e re|Paneli anësor
+Më pyet|Kërko, llogarit, shëno…|Kërko|Kërko në ueb|Pyet Palin|Po të dëgjoj|Po mendoj|Dërgo|Gjithçka në rregull|Sinjalizimet|Njoftimet|Po karikohet|Sot|Nesër|Dje|Tani
+Kreu|Prapa|Hap|Mbyll|Ruaj|U ruajt|Fshi|Shto|Redakto|Ndaj|Riemërto|Zhbëj|U krye|OK|Prek përsëri|Shiko|Lejo
+Gjuha|Automatike|Tingujt|Zilet dhe volumi|Volumi|Ndriçimi|Ndriçimi automatik|Dritë e ngrohtë|Tastiera|Ekrani i kyçjes|Kyç|Shkyç|Dridhje|Heshtje|Zile|Kursimi i baterisë
+Qasshmëria|Madhësia e tekstit|Normale|E madhe|Gjigante|Më shumë kontrast|Modaliteti për daltonikë|Djathtas|Majtas|Lart|Në qendër|Poshtë|Gjithmonë|Kurrë|Asgjë|Efektet|Përditësimet|Cilësimet e Android
+Kohëmatësi|Kronometri|Numërimi mbrapsht|Ora botërore|Nis|Ndalo|Pauzë|Vazhdo|Rivendos|Alarm i ri|Ora|Minutat|Një herë|Çdo ditë|Nga e hëna në të premte|Fundjavë
+Telefono|Telefonatë|Telefonatat|Alarmi|Muzikë dhe video|Zgjidh një këngë|Përziej të gjitha|E mëparshmja|Tjetra|Shënim i ri|Pa shënime|Ngjarje e re|Foto|Gjithë ditën
+Tema|Ngjyra|Sfondi|Ikonat|Forma|Smalt|Porcelan|Bunker|Lëng|Oniks|Klasike|Studim|Gjumë|Modaliteti i krahut|Ekran i ndarë
+I kthjellët|Pjesërisht me re|Me re|Mjegull|Vesë shiu|Shi|Borë|Stuhi|Ditët në vijim|Qytet ose fshat|Pa rrjet|Rrjeti|Kujtesa|Hapësira|Temperatura
+Mirëmëngjes|Mirëdita|Natën e mirë|Faleminderit|Përshëndetje, jam Pal|Prej çfarë është yti?|Në cilin krah e mban?|Në të majtin|Në të djathtin|Armpal po ndizet|Në krahun tënd|Skedat|Ringarko|Ku shkojmë?|Kërko ose shkruaj një adresë|Dil
+@mk Македонски
+Телефон|Пораки|Камера|Облак|Белешки|Калкулатор|Часовник|Светилка|Музика|Поставки|Галерија|Е-пошта|Контакти|Карти|Календар|Аларми
+Продавница|Преземања|Небо|Снимач|Датотеки|Слика од екранот|Приспособи|Неодамнешни|Време|Вести|Екран|Батерија|Вода|Фотографии|Нова папка|Страничен панел
+Прашај ме|Барај, пресметај, запиши…|Барај|Барај на интернет|Прашај го Пал|Те слушам|Размислувам|Испрати|Сè е во ред|Предупредувања|Известувања|Се полни|Денес|Утре|Вчера|Сега
+Почеток|Назад|Отвори|Затвори|Зачувај|Зачувано|Избриши|Додај|Измени|Сподели|Преименувај|Врати|Готово|Во ред|Допри повторно|Прикажи|Дозволи
+Јазик|Автоматски|Звуци|Мелодии и јачина|Јачина на звук|Осветленост|Автоматска осветленост|Топло светло|Тастатура|Заклучен екран|Заклучи|Отклучи|Вибрации|Тивко|Ѕвонење|Штедење батерија
+Пристапност|Големина на текст|Нормално|Големо|Огромно|Поголем контраст|Режим за далтонисти|Десно|Лево|Горе|Средина|Долу|Секогаш|Никогаш|Ништо|Ефекти|Ажурирања|Поставки за Android
+Тајмер|Штоперица|Одбројување|Светски часовник|Почни|Запри|Пауза|Продолжи|Ресетирај|Нов аларм|Час|Минути|Еднаш|Секој ден|Од понеделник до петок|За викенд
+Јави се|Повик|Повици|Аларм|Музика и видеа|Избери песна|Сè измешано|Претходно|Следно|Нова белешка|Нема белешки|Нов настан|Фотографија|Цел ден
+Тема|Боја|Позадина|Икони|Облик|Емајл|Порцелан|Бункер|Течно|Оникс|Класично|Учење|Спиење|Режим за рака|Поделен екран
+Ведро|Делумно облачно|Облачно|Магла|Ситен дожд|Дожд|Снег|Бура|Следните денови|Град или село|Нема мрежа|Мрежа|Меморија|Простор|Температура
+Добро утро|Добар ден|Добра ноќ|Благодарам|Здраво, јас сум Пал|Од што е твојот?|На која рака го носиш?|На левата|На десната|Armpal се вклучува|На твојата рака|Картички|Освежи|Каде одиме?|Барај или внеси адреса|Излези
+@ga Gaeilge
+Guthán|Teachtaireachtaí|Ceamara|Néal|Nótaí|Áireamhán|Clog|Tóirse|Ceol|Socruithe|Gailearaí|Ríomhphost|Teagmhálaithe|Mapaí|Féilire|Aláraim
+Siopa|Íoslódálacha|Spéir|Taifeadán|Comhaid|Gabháil scáileáin|Saincheap|Le déanaí|Aimsir|Nuacht|Scáileán|Ceallraí|Uisce|Grianghraif|Fillteán nua|Painéal taoibh
+Cuir ceist orm|Cuardaigh, ríomh, scríobh…|Cuardaigh|Cuardaigh an gréasán|Cuir ceist ar Pal|Tá mé ag éisteacht|Ag smaoineamh|Seol|Gach rud déanta|Foláirimh|Fógraí|Ag luchtú|Inniu|Amárach|Inné|Anois
+Baile|Siar|Oscail|Dún|Sábháil|Sábháilte|Scrios|Cuir leis|Cuir in eagar|Comhroinn|Athainmnigh|Cealaigh|Déanta|Ceart go leor|Tapáil arís|Féach|Ceadaigh
+Teanga|Uathoibríoch|Fuaimeanna|Toin agus airde fuaime|Airde fuaime|Gile|Gile uathoibríoch|Solas te|Méarchlár|Scáileán glasála|Glasáil|Díghlasáil|Crith|Ciúin|Cling|Coigilteas ceallraí
+Inrochtaineacht|Méid an téacs|Gnáth|Mór|Ollmhór|Níos mó codarsnachta|Mód dathdhaille|Ar dheis|Ar chlé|Barr|Lár|Bun|I gcónaí|Riamh|Faic|Maisíochtaí|Nuashonruithe|Socruithe Android
+Amadóir|Stopuaireadóir|Comhaireamh síos|Clog domhanda|Tosaigh|Stop|Sos|Lean ar aghaidh|Athshocraigh|Aláram nua|Uair|Nóiméid|Uair amháin|Gach lá|Luan go hAoine|Deireadh seachtaine
+Glaoigh|Glao|Glaonna|Aláram|Ceol agus físeáin|Roghnaigh amhrán|Measc gach rud|Roimhe seo|Ar aghaidh|Nóta nua|Gan nótaí|Imeacht nua|Grianghraf|An lá ar fad
+Téama|Dath|Cúlbhrat|Deilbhíní|Cruth|Cruan|Poirceallán|Buncar|Leacht|Oinisc|Clasaiceach|Staidéar|Codladh|Mód láimhe|Scáileán roinnte
+Glan|Scamallach in áiteanna|Scamallach|Ceo|Ceobhrán|Báisteach|Sneachta|Stoirm thoirní|Na laethanta seo chugainn|Cathair nó baile|As líne|Líonra|Cuimhne|Stóras|Teocht
+Maidin mhaith|Tráthnóna maith|Oíche mhaith|Go raibh maith agat|Haigh, is mise Pal|Cad as a bhfuil do cheannsa déanta?|Cén lámh ar a gcaitheann tú é?|An lámh chlé|An lámh dheas|Tá Armpal ag múscailt|Ar do lámh|Cluaisíní|Athlódáil|Cá rachaimid?|Cuardaigh nó scríobh seoladh|Scoir
+@cy Cymraeg
+Ffôn|Negeseuon|Camera|Cwmwl|Nodiadau|Cyfrifiannell|Cloc|Fflachlamp|Cerddoriaeth|Gosodiadau|Oriel|E-bost|Cysylltiadau|Mapiau|Calendr|Larymau
+Siop|Lawrlwythiadau|Awyr|Recordydd|Ffeiliau|Sgrinlun|Addasu|Diweddar|Y tywydd|Newyddion|Sgrin|Batri|Dŵr|Lluniau|Ffolder newydd|Panel ochr
+Gofynna i mi|Chwilia, cyfrifa, noda…|Chwilio|Chwilio'r we|Gofyn i Pal|Dwi'n gwrando|Yn meddwl|Anfon|Popeth yn gyfredol|Rhybuddion|Hysbysiadau|Yn gwefru|Heddiw|Yfory|Ddoe|Nawr
+Hafan|Yn ôl|Agor|Cau|Cadw|Wedi'i gadw|Dileu|Ychwanegu|Golygu|Rhannu|Ailenwi|Dadwneud|Wedi gorffen|Iawn|Tapia eto|Gweld|Caniatáu
+Iaith|Awtomatig|Seiniau|Tonau a sain|Lefel sain|Disgleirdeb|Disgleirdeb awtomatig|Golau cynnes|Bysellfwrdd|Sgrin glo|Cloi|Datgloi|Dirgrynu|Tawel|Canu|Arbed batri
+Hygyrchedd|Maint y testun|Arferol|Mawr|Enfawr|Mwy o gyferbyniad|Modd dallineb lliw|De|Chwith|Top|Canol|Gwaelod|Bob amser|Byth|Dim byd|Effeithiau|Diweddariadau|Gosodiadau Android
+Amserydd|Stopwats|Cyfrif i lawr|Cloc byd|Dechrau|Stopio|Oedi|Parhau|Ailosod|Larwm newydd|Awr|Munudau|Unwaith|Bob dydd|Llun i Gwener|Penwythnosau
+Ffonio|Galwad|Galwadau|Larwm|Cerddoriaeth a fideos|Dewisa gân|Cymysgu popeth|Blaenorol|Nesaf|Nodyn newydd|Dim nodiadau|Digwyddiad newydd|Llun|Trwy'r dydd
+Thema|Lliw|Papur wal|Eiconau|Siâp|Enamel|Porslen|Byncer|Hylif|Onics|Clasurol|Astudio|Cwsg|Modd braich|Sgrin hollt
+Clir|Rhannol gymylog|Cymylog|Niwl|Glaw mân|Glaw|Eira|Storm|Y dyddiau nesaf|Dinas neu dref|All-lein|Rhwydwaith|Cof|Storfa|Tymheredd
+Bore da|Prynhawn da|Nos da|Diolch|Helô, Pal ydw i|O beth mae d'un di wedi'i wneud?|Ar ba fraich wyt ti'n ei wisgo?|Y fraich chwith|Y fraich dde|Mae Armpal yn deffro|Ar dy fraich|Tabiau|Ail-lwytho|I ble'r awn ni?|Chwilia neu teipia gyfeiriad|Gadael

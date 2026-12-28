@@ -327,7 +327,9 @@ public class Bridge {
     }
     /** Desde la pantalla de mirar: abre PalOS (Android pide antes el bloqueo) y Pal se pone a escuchar. */
     @JavascriptInterface public void pal() { start(new Intent(c, Main.class).putExtra("pal", true)); aodClose(); }
-    @JavascriptInterface public void di(final String t) { if (main != null) ui.post(new Runnable() { @Override public void run() { Voz.get(c).di(t, main); } }); }
+    @JavascriptInterface public void di(final String t, final String l) { if (main != null) ui.post(new Runnable() { @Override public void run() { Voz.get(c).di(t, l, main); } }); }
+    /** En qué idioma escucha el micrófono. */
+    @JavascriptInterface public void oido(String l) { if (main != null && l != null && l.matches("[a-z]{2,3}(-[A-Z]{2})?")) Main.lengua = l; }
     @JavascriptInterface public void calla() { ui.post(new Runnable() { @Override public void run() { if (Voz.me != null) Voz.me.calla(); } }); }
     @JavascriptInterface public int oye(boolean on) { return main == null ? -1 : main.oye(on); }
     @JavascriptInterface public void turn(boolean on) {

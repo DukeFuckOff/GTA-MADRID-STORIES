@@ -106,8 +106,13 @@ PalOS es la pantalla de inicio: si no arranca, no hay móvil. Tres redes: `cura(
 
 Para sacar versión: subir `versionCode` y `versionName` en el manifiesto y `VER` en `web/palos.js`, compilar, `python3 version.py "novedades"` y subir juntos el APK y `version.json`.
 
-## Idiomas (9.6.1)
-La interfaz se escribe en español y `web/idioma.js` la pasa a inglés texto a texto cuando toca (Ajustes > Idioma, tres botones; en el móvil la recarga la hace `Pal.recarga()` porque la página no puede recargarse sola; en automático, inglés si el móvil no está en español, catalán, gallego o euskera). **Todo texto nuevo necesita su línea en ese archivo**, o saldrá en español. También entiende las órdenes en inglés («note buy milk», «alarm at 7 pm»). Lo que escribe el usuario no se toca. Siguen solo en español: el panel TEST y los avisos y permisos que salen desde Java.
+## Idiomas (9.7)
+
+60: español e inglés enteros, y 58 más con lo que más se ve (175 frases por idioma). Lo que falte sale en inglés, o en español en catalán, gallego y euskera. Las frases están en `idiomas/`, en el orden de `00.txt`, y `python3 idiomas/hacer.py` las junta en `web/lenguas.js`. `web/idioma.js` elige (el puesto o el del móvil), traduce lo que se pinta y pone las fechas; a los que algunos navegadores no traen, con los nombres de `fechas.json`.
+
+Árabe, hebreo, persa y urdu giran las apps de derecha a izquierda; inicio, línea y panel no, porque dependen del brazo. Las letras europeas de más van en los `*-ext.woff2`; vietnamita y azerí usan la letra del móvil. El micro escucha en el idioma puesto y Gemini contesta en él. El teclado de PalOS sigue siendo solo latino.
+
+La bienvenida empieza por el saludo en varios idiomas, elegir idioma y los ajustes básicos. En el móvil la página no puede recargarse sola: lo hace `Pal.recarga()`, y la bienvenida sigue donde estaba.
 
 ## Presentación en 3D (`muestra/`)
 Página aparte con el modelo del plegable (Roblox Studio > `modelo.py` > `modelo.json`), que se abre por su bisagra, y PalOS funcionando dentro. `img/` son capturas reales de PalOS con la forma de cada pantalla. Para verla en local hace falta un enlace `muestra/palos` a `web/`; en la página publicada van los archivos de `web/` en `palos/`. Colores según su autor: piezas de los lados blancas, metal arriba y cuero sintético negro abajo; no cambian con el tema.

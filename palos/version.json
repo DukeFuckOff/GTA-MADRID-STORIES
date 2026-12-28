@@ -1,6 +1,6 @@
 {
- "code": 30,
- "v": "9.6.1",
- "n": "Arreglado el cambio de idioma en el móvil",
- "sha": "eb2d6d6f6ccdca49379f483599c58b612fdc03c629b064232f78052768ddc314"
+ "code": 31,
+ "v": "9.7",
+ "n": "60 idiomas y bienvenida con idioma y ajustes",
+ "sha": "3913f603871add389df1dfc0953452771591d3be3251a94bb558c21c9bc79147"
 }

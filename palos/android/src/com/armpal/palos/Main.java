@@ -102,9 +102,10 @@ public class Main extends Activity implements android.hardware.SensorEventListen
     // los botones de Android de la pantalla sobran: la línea ya trae los suyos. Arrastrando desde el borde vuelven a salir
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) entera(getWindow().getDecorView()); }
     static void entera(android.view.View v) { v.setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY); }
+    static volatile String lengua = "es-ES";
     static Intent dictado() {
         return new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "es-ES").putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, lengua).putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
     }
     @Override protected void onActivityResult(int q, int r, Intent d) {
         if (q == 1) { if (photo != null) photo.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(r, d)); photo = null; return; }

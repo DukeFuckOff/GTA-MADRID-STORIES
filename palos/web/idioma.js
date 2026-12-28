@@ -1,4 +1,4 @@
-// PalOS en inglés. Se traduce lo ya escrito en pantalla: la interfaz sigue en español por dentro y esto cambia cada texto antes de pintarse.
+// PalOS en otros idiomas. Se traduce lo ya escrito en pantalla: la interfaz sigue en español por dentro y esto cambia cada texto antes de pintarse.
 // Cada línea: español=inglés. Con ~ delante vale también como trozo de una frase más larga.
 {
 const TX = `Mañana a las 10:30=Tomorrow at 10:30
@@ -615,6 +615,12 @@ Con mucho cristal encima:=With lots of glass on top:
 Cambiando el idioma…=Changing the language…
 Cierra PalOS y ábrelo para ver el idioma nuevo=Close PalOS and open it again to see the new language
 Español=Español
+Más idiomas=More languages
+Con el material de cada tema=With each theme's material
+Se elige en Android y vuelves aquí=Pick it in Android, then come back
+Idioma, ajustes, tema, brazo y permisos otra vez=Language, settings, theme, arm and permissions again
+Este móvil no tiene voz. Se baja en Ajustes, Idioma, Síntesis de voz=This phone has no voice. Get one in Settings, Language, Text-to-speech
+Este móvil no tiene voz en ese idioma. Se baja en Ajustes, Idioma, Síntesis de voz=This phone has no voice for that language. Get it in Settings, Language, Text-to-speech
 English=English
 ~imágenes por segundo=frames per second
 Según lo que midió Pal=Based on what Pal measured
@@ -996,7 +1002,16 @@ Una app tiene atajos; el fondo se personaliza=An app shows shortcuts; the wallpa
 ~horas=hours
 ~minutos=minutes
 ~segundos=seconds`;
-const D = {}, TR = []; TX.split('\n').forEach(l => { const f = l[0] === '~', i = l.indexOf('='), a = l.slice(f ? 1 : 0, i), b = l.slice(i + 1); D[a] = b; if (f) TR.push([a, b]); }); TR.sort((x, y) => y[0].length - x[0].length);
+// qué idioma toca: el elegido o el del móvil. Los de LENGUAS traen lo que más se ve; el resto sale en inglés (o en español, en las lenguas de aquí)
+let ley = ''; try { ley = localStorage.palidi || ''; } catch (e) {} { const n = /^pal-(es|en)$/.exec(window.name || ''); if (n) ley = n[1]; } // la página que lo enseña dentro manda su idioma en el nombre del marco
+const LEN = PalBase.LENGUAS, TODAS = [['es', 'Español'], ['en', 'English']].concat(LEN.L), hayL = c => TODAS.some(x => x[0] === c), IGUAL = { iw: 'he', 'in': 'id', tl: 'fil', no: 'nb', nn: 'nb', bs: 'hr', sh: 'hr', mo: 'ro' };
+const auto = () => { const n = navigator.language || 'es', c = n.split(/[-_]/)[0].toLowerCase(); if (c === 'zh') return /hant|tw|hk|mo/i.test(n) ? 'zht' : 'zh'; return hayL(c) ? c : hayL(IGUAL[c]) ? IGUAL[c] : 'en'; };
+const cual = () => hayL(ley) ? ley : auto(), QUE = cual(), CASA = /^(es|ca|gl|eu)$/.test(QUE), EN = !CASA, MIA = LEN.L.filter(x => x[0] === QUE)[0], X = {}, TAG = { es: 'es-ES', en: 'en-GB', zh: 'zh-CN', zht: 'zh-TW', pt: 'pt-BR' }[QUE] || QUE, FEC = TAG + (MIA ? '-u-ca-gregory-nu-latn' : '');
+if (MIA) { const a = LEN.K.split('|'), b = MIA[3].split('|'); a.forEach((k, i) => { X[k] = b[i]; });
+  // y lo que se saca de esas sin inventar nada
+  const Y = { Crono: 'Cronómetro', 'Móvil': 'Teléfono', Hecho: 'Listo', Volver: 'Atrás', Editar: 'Editar', Puesto: 'Listo', 'Memoria en uso': 'Memoria', 'Espacio usado': 'Espacio', 'Pantalla de inicio': 'Inicio', 'Borrar nota': 'Borrar', Bloqueo: 'Pantalla de bloqueo', 'sin red': 'Sin red', 'Es hoy': 'Hoy' }; for (const k in Y) X[k] = X[Y[k]];
+  ['Sonidos', 'Teclado', 'Pantalla de bloqueo', 'Ajustes'].forEach(k => { X[k + ' de PalOS'] = X[k] + ' · PalOS'; }); X['Tu Armpal'] = 'Armpal'; X['Lunes a viernes'] = X['De lunes a viernes']; }
+const D = {}, TR = []; TX.split('\n').forEach(l => { const f = l[0] === '~', i = l.indexOf('='), a = l.slice(f ? 1 : 0, i), b = l.slice(i + 1); D[a] = b; if (f && (!CASA || X[a])) TR.push([a, X[a] || b]); }); TR.sort((x, y) => y[0].length - x[0].length);
 const LE = 'a-záéíóúñüA-ZÁÉÍÓÚÑ', TRO = TR.map(x => [new RegExp('(^|[^' + LE + '])' + x[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![' + LE + '])', 'g'), '$1' + x[1].replace(/\$/g, '$$$$')]);
 const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], MEN = 'January February March April May June July August September October November December'.split(' '), DIA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'], DIN = 'Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(' ');
 const mes = x => MEN[MES.indexOf(x)] || x, dia = x => DIN[DIA.indexOf(x.toLowerCase())] || x, RM = MES.join('|'), RD = DIA.join('|');
@@ -1008,6 +1023,19 @@ const PAT = [
   [/^Avisarme en (.+)$/, 'Remind me in $1'], [/^Tema (.+)$/, (m, x) => t(x) + ' theme'], [/^Modo (.+)$/, (m, x) => t(x[0].toUpperCase() + x.slice(1)) + ' mode'], [/^(Buscar|Enseñar|Apuntar|Preguntar) «(.+)»$/, (m, a, x) => ({ Buscar: 'Search', 'Enseñar': 'Show', Apuntar: 'Note', Preguntar: 'Ask' })[a] + ' “' + (a === 'Buscar' && dicho || (x[0].toUpperCase() + x.slice(1) in D ? D[x[0].toUpperCase() + x.slice(1)] : x)) + '”'], [/^(\S+) y (\S+)$/, (m, a, b) => D[a] && D[b] ? D[a] + ' and ' + D[b] : m],
   [/^Pal: (.+)$/, (m, x) => 'Pal: ' + t(x)], [/^(\d\d:\d\d) (.+)$/, (m, h, x) => h + ' ' + t(x)], [/^(.+) con (\d+) avisos$/, (m, x, n) => t(x) + ', ' + n + ' alerts']
 ];
+// con otro idioma puesto, sus frases y sus fechas van antes que las inglesas
+const fecha = (d, n, k) => { const h = new Date(), dn = d ? (DIA.indexOf(d.toLowerCase()) + 1) % 7 : -1, mk = k ? MES.indexOf(k.toLowerCase()) : -1; for (let i = 0; i < 2200; i++) for (const s of [i, -i]) { const x = new Date(h.getFullYear(), h.getMonth(), h.getDate() + s); if ((!n || x.getDate() === +n) && (dn < 0 || x.getDay() === dn) && (mk < 0 || x.getMonth() === mk)) { const o = {}; if (d) o.weekday = 'long'; if (n) o.day = 'numeric'; if (k) o.month = 'long'; return FD.call(x, FEC, o); } } return ''; }, FN = Date.prototype.toLocaleDateString, FT = Date.prototype.toLocaleTimeString, FP = LEN.F[QUE], FD = !FP ? FN : function (l, o) { // sin su calendario en el navegador: con los nombres de la casa
+  o = o || {}; const [W, S, R] = FP.split('|').slice(0, 3), P = FP.split('|')[3], lim = x => x.replace(/_/g, ' '), w = lim(W.split(' ')[this.getDay()]), m = lim(S.split(' ')[this.getMonth()]), wc = o.weekday === 'long' ? w : o.weekday === 'narrow' ? w[0].toUpperCase() : w.slice(0, 3), mc = o.month === 'long' ? m : m.slice(0, 3);
+  if (o.year && o.month && !o.day) return P.replace(/'[^']*'|[MY]/g, x => x === 'M' ? mc : x === 'Y' ? this.getFullYear() : x.slice(1, -1)); if (o.weekday && !o.day && !o.month) return wc; if (o.month && !o.day && !o.weekday) return mc; if (o.day && !o.month && !o.weekday) return '' + this.getDate();
+  let r = R; if (!o.weekday) r = r.replace(/^E,? |, E$/, ''); if (!o.month) r = r.replace(/ ?(?:'[^']*' )?M(?:'[^']*')?|-M/, '').replace(/[-.]$/, ''); return r.replace(/'[^']*'|[EdM]/g, x => x === 'E' ? wc : x === 'd' ? this.getDate() : x === 'M' ? mc : x.slice(1, -1)).trim() + (o.year ? ' ' + this.getFullYear() : '');
+};
+if (MIA) {
+  const dos = (a, x) => a + ': ' + t(x), may = x => x[0].toUpperCase() + x.slice(1), P2 = [
+    [new RegExp('^(' + RD + '),? (\\d+)(?: de (' + RM + '))?$', 'i'), (m, d, n, k) => fecha(d, n, k) || m], [new RegExp('^(\\d+) de (' + RM + ')$'), (m, n, k) => fecha('', n, k) || m], [new RegExp('^(' + RD + ')$', 'i'), (m, d) => may(fecha(d))], [new RegExp('^(' + RM + ') de (\\d{4})$', 'i'), (m, k, n) => new Date(+n, MES.indexOf(k.toLowerCase()), 1).toLocaleDateString(FEC, { month: 'long', year: 'numeric' })],
+    [/^(\d+) avisos?$/, (m, n) => X.Avisos + ': ' + n], [/^Tema (.+)$/, (m, x) => dos(X.Tema, may(x))], [/^Volumen de (.+)$/, (m, x) => dos(X.Volumen, may(x))], [/^Parar (.+)$/, (m, x) => dos(X.Parar, x)], [/^Buscar «(.+)»$/, (m, x) => X.Buscar + ': ' + (dicho || x)], [/^(.+) con (\d+) avisos$/, (m, x, n) => t(x) + ', ' + X.Avisos + ': ' + n], [/^\d+,\d+ (GB|MB|KB)$/, m => m], [/^Pal: (.+)$/, (m, x) => 'Pal: ' + t(x)], [/^(\d\d:\d\d) (.+)$/, (m, h, x) => h + ' ' + t(x)]];
+  if (CASA) PAT.length = 0; PAT.unshift.apply(PAT, P2);
+}
+const DI = {}; for (const k in D) { DI[k] = D[k]; if (CASA) delete D[k]; } for (const k in X) D[k] = X[k];
 const M = {}; let mn = 0, dicho = '';
 function t(s) {
   if (D[s] != null) return D[s]; if (M[s] != null) return M[s]; if (!/[a-záéíóúñ]{2}/i.test(s) || s.length > 400) return s;
@@ -1015,22 +1043,19 @@ function t(s) {
   if (r === s) { const L = s.split(/( · |, (?=[A-ZÁÉÍÓÚ]))/); if (L.length > 1 && L.some(x => D[x] != null)) r = L.map(x => D[x] != null ? D[x] : x).join(''); } if (r === s) for (const p of TRO) r = r.replace(p[0], p[1]);
   if (++mn > 800) { mn = 0; for (const k in M) delete M[k]; } return M[s] = r;
 }
-let ley = ''; try { ley = localStorage.palidi || ''; } catch (e) {} { const n = /^pal-(es|en)$/.exec(window.name || ''); if (n) ley = n[1]; } // la página que lo enseña dentro manda su idioma en el nombre del marco
-// automático: español si el móvil está en una lengua de aquí; si no, inglés
-const auto = () => /^(es|ca|gl|eu)/i.test(navigator.language || 'es') ? 'es' : 'en', cual = () => ley === 'es' || ley === 'en' ? ley : auto(), EN = cual() === 'en';
 const FUE = /^(SCRIPT|STYLE|TEXTAREA)$/, AT = ['aria-label', 'placeholder', 'title'];
-const nodo = n => { const v = n.nodeValue, s = v.trim(); if (!s || n._t === v || n.parentNode && FUE.test(n.parentNode.nodeName)) return; const r = t(s); if (r !== s) n.nodeValue = n._t = v.replace(s, () => r); };
+const nodo = n => { const v = n.nodeValue, s = v.trim(); if (!s || n._t === v || n.parentNode && (FUE.test(n.parentNode.nodeName) || n.parentNode.hasAttribute('data-tal'))) return; const r = t(s); if (r !== s) n.nodeValue = n._t = v.replace(s, () => r); };
 const attr = e => AT.forEach(a => { const v = e.getAttribute && e.getAttribute(a); if (v && !(e._a && e._a[a] === v)) { const r = t(v); if (r !== v) { (e._a = e._a || {})[a] = r; e.setAttribute(a, r); } } });
 function arbol(e) { if (e.nodeType === 3) return nodo(e); if (e.nodeType !== 1 || FUE.test(e.nodeName)) return; attr(e); const w = document.createTreeWalker(e, 5, null, false); let n; while (n = w.nextNode()) if (n.nodeType === 3) nodo(n); else attr(n); }
-if (EN) {
-  document.documentElement.lang = 'en'; const L = Date.prototype.toLocaleDateString, H = Date.prototype.toLocaleTimeString, I = x => x === 'es-ES' || x === 'es' ? 'en-GB' : x; Date.prototype.toLocaleDateString = function (l, o) { return L.call(this, I(l), o); }; Date.prototype.toLocaleTimeString = function (l, o) { return H.call(this, I(l), o); };
+if (QUE !== 'es') {
+  const HT = document.documentElement; HT.lang = MIA ? QUE === 'zht' ? 'zh-Hant' : QUE : 'en'; if (MIA && MIA[2]) HT.classList.add(MIA[2] === 1 ? 'letra' : 'eur'); if (/^(ar|he|fa|ur)$/.test(QUE)) HT.classList.add('dcha'); const L = FD, H = FT, I = x => x === 'es-ES' || x === 'es' ? FEC : x; Date.prototype.toLocaleDateString = function (l, o) { return L.call(this, I(l), o); }; Date.prototype.toLocaleTimeString = function (l, o) { return H.call(this, FP && I(l) === FEC ? 'en-GB' : I(l), o); };
   arbol(document.documentElement); const obs = new MutationObserver(R => { for (const r of R) if (r.type === 'childList') for (let i = 0; i < r.addedNodes.length; i++) arbol(r.addedNodes[i]); else if (r.type === 'characterData') nodo(r.target); else attr(r.target); }); obs.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: AT });
 }
 // lo que se escribe en inglés, a las órdenes que ya entiende
-const REV = { clock: 'reloj', timer: 'temporizador', stopwatch: 'cronómetro' }; for (const a in D) if (D[a].length < 22 && !REV[D[a].toLowerCase()]) REV[D[a].toLowerCase()] = a; ['Clásico', 'Ónix', 'Líquido', 'Esmalte', 'Porcelana', 'Búnker', 'Cielo', 'Teléfono', 'Notas', 'Ajustes', 'Series', 'Cartel', 'Grabadora'].forEach(x => { REV[D[x].toLowerCase()] = x; });
+const REV = { clock: 'reloj', timer: 'temporizador', stopwatch: 'cronómetro' }; if (CASA) for (const a in REV) delete REV[a]; else for (const a in DI) if (DI[a].length < 22 && !REV[DI[a].toLowerCase()]) REV[DI[a].toLowerCase()] = a; ['Clásico', 'Ónix', 'Líquido', 'Esmalte', 'Porcelana', 'Búnker', 'Cielo', 'Teléfono', 'Notas', 'Ajustes', 'Series', 'Cartel', 'Grabadora'].forEach(x => { if (!CASA) REV[DI[x].toLowerCase()] = x; }); { const V = {}; for (const a in X) { const k = X[a].toLowerCase(); if (!V[k]) { V[k] = 1; REV[k] = a; } } }
 const HOR = h => { const m = /^(\d{1,2})(?::(\d\d))?\s*(am|pm)?$/i.exec(h.trim()); if (!m) return h; let n = +m[1]; if (/pm/i.test(m[3]) && n < 12) n += 12; if (/am/i.test(m[3]) && n === 12) n = 0; return n + (m[2] ? ':' + m[2] : ''); };
 const ORD = [[/^(?:note|write down|remember) (.+)/i, 'apunta $1'], [/^(?:show|sign) (.+)/i, (m, x) => 'enseña ' + x], [/^theme (.+)/i, (m, x) => 'tema ' + (REV[x.toLowerCase()] || x)], [/^(?:timer|remind me in) (\d+)(?: ?min(?:utes?)?)?$/i, '$1 min'], [/^(\d+) ?minutes?$/i, '$1 min'], [/^(?:alarm|wake me up)(?: at)? (.+)/i, (m, h) => 'alarma a las ' + HOR(h)], [/^study mode$/i, 'modo estudio'], [/^sleep mode$/i, 'modo dormir'], [/^volume (?:to )?(\d+)%?$/i, 'volumen $1'], [/^call (.+)/i, 'llama a $1'], [/^open (.+)/i, (m, x) => 'abre ' + (REV[x.toLowerCase()] || x)], [/^(\S.*) and (\S.*)$/i, (m, a, b) => REV[a.toLowerCase()] && REV[b.toLowerCase()] ? REV[a.toLowerCase()] + ' y ' + REV[b.toLowerCase()] : m], [/^(?:weather|will it rain|do i need an umbrella)\??$/i, '¿va a llover?'], [/^battery$/i, 'batería']];
 const PRE = [[/what (is|are) (the |an? )?armpal|what is this/i, '¿Qué es el Armpal?'], [/different|better than/i, '¿En qué cambia de un móvil?'], [/what.*(next|future)|when|price|cost|buy/i, '¿Qué viene después?'], [/models?|fold/i, '¿Qué modelos hay?'], [/what can|features?|help/i, '¿Qué sabe hacer PalOS?'], [/what is palos|launcher|system/i, '¿Qué es PalOS?'], [/who are you|who is pal/i, '¿Quién es Pal?'], [/which phones|compatib|android/i, '¿En qué móviles funciona?'], [/ringtone|tones?/i, '¿Cómo cambio el tono de llamada?'], [/record/i, '¿Tiene grabadora?'], [/weather|umbrella|sky app/i, '¿Qué es Cielo?'], [/brazal|security|virus|safe/i, '¿Qué es Brazal?'], [/colou?rs?/i, '¿De qué colores es?'], [/^(hi|hello|hey)\b/i, 'hola'], [/^thanks?/i, 'gracias']];
-const entra = q => { if (!EN) return q; dicho = q.trim(); for (const k in M) if (k.slice(0, 7) === 'Buscar ') delete M[k]; const s = q.trim(), r = REV[s.toLowerCase()]; if (r) return r; for (const o of ORD) if (o[0].test(s)) return s.replace(o[0], o[1]); if (s.length > 2) { const k = Object.keys(REV).filter(x => x.indexOf(s.toLowerCase()) === 0)[0]; if (k && REV[k].length < 16) return REV[k]; } return q; }, duda = q => { if (!EN) return q; const p = PRE.filter(x => x[0].test(q))[0]; return p ? p[1] : q; };
-PalBase.idioma = { EN, t, entra, duda, crudo: q => EN && dicho || q, ley: () => ley, toca: () => cual() === 'en', pon: v => { ley = v || ''; try { if (/^pal-/.test(window.name)) window.name = ''; if (v) localStorage.palidi = v; else delete localStorage.palidi; } catch (e) {} } };
+const entra = q => { if (QUE === 'es') return q; dicho = q.trim(); for (const k in M) if (k.slice(0, 7) === 'Buscar ') delete M[k]; const s = q.trim(), r = REV[s.toLowerCase()]; if (r) return r; if (EN) for (const o of ORD) if (o[0].test(s)) return s.replace(o[0], o[1]); if (s.length > 2) { const k = Object.keys(REV).filter(x => x.indexOf(s.toLowerCase()) === 0)[0]; if (k && REV[k].length < 16) return REV[k]; } return q; }, duda = q => { if (!EN) return q; const p = PRE.filter(x => x[0].test(q))[0]; return p ? p[1] : q; };
+PalBase.idioma = { EN, L: QUE, tag: TAG, nombre: TODAS.filter(x => x[0] === QUE)[0][1], TODAS, casa: CASA ? 'es-ES' : 'en-GB', t, entra, duda, crudo: q => QUE !== 'es' && dicho || q, ley: () => ley, toca: cual, pon: v => { ley = v || ''; try { if (/^pal-/.test(window.name)) window.name = ''; if (v) localStorage.palidi = v; else delete localStorage.palidi; } catch (e) {} } };
 }

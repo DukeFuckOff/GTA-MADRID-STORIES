@@ -1,0 +1,144 @@
+@zh 简体中文
+电话|信息|相机|云|备忘录|计算器|时钟|手电筒|音乐|设置|相册|邮件|联系人|地图|日历|闹钟
+商店|下载|天空|录音机|文件|截屏|个性化|最近使用|天气|新闻|显示|电池|喝水|照片|新建文件夹|侧边栏
+问我吧|搜索、计算、记录…|搜索|搜索网页|问问 Pal|我在听|正在思考|发送|全部看完了|提醒|通知|正在充电|今天|明天|昨天|现在
+主屏幕|返回|打开|关闭|保存|已保存|删除|添加|编辑|分享|重命名|撤销|完成|好|再点一次|查看|允许
+语言|自动|声音|铃声和音量|音量|亮度|自动亮度|暖光|键盘|锁屏|锁定|解锁|振动|静音|响铃|省电
+无障碍|文字大小|正常|大|特大|更高对比度|色盲模式|右|左|上|中|下|始终|从不|无|效果|更新|Android 设置
+定时器|秒表|倒计时|世界时钟|开始|停止|暂停|继续|重置|新建闹钟|小时|分钟|一次|每天|周一至周五|周末
+拨打|来电|通话|闹钟|音乐和视频|选一首歌|全部随机播放|上一个|下一个|新建笔记|没有笔记|新建日程|照片|全天
+主题|颜色|壁纸|图标|形状|珐琅|瓷|地堡|液态|缟玛瑙|经典|学习|睡眠|手臂模式|分屏
+晴|多云间晴|阴|雾|毛毛雨|雨|雪|雷暴|未来几天|城市或城镇|无网络|网络|内存|存储空间|温度
+早上好|下午好|晚安|谢谢|你好，我是 Pal|你的是什么材质？|你戴在哪只手臂上？|左臂|右臂|Armpal 正在开机|在你的手臂上|标签页|重新加载|去哪儿？|搜索或输入网址|退出
+@zht 繁體中文
+電話|訊息|相機|雲端|備忘錄|計算機|時鐘|手電筒|音樂|設定|相簿|郵件|聯絡人|地圖|日曆|鬧鐘
+商店|下載|天空|錄音機|檔案|螢幕截圖|個人化|最近使用|天氣|新聞|顯示|電池|喝水|相片|新增資料夾|側邊面板
+問我吧|搜尋、計算、記錄…|搜尋|搜尋網頁|問問 Pal|我在聽|思考中|傳送|全部看完了|提醒|通知|充電中|今天|明天|昨天|現在
+主畫面|返回|開啟|關閉|儲存|已儲存|刪除|新增|編輯|分享|重新命名|復原|完成|好|再點一次|檢視|允許
+語言|自動|音效|鈴聲與音量|音量|亮度|自動調整亮度|暖光|鍵盤|鎖定畫面|鎖定|解鎖|震動|靜音|響鈴|省電
+無障礙|文字大小|正常|大|特大|更高對比|色盲模式|右|左|上|中|下|一律|永不|無|效果|更新|Android 設定
+計時器|碼錶|倒數計時|世界時鐘|開始|停止|暫停|繼續|重設|新增鬧鐘|小時|分鐘|一次|每天|週一至週五|週末
+撥打|來電|通話|鬧鐘|音樂和影片|選一首歌|全部隨機播放|上一個|下一個|新增筆記|沒有筆記|新增活動|相片|整天
+主題|顏色|桌布|圖示|形狀|琺瑯|瓷器|地堡|液態|縞瑪瑙|經典|讀書|睡眠|手臂模式|分割畫面
+晴|晴時多雲|多雲|霧|毛毛雨|雨|雪|雷雨|未來幾天|城市或鄉鎮|沒有網路|網路|記憶體|儲存空間|溫度
+早安|午安|晚安|謝謝|你好，我是 Pal|你的是什麼材質？|你戴在哪隻手臂上？|左臂|右臂|Armpal 正在開機|在你的手臂上|分頁|重新載入|要去哪裡？|搜尋或輸入網址|離開
+@ja 日本語
+電話|メッセージ|カメラ|クラウド|メモ|電卓|時計|ライト|音楽|設定|ギャラリー|メール|連絡先|マップ|カレンダー|アラーム
+ストア|ダウンロード|空|レコーダー|ファイル|スクリーンショット|カスタマイズ|最近|天気|ニュース|画面|バッテリー|水|写真|新しいフォルダ|サイドパネル
+何でも聞いて|検索、計算、メモ…|検索|ウェブで検索|Palに聞く|聞いています|考え中|送信|すべて確認済み|お知らせ|通知|充電中|今日|明日|昨日|今
+ホーム|戻る|開く|閉じる|保存|保存しました|削除|追加|編集|共有|名前を変更|元に戻す|完了|OK|もう一度タップ|表示|許可
+言語|自動|サウンド|着信音と音量|音量|明るさ|明るさの自動調整|暖色ライト|キーボード|ロック画面|ロック|ロック解除|バイブ|サイレント|着信音|省電力
+ユーザー補助|文字サイズ|標準|大|特大|コントラストを上げる|色覚サポート|右|左|上|中央|下|常に|しない|なし|エフェクト|アップデート|Androidの設定
+タイマー|ストップウォッチ|カウントダウン|世界時計|開始|停止|一時停止|再開|リセット|新しいアラーム|時|分|1回|毎日|月曜から金曜|週末
+電話をかける|着信|通話|アラーム|音楽と動画|曲を選ぶ|すべてシャッフル|前へ|次へ|新しいメモ|メモなし|新しい予定|写真|終日
+テーマ|色|壁紙|アイコン|形|エナメル|磁器|バンカー|リキッド|オニキス|クラシック|勉強|睡眠|アームモード|分割画面
+晴れ|晴れ時々曇り|曇り|霧|霧雨|雨|雪|雷雨|今後の天気|市区町村|オフライン|ネットワーク|メモリ|ストレージ|温度
+おはよう|こんにちは|おやすみ|ありがとう|やあ、Palだよ|あなたのは何でできている？|どちらの腕につける？|左腕|右腕|Armpalが起動します|あなたの腕に|タブ|再読み込み|どこへ行く？|検索またはURLを入力|終了
+@ko 한국어
+전화|메시지|카메라|클라우드|메모|계산기|시계|손전등|음악|설정|갤러리|메일|연락처|지도|캘린더|알람
+스토어|다운로드|하늘|녹음기|파일|스크린샷|맞춤 설정|최근|날씨|뉴스|화면|배터리|물|사진|새 폴더|사이드 패널
+물어보세요|검색, 계산, 메모…|검색|웹에서 검색|Pal에게 묻기|듣고 있어요|생각 중|보내기|모두 확인함|알림|알림|충전 중|오늘|내일|어제|지금
+홈|뒤로|열기|닫기|저장|저장됨|삭제|추가|편집|공유|이름 변경|실행 취소|완료|확인|다시 탭하세요|보기|허용
+언어|자동|소리|벨소리 및 음량|음량|밝기|자동 밝기|따뜻한 빛|키보드|잠금 화면|잠금|잠금 해제|진동|무음|벨소리|절전
+접근성|글자 크기|보통|크게|아주 크게|고대비|색각 보정 모드|오른쪽|왼쪽|위|가운데|아래|항상|안 함|없음|효과|업데이트|Android 설정
+타이머|스톱워치|카운트다운|세계 시계|시작|중지|일시정지|계속|초기화|새 알람|시|분|한 번|매일|월요일~금요일|주말
+전화 걸기|전화|통화|알람|음악 및 동영상|노래를 고르세요|모두 섞기|이전|다음|새 메모|메모 없음|새 일정|사진|하루 종일
+테마|색상|배경화면|아이콘|모양|에나멜|도자기|벙커|리퀴드|오닉스|클래식|공부|수면|팔 모드|분할 화면
+맑음|구름 조금|흐림|안개|이슬비|비|눈|뇌우|앞으로 며칠|도시 또는 마을|오프라인|네트워크|메모리|저장공간|온도
+좋은 아침이에요|안녕하세요|잘 자요|고마워요|안녕, 난 Pal이야|어떤 소재인가요?|어느 팔에 착용하나요?|왼팔|오른팔|Armpal이 켜집니다|당신의 팔 위에|탭|새로고침|어디로 갈까요?|검색어 또는 주소 입력|나가기
+@th ไทย
+โทรศัพท์|ข้อความ|กล้อง|คลาวด์|โน้ต|เครื่องคิดเลข|นาฬิกา|ไฟฉาย|เพลง|การตั้งค่า|แกลเลอรี|อีเมล|รายชื่อ|แผนที่|ปฏิทิน|นาฬิกาปลุก
+ร้านค้า|ดาวน์โหลด|ท้องฟ้า|เครื่องอัดเสียง|ไฟล์|ภาพหน้าจอ|ปรับแต่ง|ล่าสุด|สภาพอากาศ|ข่าว|หน้าจอ|แบตเตอรี่|น้ำ|รูปภาพ|โฟลเดอร์ใหม่|แผงด้านข้าง
+ถามฉันสิ|ค้นหา คำนวณ จด…|ค้นหา|ค้นหาบนเว็บ|ถาม Pal|กำลังฟัง|กำลังคิด|ส่ง|ดูครบแล้ว|การเตือน|การแจ้งเตือน|กำลังชาร์จ|วันนี้|พรุ่งนี้|เมื่อวาน|ตอนนี้
+หน้าหลัก|กลับ|เปิด|ปิด|บันทึก|บันทึกแล้ว|ลบ|เพิ่ม|แก้ไข|แชร์|เปลี่ยนชื่อ|เลิกทำ|เสร็จสิ้น|ตกลง|แตะอีกครั้ง|ดู|อนุญาต
+ภาษา|อัตโนมัติ|เสียง|เสียงเรียกเข้าและระดับเสียง|ระดับเสียง|ความสว่าง|ความสว่างอัตโนมัติ|แสงโทนอุ่น|แป้นพิมพ์|หน้าจอล็อก|ล็อก|ปลดล็อก|สั่น|เงียบ|เสียงเรียกเข้า|ประหยัดแบตเตอรี่
+การช่วยเหลือพิเศษ|ขนาดตัวอักษร|ปกติ|ใหญ่|ใหญ่มาก|เพิ่มคอนทราสต์|โหมดตาบอดสี|ขวา|ซ้าย|บน|กลาง|ล่าง|เสมอ|ไม่เลย|ไม่มี|เอฟเฟกต์|อัปเดต|การตั้งค่า Android
+ตัวจับเวลา|นาฬิกาจับเวลา|นับถอยหลัง|เวลาโลก|เริ่ม|หยุด|หยุดชั่วคราว|ทำต่อ|รีเซ็ต|ตั้งปลุกใหม่|ชั่วโมง|นาที|ครั้งเดียว|ทุกวัน|จันทร์ถึงศุกร์|สุดสัปดาห์
+โทร|สายเรียกเข้า|การโทร|นาฬิกาปลุก|เพลงและวิดีโอ|เลือกเพลง|สุ่มเล่นทั้งหมด|ก่อนหน้า|ถัดไป|โน้ตใหม่|ไม่มีโน้ต|กิจกรรมใหม่|รูปภาพ|ทั้งวัน
+ธีม|สี|วอลเปเปอร์|ไอคอน|รูปทรง|เคลือบเงา|พอร์ซเลน|บังเกอร์|ของเหลว|โอนิกซ์|คลาสสิก|เรียน|นอน|โหมดแขน|แบ่งหน้าจอ
+ท้องฟ้าแจ่มใส|มีเมฆบางส่วน|มีเมฆมาก|หมอก|ฝนปรอย|ฝน|หิมะ|พายุฝนฟ้าคะนอง|วันถัดไป|เมือง|ไม่มีเครือข่าย|เครือข่าย|หน่วยความจำ|พื้นที่จัดเก็บ|อุณหภูมิ
+สวัสดีตอนเช้า|สวัสดีตอนบ่าย|ราตรีสวัสดิ์|ขอบคุณ|สวัสดี ฉันคือ Pal|ของคุณทำจากอะไร|คุณใส่ที่แขนข้างไหน|แขนซ้าย|แขนขวา|Armpal กำลังเปิดเครื่อง|บนแขนของคุณ|แท็บ|โหลดใหม่|ไปไหนกันดี|ค้นหาหรือพิมพ์ที่อยู่เว็บ|ออก
+@vi Tiếng Việt
+Điện thoại|Tin nhắn|Máy ảnh|Đám mây|Ghi chú|Máy tính|Đồng hồ|Đèn pin|Nhạc|Cài đặt|Thư viện|Email|Danh bạ|Bản đồ|Lịch|Báo thức
+Cửa hàng|Tải xuống|Bầu trời|Ghi âm|Tệp|Ảnh chụp màn hình|Tùy chỉnh|Gần đây|Thời tiết|Tin tức|Màn hình|Pin|Nước|Ảnh|Thư mục mới|Bảng bên
+Hỏi tôi đi|Tìm, tính, ghi chú…|Tìm kiếm|Tìm trên web|Hỏi Pal|Tôi đang nghe|Đang nghĩ|Gửi|Đã xem hết|Cảnh báo|Thông báo|Đang sạc|Hôm nay|Ngày mai|Hôm qua|Bây giờ
+Màn hình chính|Quay lại|Mở|Đóng|Lưu|Đã lưu|Xóa|Thêm|Chỉnh sửa|Chia sẻ|Đổi tên|Hoàn tác|Xong|OK|Chạm lần nữa|Xem|Cho phép
+Ngôn ngữ|Tự động|Âm thanh|Nhạc chuông và âm lượng|Âm lượng|Độ sáng|Độ sáng tự động|Ánh sáng ấm|Bàn phím|Màn hình khóa|Khóa|Mở khóa|Rung|Im lặng|Đổ chuông|Tiết kiệm pin
+Trợ năng|Cỡ chữ|Bình thường|Lớn|Rất lớn|Tăng độ tương phản|Chế độ mù màu|Phải|Trái|Trên|Giữa|Dưới|Luôn luôn|Không bao giờ|Không có gì|Hiệu ứng|Cập nhật|Cài đặt Android
+Hẹn giờ|Đồng hồ bấm giờ|Đếm ngược|Giờ thế giới|Bắt đầu|Dừng|Tạm dừng|Tiếp tục|Đặt lại|Báo thức mới|Giờ|Phút|Một lần|Hằng ngày|Thứ Hai đến thứ Sáu|Cuối tuần
+Gọi|Cuộc gọi|Các cuộc gọi|Báo thức|Nhạc và video|Chọn một bài hát|Phát ngẫu nhiên tất cả|Trước|Tiếp theo|Ghi chú mới|Không có ghi chú|Sự kiện mới|Ảnh|Cả ngày
+Chủ đề|Màu sắc|Hình nền|Biểu tượng|Hình dạng|Men|Sứ|Hầm trú ẩn|Chất lỏng|Mã não đen|Cổ điển|Học tập|Ngủ|Chế độ cánh tay|Chia đôi màn hình
+Trời quang|Có mây rải rác|Nhiều mây|Sương mù|Mưa phùn|Mưa|Tuyết|Dông|Những ngày tới|Thành phố hoặc thị trấn|Không có mạng|Mạng|Bộ nhớ|Dung lượng|Nhiệt độ
+Chào buổi sáng|Chào buổi chiều|Chúc ngủ ngon|Cảm ơn|Chào, tôi là Pal|Của bạn làm bằng gì?|Bạn đeo ở tay nào?|Tay trái|Tay phải|Armpal đang khởi động|Trên cánh tay bạn|Thẻ|Tải lại|Mình đi đâu?|Tìm kiếm hoặc nhập địa chỉ|Thoát
+@id Bahasa Indonesia
+Telepon|Pesan|Kamera|Cloud|Catatan|Kalkulator|Jam|Senter|Musik|Setelan|Galeri|Email|Kontak|Peta|Kalender|Alarm
+Toko|Unduhan|Langit|Perekam|File|Tangkapan layar|Sesuaikan|Terbaru|Cuaca|Berita|Layar|Baterai|Air|Foto|Folder baru|Panel samping
+Tanya aku|Cari, hitung, catat…|Cari|Cari di web|Tanya Pal|Aku mendengarkan|Sedang berpikir|Kirim|Semua sudah dilihat|Peringatan|Notifikasi|Mengisi daya|Hari ini|Besok|Kemarin|Sekarang
+Layar utama|Kembali|Buka|Tutup|Simpan|Tersimpan|Hapus|Tambah|Edit|Bagikan|Ganti nama|Urungkan|Selesai|Oke|Ketuk lagi|Lihat|Izinkan
+Bahasa|Otomatis|Suara|Nada dering dan volume|Volume|Kecerahan|Kecerahan otomatis|Cahaya hangat|Keyboard|Layar kunci|Kunci|Buka kunci|Getar|Senyap|Dering|Hemat baterai
+Aksesibilitas|Ukuran teks|Normal|Besar|Sangat besar|Kontras lebih tinggi|Mode buta warna|Kanan|Kiri|Atas|Tengah|Bawah|Selalu|Tidak pernah|Tidak ada|Efek|Pembaruan|Setelan Android
+Timer|Stopwatch|Hitung mundur|Jam dunia|Mulai|Berhenti|Jeda|Lanjutkan|Setel ulang|Alarm baru|Jam|Menit|Sekali|Setiap hari|Senin sampai Jumat|Akhir pekan
+Telepon|Panggilan|Riwayat panggilan|Alarm|Musik dan video|Pilih lagu|Acak semua|Sebelumnya|Berikutnya|Catatan baru|Tidak ada catatan|Acara baru|Foto|Sepanjang hari
+Tema|Warna|Wallpaper|Ikon|Bentuk|Enamel|Porselen|Bunker|Cair|Oniks|Klasik|Belajar|Tidur|Mode lengan|Layar terpisah
+Cerah|Cerah berawan|Berawan|Kabut|Gerimis|Hujan|Salju|Badai petir|Beberapa hari ke depan|Kota atau desa|Tidak ada jaringan|Jaringan|Memori|Penyimpanan|Suhu
+Selamat pagi|Selamat siang|Selamat malam|Terima kasih|Hai, aku Pal|Punyamu terbuat dari apa?|Dipakai di lengan mana?|Lengan kiri|Lengan kanan|Armpal menyala|Di lenganmu|Tab|Muat ulang|Mau ke mana?|Cari atau ketik alamat|Keluar
+@ms Bahasa Melayu
+Telefon|Mesej|Kamera|Awan|Nota|Kalkulator|Jam|Lampu suluh|Muzik|Tetapan|Galeri|E-mel|Kenalan|Peta|Kalendar|Penggera
+Kedai|Muat turun|Langit|Perakam|Fail|Tangkapan skrin|Peribadikan|Terbaru|Cuaca|Berita|Skrin|Bateri|Air|Foto|Folder baharu|Panel sisi
+Tanya saya|Cari, kira, catat…|Cari|Cari di web|Tanya Pal|Saya mendengar|Sedang berfikir|Hantar|Semua sudah dilihat|Amaran|Pemberitahuan|Mengecas|Hari ini|Esok|Semalam|Sekarang
+Skrin utama|Kembali|Buka|Tutup|Simpan|Disimpan|Padam|Tambah|Edit|Kongsi|Namakan semula|Buat asal|Selesai|OK|Ketik lagi|Lihat|Benarkan
+Bahasa|Automatik|Bunyi|Nada dering dan kelantangan|Kelantangan|Kecerahan|Kecerahan automatik|Cahaya hangat|Papan kekunci|Skrin kunci|Kunci|Buka kunci|Getar|Senyap|Dering|Penjimat bateri
+Kebolehcapaian|Saiz teks|Biasa|Besar|Sangat besar|Lebih kontras|Mod buta warna|Kanan|Kiri|Atas|Tengah|Bawah|Sentiasa|Tidak pernah|Tiada|Kesan|Kemas kini|Tetapan Android
+Pemasa|Jam randik|Kira detik|Jam dunia|Mula|Henti|Jeda|Sambung|Tetapkan semula|Penggera baharu|Jam|Minit|Sekali|Setiap hari|Isnin hingga Jumaat|Hujung minggu
+Panggil|Panggilan|Senarai panggilan|Penggera|Muzik dan video|Pilih lagu|Kocok semua|Sebelumnya|Seterusnya|Nota baharu|Tiada nota|Acara baharu|Foto|Sepanjang hari
+Tema|Warna|Kertas dinding|Ikon|Bentuk|Enamel|Porselin|Kubu|Cecair|Oniks|Klasik|Belajar|Tidur|Mod lengan|Skrin pisah
+Cerah|Separa mendung|Mendung|Kabus|Renyai|Hujan|Salji|Ribut petir|Hari-hari akan datang|Bandar atau pekan|Tiada rangkaian|Rangkaian|Memori|Storan|Suhu
+Selamat pagi|Selamat petang|Selamat malam|Terima kasih|Hai, saya Pal|Anda punya diperbuat daripada apa?|Dipakai di lengan mana?|Lengan kiri|Lengan kanan|Armpal sedang dihidupkan|Di lengan anda|Tab|Muat semula|Hendak ke mana?|Cari atau taip alamat|Keluar
+@fil Filipino
+Telepono|Mga mensahe|Camera|Cloud|Mga tala|Calculator|Orasan|Flashlight|Musika|Mga setting|Gallery|Email|Mga contact|Mga mapa|Kalendaryo|Mga alarm
+Tindahan|Mga download|Langit|Recorder|Mga file|Screenshot|I-customize|Kamakailan|Lagay ng panahon|Balita|Display|Baterya|Tubig|Mga larawan|Bagong folder|Side panel
+Tanungin mo ako|Maghanap, magkuwenta, magsulat…|Maghanap|Maghanap sa web|Tanungin si Pal|Nakikinig ako|Nag-iisip|Ipadala|Nakita na lahat|Mga alerto|Mga notification|Nagcha-charge|Ngayong araw|Bukas|Kahapon|Ngayon
+Home|Bumalik|Buksan|Isara|I-save|Na-save|I-delete|Idagdag|I-edit|Ibahagi|Palitan ang pangalan|I-undo|Tapos na|OK|I-tap ulit|Tingnan|Payagan
+Wika|Awtomatiko|Mga tunog|Mga ringtone at volume|Volume|Liwanag|Awtomatikong liwanag|Mainit na ilaw|Keyboard|Lock screen|I-lock|I-unlock|Mag-vibrate|Tahimik|Mag-ring|Pantipid sa baterya
+Accessibility|Laki ng text|Normal|Malaki|Napakalaki|Mas mataas na contrast|Mode para sa colorblind|Kanan|Kaliwa|Itaas|Gitna|Ibaba|Palagi|Hindi kailanman|Wala|Mga effect|Mga update|Mga setting ng Android
+Timer|Stopwatch|Countdown|Oras sa mundo|Simulan|Ihinto|I-pause|Ipagpatuloy|I-reset|Bagong alarm|Oras|Minuto|Isang beses|Araw-araw|Lunes hanggang Biyernes|Weekend
+Tumawag|Tawag|Mga tawag|Alarm|Musika at mga video|Pumili ng kanta|I-shuffle lahat|Nakaraan|Susunod|Bagong tala|Walang tala|Bagong event|Larawan|Buong araw
+Tema|Kulay|Wallpaper|Mga icon|Hugis|Enamel|Porselana|Bunker|Likido|Onyx|Klasiko|Pag-aaral|Tulog|Arm mode|Hating screen
+Maaliwalas|Bahagyang maulap|Maulap|Hamog|Ambon|Ulan|Niyebe|Bagyong may kulog|Mga susunod na araw|Lungsod o bayan|Walang network|Network|Memory|Storage|Temperatura
+Magandang umaga|Magandang hapon|Magandang gabi|Salamat|Hi, ako si Pal|Saan gawa ang sa iyo?|Saang braso mo isinusuot?|Sa kaliwa|Sa kanan|Bumubukas ang Armpal|Nasa braso mo|Mga tab|I-reload|Saan tayo pupunta?|Maghanap o mag-type ng address|Lumabas
+@ka ქართული
+ტელეფონი|შეტყობინებები|კამერა|ღრუბელი|ჩანაწერები|კალკულატორი|საათი|ფანარი|მუსიკა|პარამეტრები|გალერეა|ფოსტა|კონტაქტები|რუკები|კალენდარი|მაღვიძარები
+მაღაზია|ჩამოტვირთვები|ცა|დიქტოფონი|ფაილები|ეკრანის ანაბეჭდი|მორგება|ბოლო|ამინდი|სიახლეები|ეკრანი|ბატარეა|წყალი|ფოტოები|ახალი საქაღალდე|გვერდითი პანელი
+მკითხე|მოძებნე, გამოთვალე, ჩაწერე…|ძიება|ვებში ძიება|ჰკითხე Pal-ს|გისმენ|ვფიქრობ|გაგზავნა|ყველაფერი ნანახია|გაფრთხილებები|შეტყობინებების ცენტრი|იტენება|დღეს|ხვალ|გუშინ|ახლა
+მთავარი|უკან|გახსნა|დახურვა|შენახვა|შენახულია|წაშლა|დამატება|რედაქტირება|გაზიარება|გადარქმევა|გაუქმება|მზადაა|კარგი|შეეხე ხელახლა|ნახვა|დაშვება
+ენა|ავტომატური|ხმები|ზარები და ხმა|ხმის სიმაღლე|სიკაშკაშე|ავტომატური სიკაშკაშე|თბილი შუქი|კლავიატურა|დაბლოკილი ეკრანი|დაბლოკვა|განბლოკვა|ვიბრაცია|უხმო|დარეკვის ხმა|ბატარეის დაზოგვა
+მისაწვდომობა|ტექსტის ზომა|ჩვეულებრივი|დიდი|უზარმაზარი|მეტი კონტრასტი|დალტონიზმის რეჟიმი|მარჯვნივ|მარცხნივ|ზემოთ|ცენტრში|ქვემოთ|ყოველთვის|არასდროს|არაფერი|ეფექტები|განახლებები|Android-ის პარამეტრები
+ტაიმერი|წამზომი|უკუთვლა|მსოფლიო საათი|დაწყება|გაჩერება|პაუზა|გაგრძელება|განულება|ახალი მაღვიძარა|საათი|წუთი|ერთხელ|ყოველდღე|ორშაბათიდან პარასკევამდე|შაბათ-კვირას
+დარეკვა|ზარი|ზარების სია|მაღვიძარა|მუსიკა და ვიდეო|აირჩიე სიმღერა|ყველას არევა|წინა|შემდეგი|ახალი ჩანაწერი|ჩანაწერები არ არის|ახალი მოვლენა|ფოტო|მთელი დღე
+თემა|ფერი|ფონი|ხატულები|ფორმა|მინანქარი|ფაიფური|ბუნკერი|თხევადი|ონიქსი|კლასიკური|სწავლა|ძილი|მკლავის რეჟიმი|გაყოფილი ეკრანი
+მოწმენდილი|ნაწილობრივ ღრუბლიანი|ღრუბლიანი|ნისლი|ჟინჟღილი|წვიმა|თოვლი|ჭექა-ქუხილი|მომდევნო დღეები|ქალაქი ან სოფელი|ქსელი არ არის|ქსელი|მეხსიერება|სივრცე|ტემპერატურა
+დილა მშვიდობისა|შუადღე მშვიდობისა|ღამე მშვიდობისა|გმადლობ|გამარჯობა, მე Pal ვარ|შენი რისგან არის დამზადებული?|რომელ მკლავზე ატარებ?|მარცხენაზე|მარჯვენაზე|Armpal ირთვება|შენს მკლავზე|ჩანართები|ხელახლა ჩატვირთვა|სად წავიდეთ?|მოძებნე ან შეიყვანე მისამართი|გასვლა
+@hy Հայերեն
+Հեռախոս|Հաղորդագրություններ|Տեսախցիկ|Ամպ|Նշումներ|Հաշվիչ|Ժամացույց|Լապտեր|Երաժշտություն|Կարգավորումներ|Պատկերասրահ|Փոստ|Կոնտակտներ|Քարտեզներ|Օրացույց|Զարթուցիչներ
+Խանութ|Ներբեռնումներ|Երկինք|Ձայնագրիչ|Ֆայլեր|Սքրինշոթ|Հարմարեցնել|Վերջինները|Եղանակ|Նորություններ|Էկրան|Մարտկոց|Ջուր|Լուսանկարներ|Նոր պանակ|Կողային վահանակ
+Հարցրու ինձ|Որոնիր, հաշվիր, գրիր…|Որոնել|Որոնել համացանցում|Հարցնել Pal-ին|Լսում եմ|Մտածում եմ|Ուղարկել|Ամեն ինչ դիտված է|Զգուշացումներ|Ծանուցումներ|Լիցք|Այսօր|Վաղը|Երեկ|Հիմա
+Գլխավոր|Հետ|Բացել|Փակել|Պահել|Պահված է|Ջնջել|Ավելացնել|Խմբագրել|Կիսվել|Վերանվանել|Հետարկել|Պատրաստ է|Լավ|Նորից հպիր|Դիտել|Թույլատրել
+Լեզու|Ավտոմատ|Ձայներ|Զանգերանգներ և ձայն|Ձայնի ուժգնություն|Պայծառություն|Ավտոմատ պայծառություն|Տաք լույս|Ստեղնաշար|Կողպէկրան|Կողպել|Ապակողպել|Թրթռոց|Անձայն|Զանգ|Մարտկոցի խնայում
+Հատուկ գործառույթներ|Տեքստի չափ|Սովորական|Մեծ|Հսկայական|Ավելի շատ կոնտրաստ|Դալտոնիկների ռեժիմ|Աջ|Ձախ|Վերև|Կենտրոն|Ներքև|Միշտ|Երբեք|Ոչինչ|Էֆեկտներ|Թարմացումներ|Android-ի կարգավորումներ
+Ժամաչափ|Վայրկյանաչափ|Հետհաշվարկ|Համաշխարհային ժամ|Սկսել|Կանգնեցնել|Դադար|Շարունակել|Զրոյացնել|Նոր զարթուցիչ|Ժամ|Րոպե|Մեկ անգամ|Ամեն օր|Երկուշաբթիից ուրբաթ|Շաբաթ-կիրակի
+Զանգել|Զանգ|Զանգեր|Զարթուցիչ|Երաժշտություն և տեսանյութեր|Ընտրիր երգ|Խառնել բոլորը|Նախորդը|Հաջորդը|Նոր նշում|Նշումներ չկան|Նոր իրադարձություն|Լուսանկար|Ամբողջ օրը
+Թեմա|Գույն|Պաստառ|Պատկերակներ|Ձև|Էմալ|Ճենապակի|Բունկեր|Հեղուկ|Օնիքս|Դասական|Ուսում|Քուն|Թևի ռեժիմ|Տրոհված էկրան
+Պարզ|Մասամբ ամպամած|Ամպամած|Մառախուղ|Մանրամաղ անձրև|Անձրև|Ձյուն|Ամպրոպ|Առաջիկա օրերը|Քաղաք կամ գյուղ|Ցանց չկա|Ցանց|Հիշողություն|Տարածք|Ջերմաստիճան
+Բարի լույս|Բարի օր|Բարի գիշեր|Շնորհակալություն|Ողջույն, ես Pal-ն եմ|Ինչի՞ց է պատրաստված քոնը|Ո՞ր թևին ես կրում|Ձախ|Աջ|Armpal-ը միանում է|Քո թևին|Ներդիրներ|Վերաբեռնել|Ո՞ւր գնանք|Որոնիր կամ գրիր հասցե|Դուրս գալ
+@sw Kiswahili
+Simu|Ujumbe|Kamera|Wingu|Madokezo|Kikokotoo|Saa|Tochi|Muziki|Mipangilio|Matunzio|Barua pepe|Anwani|Ramani|Kalenda|Kengele
+Duka|Vipakuliwa|Anga|Kinasa sauti|Faili|Picha ya skrini|Badilisha upendavyo|Za hivi karibuni|Hali ya hewa|Habari|Skrini|Betri|Maji|Picha|Folda mpya|Paneli ya pembeni
+Niulize|Tafuta, kokotoa, andika…|Tafuta|Tafuta kwenye wavuti|Muulize Pal|Nakusikiliza|Nafikiri|Tuma|Umeona yote|Tahadhari|Arifa|Inachaji|Leo|Kesho|Jana|Sasa
+Mwanzo|Nyuma|Fungua|Funga|Hifadhi|Imehifadhiwa|Futa|Ongeza|Hariri|Shiriki|Badilisha jina|Tendua|Imekamilika|Sawa|Gusa tena|Tazama|Ruhusu
+Lugha|Kiotomatiki|Sauti|Milio na sauti|Kiwango cha sauti|Mwangaza|Mwangaza wa kiotomatiki|Mwanga wa joto|Kibodi|Skrini iliyofungwa|Funga skrini|Fungua skrini|Tetema|Kimya|Lia|Kiokoa betri
+Ufikivu|Ukubwa wa maandishi|Kawaida|Kubwa|Kubwa sana|Utofautishaji zaidi|Hali ya upofu wa rangi|Kulia|Kushoto|Juu|Katikati|Chini|Kila wakati|Kamwe|Hakuna|Madoido|Masasisho|Mipangilio ya Android
+Kipima muda|Saa ya kupimia|Kuhesabu kurudi nyuma|Saa za dunia|Anza|Simamisha|Sitisha|Endelea|Weka upya|Kengele mpya|Saa|Dakika|Mara moja|Kila siku|Jumatatu hadi Ijumaa|Wikendi
+Piga simu|Simu inayoingia|Simu zilizopigwa|Kengele|Muziki na video|Chagua wimbo|Changanya zote|Iliyotangulia|Inayofuata|Dokezo jipya|Hakuna madokezo|Tukio jipya|Picha|Siku nzima
+Mandhari|Rangi|Mandharinyuma|Aikoni|Umbo|Enameli|Kauri|Handaki|Kimiminika|Oniksi|Kawaida ya zamani|Masomo|Usingizi|Hali ya mkono|Gawa skrini
+Angavu|Mawingu kiasi|Mawingu|Ukungu|Manyunyu|Mvua|Theluji|Dhoruba|Siku zijazo|Jiji au mji|Hakuna mtandao|Mtandao|Kumbukumbu|Nafasi|Halijoto
+Habari za asubuhi|Habari za mchana|Usiku mwema|Asante|Hujambo, mimi ni Pal|Yako imetengenezwa na nini?|Unaivaa mkono gani?|Mkono wa kushoto|Mkono wa kulia|Armpal inawaka|Kwenye mkono wako|Vichupo|Pakia upya|Twende wapi?|Tafuta au andika anwani|Ondoka

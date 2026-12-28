@@ -367,7 +367,7 @@ for (const t of ['pointerdown', 'keydown', 'pointermove']) document.addEventList
 setInterval(() => { if (S.aod && !aho && !PRU.ocupa() && !CASA.ocupa() && !PANEL && !SOLO && !open && !lamp && !editing && $('navf').hidden && edit < 0 && $('aod').hidden && !BZ && !vozOn && !cmdOn && !menuL && $('cartel').hidden && cur !== 'gym' && Date.now() - idle > 30000 && !document.hidden) rest(true); }, 1000);
 
 // ------------------------------------------------------------ apps
-const APPS = { time: 'Tiempo', calc: 'Calculadora', note: 'Notas', torch: 'Linterna', web: 'Rumbo', cloud: 'Nube', apps: 'Apps', moon: 'Reposo', set: 'Ajustes', phone: 'Teléfono', msg: 'Mensajes', cam: 'Cámara', music: 'Música', dia: 'Cuenta atrás', gal: 'Galería', mail: 'Correo', cont: 'Contactos', maps: 'Mapas', caln: 'Calendario', alarm: 'Alarmas', store: 'Tienda', down: 'Descargas', sys: 'Móvil', wifi: 'WiFi', bt: 'Bluetooth', panel: 'Panel', edit: 'Personalizar', agua: 'Agua', gym: 'Series', cartel: 'Cartel', rec: 'Recientes', ia: 'Pal', arch: 'Archivos', copia: 'Copiado', brz: 'Brazal', cielo: 'Cielo', graba: 'Grabadora', tonos: 'Tonos y volumen', cap: 'Captura', elige: '¿Con cuál?', movil: 'Tu Armpal', test: 'Modo TEST' };
+const APPS = { time: 'Tiempo', calc: 'Calculadora', note: 'Notas', torch: 'Linterna', web: 'Rumbo', cloud: 'Nube', apps: 'Apps', moon: 'Reposo', set: 'Ajustes', phone: 'Teléfono', msg: 'Mensajes', cam: 'Cámara', music: 'Música', dia: 'Cuenta atrás', gal: 'Galería', mail: 'Correo', cont: 'Contactos', maps: 'Mapas', caln: 'Calendario', alarm: 'Alarmas', store: 'Tienda', down: 'Descargas', sys: 'Móvil', wifi: 'WiFi', bt: 'Bluetooth', panel: 'Panel', edit: 'Personalizar', agua: 'Agua', gym: 'Series', cartel: 'Cartel', rec: 'Recientes', ia: 'Pal', arch: 'Archivos', copia: 'Copiado', brz: 'Brazal', cielo: 'Cielo', graba: 'Grabadora', tonos: 'Tonos y volumen', cap: 'Captura', elige: '¿Con cuál?', movil: 'Tu Armpal', idis: 'Idioma', test: 'Modo TEST' };
 const puede = k => MV.hay(mov, k), EXT = ['phone', 'msg', 'cam', 'music', 'gal', 'mail', 'cont', 'maps', 'caln', 'alarm', 'store', 'down', 'sys', 'wifi', 'bt'].filter(puede), MIAS = ['music', 'gal', 'caln', 'alarm', 'phone', 'cam'].filter(puede), propia = k => S.casa && MIAS.includes(k), OWN = ['web', 'ia', 'cloud', 'cielo', 'graba', 'arch', 'copia', 'brz', 'cap', 'note', 'calc', 'time', 'torch', 'moon', 'gym', 'cartel', 'apps', 'set', 'dia', 'agua', 'panel', 'edit', 'rec'];
 // claves de app: 'web' (de PalOS o del sistema), 'p:componente|Nombre' (instalada), 's:Nombre|https://...' (web)
 const nom = k => /^[ps]:/.test(k) ? k.slice(2).split('|')[k[0] === 'p' ? 1 : 0] : APPS[k] || k, pack = () => M().pack || PalBase.tema(M().t), glyph = k => k[1] === ':' ? k[0] === 's' ? PalBase.letra(nom(k), pack()) : '' : k === 'ia' ? face('bien', 'pro', 'ic') : PalBase.icono(k, pack());
@@ -464,7 +464,7 @@ function navega(u, src) { $('navi').src = 'nav.html' + (u ? '#' + encodeURICompo
 let fueraK = '';
 function go(k, src, enP1) {
   cmd(false);
-  if (!k) return; if (APPS[k] && !['rec', 'panel', 'edit', 'moon', 'agua', 'apps', 'movil', 'test', 'tonos'].includes(k) || k[1] === ':') { S.rec = [k].concat(S.rec.filter(x => x !== k)).slice(0, 12); save(true); }
+  if (!k) return; if (APPS[k] && !['rec', 'panel', 'edit', 'moon', 'agua', 'apps', 'movil', 'idis', 'test', 'tonos'].includes(k) || k[1] === ':') { S.rec = [k].concat(S.rec.filter(x => x !== k)).slice(0, 12); save(true); }
   if (k.slice(0, 2) === 'p:') { if (N) { deDonde(k, src); N.open(k.slice(2).split('|')[0]); } return; }
   if (k.slice(0, 2) === 's:') { const u = k.split('|')[1]; if (N) { deDonde(k, src); N.site(u); } else { navega(u, src); $('navf')._k = k; const f = enVuelo($('navf')); if (f) f.k = k; } return; }
   if (k === 'edit') { if (cur) home(); return editMode(true); }
@@ -627,13 +627,13 @@ function pintaCh() {
 }
 function preg(t) {
   t = String(t).trim().slice(0, 1500); if (!t || iaBusy) return; CH.push({ r: 'yo', t }); const yo = PalBase.sabe.local(PalBase.idioma.duda(t));
-  if (iaOn && N) { const id = 'p' + (++iaN), L = CH.filter(m => !m.mal).slice(-12); while (L.length && L[0].r !== 'yo') L.shift(); iaBusy = id; const d = new Date(); N.ia('ask', JSON.stringify({ id, sys: PalBase.sabe.sistema(S.sabe, d.getHours() + ':' + two(d.getMinutes())) + (PalBase.idioma.EN ? '\n\nLa persona usa PalOS en inglés: contesta siempre en inglés natural y cercano. Las [[orden: …]] siguen en español.' : ''), turns: L.map(m => ({ r: m.r, t: m.t })) })); setTimeout(() => { if (iaBusy === id) iaIn({ id, err: 'He tardado demasiado. Prueba otra vez' }); }, 90000); }
+  if (iaOn && N) { const id = 'p' + (++iaN), L = CH.filter(m => !m.mal).slice(-12); while (L.length && L[0].r !== 'yo') L.shift(); iaBusy = id; const d = new Date(); N.ia('ask', JSON.stringify({ id, sys: PalBase.sabe.sistema(S.sabe, d.getHours() + ':' + two(d.getMinutes())) + (PalBase.idioma.L !== 'es' ? '\n\nLa persona usa PalOS en ' + PalBase.idioma.nombre + ': contesta siempre en ese idioma, natural y cercano. Las [[orden: …]] siguen en español.' : ''), turns: L.map(m => ({ r: m.r, t: m.t })) })); setTimeout(() => { if (iaBusy === id) iaIn({ id, err: 'He tardado demasiado. Prueba otra vez' }); }, 90000); }
   else CH.push({ r: 'pal', t: yo || (N ? 'Eso no me lo sé de memoria. Con una clave gratis de Google puedo pensar de verdad: está en los ajustes de arriba a la derecha.' : 'En la demo solo contesto lo del Armpal. En el móvil, con tu clave de Google, pienso de verdad.') });
   pintaCh(); if (!iaBusy) responde(PalBase.idioma.t(CH[CH.length - 1].t));
 }
 function iaIn(j) {
   if (j.on != null) { const a = iaOn; iaOn = j.on; if (j.msg) toast(j.msg); if (iaOn && !a && j.msg) iaCfg = false; iaPrueba = false; if (pane('ia') && (j.msg || a !== iaOn)) draw('ia'); return; }
-  if (!iaBusy || j.id !== iaBusy) return; iaBusy = null; CH.push(j.err ? { r: 'pal', t: j.err, mal: 1 } : { r: 'pal', t: j.text }); if (CH.length > 60) CH = CH.slice(-60); vib(8); responde(j.err || j.text); if (pane('ia')) pintaCh(); else if (BZ) return; else if (!callado()) toast(j.err || 'Pal ya te ha contestado');
+  if (!iaBusy || j.id !== iaBusy) return; iaBusy = null; CH.push(j.err ? { r: 'pal', t: j.err, mal: 1 } : { r: 'pal', t: j.text }); if (CH.length > 60) CH = CH.slice(-60); vib(8); gem = !j.err; responde(j.err || j.text); gem = false; if (pane('ia')) pintaCh(); else if (BZ) return; else if (!callado()) toast(j.err || 'Pal ya te ha contestado');
 }
 let iaPrueba = false;
 const V = {
@@ -668,8 +668,9 @@ const V = {
       '<h2>Efectos</h2><div class="cols mvf">' + F.map(f => '<button data-fx="' + f[0] + '" aria-pressed="' + (S.fx === f[0]) + '">' + f[1] + '</button>').join('') + '</div><p>' + por + '.</p><button class="big alt" data-fx="mide">Que Pal lo mire otra vez</button>' +
       (no.length ? '<h2>Lo hace de otra manera</h2>' + no.map(x => '<div class="row"><span>' + x[0] + '<small>' + x[2] + '</small></span></div>').join('') : '') + '<h2>Puede</h2><p>' + si.map(x => x[0]).join(', ') + '.</p><p><small>PalOS se ajusta solo a esto. No sale del móvil.</small></p>';
   },
+  idis: () => '<div class="cols mvf idi idt">' + PalBase.idioma.TODAS.map(x => '<button data-idi="' + x[0] + '" lang="' + (x[0] === 'zht' ? 'zh-Hant' : x[0]) + '" aria-pressed="' + (PalBase.idioma.L === x[0]) + '">' + x[1] + '</button>').join('') + '</div>',
   test: () => PRU.V(),
-  set: () => '<button class="big" data-s="pers">Personalizar</button>' + lnk('movil', 'Tu Armpal', 'Lo que puede hacer este móvil y cuántos efectos lleva', S.fx === 'auto' ? 'Automático' : MV.NIVEL[S.fx]) + '<h2>Idioma</h2><div class="cols mvf idi">' + [['', 'Automático'], ['es', 'Español'], ['en', 'English']].map(x => '<button data-idi="' + x[0] + '" aria-pressed="' + (PalBase.idioma.ley() === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' + CASA.ajustes.son() + CASA.ajustes.tecl() + CASA.ajustes.bloq() +
+  set: () => '<button class="big" data-s="pers">Personalizar</button>' + lnk('movil', 'Tu Armpal', 'Lo que puede hacer este móvil y cuántos efectos lleva', S.fx === 'auto' ? 'Automático' : MV.NIVEL[S.fx]) + '<h2>Idioma</h2><div class="cols mvf idi">' + [['', 'Automático'], ['es', 'Español'], ['en', 'English']].map(x => '<button data-idi="' + x[0] + '" aria-pressed="' + (PalBase.idioma.ley() === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' + lnk('idis', 'Más idiomas', '', /^(es|en)$/.test(PalBase.idioma.L) ? PalBase.idioma.TODAS.length : PalBase.idioma.nombre) + CASA.ajustes.son() + CASA.ajustes.tecl() + CASA.ajustes.bloq() +
     '<h2>Panel lateral</h2>' + lnk('side', 'Lado de la pestaña', 'A la izquierda si eres zurdo', S.left ? 'Izquierda' : 'Derecha') + lnk('y', 'Altura de la pestaña', 'Toca para cambiarla', S.y < 15 ? 'Arriba' : S.y < 40 ? 'Centro' : 'Abajo') +
     (mov.acc ? '<h2>Gesto de muñeca</h2>' + lnk('wrist', 'Girar dos veces rápido', N ? 'Con el móvil en el brazo o en la mano' : 'Solo funciona en el móvil', { no: 'Nada', torch: 'Linterna', panel: 'Panel', web: 'Rumbo' }[S.wrist]) : '') +
     '<h2>Modo brazo</h2>' + (!mov.acc ? lnk('marcha', 'Modo marcha', 'Hora y botones enormes. Este móvil no nota el brazo, así que lo abres tú', 'Abrir') : row('brazo', 'Levanta el brazo y míralo', N ? st.overOk ? 'La pantalla se enciende sola con lo justo y, al andar, saca botones enormes. Gasta más batería' : 'Necesita el permiso «Panel encima de otras apps»' : 'Se enciende sola y, al andar, saca botones enormes. Solo en el móvil', S.brazo) + (S.brazo ? lnk('fino', 'Sensibilidad', 'Bájala si se enciende sola; súbela si no te hace caso', ['Poca', 'Normal', 'Mucha'][S.fino]) : '')) +
@@ -680,6 +681,7 @@ const V = {
     (N ? '' : '<h2>Pruébalo en la demo</h2><div class="two"><button class="big" data-pr="mira">Levantar el brazo</button><button class="big" data-pr="marcha">Echar a andar</button><button class="big" data-pr="av">Llega un aviso</button><button class="big" data-pr="ch">Enchufarlo</button></div>') +
     (N ? '<h2>Permisos</h2>' + row('over', 'Panel encima de otras apps', 'La pestaña sale en todas partes', st.overOk) + row('notok', 'Leer notificaciones', 'Para enseñarlas en el panel', st.notOk) + lnk('home', 'Launcher por defecto', 'Usa PalOS como pantalla de inicio', 'Elegir') + lnk('all', 'Ajustes de Android', 'Todo lo demás', 'Abrir') : '') + CASA.ajustes.ver() + '<p>Para el Armpal sin pantalla plegable.</p>'
 };
+const reinicia = () => setTimeout(() => { location.hash = 'ya'; if (!N) return location.reload(); if (N.recarga) N.recarga(); setTimeout(() => toast('Cierra PalOS y ábrelo para ver el idioma nuevo'), 2500); }, 350);
 function draw(k) {
   [[cur, 'p0'], [cur2, 'p1']].forEach(([a, id]) => {
     if (!a || k && a !== k) return; if (a === 'cloud' && N && !draw.c) { draw.c = 1; N.cloud('list', ''); } const P = $(id), v = P.querySelector('.vb');
@@ -703,8 +705,8 @@ $('view').onclick = e => {
   if (D.go) return go(D.go, cur === 'rec' ? b : null, der); if (D.k) return calc(D.k); if (D.p) return go('p:' + D.p + '|' + D.pn);
   if (D.gr) { S.gym.r = +D.gr; save(true); return draw('gym'); } if (D.car) return ensena(D.car); if (s === 'mens') { document.activeElement.blur(); return ensena($('ctx').value); }
   if (s === 'mser') { S.gym.n++; vib(30); ponT(S.gym.r * 1000); return draw('gym'); } if (s === 'mmenos') { S.gym.n = Math.max(0, S.gym.n - 1); save(true); return draw('gym'); } if (s === 'mcero') { S.gym.n = 0; quitaT(); return draw('gym'); }
-  if (D.idi != null) { const l = PalBase.idioma, v = l.EN; l.pon(D.idi); save(true); draw('set'); if (l.toca() === v) return; toast('Cambiando el idioma…'); return setTimeout(() => { location.hash = 'ya'; if (!N) return location.reload(); if (N.recarga) N.recarga(); setTimeout(() => toast('Cierra PalOS y ábrelo para ver el idioma nuevo'), 2500); }, 350); } // en el móvil la página no puede recargarse sola: lo hace Android
-  if (s === 'movil') return go('movil', null, der); if (s === 'marcha') { home(); return brazo('marcha'); } if (D.fx === 'mide') { b.textContent = 'Mirando…'; return setTimeout(() => examina(() => { if (pane('movil')) draw('movil'); }), 60); } if (D.fx) { S.fx = D.fx === 'auto' ? 'auto' : +D.fx; save(true); aplica(); return draw('movil'); }
+  if (D.idi != null) { const l = PalBase.idioma, v = l.L; l.pon(D.idi); save(true); draw(yo); if (l.toca() === v) return; toast('Cambiando el idioma…'); return reinicia(); } // en el móvil la página no puede recargarse sola: lo hace Android
+  if (s === 'movil' || s === 'idis') return go(s, null, der); if (s === 'marcha') { home(); return brazo('marcha'); } if (D.fx === 'mide') { b.textContent = 'Mirando…'; return setTimeout(() => examina(() => { if (pane('movil')) draw('movil'); }), 60); } if (D.fx) { S.fx = D.fx === 'auto' ? 'auto' : +D.fx; save(true); aplica(); return draw('movil'); }
   if (D.pr === 'mira' || D.pr === 'marcha') { home(); return brazo(D.pr); }
   if (D.pr === 'av') { demoN = [{ k: 'k' + Date.now(), o: 1, r: 1, q: 1, a: 'Mensajes', t: 'Lucía', x: ['Ya estoy abajo', '¿Bajas?', 'Trae pan'][demoN.length % 3] }].concat(demoN).slice(0, 6); return tick(); } if (D.pr === 'ch') { demoC = false; tick(); demoC = true; tick(); setTimeout(() => { demoC = null; tick(); }, 9000); return; }
   if (D.f) { sel = sel === +D.f ? -1 : +D.f; return draw('cloud'); } if (s && s[0] === 'c' && s !== 'calc') return cloudDo(s, b); if (s === 'pers') return editMode(true);
@@ -991,7 +993,7 @@ function oreja(t) { const o = $('oye'); if (t == null) { vozOn = false; o.hidden
 function escucha(a) {
   vozA = a; calla(); if (vozOn) { if (N) N.oye(false); return; }
   if (!N) { oreja('Te escucho (demo)'); const x = ['¿Qué es el Armpal?', 'Avísame en 5 minutos', '¿Qué viene después?'][vozD++ % 3]; clearTimeout(escucha.t); escucha.t = setTimeout(() => { oreja(x); setTimeout(() => { if (vozOn) oido2(x); }, 700); }, 900); return; }
-  const r = N.oye(true); if (r === 1) { oreja(''); vib(20); } else if (r < 0 && !N.voice()) toast('Este móvil no tiene dictado');
+  if (N.oido) N.oido(PalBase.idioma.tag); const r = N.oye(true); if (r === 1) { oreja(''); vib(20); } else if (r < 0 && !N.voice()) toast('Este móvil no tiene dictado');
 }
 function oido2(t) { oreja(); t = t.trim(); if (!t) return toast('No te he pillado'); if (vozA === 'prueba') return PRU.oido(t); if (vozA === 'oido') return PalUI.oido(t); dicho(t); }
 // lo que se dice de viva voz se hace si está claro y no molesta a nadie; llamar, enseñar o buscar siguen pidiendo un toque
@@ -1002,9 +1004,10 @@ function dicho(t) {
   vozPide = true; if (!BZ && !pane('ia')) go('ia'); iaCfg = false; preg(t);
 }
 function responde(t) { const v = vozPide; vozPide = false; if (S.voz === 'no' || S.voz !== 'siempre' && !v) { if (BZ) toast(t); return; } di(t); if (BZ) toast(t.slice(0, 120)); }
-function di(t) {
+let gem = false; function di(t) { // Gemini contesta en el idioma puesto; lo que Pal ya trae escrito, en español o en inglés
+  const V0 = gem ? PalBase.idioma.tag : PalBase.idioma.casa; gem = false;
   t = String(t).replace(/\[\[[^\]]*\]\]/g, '').replace(/https?:\S+/g, '').replace(/[*_#`]/g, '').replace(/[\ud800-\udfff\u2600-\u27bf\ufe0f]/g, '').replace(/\s+/g, ' ').trim(); if (!t) return; $('os').classList.add('dice2');
-  if (N) return N.di(t); const F = () => $('os').classList.remove('dice2'), s = window.speechSynthesis; if (!s) return F(); try { const u = new SpeechSynthesisUtterance(t), V = s.getVoices().filter(v => /^es[-_]ES/i.test(v.lang))[0]; u.lang = 'es-ES'; if (V) u.voice = V; u.pitch = 1.18; u.onend = u.onerror = F; s.cancel(); s.speak(u); setTimeout(F, 1500 + t.length * 90); } catch (e) { F(); }
+  if (N) return N.di(t, V0); const F = () => $('os').classList.remove('dice2'), s = window.speechSynthesis; if (!s) return F(); try { const u = new SpeechSynthesisUtterance(t), V = s.getVoices().filter(v => v.lang.replace('_', '-').toLowerCase().indexOf(V0.toLowerCase()) === 0)[0]; u.lang = V0; if (V) u.voice = V; u.pitch = 1.18; u.onend = u.onerror = F; s.cancel(); s.speak(u); setTimeout(F, 1500 + t.length * 90); } catch (e) { F(); }
 }
 function calla() { if (!$('os').classList.contains('dice2')) return; $('os').classList.remove('dice2'); if (N) N.calla(); else if (window.speechSynthesis) speechSynthesis.cancel(); }
 { let T2 = 0, X = 0, Y = 0, man = false, fin = 0; const D = document; // mantener pulsado
@@ -1020,8 +1023,8 @@ window.PalUI = { vol, casa: (op, d) => op === 'sens' ? PRU.llega(d) : CASA.llega
 // al enfocar un campo el navegador intenta desplazar la pantalla: aquí no se mueve
 $('os').addEventListener('scroll', () => { $('os').scrollLeft = $('os').scrollTop = 0; });
 const cop = u => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width || 1280, im.height || 720)), c = document.createElement('canvas'); c.width = (im.width || 1280) * k; c.height = (im.height || 720) * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); try { localStorage.setItem('palfoto' + S.w, c.toDataURL('image/jpeg', .72)); M().wall = 'foto'; M().ph = avg(c); save(); look(); } catch (x) { toast('La foto no cabe'); } }; im.src = u; };
-let KB = null; const VER = '9.6.1';
-const CASA = PalBase.casa({ VER, N, S, $, ico, esc, two, fmt, size, toast, save, draw, pane, go, vib, row, lnk, face, loc, M, quieto, tick, look: () => look(), build, home, entra, torch, mando, ahorra, SOLO, PANEL, fondo: cop, st: () => st, cur: () => cur, rot: () => ROT, EZ: () => EZ, mov, examina, nivel, enciende: () => ENC(), web: u => { if (N) N.site(u); else toast('En el móvil se abre en Rumbo'); }, OW: () => OW, OH: () => OH, kb: () => KB });
+let KB = null; const VER = '9.7';
+const CASA = PalBase.casa({ VER, N, S, $, ico, esc, two, fmt, size, toast, save, draw, pane, go, vib, row, lnk, face, loc, M, quieto, tick, look: () => look(), build, home, entra, torch, mando, ahorra, SOLO, PANEL, fondo: cop, st: () => st, cur: () => cur, rot: () => ROT, EZ: () => EZ, mov, examina, nivel, enciende: () => ENC(), reinicia, web: u => { if (N) N.site(u); else toast('En el móvil se abre en Rumbo'); }, OW: () => OW, OH: () => OH, kb: () => KB });
 const ENC = PalBase.enciende({ N, $, quieto, son: () => { if (N || navigator.userActivation && navigator.userActivation.hasBeenActive) setTimeout(() => CASA.suena('hola'), 500); }, pasos: () => [['Poniendo las letras', () => !document.fonts || document.fonts.status === 'loaded'], ['Colocando tus apps', () => !!document.querySelector('#trk .pg .t') && (!N || lista().length > 0)], ['Afinando los sonidos', () => CASA.afinado()], ['Mirando tus avisos', () => Array.isArray(st.nots)]], fin: () => { idle = Date.now(); if (!cur && !$('hola')) entra(); } });
 CIE = CASA.cielo;
 PRU = PalBase.prueba({ VER, N, S, $, esc, ico, toast, vib, loc, M, tick, draw, pane, go, home, entra, torch, nivel, mov, luz, carga, rest, brazo, ensena, escucha, di, ponT, cmd, real, vol, enciende: ENC, brazal: () => CASA.brazal, cielo: () => CASA.cielo, panel: () => setOpen(true), panel: setOpen, casa: () => CASA, st: () => st, OW: () => OW, OH: () => OH, EZ: () => EZ,
@@ -1047,7 +1050,7 @@ setInterval(() => { if (document.hidden) return; if (!PANEL || open) tick(); }, 
 setInterval(() => { if ($('sw')) $('sw').textContent = fmt(swMs()); if ($('tm') && S.tmp) $('tm').textContent = fmt(tmMs() + 999); }, 200);
 if (location.hash === '#suena') CASA.despierta(N ? N.que() : ''); else if (location.hash === '#cam') CASA.sobre();
 try { if (sessionStorage.getItem('palsos')) { sessionStorage.removeItem('palsos'); toast('Algo estaba roto: he vuelto a los ajustes de serie'); } } catch (e) {}
-entra(); if (!PANEL && !SOLO) { const enc = N ? N.arranque && N.arranque() === true : location.hash !== '#ya'; setTimeout(() => CASA.sonidos(), enc ? 2700 : 0); CASA.trastos.templa(); if (!N) setInterval(CASA.trastos.templa, 60000); if (N) { CASA.alarmas(); CASA.pide('copia'); } if (!S.hola && location.hash !== '#ya') CASA.hola(); if (enc) ENC(); }
+entra(); if (!PANEL && !SOLO) { const enc = N ? N.arranque && N.arranque() === true : location.hash !== '#ya'; setTimeout(() => CASA.sonidos(), enc ? 2700 : 0); CASA.trastos.templa(); if (!N) setInterval(CASA.trastos.templa, 60000); if (N) { CASA.alarmas(); CASA.pide('copia'); } let paso = 0; try { paso = +localStorage.palpaso || 0; delete localStorage.palpaso; } catch (e) {} if (paso) CASA.hola(paso); else if (!S.hola && location.hash !== '#ya') CASA.hola(); if (enc) ENC(); }
 if (SOLO && N && N.listo) N.listo();
 window.addEventListener('resize', () => { fit(); vuelve(true); cierraMenu(); setX(open ? W() : 0); look(); if (!$('drg').hidden) return; build(); tools(); });
 }
