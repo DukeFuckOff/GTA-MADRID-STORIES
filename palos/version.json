@@ -1,6 +1,6 @@
 {
- "code": 29,
- "v": "9.6",
- "n": "PalOS en inglés: Ajustes > Idioma",
- "sha": "a76f1d0d379bb4818a228f159444be22e0460853d0ce21a6f3671f7fae59dee6"
+ "code": 30,
+ "v": "9.6.1",
+ "n": "Arreglado el cambio de idioma en el móvil",
+ "sha": "eb2d6d6f6ccdca49379f483599c58b612fdc03c629b064232f78052768ddc314"
 }
