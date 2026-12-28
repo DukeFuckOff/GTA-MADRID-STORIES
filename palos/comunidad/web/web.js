@@ -44,6 +44,8 @@ Avisos=Updates
 Decide lo siguiente=Decide what's next
 Un voto por pregunta, y puedes cambiarlo. Lo que gane lo enseñamos en TikTok.=One vote per question, and you can change it. We show the winner on TikTok.
 Vista previa: aquí los votos no se cuentan y los formularios no se envían. Funcionará en la web de verdad.=Preview: votes aren't counted and forms aren't sent here. They will be on the real site.
+El resultado lo contamos en TikTok.=We share the results on TikTok.
+Voto enviado. Gracias.=Vote sent. Thanks.
 Ahora no se pueden cargar los votos. Prueba en un rato.=Votes can't load right now. Try again in a while.
 Manda tu idea o echa una mano=Send an idea or lend a hand
 Leemos todas. Las mejores pasan a votación y salen en un vídeo con tu apodo, si nos lo dejas.=We read them all. The best go to a vote and into a video with your nickname, if you leave one.
@@ -150,27 +152,28 @@ $('cop').onclick = async () => { try { await navigator.clipboard.writeText(enlac
 addEventListener('hashchange', () => { if (deHash()) { botones(); viste(); } });
 
 // ---- votos. Sin servidor (vista previa) se ve igual, pero lo dice y no inventa números
-let VOT = [], CU = null, previa = false; const MIO = (() => { try { return JSON.parse(lee('armvotos') || '{}') || {}; } catch (e) { return {}; } })();
+let VOT = [], CU = null, previa = false, mano = false; const MIO = (() => { try { return JSON.parse(lee('armvotos') || '{}') || {}; } catch (e) { return {}; } })();
 const yo = () => { let i = lee('armid'); if (!/^[a-f0-9]{32}$/.test(i)) { i = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); guarda('armid', i); } return i; };
 const urna = () => { $('vot').innerHTML = VOT.map((v, i) => { const c = CU && CU[v.id], mi = MIO[v.id], n = c ? Object.values(c).reduce((a, b) => a + b, 0) : 0, se = mi && n; return `<div><h3>${EN ? v.en : v.es}</h3>` + v.op.map((o, k) => { const p = se ? Math.round(c[o[0]] / n * 100) : 0; return `<button class="op" data-v="${i}" data-o="${k}" aria-pressed="${mi === o[0]}">${se ? `<u style="width:${p}%"></u>` : ''}<span>${EN ? o[2] : o[1]}</span>${se ? `<b>${p} %</b>` : ''}</button>`; }).join('') + `<p class="vt" role="status">${se ? n + ' ' + tr(n === 1 ? 'voto' : 'votos') : ''}</p></div>`; }).join(''); };
 $('vot').onclick = async e => {
   const b = e.target.closest('button'); if (!b) return; const v = VOT[b.dataset.v], o = v.op[b.dataset.o][0], an = MIO[v.id]; if (an === o) return;
   const cambia = (de, a) => { const c = CU && CU[v.id]; if (c) { if (de) c[de] = Math.max(0, c[de] - 1); if (a) c[a]++; } if (a) MIO[v.id] = a; else delete MIO[v.id]; urna(); };
   cambia(an, o); $('vot').querySelector(`[data-v="${b.dataset.v}"][data-o="${b.dataset.o}"]`).focus({ preventScroll: true }); if (previa) return;
-  try { const r = await fetch('/api/votos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ v: v.id, o, id: yo() }) }); if (!r.ok) throw 0; guarda('armvotos', JSON.stringify(MIO)); }
+  try { const r = await (mano ? manda({ 'form-name': 'votos', encuesta: v.id, opcion: o, id: yo() }) : fetch('/api/votos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ v: v.id, o, id: yo() }) })); if (!r.ok) throw 0; guarda('armvotos', JSON.stringify(MIO)); if (mano) pon($('vot').children[b.dataset.v].querySelector('.vt'), 'Voto enviado. Gracias.'); }
   catch (x) { cambia(o, an); pon($('vot').children[b.dataset.v].querySelector('.vt'), 'No se ha podido guardar tu voto. Prueba otra vez.'); }
 };
+const manda = d => fetch('/', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(d).toString() });
 const cuenta = async () => {
   VOT = await (await fetch('votaciones.json')).json(); urna();
-  try { const r = await fetch('/api/votos'); if (!r.ok || !/json/.test(r.headers.get('content-type') || '')) throw 0; const d = await r.json(); if (!d || !d[VOT[0].id]) throw 0; CU = d; for (const v of VOT) { const c = CU[v.id], m = MIO[v.id]; if (c && m in c && !c[m]) c[m] = 1; } urna(); }
-  catch (e) { previa = !/netlify\.app$/.test(location.hostname); $('avi').hidden = false; pon($('avi'), previa ? 'Vista previa: aquí los votos no se cuentan y los formularios no se envían. Funcionará en la web de verdad.' : 'Ahora no se pueden cargar los votos. Prueba en un rato.'); }
+  try { const r = await fetch('/api/votos'); mano = r.status === 404 && /netlify\.app$/.test(location.hostname); /* subida a mano: no hay función, cada voto entra como formulario */ if (!r.ok || !/json/.test(r.headers.get('content-type') || '')) throw 0; const d = await r.json(); if (!d || !d[VOT[0].id]) throw 0; CU = d; for (const v of VOT) { const c = CU[v.id], m = MIO[v.id]; if (c && m in c && !c[m]) c[m] = 1; } urna(); }
+  catch (e) { previa = !/netlify\.app$/.test(location.hostname); $('avi').hidden = false; pon($('avi'), mano ? 'El resultado lo contamos en TikTok.' : previa ? 'Vista previa: aquí los votos no se cuentan y los formularios no se envían. Funcionará en la web de verdad.' : 'Ahora no se pueden cargar los votos. Prueba en un rato.'); }
 };
 
 // ---- formularios de Netlify
-for (const f of document.querySelectorAll('form')) f.onsubmit = async e => {
+for (const f of document.querySelectorAll('main form')) f.onsubmit = async e => {
   e.preventDefault(); const r = f.querySelector('.res'), b = f.querySelector('button'); if (previa) return pon(r, 'Esto es la vista previa: no se ha enviado nada.');
   b.disabled = true; pon(r, 'Enviando…');
-  try { const x = await fetch('/', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)).toString() }); if (!x.ok) throw 0; f.reset(); pon(r, 'Recibido, gracias.'); }
+  try { const x = await manda(new FormData(f)); if (!x.ok) throw 0; f.reset(); pon(r, 'Recibido, gracias.'); }
   catch (x) { pon(r, 'No se ha podido enviar. Prueba otra vez.'); } b.disabled = false;
 };
 
