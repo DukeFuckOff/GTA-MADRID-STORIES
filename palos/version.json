@@ -1,6 +1,6 @@
 {
- "code": 34,
- "v": "9.10",
- "n": "Plegable: abierto del todo es una sola pantalla y doblado es un portátil con ratón",
- "sha": "da1e9d8f43aa128f44340114a5ab63f07ab896d51f9b0b59a5ee35432394f3c5"
+ "code": 35,
+ "v": "9.10.1",
+ "n": "En el plegable, el efecto del toque sale justo donde pones el dedo",
+ "sha": "0cc6797a6cd6d97fb0f7805e1079c74653b0053e4aa8f1cb2030108e874aacba"
 }
