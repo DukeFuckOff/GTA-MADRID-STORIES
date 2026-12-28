@@ -1,6 +1,6 @@
 {
- "code": 33,
- "v": "9.9",
- "n": "La pantalla de arriba del plegable se edita, y widgets Hoy y Lo que viene",
- "sha": "a281c9e76b22fba03240c9e94e3ff808eafe4f2493ca37e0e8eb9dd6239f11c4"
+ "code": 34,
+ "v": "9.10",
+ "n": "Plegable: abierto del todo es una sola pantalla y doblado es un portátil con ratón",
+ "sha": "da1e9d8f43aa128f44340114a5ab63f07ab896d51f9b0b59a5ee35432394f3c5"
 }

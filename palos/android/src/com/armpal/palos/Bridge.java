@@ -212,6 +212,8 @@ public class Bridge {
     @JavascriptInterface public void cielo(String op, String a) { if (main != null) Cielo.cmd(op, a); }
     /** Brillo de 0 a 100; -1 cambia entre automático y a mano. Si falta el permiso, false, y al soltar abre su pantalla. */
     @JavascriptInterface public boolean brillo(int v, boolean fin) { return Cielo.brillo(c, v, fin); }
+    /** true si el móvil es plegable: Android 11 o más dice el ángulo de la bisagra (sensor 36). */
+    @JavascriptInterface public boolean bisagra() { return main != null && Main.bisagra(c) != null; }
     /** true una sola vez por cada encendido del móvil. */
     @JavascriptInterface public boolean arranque() { return main != null && arranque(c, android.os.SystemClock.elapsedRealtime()); }
     static synchronized boolean arranque(Context c, long up) {

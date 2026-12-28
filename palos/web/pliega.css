@@ -1,5 +1,5 @@
 /* El plegable. Abierto, #os es la pantalla de abajo (354 de alto) y la de arriba (360) queda 379 por encima, con la bisagra en medio */
-#alto, #tira { display: none; } #gra { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; } #gra svg.i { width: 22px; height: 22px; }
+#alto, #tira { display: none; } #gra, #rat { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; } #gra[hidden], #rat[hidden] { display: none; } #gra svg.i, #rat svg.i { width: 22px; height: 22px; }
 .pleg, .pleg body { background: #000; } .pleg #strap { display: none; } .pleg.pleg .web #os, .pleg.pleg #os { max-width: none; border-radius: 0; box-shadow: none; }
 .abi#os { overflow: visible; background: none; } .abi #sky, .abi #veil { top: -379px; }
 .abi #sky { background: var(--bg); overflow: hidden; }
@@ -11,6 +11,19 @@
 /* la página de arriba */
 .abi #home { overflow: visible; } .abi #alto { display: block; position: absolute; left: 0; right: 0; top: -379px; height: 360px; } #alto .gr { bottom: 10px; }
 .abi.rest #alto, .abi.rest #view, .abi.rest #navf, .abi.rest #sky { visibility: hidden; } .abi.rest::before { content: ''; position: absolute; left: 0; right: 0; top: -379px; height: 360px; background: #000; }
+
+/* abierto del todo es una sola pantalla: sin franja, y lo de arriba y lo de abajo se tocan */
+.una #tira { display: none; } .una.conkb #view, .una.conkb #navf { bottom: auto; height: 379px !important; } .una.conkb.pide #cmd { height: 379px; }
+.una #panel, .una #scrim, .una #aod { top: -379px; }
+.una .dvi { width: 250px; height: 250px; } .una .dosp .dvi { width: 170px; height: 170px; } .una .dt2 b { font-size: 24px; } .una .mg7 button { height: 74px; font-size: 20px; } .una .dosp .mg7 button { height: 48px; } .una .dosp #ck { grid-auto-rows: 1fr; } .una .dosp #ck button { height: auto; }
+/* bloqueado se tapa todo: arriba no puede quedar nada tuyo a la vista */
+.abi #bloq, .abi #suena, .abi #hola { top: -379px; } .sep .bre { top: 48px; }
+
+/* doblado, la mitad de abajo puede ser el ratón de la de arriba */
+#pad { position: absolute; left: 0; right: 0; top: 0; height: 308px; z-index: 6; background: var(--bg); touch-action: none; cursor: none; } #pad[hidden], #fle[hidden] { display: none; }
+#pad::before { content: ''; position: absolute; left: 14px; right: 74px; top: 12px; bottom: 10px; border-radius: 24px; background: var(--hi); } #pad i { position: absolute; right: 14px; width: 48px; top: 12px; bottom: 10px; border-radius: 24px; background: var(--hi); } #pad i::before { content: ''; position: absolute; left: 21px; top: 50%; width: 4px; height: 76px; margin-top: -38px; border-radius: 2px; background: currentColor; opacity: .45; }
+#fle { position: absolute; left: 0; top: 0; width: 30px; height: 30px; margin: -3px 0 0 -5px; z-index: 40; pointer-events: none; } #fle svg { display: block; width: 100%; height: 100%; fill: #0d1b26; stroke: #fff; stroke-width: 1.600; stroke-linejoin: round; } #fle.toc svg { animation: toca .22s; } @keyframes toca { 40% { transform: scale(.8); } }
+#rat[aria-pressed=true] { border-radius: 14px; background: var(--acc); color: var(--on); }
 
 /* dos apps: una en cada pantalla */
 .abi .dosv { display: block; } .abi .dosv .pane { position: absolute; left: 0; right: 0; width: auto !important; } .abi .dosv #p0 { top: 0; height: 360px; } .abi .dosv #p1 { top: 379px; height: 308px; }
@@ -25,7 +38,7 @@
 .mesa .v-cam .cmr { height: 100%; } .mesa .cde { height: 360px; } .mesa .cno { bottom: auto; top: 322px; } .mesa .cta { top: 180px; } .mesa .cba, .mesa .cba.izq { left: 0; right: 0; top: 379px; bottom: 0; flex-direction: row; background: #0b0d0f; } .mesa .cba .rd { width: 58px; height: 58px; margin: 0 16px; } .mesa .obt { width: 112px; height: 112px; margin: 0 26px; padding: 8px; }
 
 /* el teclado se queda con la pantalla de abajo entera y lo que escribes sube a la de arriba */
-.abi #kb { height: 354px; } .abi.conkb #view { bottom: auto; height: 360px !important; } .abi.conkb.kb1 #p0 { display: none; } .abi.conkb.kb1 #p1 { top: 0; height: 360px; } .abi.conkb.pide #cmd { top: -379px; bottom: auto; height: 360px; } .abi.conkb #cr { padding-bottom: 14px; }
+.abi #kb { height: 354px; } .sep.conkb #view { bottom: auto; height: 360px !important; } .sep.conkb.kb1 #p0 { display: none; } .sep.conkb.kb1 #p1 { top: 0; height: 360px; } .abi.conkb.pide #cmd { top: -379px; bottom: auto; height: 360px; } .abi.conkb #cr { padding-bottom: 14px; }
 @media (prefers-reduced-motion: reduce) { .abi #view, .abi #navf { transition: none; } }
 
 /* los widgets Hoy y Lo que viene, sin tarjeta: solo la letra sobre el fondo */

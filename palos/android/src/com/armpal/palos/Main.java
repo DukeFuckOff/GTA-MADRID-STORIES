@@ -64,9 +64,17 @@ public class Main extends Activity implements android.hardware.SensorEventListen
         reloj.removeCallbacks(tapada);
         if (e.values[0] < Math.min(4f, e.sensor.getMaximumRange())) reloj.postDelayed(tapada, 700);
     }
+    // la bisagra de un plegable: abierto del todo es una pantalla, doblado son dos. En los demás móviles no existe y no se escucha nada
+    static android.hardware.Sensor bisagra(android.content.Context c) { return ((android.hardware.SensorManager) c.getSystemService(SENSOR_SERVICE)).getDefaultSensor(36); }
+    int ang = -9;
+    final android.hardware.SensorEventListener dobla = new android.hardware.SensorEventListener() {
+        @Override public void onAccuracyChanged(android.hardware.Sensor s, int a) { }
+        @Override public void onSensorChanged(android.hardware.SensorEvent e) { int a = Math.round(e.values[0]); if (Math.abs(a - ang) < 3) return; ang = a; js("dobla(" + a + ")"); }
+    };
+    void pliegue(boolean on) { android.hardware.SensorManager m = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE); m.unregisterListener(dobla); android.hardware.Sensor s = on ? bisagra(this) : null; ang = -9; if (s != null) m.registerListener(dobla, s, android.hardware.SensorManager.SENSOR_DELAY_UI); }
     @Override protected void onResume() {
         super.onResume();
-        front = true;
+        front = true; pliegue(true);
         siente();
         web.onResume();
         js("resume()");
@@ -80,7 +88,7 @@ public class Main extends Activity implements android.hardware.SensorEventListen
     }
     @Override protected void onPause() {
         super.onPause();
-        front = false;
+        front = false; pliegue(false);
         siente(); Prueba.cierra();
         oido.cierra();
         if (Voz.me != null) Voz.me.calla();
