@@ -626,10 +626,10 @@ function pintaCh() {
   L.scrollTop = 1e6; put(q('.chp'), face(iaBusy ? 'serio' : u && u.mal ? 'triste' : u ? 'feliz' : 'bien', 'pro', 'ch') + (iaBusy ? '<span>Pensando</span>' : ''));
 }
 function preg(t) {
-  t = String(t).trim().slice(0, 1500); if (!t || iaBusy) return; CH.push({ r: 'yo', t }); const yo = PalBase.sabe.local(t);
-  if (iaOn && N) { const id = 'p' + (++iaN), L = CH.filter(m => !m.mal).slice(-12); while (L.length && L[0].r !== 'yo') L.shift(); iaBusy = id; const d = new Date(); N.ia('ask', JSON.stringify({ id, sys: PalBase.sabe.sistema(S.sabe, d.getHours() + ':' + two(d.getMinutes())), turns: L.map(m => ({ r: m.r, t: m.t })) })); setTimeout(() => { if (iaBusy === id) iaIn({ id, err: 'He tardado demasiado. Prueba otra vez' }); }, 90000); }
+  t = String(t).trim().slice(0, 1500); if (!t || iaBusy) return; CH.push({ r: 'yo', t }); const yo = PalBase.sabe.local(PalBase.idioma.duda(t));
+  if (iaOn && N) { const id = 'p' + (++iaN), L = CH.filter(m => !m.mal).slice(-12); while (L.length && L[0].r !== 'yo') L.shift(); iaBusy = id; const d = new Date(); N.ia('ask', JSON.stringify({ id, sys: PalBase.sabe.sistema(S.sabe, d.getHours() + ':' + two(d.getMinutes())) + (PalBase.idioma.EN ? '\n\nLa persona usa PalOS en inglés: contesta siempre en inglés natural y cercano. Las [[orden: …]] siguen en español.' : ''), turns: L.map(m => ({ r: m.r, t: m.t })) })); setTimeout(() => { if (iaBusy === id) iaIn({ id, err: 'He tardado demasiado. Prueba otra vez' }); }, 90000); }
   else CH.push({ r: 'pal', t: yo || (N ? 'Eso no me lo sé de memoria. Con una clave gratis de Google puedo pensar de verdad: está en los ajustes de arriba a la derecha.' : 'En la demo solo contesto lo del Armpal. En el móvil, con tu clave de Google, pienso de verdad.') });
-  pintaCh(); if (!iaBusy) responde(CH[CH.length - 1].t);
+  pintaCh(); if (!iaBusy) responde(PalBase.idioma.t(CH[CH.length - 1].t));
 }
 function iaIn(j) {
   if (j.on != null) { const a = iaOn; iaOn = j.on; if (j.msg) toast(j.msg); if (iaOn && !a && j.msg) iaCfg = false; iaPrueba = false; if (pane('ia') && (j.msg || a !== iaOn)) draw('ia'); return; }
@@ -669,7 +669,7 @@ const V = {
       (no.length ? '<h2>Lo hace de otra manera</h2>' + no.map(x => '<div class="row"><span>' + x[0] + '<small>' + x[2] + '</small></span></div>').join('') : '') + '<h2>Puede</h2><p>' + si.map(x => x[0]).join(', ') + '.</p><p><small>PalOS se ajusta solo a esto. No sale del móvil.</small></p>';
   },
   test: () => PRU.V(),
-  set: () => '<button class="big" data-s="pers">Personalizar</button>' + lnk('movil', 'Tu Armpal', 'Lo que puede hacer este móvil y cuántos efectos lleva', S.fx === 'auto' ? 'Automático' : MV.NIVEL[S.fx]) + CASA.ajustes.son() + CASA.ajustes.tecl() + CASA.ajustes.bloq() +
+  set: () => '<button class="big" data-s="pers">Personalizar</button>' + lnk('movil', 'Tu Armpal', 'Lo que puede hacer este móvil y cuántos efectos lleva', S.fx === 'auto' ? 'Automático' : MV.NIVEL[S.fx]) + lnk('idioma', 'Idioma', 'De los menús y las apps de PalOS', { es: 'Español', en: 'English' }[PalBase.idioma.ley()] || 'Automático') + CASA.ajustes.son() + CASA.ajustes.tecl() + CASA.ajustes.bloq() +
     '<h2>Panel lateral</h2>' + lnk('side', 'Lado de la pestaña', 'A la izquierda si eres zurdo', S.left ? 'Izquierda' : 'Derecha') + lnk('y', 'Altura de la pestaña', 'Toca para cambiarla', S.y < 15 ? 'Arriba' : S.y < 40 ? 'Centro' : 'Abajo') +
     (mov.acc ? '<h2>Gesto de muñeca</h2>' + lnk('wrist', 'Girar dos veces rápido', N ? 'Con el móvil en el brazo o en la mano' : 'Solo funciona en el móvil', { no: 'Nada', torch: 'Linterna', panel: 'Panel', web: 'Rumbo' }[S.wrist]) : '') +
     '<h2>Modo brazo</h2>' + (!mov.acc ? lnk('marcha', 'Modo marcha', 'Hora y botones enormes. Este móvil no nota el brazo, así que lo abres tú', 'Abrir') : row('brazo', 'Levanta el brazo y míralo', N ? st.overOk ? 'La pantalla se enciende sola con lo justo y, al andar, saca botones enormes. Gasta más batería' : 'Necesita el permiso «Panel encima de otras apps»' : 'Se enciende sola y, al andar, saca botones enormes. Solo en el móvil', S.brazo) + (S.brazo ? lnk('fino', 'Sensibilidad', 'Bájala si se enciende sola; súbela si no te hace caso', ['Poca', 'Normal', 'Mucha'][S.fino]) : '')) +
@@ -703,6 +703,7 @@ $('view').onclick = e => {
   if (D.go) return go(D.go, cur === 'rec' ? b : null, der); if (D.k) return calc(D.k); if (D.p) return go('p:' + D.p + '|' + D.pn);
   if (D.gr) { S.gym.r = +D.gr; save(true); return draw('gym'); } if (D.car) return ensena(D.car); if (s === 'mens') { document.activeElement.blur(); return ensena($('ctx').value); }
   if (s === 'mser') { S.gym.n++; vib(30); ponT(S.gym.r * 1000); return draw('gym'); } if (s === 'mmenos') { S.gym.n = Math.max(0, S.gym.n - 1); save(true); return draw('gym'); } if (s === 'mcero') { S.gym.n = 0; quitaT(); return draw('gym'); }
+  if (s === 'idioma') { const l = PalBase.idioma; l.pon({ '': 'es', es: 'en', en: '' }[l.ley()]); save(true); b.textContent = 'OK'; return setTimeout(() => { location.hash = 'ya'; location.reload(); }, 150); }
   if (s === 'movil') return go('movil', null, der); if (s === 'marcha') { home(); return brazo('marcha'); } if (D.fx === 'mide') { b.textContent = 'Mirando…'; return setTimeout(() => examina(() => { if (pane('movil')) draw('movil'); }), 60); } if (D.fx) { S.fx = D.fx === 'auto' ? 'auto' : +D.fx; save(true); aplica(); return draw('movil'); }
   if (D.pr === 'mira' || D.pr === 'marcha') { home(); return brazo(D.pr); }
   if (D.pr === 'av') { demoN = [{ k: 'k' + Date.now(), o: 1, r: 1, q: 1, a: 'Mensajes', t: 'Lucía', x: ['Ya estoy abajo', '¿Bajas?', 'Trae pan'][demoN.length % 3] }].concat(demoN).slice(0, 6); return tick(); } if (D.pr === 'ch') { demoC = false; tick(); demoC = true; tick(); setTimeout(() => { demoC = null; tick(); }, 9000); return; }
@@ -803,11 +804,11 @@ function pide(t) {
   if (/^(?:que |el )?(?:tiempo|clima)(?: hace| va a hacer)?(?: hoy| manana)?$|\b(?:va a llover|llueve|llovera|paraguas)\b|^(?:que |cuantos )?(?:temperatura|grados)(?: hace| hay)?$/.test(z.replace(/[¿?]/g, '').trim())) { const v = CIE && CIE.mira(); R.unshift(['cielo', v ? v.a[1] + '° en ' + v.n : 'El tiempo que hace', v ? CIE.frase(v) : 'Elige tu ciudad en Cielo', () => go('cielo'), 0, 'cielo']); }
   if (/^(?:los )?(?:tonos?|tono de llamada|volumen|sonidos?|vibrar|silencio)$/.test(z)) R.unshift(['vol', 'Tonos y volumen', 'Llamada, avisos y alarma', () => go('tonos')]);
   if (z.length > 2) S.notes.forEach((n, i) => { if (R.length < 9 && llano(n.t).includes(z)) R.push(['note', n.t.slice(0, 60), 'Está en tus notas', () => { go('note'); edit = i; draw('note'); }]); });
-  const P = ['ia', 'Preguntar a Pal', iaOn ? 'Contesta con Gemini' : 'Del Armpal sabe bastante', () => { go('ia'); preg(t.trim()); }, 0, 'ia'], W = ['web', 'Buscar «' + t.trim() + '»', 'Con Brújula, el buscador de Rumbo', () => web(t.trim())];
+  const P = ['ia', 'Preguntar a Pal', iaOn ? 'Contesta con Gemini' : 'Del Armpal sabe bastante', () => { go('ia'); preg(t.trim()); }, 0, 'ia'], W = ['web', 'Buscar «' + t.trim() + '»', 'Con Brújula, el buscador de Rumbo', () => web(PalBase.idioma.crudo(t.trim()))];
   if (/[?¿]|^(?:que|quien|como|cuando|donde|cual|cuanto|cuanta|por que|explica|dime|oye|pal|escribe|traduce|dame|cuentame)\b|armpal/.test(z)) R.push(P, W); else R.push(W, P); return R;
 }
 function busca() {
-  const t = $('cq').value; res = pide(t); $('cx').hidden = !t;
+  const t = $('cq').value; res = pide(PalBase.idioma.entra(t)); $('cx').hidden = !t;
   $('cr').innerHTML = t.trim() ? res.map((r, i) => '<button data-r="' + i + '" class="' + (r[4] ? 'gran' : '') + '"><span class="ap"><i' + (r[5] ? ' data-ic="' + esc(r[5]) + '"' : '') + '>' + (r[5] ? glyph(r[5]) : PalBase.DIB[r[0]] ? PalBase.icono(r[0], pack()) : ico(r[0])) + '</i></span><span><b>' + esc(r[1]) + '</b><small>' + esc(r[2]) + '</small></span></button>').join('')
     : '<div class="ej">' + ['5 min', '12 × 8,50', 'notas y calculadora', 'apunta comprar pan', 'modo estudio', 'enseña gracias', '¿qué es el Armpal?', 'linterna'].map(x => '<button data-e="' + x + '">' + x + '</button>').join('') + '</div>' + '<div class="ult">' + S.rec.concat(['web', 'note', 'calc', 'time', 'cloud', 'apps', 'set']).filter((k, i, a) => a.indexOf(k) === i).slice(0, 7).map(app).join('') + '</div>';
   icoPaint($('cr')); $('cr').scrollTop = 0;
@@ -1019,7 +1020,7 @@ window.PalUI = { vol, casa: (op, d) => op === 'sens' ? PRU.llega(d) : CASA.llega
 // al enfocar un campo el navegador intenta desplazar la pantalla: aquí no se mueve
 $('os').addEventListener('scroll', () => { $('os').scrollLeft = $('os').scrollTop = 0; });
 const cop = u => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width || 1280, im.height || 720)), c = document.createElement('canvas'); c.width = (im.width || 1280) * k; c.height = (im.height || 720) * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); try { localStorage.setItem('palfoto' + S.w, c.toDataURL('image/jpeg', .72)); M().wall = 'foto'; M().ph = avg(c); save(); look(); } catch (x) { toast('La foto no cabe'); } }; im.src = u; };
-let KB = null; const VER = '9.5';
+let KB = null; const VER = '9.6';
 const CASA = PalBase.casa({ VER, N, S, $, ico, esc, two, fmt, size, toast, save, draw, pane, go, vib, row, lnk, face, loc, M, quieto, tick, look: () => look(), build, home, entra, torch, mando, ahorra, SOLO, PANEL, fondo: cop, st: () => st, cur: () => cur, rot: () => ROT, EZ: () => EZ, mov, examina, nivel, enciende: () => ENC(), web: u => { if (N) N.site(u); else toast('En el móvil se abre en Rumbo'); }, OW: () => OW, OH: () => OH, kb: () => KB });
 const ENC = PalBase.enciende({ N, $, quieto, son: () => { if (N || navigator.userActivation && navigator.userActivation.hasBeenActive) setTimeout(() => CASA.suena('hola'), 500); }, pasos: () => [['Poniendo las letras', () => !document.fonts || document.fonts.status === 'loaded'], ['Colocando tus apps', () => !!document.querySelector('#trk .pg .t') && (!N || lista().length > 0)], ['Afinando los sonidos', () => CASA.afinado()], ['Mirando tus avisos', () => Array.isArray(st.nots)]], fin: () => { idle = Date.now(); if (!cur && !$('hola')) entra(); } });
 CIE = CASA.cielo;

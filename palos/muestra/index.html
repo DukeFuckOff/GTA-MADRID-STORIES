@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Armpal en 3D</title>
-<meta name="claude:search" content="Presentación del Armpal, un móvil plegable que se lleva en el antebrazo, y de su sistema, PalOS. Se gira el modelo 3D, se abre y se cierra, se cambia lo que sale en sus tres pantallas y se prueba PalOS dentro de la página. Blanco y celeste. Showcase, demo de producto, visor 3D.">
+<meta name="claude:search" content="Presentación del Armpal, un móvil plegable que se lleva en el antebrazo, y de su sistema, PalOS. Se gira el modelo 3D, se abre y se cierra, se cambia lo que sale en sus tres pantallas y se prueba PalOS dentro de la página, con un vídeo que lo explica en inglés. En español e inglés. Blanco y celeste. Showcase, demo de producto, visor 3D.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="muestra.css">
 </head>
@@ -15,9 +15,11 @@
     <p id="carga" role="status">Cargando el modelo</p>
   </div>
   <div class="man">
+    <button id="len" lang="en">English</button>
     <h1>Armpal</h1>
     <p class="sub">Un móvil plegable que se lleva en el antebrazo. Gíralo con el dedo y tócalo para abrirlo o cerrarlo.</p>
     <label class="abr" for="ab"><span>Apertura</span><output id="abo" for="ab">140°</output><input id="ab" type="range" min="0" max="140" value="140"></label>
+    <div class="fila" role="group" aria-label="Modelo" id="mo"><button data-m="anuncio" aria-pressed="true">Versión anuncio</button><button data-m="original" aria-pressed="false">Modelo original</button></div>
     <div class="fila" role="group" aria-label="Qué se ve en las pantallas" id="es"></div>
     <div class="fila tem" role="group" aria-label="Tema de PalOS" id="te"></div>
     <div class="fila" role="group" aria-label="Vista">
@@ -26,17 +28,21 @@
   </div>
 </header>
 <main>
+<section class="band vid">
+  <div class="tx"><h2>El Armpal en un minuto y pico</h2><p>Vídeo en inglés, con subtítulos. La voz es de una IA y el plegable es un diseño 3D: todavía no está fabricado.</p></div>
+  <video src="armpal.mp4" poster="img/video.webp" controls playsinline preload="none" width="1280" height="720" aria-label="Vídeo que explica el Armpal"></video>
+</section>
 <section class="band tres">
   <h2>Tres pantallas, cada una para lo suyo</h2>
   <div class="cols">
     <div><b>Arriba, lo que miras</b><p>Se levanta hasta 140°, como un portátil. La cámara frontal va en su marco, a la altura de la cara.</p></div>
     <div><b>Abajo, lo que tocas</b><p>Se queda fija al brazo: el teclado, los mandos o una segunda app. Las dos juntas son casi un cuadrado.</p></div>
-    <div><b>Fuera, lo justo</b><p>Cerrado enseña la hora y quién avisa. Abierto, se gira para quien tengas delante.</p></div>
+    <div><b>Fuera, lo justo</b><p>Cerrado enseña la hora y quién avisa. Al abrirlo se apaga y, abierto del todo, se gira para quien tengas delante.</p></div>
   </div>
 </section>
 <section class="band demo">
   <div class="tx"><h2>PalOS ya funciona. Enciéndelo</h2><p>Es el sistema de verdad, no un vídeo: abre apps, cambia de tema, mueve los iconos o pregúntale algo a Pal. Lo que en el móvil usa Android (llamadas, cámara, archivos) aquí sale con datos de ejemplo.</p></div>
-  <div class="mov" id="mov"><div class="pan" id="pan"><img src="img/armpal_inicio.webp" alt="Inicio de PalOS con el tema Armpal"><button id="on">Encender PalOS</button></div></div>
+  <div class="mov" id="mov"><div class="pan" id="pan"><img data-f="armpal_inicio" src="img/armpal_inicio.webp" alt="Inicio de PalOS con el tema Armpal"><button id="on">Encender PalOS</button></div></div>
   <div class="fila cen"><button id="gr" hidden>A pantalla completa</button></div>
   <button id="ce" hidden>Cerrar</button>
 </section>
@@ -51,7 +57,7 @@
 <section class="cel band est">
   <h2>Por dónde vamos</h2>
   <ol>
-    <li class="ya"><b>PalOS 9.5, hecho</b><p>Ocho temas, navegador, buscador, teclado, bloqueo, seguridad y apps propias.</p></li>
+    <li class="ya"><b>PalOS 9.6, hecho</b><p>Ocho temas, navegador, buscador, teclado, bloqueo, seguridad y apps propias. En español y en inglés.</p></li>
     <li class="ya"><b>En un móvil de verdad, probado</b><p>La 9.2.2 va en un Samsung Galaxy J7 de 2017 a 59 imágenes por segundo.</p></li>
     <li><b>El no plegable, ahora</b><p>El J7 con su propia ROM, montado en la correa.</p></li>
     <li><b>El plegable, después</b><p>Es el modelo de arriba: un diseño 3D, todavía sin fabricar. Las pantallas enseñan PalOS real, colocado en sus medidas.</p></li>
@@ -59,6 +65,7 @@
 </section>
 </main>
 <script src="three.min.js"></script>
+<script src="escena.js"></script>
 <script src="muestra.js"></script>
 </body>
 </html>

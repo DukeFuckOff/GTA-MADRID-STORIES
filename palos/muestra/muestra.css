@@ -28,3 +28,5 @@ body.todo { overflow: hidden; } .todo .mov { position: fixed; left: 0; top: 0; r
   .est ol { grid-template-columns: minmax(0, 1fr); } .est li { border-top: 0; border-left: 4px solid rgba(13, 27, 38, .28); padding: 0 0 30px 26px; } .est li::before { left: -13px; top: 2px; } .est .ya { border-color: var(--neg); }
 }
 @media (max-width: 620px) { .cols { grid-template-columns: minmax(0, 1fr); } h1 { font-size: 44px; } }
+#len { justify-self: start; font-size: 15px; padding: 0 16px; } .vid video { display: block; width: 100%; max-width: 1040px; height: auto; margin: 0 auto; border-radius: clamp(12px, 2vw, 26px); background: #0d1b26; }
+.man > button { pointer-events: auto; }
