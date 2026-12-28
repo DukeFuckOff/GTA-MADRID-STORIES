@@ -610,7 +610,12 @@ Aquí sale lo último que abras desde PalOS.=The last things you open from PalOS
 Ahora va ligero para que dure la batería=Running light to save battery
 Lo has fijado tú=You set this
 Ha bajado un punto porque está caliente=Dropped one step because it's hot
-Medido ahora:=Measured now:
+Con mucho cristal encima:=With lots of glass on top:
+~Sin él va más suelto=It runs freer without it
+Cambiando el idioma…=Changing the language…
+Cierra PalOS y ábrelo para ver el idioma nuevo=Close PalOS and open it again to see the new language
+Español=Español
+English=English
 ~imágenes por segundo=frames per second
 Según lo que midió Pal=Based on what Pal measured
 Primero, que vuele=Speed first
@@ -990,8 +995,7 @@ Una app tiene atajos; el fondo se personaliza=An app shows shortcuts; the wallpa
 ~Las próximas=The next
 ~horas=hours
 ~minutos=minutes
-~segundos=seconds
-De los menús y las apps de PalOS=For the PalOS menus and apps`;
+~segundos=seconds`;
 const D = {}, TR = []; TX.split('\n').forEach(l => { const f = l[0] === '~', i = l.indexOf('='), a = l.slice(f ? 1 : 0, i), b = l.slice(i + 1); D[a] = b; if (f) TR.push([a, b]); }); TR.sort((x, y) => y[0].length - x[0].length);
 const LE = 'a-záéíóúñüA-ZÁÉÍÓÚÑ', TRO = TR.map(x => [new RegExp('(^|[^' + LE + '])' + x[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![' + LE + '])', 'g'), '$1' + x[1].replace(/\$/g, '$$$$')]);
 const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], MEN = 'January February March April May June July August September October November December'.split(' '), DIA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'], DIN = 'Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(' ');
@@ -1028,5 +1032,5 @@ const HOR = h => { const m = /^(\d{1,2})(?::(\d\d))?\s*(am|pm)?$/i.exec(h.trim()
 const ORD = [[/^(?:note|write down|remember) (.+)/i, 'apunta $1'], [/^(?:show|sign) (.+)/i, (m, x) => 'enseña ' + x], [/^theme (.+)/i, (m, x) => 'tema ' + (REV[x.toLowerCase()] || x)], [/^(?:timer|remind me in) (\d+)(?: ?min(?:utes?)?)?$/i, '$1 min'], [/^(\d+) ?minutes?$/i, '$1 min'], [/^(?:alarm|wake me up)(?: at)? (.+)/i, (m, h) => 'alarma a las ' + HOR(h)], [/^study mode$/i, 'modo estudio'], [/^sleep mode$/i, 'modo dormir'], [/^volume (?:to )?(\d+)%?$/i, 'volumen $1'], [/^call (.+)/i, 'llama a $1'], [/^open (.+)/i, (m, x) => 'abre ' + (REV[x.toLowerCase()] || x)], [/^(\S.*) and (\S.*)$/i, (m, a, b) => REV[a.toLowerCase()] && REV[b.toLowerCase()] ? REV[a.toLowerCase()] + ' y ' + REV[b.toLowerCase()] : m], [/^(?:weather|will it rain|do i need an umbrella)\??$/i, '¿va a llover?'], [/^battery$/i, 'batería']];
 const PRE = [[/what (is|are) (the |an? )?armpal|what is this/i, '¿Qué es el Armpal?'], [/different|better than/i, '¿En qué cambia de un móvil?'], [/what.*(next|future)|when|price|cost|buy/i, '¿Qué viene después?'], [/models?|fold/i, '¿Qué modelos hay?'], [/what can|features?|help/i, '¿Qué sabe hacer PalOS?'], [/what is palos|launcher|system/i, '¿Qué es PalOS?'], [/who are you|who is pal/i, '¿Quién es Pal?'], [/which phones|compatib|android/i, '¿En qué móviles funciona?'], [/ringtone|tones?/i, '¿Cómo cambio el tono de llamada?'], [/record/i, '¿Tiene grabadora?'], [/weather|umbrella|sky app/i, '¿Qué es Cielo?'], [/brazal|security|virus|safe/i, '¿Qué es Brazal?'], [/colou?rs?/i, '¿De qué colores es?'], [/^(hi|hello|hey)\b/i, 'hola'], [/^thanks?/i, 'gracias']];
 const entra = q => { if (!EN) return q; dicho = q.trim(); for (const k in M) if (k.slice(0, 7) === 'Buscar ') delete M[k]; const s = q.trim(), r = REV[s.toLowerCase()]; if (r) return r; for (const o of ORD) if (o[0].test(s)) return s.replace(o[0], o[1]); if (s.length > 2) { const k = Object.keys(REV).filter(x => x.indexOf(s.toLowerCase()) === 0)[0]; if (k && REV[k].length < 16) return REV[k]; } return q; }, duda = q => { if (!EN) return q; const p = PRE.filter(x => x[0].test(q))[0]; return p ? p[1] : q; };
-PalBase.idioma = { EN, t, entra, duda, crudo: q => EN && dicho || q, ley: () => ley, pon: v => { try { if (/^pal-/.test(window.name)) window.name = ''; if (v) localStorage.palidi = v; else delete localStorage.palidi; } catch (e) {} } };
+PalBase.idioma = { EN, t, entra, duda, crudo: q => EN && dicho || q, ley: () => ley, toca: () => cual() === 'en', pon: v => { ley = v || ''; try { if (/^pal-/.test(window.name)) window.name = ''; if (v) localStorage.palidi = v; else delete localStorage.palidi; } catch (e) {} } };
 }

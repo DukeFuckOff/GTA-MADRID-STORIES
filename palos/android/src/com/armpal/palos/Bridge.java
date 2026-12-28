@@ -191,6 +191,8 @@ public class Bridge {
         android.os.Vibrator v = (android.os.Vibrator) c.getSystemService(Context.VIBRATOR_SERVICE);
         if (v != null && ms > 0) v.vibrate(Math.min(80, ms));
     }
+    /** Cambiar de idioma: `shouldOverrideUrlLoading` corta que la página se recargue sola, así que se pide desde aquí. */
+    @JavascriptInterface public void recarga() { if (main == null) return; ui.post(new Runnable() { @Override public void run() { if (main.web != null) main.web.reload(); if (Edge.me != null && Edge.me.web != null) Edge.me.web.reload(); } }); }
     @JavascriptInterface public void clearNots() { Notifs.clear(); }
     /** Un aviso concreto: quitarlo, abrirlo o contestarlo. Sobre el bloqueo, nada. */
     @JavascriptInterface public boolean aviso(String op, String k, String t) { return aod == null && !Aod.locked(c) && Notifs.cmd(c, op, k, t); }

@@ -106,8 +106,8 @@ PalOS es la pantalla de inicio: si no arranca, no hay móvil. Tres redes: `cura(
 
 Para sacar versión: subir `versionCode` y `versionName` en el manifiesto y `VER` en `web/palos.js`, compilar, `python3 version.py "novedades"` y subir juntos el APK y `version.json`.
 
-## Idiomas (9.6)
-La interfaz se escribe en español y `web/idioma.js` la pasa a inglés texto a texto cuando toca (Ajustes > Idioma; en automático, inglés si el móvil no está en español, catalán, gallego o euskera). **Todo texto nuevo necesita su línea en ese archivo**, o saldrá en español. También entiende las órdenes en inglés («note buy milk», «alarm at 7 pm»). Lo que escribe el usuario no se toca. Siguen solo en español: el panel TEST y los avisos y permisos que salen desde Java.
+## Idiomas (9.6.1)
+La interfaz se escribe en español y `web/idioma.js` la pasa a inglés texto a texto cuando toca (Ajustes > Idioma, tres botones; en el móvil la recarga la hace `Pal.recarga()` porque la página no puede recargarse sola; en automático, inglés si el móvil no está en español, catalán, gallego o euskera). **Todo texto nuevo necesita su línea en ese archivo**, o saldrá en español. También entiende las órdenes en inglés («note buy milk», «alarm at 7 pm»). Lo que escribe el usuario no se toca. Siguen solo en español: el panel TEST y los avisos y permisos que salen desde Java.
 
 ## Presentación en 3D (`muestra/`)
 Página aparte con el modelo del plegable (Roblox Studio > `modelo.py` > `modelo.json`), que se abre por su bisagra, y PalOS funcionando dentro. `img/` son capturas reales de PalOS con la forma de cada pantalla. Para verla en local hace falta un enlace `muestra/palos` a `web/`; en la página publicada van los archivos de `web/` en `palos/`. Colores según su autor: piezas de los lados blancas, metal arriba y cuero sintético negro abajo; no cambian con el tema.
