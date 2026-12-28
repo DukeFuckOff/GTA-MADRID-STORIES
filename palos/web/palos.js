@@ -35,10 +35,17 @@ let st = status(), toastT;
 // El Armpal va tumbado en el antebrazo: todo es apaisado. En la demo, si la ventana es vertical, se gira entero.
 // En las pantallas que no se parecen a la del Armpal se escala entera (EZ), y así ninguna pieza tiene que saberlo.
 let ROT = false, EZ = 1, OW = 640, OH = 360;
+// El plegable: cerrado, PalOS ocupa la pantalla de fuera. Abierto, #os es la mitad de abajo (la que va fija al brazo y se toca)
+// y las apps suben a la de arriba. Las dos comparten coordenadas: la de arriba está en las `y` negativas.
+const PLEG = location.hash === '#plegable', ARR = 360, TIRA = 19, ABJ = 354, AY = ARR + TIRA; let ABI = false, gran = false;
 function fit() {
-  const o = $('os'), iw = window.innerWidth, ih = window.innerHeight; ROT = !N && !PANEL && ih > iw; const s = o.style; EZ = !N && !ROT && window.matchMedia('(min-width: 760px) and (min-height: 480px)').matches || !iw ? 1 : MV.talla(Math.max(iw, ROT ? ih : 0), ROT ? iw : ih);
+  const o = $('os'), iw = window.innerWidth, ih = window.innerHeight; if (PLEG) return pliega(o, iw, ih); ROT = !N && !PANEL && ih > iw; const s = o.style; EZ = !N && !ROT && window.matchMedia('(min-width: 760px) and (min-height: 480px)').matches || !iw ? 1 : MV.talla(Math.max(iw, ROT ? ih : 0), ROT ? iw : ih);
   if (ROT) { s.position = 'fixed'; s.left = s.top = 0; s.width = ih / EZ + 'px'; s.height = iw / EZ + 'px'; s.transformOrigin = '0 0'; s.transform = 'rotate(90deg) ' + (EZ === 1 ? '' : 'scale(' + EZ + ') ') + 'translateY(-100%)'; } else if (EZ !== 1) { s.position = 'fixed'; s.left = s.top = 0; s.width = iw / EZ + 'px'; s.height = ih / EZ + 'px'; s.transformOrigin = '0 0'; s.transform = 'scale(' + EZ + ')'; } else s.position = s.left = s.top = s.width = s.height = s.transform = '';
   document.documentElement.classList.toggle('rot', ROT); OW = o.offsetWidth || 640; OH = o.offsetHeight || 360; o.style.setProperty('--u', OH / 100 + 'px');
+}
+function pliega(o, w, h) {
+  ABI = w / h < 1.7; EZ = h / (ABI ? AY + ABJ : 360); const s = o.style; s.position = 'fixed'; s.left = 0; s.top = ABI ? AY * EZ + 'px' : 0; s.width = w / EZ + 'px'; s.height = (ABI ? ABJ : 360) + 'px'; s.transformOrigin = '0 0'; s.transform = 'scale(' + EZ + ')';
+  document.documentElement.classList.add('pleg'); o.classList.toggle('abi', ABI); OW = o.offsetWidth || 856; OH = o.offsetHeight || 354; s.setProperty('--u', OH / 100 + 'px');
 }
 // coordenadas del dedo dentro de la pantalla, esté girada o no
 function loc(e) { if (ROT) return { x: e.clientY / EZ, y: OH - e.clientX / EZ }; const r = $('os').getBoundingClientRect(); return { x: (e.clientX - r.left) / EZ, y: (e.clientY - r.top) / EZ }; }
@@ -55,7 +62,7 @@ function tick() {
   $('ph').children[0].textContent = h + ':' + m; $('ph').children[1].textContent = d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
   if (!PANEL) {
     $('st').textContent = (cur || cmdOn || !$('navf').hidden ? h + ':' + m + ' · ' : st.net + ' · ') + st.bat + ' %'; if (!SOLO) viva();
-    if (!SOLO) fill(d, h, m, day);
+    if (!SOLO) { fill(d, h, m, day); if (ABI) alto(d); }
     if (!$('aod').hidden && !BZ) aod(d, h, m, day); if (BZ) pintaBrz(d, h, m, day);
   }
   if (!PANEL) { ahorra(); templa(); CASA.late(); }
@@ -63,7 +70,7 @@ function tick() {
 }
 // el labrado y el reflejo nacen en el centro del reloj
 function eje() {
-  const g = q('#wall .eje'); if (!g) return; const c = (M().pg[0] || []).find(i => i.k === 'clock') || { x: 0, y: 0, w: 7, h: 2 }, k = Math.max(OW / 640, OH / 360), x = PG.l + (c.x + c.w / 2) * (OW - PG.l - PG.r) / 18, y = PG.t + (c.y + c.h / 2) * (OH - PG.t - PG.b) / 4;
+  const g = q('#wall .eje'); if (!g || ABI) return; const c = (M().pg[0] || []).find(i => i.k === 'clock') || { x: 0, y: 0, w: 7, h: 2 }, k = Math.max(OW / 640, OH / 360), x = PG.l + (c.x + c.w / 2) * (OW - PG.l - PG.r) / 18, y = PG.t + (c.y + c.h / 2) * (OH - PG.t - PG.b) / 4;
   const v = 'translate(' + ((x - (OW - 640 * k) / 2) / k).toFixed(1) + ' ' + ((y - (OH - 360 * k) / 2) / k).toFixed(1) + ')'; if (g._v !== v) { g._v = v; g.setAttribute('transform', v); $('wall').style.transformOrigin = x + 'px ' + y + 'px'; }
 }
 // ------------------------------------------------------------ relojes dibujados
@@ -379,13 +386,35 @@ let cur = null, cur2 = null, edit = -1;
 const DOS = ['note', 'calc', 'time', 'cloud', 'dia', 'apps', 'set', 'ia', 'music', 'gal', 'arch', 'caln', 'alarm', 'phone', 'copia', 'brz', 'cielo', 'graba'].filter(puede); // las que caben a medias: las de PalOS
 const pane = k => cur === k ? $('p0') : cur2 === k ? $('p1') : null;
 // la línea también parte la pantalla
-function reparte() { const o = $('view'); o.classList.toggle('dosp', !!cur2); $('p1').hidden = $('raya').hidden = !cur2; $('p0').style.width = cur2 ? S.div + '%' : ''; $('raya').style.left = S.div + '%'; }
+function reparte() { const o = $('view'), d = cur2 && !ABI; o.classList.toggle('dosp', !!d); o.classList.toggle('dosv', !!cur2 && ABI); $('p1').hidden = !cur2; $('raya').hidden = !d; $('p0').style.width = d ? S.div + '%' : ''; $('raya').style.left = S.div + '%'; alta(); }
+// ---- las dos mitades del plegable
+const MESA = ['calc', 'music', 'phone', 'caln', 'cam']; // arriba se mira y abajo se toca, dentro de la misma app
+const dosM = el => gran || el === $('view') && (!!cur2 || MESA.includes(cur));
+function alta() { // lo que ocupa cada una: una pantalla o las dos
+  [$('view'), $('navf')].forEach(e => { e._al = ABI ? dosM(e) ? AY + ABJ - 46 : ARR : 0; e.style.height = ABI ? e._al + 'px' : ''; }); $('view').classList.toggle('mesa', ABI && !cur2 && MESA.includes(cur)); botGran();
+}
+const RA = el => ({ x: 0, y: ABI ? -AY : 0, w: OW, h: ABI && el._al || OH - 46 }); // dónde descansa una app abierta
+function botGran() { const nv = !$('navf').hidden, s = ABI && (nv || !$('view').hidden && cur && !cur2 && !MESA.includes(cur)); $('gra').hidden = !s; if (s) { put($('gra'), ico(gran ? 'uno' : 'dosm')); $('gra').setAttribute('aria-label', gran ? 'Solo en la de arriba' : 'Usar las dos pantallas'); } }
+$('gra').onclick = () => { gran = !gran; alta(); };
+// la app de antes se queda en su sitio mientras la nueva sube desde su icono
+function resto(el) { const g = el.cloneNode(true); g.removeAttribute('id'); g.className += ' fant'; g.setAttribute('aria-hidden', 'true'); if (el === $('navf')) g.innerHTML = ''; el.parentNode.insertBefore(g, el.nextSibling); /* detrás en el árbol: lleva los mismos id y manda el primero */ setTimeout(() => { if (g.parentNode) g.parentNode.removeChild(g); }, 650); }
+// la de arriba cuando no hay nada abierto: el día y lo que viene. La hora ya está abajo
+function alto(d) {
+  if (!ABI) return; if (!alto.c) { alto.c = 1; CASA.pide('cal', d.getFullYear() + '-' + (d.getMonth() + 1)); } const L = []; if (st.mus) L.push(['music', st.mus.t, st.mus.a]);
+  ['caln', 'cielo', 'alarm', 'time', 'note'].forEach(k => { if (L.length < 4) { const t = asoma(k); if (t) L.push([k, nom(k), t]); } });
+  put($('alto'), '<div class="az1"><b>' + d.getDate() + '</b><span>' + esc(d.toLocaleDateString('es-ES', { weekday: 'long' })) + '</span><span>' + esc(d.toLocaleDateString('es-ES', { month: 'long' })) + '</span></div><div class="az2">' + L.map(x => '<button data-alt="' + x[0] + '"><i>' + glyph(x[0]) + '</i><span><b>' + esc(x[1]) + '</b><small>' + esc(x[2] || '') + '</small></span></button>').join('') + '</div>');
+}
+$('alto').onclick = e => { const b = e.target.closest('[data-alt]'); if (b) go(b.dataset.alt, b.firstChild); };
+// al abrirlo o cerrarlo, lo que estuvieras haciendo cambia de pantalla contigo
+function cambia(era) {
+  if (era === ABI) return; F.slice().forEach(f => { baja(f); asienta(f); }); if (!ABI) gran = false; reparte(); lejos = !ABI && (cur && !$('view').hidden || !$('navf').hidden) ? 1 : 0; $('home').classList.toggle('lejos', !!lejos); fondo(); draw();
+}
 function juntas(a, b) { if (!a || !b) return; if (edit >= 0) endNote(); cur = a; cur2 = b; S.div = Math.max(35, Math.min(65, S.div)); abre(null); if (b !== 'elige') { S.rec = [a, b].concat(S.rec.filter(x => x !== a && x !== b)).slice(0, 12); save(true); } }
 function suelta(n) { if (edit >= 0) endNote(); if (n) cur2 = null; else { cur = cur2; cur2 = null; } S.div = 50; reparte(); draw(); }
 // ------------------------------------------------------------ movimiento
 // La app es su icono, estirado. Cada ficha en vuelo es un rectángulo con muelles, así que se puede frenar, coger con el dedo
 // o mandar a otro sitio a mitad de camino sin saltos. Solo se tocan transform, clip-path y opacity.
-const quieto = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches, AL = () => OH - 46;
+const quieto = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches, AL = el => RA(el).h;
 function caja(el) {
   const r = el.getBoundingClientRect(), o = $('os').getBoundingClientRect(), b = ROT ? { x: r.top / EZ, y: OH - r.right / EZ, w: r.height / EZ, h: r.width / EZ } : { x: (r.left - o.left) / EZ, y: (r.top - o.top) / EZ, w: r.width / EZ, h: r.height / EZ };
   let x = b.x + b.w / 2, y = b.y + b.h / 2; if (lejos && $('home').contains(el)) { const k = 1 - .08 * lejos; x = OW / 2 + (x - OW / 2) / k; y = OH / 2 + (y - OH / 2) / k; } // descuenta lo que el inicio esté alejado
@@ -398,7 +427,7 @@ let F = [], lejos = 0, rafT = 0, antes = 0, lento = false, tardes = 0, cuadros =
 const enVuelo = el => F.find(f => f.el === el);
 // copia del icono o del widget que tapa la app mientras aún es pequeña
 function capa(f, src) {
-  quitaCapa(f); if (!src) return; const w = src.offsetWidth, h = src.offsetHeight, cs = getComputedStyle(src), s = Math.max(w / OW, h / AL()), c = document.createElement('div'), t = src.closest('.t'), n = src.cloneNode(true), dentro = document.createElement('div'), fuera = document.createElement('div');
+  quitaCapa(f); if (!src) return; const w = src.offsetWidth, h = src.offsetHeight, cs = getComputedStyle(src), s = Math.max(w / OW, h / AL(f.el)), c = document.createElement('div'), t = src.closest('.t'), n = src.cloneNode(true), dentro = document.createElement('div'), fuera = document.createElement('div');
   n.style.visibility = ''; c.className = 'capa'; c.setAttribute('aria-hidden', 'true'); if (src.tagName === 'I') { dentro.className = 'ap'; n.style.cssText = 'width:' + w + 'px;height:' + h + 'px;box-shadow:none;border-radius:0;background:' + cs.backgroundColor; } else { fuera.className = t ? t.className : ''; dentro.className = src.parentNode.className; }
   const kk = src.querySelector('.k'), bg = kk ? getComputedStyle(kk).fill : src.querySelector('em.ic') ? getComputedStyle(src.querySelector('em.ic')).backgroundColor : cs.backgroundColor; c.style.background = /, 0\)$|transparent|none/.test(bg) ? 'var(--bg)' : 'linear-gradient(' + bg + ',' + bg + '),var(--bg)';
   [fuera, dentro].forEach(e => { e.style.cssText = 'position:static;margin:0;padding:0;min-width:0;min-height:0;width:' + w + 'px;height:' + h + 'px'; }); dentro.appendChild(n); fuera.appendChild(dentro);
@@ -411,7 +440,7 @@ const eje4 = ['x', 'y', 'w', 'h'];
 function baja(f) { if (f) { tapa(f, null); F = F.filter(x => x !== f); } }
 function vuela(f) { if (!F.includes(f)) F.push(f); if (!rafT) { antes = 0; cuadros = suma = 0; rafT = requestAnimationFrame(paso); } }
 function abre(src) {
-  const v = $('view'); reparte(); draw(); $('p0').querySelector('.vb').scrollTop = 0; lanza(v, cur, src); tick();
+  const v = $('view'); if (ABI && src && !v.hidden && !enVuelo(v)) resto(v); reparte(); draw(); $('p0').querySelector('.vb').scrollTop = 0; lanza(v, cur, src); tick();
 }
 function lanza(el, k, src) {
   let f = enVuelo(el); if (f && f.k !== k && !f.abre) { fantasma(f); f = null; } // la anterior sigue volviendo a su sitio mientras esta sale
@@ -423,20 +452,20 @@ function lanza(el, k, src) {
 }
 function cierra(el, vel) {
   el = el || $('view'); if (el.hidden) return; let f = enVuelo(el); if (quieto()) { baja(f); asienta({ el, abre: false }); return; }
-  if (!f) { f = { el, k: el._k, v: { x: 0, y: 0, w: 0, h: 0 }, x: 0, y: 0, w: OW, h: AL(), r: 0 }; }
+  if (!f) { f = Object.assign({ el, k: el._k, v: { x: 0, y: 0, w: 0, h: 0 }, r: 0 }, RA(el)); }
   const src = icono(f.k); if (src) { f.casa = caja(src); if (!f.capa) capa(f, src); tapa(f, src); } else { f.casa = correa(); quitaCapa(f); tapa(f, null); }
   if (vel) { f.v.x += vel.x; f.v.y += vel.y; } f.abre = false; f.dedo = false; $('home').classList.remove('lejos'); vuela(f);
 }
-function fantasma(f) { const g = f.el.cloneNode(true), c = g.querySelector('.capa'); g.removeAttribute('id'); g.className += ' fant'; g.setAttribute('aria-hidden', 'true'); if (g.querySelector('iframe')) g.removeChild(g.querySelector('iframe')); f.el.parentNode.insertBefore(g, $('nb')); quitaCapa(f); f.capa = c; f.el = g; }
+function fantasma(f) { const g = f.el.cloneNode(true), c = g.querySelector('.capa'); g.removeAttribute('id'); g.className += ' fant'; g.setAttribute('aria-hidden', 'true'); if (g.querySelector('iframe')) g.removeChild(g.querySelector('iframe')); f.el.parentNode.insertBefore(g, $('nb')); quitaCapa(f); f.capa = c; g._al = f.el._al; f.el = g; }
 function asienta(f) {
-  const s = f.el.style; s.transform = s.clipPath = s.webkitClipPath = s.opacity = ''; quitaCapa(f); tapa(f, null); if (f.abre) { $('home').classList.add('lejos'); $('velo').hidden = !F.length; } else { if (f.el.classList.contains('fant')) f.el.parentNode.removeChild(f.el); else { f.el.hidden = true; delete f.el._k; } if (!F.some(x => x !== f && x.abre) && $('view').hidden && $('navf').hidden) { $('home').classList.remove('lejos'); lejos = 0; fondo(); } }
+  const s = f.el.style; s.transform = s.clipPath = s.webkitClipPath = s.opacity = ''; quitaCapa(f); tapa(f, null); if (f.abre) { if (ABI) return botGran(); $('home').classList.add('lejos'); $('velo').hidden = !F.length; } else { if (f.el.classList.contains('fant')) f.el.parentNode.removeChild(f.el); else { f.el.hidden = true; delete f.el._k; } if (!F.some(x => x !== f && x.abre) && $('view').hidden && $('navf').hidden) { $('home').classList.remove('lejos'); lejos = 0; fondo(); } botGran(); }
 }
 const abierto = f => Math.max(0, Math.min(1, (f.w - f.casa.w) / Math.max(1, OW - f.casa.w)));
 function dibuja(f) {
-  const H = AL(), w = Math.max(8, f.w), h = Math.max(8, f.h), s = Math.max(w / OW, h / H), g = abierto(f), cx = (OW - w / s) / 2, r = (g < .3 ? f.casa.r + (30 - f.casa.r) * g / .3 : g > .9 ? 30 * (1 - g) * 10 : 30) / s, e = f.el.style;
+  const B = RA(f.el), H = B.h, w = Math.max(8, f.w), h = Math.max(8, f.h), s = Math.max(w / OW, h / H), g = abierto(f), cx = (OW - w / s) / 2, r = (g < .3 ? f.casa.r + (30 - f.casa.r) * g / .3 : g > .9 ? 30 * (1 - g) * 10 : 30) / s, e = f.el.style;
   // se tuerce hacia donde va, según lo rápido que vaya
   const q2 = (v, m) => Math.max(-m, Math.min(m, v)), vx = f.v.x + f.v.w / 2, vy = f.v.y + f.v.h / 2, gi = lento || f.dedo && g > .97 ? '' : ' perspective(' + Math.round(900 / Math.max(.2, s)) + 'px) rotateX(' + q2(-vy * .011, 16).toFixed(2) + 'deg) rotateY(' + q2(vx * .009, 14).toFixed(2) + 'deg)';
-  const ox = f.x + w / 2, oy = f.y + h / 2, px = OW / 2, py = h / s / 2; // gira sobre el centro de lo que se ve
+  const ox = f.x + w / 2, oy = f.y - B.y + h / 2, px = OW / 2, py = h / s / 2; // gira sobre el centro de lo que se ve
   e.transform = 'translate(' + ox.toFixed(2) + 'px,' + oy.toFixed(2) + 'px) scale(' + s.toFixed(4) + ')' + gi + ' translate(' + -px + 'px,' + (-py).toFixed(2) + 'px)';
   e.clipPath = e.webkitClipPath = 'inset(0px ' + cx.toFixed(2) + 'px ' + Math.max(0, H - h / s).toFixed(2) + 'px round ' + Math.max(0, r).toFixed(1) + 'px)';
   if (f.capa) f.capa.style.opacity = Math.max(0, Math.min(1, 1 - (g - .06) / .3)).toFixed(3); else e.opacity = f.casa.y > OH - 46 ? Math.min(1, g * 4).toFixed(3) : 1;
@@ -445,22 +474,22 @@ function fondo() { const e = $('home').style; $('velo').style.opacity = (lejos *
 function paso(t) {
   rafT = 0; const real = antes ? t - antes : 16; antes = t; const dt = Math.min(.034, real / 1000); if (real < 200) { cuadros++; suma += real; } if (!lento && cuadros > 14 && suma / cuadros > 27) { cuadros = suma = 0; if (++tardes > 1) afloja(); } // si el móvil no llega, fuera desenfoque y giro
   const fin = []; F.forEach(f => {
-    const A = { x: 0, y: 0, w: OW, h: AL() }, D = f.abre ? A : f.casa; let q2 = 0;
+    const A = RA(f.el), D = f.abre ? A : f.casa; let q2 = 0;
     if (!f.dedo) for (let n = 0, m = Math.max(1, Math.ceil(dt / .008)), d = dt / m; n < m; n++) eje4.forEach(k => { const tam = k === 'w' || k === 'h', K = f.abre ? tam ? 300 : 270 : tam ? 340 : 210, C = 2 * Math.sqrt(K) * (f.abre ? .86 : tam ? 1 : .74); f.v[k] += (-K * (f[k] - D[k]) - C * f.v[k]) * d; f[k] += f.v[k] * d; });
     eje4.forEach(k => { q2 = Math.max(q2, Math.abs(f[k] - D[k]), Math.abs(f.v[k]) / 14); }); dibuja(f); if (!f.dedo && q2 < .6) fin.push(f);
   });
-  F = F.filter(f => !fin.includes(f)); lejos = F.reduce((m, f) => Math.max(m, abierto(f)), 0); if ($('home').classList.contains('lejos') || fin.some(f => f.abre)) lejos = 1; fondo(); fin.forEach(asienta);
+  F = F.filter(f => !fin.includes(f)); lejos = F.reduce((m, f) => Math.max(m, abierto(f)), 0); if ($('home').classList.contains('lejos') || fin.some(f => f.abre)) lejos = 1; if (ABI) lejos = 0; fondo(); fin.forEach(asienta);
   if (F.length) rafT = requestAnimationFrame(paso); else antes = 0;
 }
 // tirar de la correa con una app abierta: la app se encoge y te sigue
 const arriba = () => !$('navf').hidden ? $('navf') : cur && !$('view').hidden ? $('view') : null;
-function coge(el) { let f = enVuelo(el); if (!f) { f = { el, k: el._k, v: { x: 0, y: 0, w: 0, h: 0 }, x: 0, y: 0, w: OW, h: AL(), r: 0, casa: correa(), abre: true }; const src = icono(f.k); if (src) { f.casa = caja(src); capa(f, src); tapa(f, src); } } f.dedo = true; $('home').classList.remove('lejos'); return f; }
-function sigue(f, dx, dy, v) { const k = Math.max(.34, 1 - Math.max(0, dy) / OH * .95), H = AL(); f.w = OW * k; f.h = H * k; f.x = (OW - f.w) / 2 + dx * .8; f.y = (H - f.h) - Math.max(0, dy) * .32; f.v = { x: 0, y: 0, w: 0, h: 0 }; f.v.x = v * 0; vuela(f); }
+function coge(el) { let f = enVuelo(el); if (!f) { f = Object.assign({ el, k: el._k, v: { x: 0, y: 0, w: 0, h: 0 }, r: 0, casa: correa(), abre: true }, RA(el)); const src = icono(f.k); if (src) { f.casa = caja(src); capa(f, src); tapa(f, src); } } f.dedo = true; $('home').classList.remove('lejos'); return f; }
+function sigue(f, dx, dy, v) { const k = Math.max(.34, 1 - Math.max(0, dy) / OH * .95), B = RA(f.el), H = B.h; f.w = OW * k; f.h = H * k; f.x = (OW - f.w) / 2 + dx * .8; f.y = B.y + (H - f.h) - Math.max(0, dy) * .32; f.v = { x: 0, y: 0, w: 0, h: 0 }; f.v.x = v * 0; vuela(f); }
 // al volver de una app del móvil, su icono aterriza
 let salio = null;
 function aterriza() { const src = salio && icono(salio); salio = null; if (!src || quieto() || lento) return; const s = src.style; s.transition = 'none'; s.transform = 'scale(1.7)'; $('home').style.transform = 'scale(.94)'; src.offsetWidth; setTimeout(() => { s.transition = 'transform .5s cubic-bezier(.2,1.5,.4,1)'; s.transform = ''; $('home').style.transition = 'transform .45s cubic-bezier(.2,.9,.25,1)'; $('home').style.transform = ''; setTimeout(() => { s.transition = ''; $('home').style.transition = ''; }, 520); }, 30); }
 function deDonde(k, src) { salio = k; if (src) { const r = caja(src); N.from(r.x * EZ, r.y * EZ, r.w * EZ, r.h * EZ); } }
-function navega(u, src) { $('navi').src = 'nav.html' + (u ? '#' + encodeURIComponent(u) : ''); lanza($('navf'), u ? 's' : 'web', src); tick(); }
+function navega(u, src) { if (ABI) { gran = false; alta(); } $('navi').src = 'nav.html' + (u ? '#' + encodeURIComponent(u) : ''); lanza($('navf'), u ? 's' : 'web', src); tick(); }
 let fueraK = '';
 function go(k, src, enP1) {
   cmd(false);
@@ -477,6 +506,7 @@ function go(k, src, enP1) {
   if (!k) return;
   if (EXT.includes(k) && !propia(k) && !N) { fueraK = k; k = 'fuera'; }
   if (EXT.includes(k) && !propia(k)) { deDonde(k, src); if (k === 'wifi' || k === 'bt') N.settings(k); else if (k === 'sys') N.settings('all'); else if (!N.launch(k)) toast('No hay app de ' + APPS[k].toLowerCase()); return; }
+  if (ABI) { if (cur === k && !cur2 && !$('view').hidden) return; if (!cur) gran = false; if (!$('navf').hidden) cierra($('navf')); }
   if (edit >= 0) endNote(); CASA.entra(k);
   if (cur && cur2 && DOS.includes(k)) { if (pane(k)) return; if (enP1) cur2 = k; else cur = k; reparte(); return draw(k); }
   const rec = cur === 'rec'; vengo = null; cur = k; cur2 = null; S.div = 50; if (rec && src && !quieto() && !enVuelo($('view'))) { const r = caja(src), f = { el: $('view'), k, v: { x: 0, y: 0, w: 0, h: 0 }, x: r.x, y: r.y, w: r.w, h: r.h, r: r.r, casa: r, abre: true }; capa(f, src); abre(null); $('view')._k = k; $('home').classList.remove('lejos'); dibuja(f); vuela(f); } else abre(src);
@@ -765,7 +795,7 @@ function viva() {
   $('hilo').style.width = S.tmp ? (100 - tmMs() / S.tmp.dur * 100).toFixed(1) + '%' : st.chg && st.bat < 100 ? st.bat + '%' : 0;
 }
 let cmdOn = false, tiraT = 0, res = [];
-const alto = () => OH - 46;
+const altoL = () => OH - 46;
 function setC(k, ms) { const c = $('cmd').style; if (k > 0) $('cmd').hidden = false; c.transition = ms ? 'transform ' + ms + 'ms cubic-bezier(.2,.9,.25,1)' : 'none'; c.transform = 'translateY(' + (1 - k) * 100 + '%)'; }
 let cmdT;
 function cmd(o, t) {
@@ -823,7 +853,7 @@ $('cr').onclick = e => { const b = e.target.closest('button'); if (!b) return; c
 $('viva').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; const k = b.dataset.l; if (k === 'cmd') cmd(!cmdOn); else if (k === 'torch') torch(false); else isla(k, b); };
 // tirar de la línea: sube con el dedo
 { let D = null; const ini = (e, el) => { const c = loc(e); D = { el, id: e.pointerId, y: c.y, x: c.x, t: e.timeStamp, on: false, k: cmdOn ? 1 : 0, ly: c.y, v: 0 }; };
-  const mv = e => { if (!D || e.pointerId !== D.id) return; const c = loc(e), dy = D.y - c.y; if (!D.on) { if (Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(c.x - D.x) || (dy > 0) === cmdOn) return; D.on = true; D.el.setPointerCapture(D.id); const a = !cmdOn && arriba(); if (a) { if (document.activeElement) document.activeElement.blur(); D.f = quieto() ? { el: a } : coge(a); } else if (!cmdOn) { clearTimeout(cmdT); $('cq').value = ''; busca(); } } const dt = e.timeStamp - D.t; if (dt > 0) { D.v = (D.ly - c.y) / dt; D.vx = (c.x - (D.lx == null ? c.x : D.lx)) / dt; D.lx = c.x; D.ly = c.y; D.t = e.timeStamp; } if (D.f) { if (D.f.v) sigue(D.f, c.x - D.x, dy, D.v); return; } setC(Math.max(0, Math.min(1, D.k + dy / alto())), 0); };
+  const mv = e => { if (!D || e.pointerId !== D.id) return; const c = loc(e), dy = D.y - c.y; if (!D.on) { if (Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(c.x - D.x) || (dy > 0) === cmdOn) return; D.on = true; D.el.setPointerCapture(D.id); const a = !cmdOn && arriba(); if (a) { if (document.activeElement) document.activeElement.blur(); D.f = quieto() ? { el: a } : coge(a); } else if (!cmdOn) { clearTimeout(cmdT); $('cq').value = ''; busca(); } } const dt = e.timeStamp - D.t; if (dt > 0) { D.v = (D.ly - c.y) / dt; D.vx = (c.x - (D.lx == null ? c.x : D.lx)) / dt; D.lx = c.x; D.ly = c.y; D.t = e.timeStamp; } if (D.f) { if (D.f.v) sigue(D.f, c.x - D.x, dy, D.v); return; } setC(Math.max(0, Math.min(1, D.k + dy / altoL())), 0); };
   const up = e => { if (!D || e.pointerId !== D.id) return; if (D.on) { tiraT = Date.now(); const dy = D.y - loc(e).y; if (D.f) { const f = D.f; if (e.type !== 'pointercancel' && D.v > -.3 && (dy > 60 || D.v > .35)) { const vel = { x: (D.vx || 0) * 900, y: -D.v * 700 }; if (f.el === $('view')) { if (edit >= 0) endNote(); cur = cur2 = null; S.div = 50; } cierra(f.el, vel); tick(); } else if (f.v) { f.dedo = false; f.abre = true; vuela(f); } D = null; return; } const o = D.v > .35 ? true : D.v < -.35 ? false : cmdOn ? dy > -60 : dy > 60; if (o) cmd(true); else { cmdOn = true; cmd(false); } } D = null; };
   [$('nb'), $('ct')].forEach(el => { el.addEventListener('pointerdown', e => { if (e.target.id !== 'cq') ini(e, el); }); el.addEventListener('click', e => { if (Date.now() - tiraT < 250) { e.stopPropagation(); e.preventDefault(); } }, true); });
   document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
@@ -1023,9 +1053,9 @@ window.PalUI = { vol, casa: (op, d) => op === 'sens' ? PRU.llega(d) : CASA.llega
 // al enfocar un campo el navegador intenta desplazar la pantalla: aquí no se mueve
 $('os').addEventListener('scroll', () => { $('os').scrollLeft = $('os').scrollTop = 0; });
 const cop = u => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width || 1280, im.height || 720)), c = document.createElement('canvas'); c.width = (im.width || 1280) * k; c.height = (im.height || 720) * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); try { localStorage.setItem('palfoto' + S.w, c.toDataURL('image/jpeg', .72)); M().wall = 'foto'; M().ph = avg(c); save(); look(); } catch (x) { toast('La foto no cabe'); } }; im.src = u; };
-let KB = null; const VER = '9.7';
+let KB = null; const VER = '9.8';
 const CASA = PalBase.casa({ VER, N, S, $, ico, esc, two, fmt, size, toast, save, draw, pane, go, vib, row, lnk, face, loc, M, quieto, tick, look: () => look(), build, home, entra, torch, mando, ahorra, SOLO, PANEL, fondo: cop, st: () => st, cur: () => cur, rot: () => ROT, EZ: () => EZ, mov, examina, nivel, enciende: () => ENC(), reinicia, web: u => { if (N) N.site(u); else toast('En el móvil se abre en Rumbo'); }, OW: () => OW, OH: () => OH, kb: () => KB });
-const ENC = PalBase.enciende({ N, $, quieto, son: () => { if (N || navigator.userActivation && navigator.userActivation.hasBeenActive) setTimeout(() => CASA.suena('hola'), 500); }, pasos: () => [['Poniendo las letras', () => !document.fonts || document.fonts.status === 'loaded'], ['Colocando tus apps', () => !!document.querySelector('#trk .pg .t') && (!N || lista().length > 0)], ['Afinando los sonidos', () => CASA.afinado()], ['Mirando tus avisos', () => Array.isArray(st.nots)]], fin: () => { idle = Date.now(); if (!cur && !$('hola')) entra(); } });
+const ENC = PalBase.enciende({ N, $, quieto, son: () => { if (N || navigator.userActivation && navigator.userActivation.hasBeenActive) setTimeout(() => CASA.suena('hola'), 500); }, listo: () => (!document.fonts || document.fonts.status === 'loaded') && !!document.querySelector('#trk .pg .t') && (!N || lista().length > 0) && CASA.afinado() && Array.isArray(st.nots), fin: () => { idle = Date.now(); if (!cur && !$('hola')) entra(); } });
 CIE = CASA.cielo;
 PRU = PalBase.prueba({ VER, N, S, $, esc, ico, toast, vib, loc, M, tick, draw, pane, go, home, entra, torch, nivel, mov, luz, carga, rest, brazo, ensena, escucha, di, ponT, cmd, real, vol, enciende: ENC, brazal: () => CASA.brazal, cielo: () => CASA.cielo, panel: () => setOpen(true), panel: setOpen, casa: () => CASA, st: () => st, OW: () => OW, OH: () => OH, EZ: () => EZ,
   apps: () => OWN.concat(EXT), ponte: t => { const w = S.worlds[S.w]; puesta = t ? Object.assign({}, w, { t, c: Object.keys(TEMA[t].cols).map(k => TEMA[t].cols[k])[0].slice(), wall: TEMA[t].wall, pack: null }) : null; look(); build(); tick(); },
@@ -1038,7 +1068,7 @@ if (!N && !PANEL && !SOLO) {
   KB = PalBase.teclado(e, { txt: s => c && pon(c, c.selectionStart, s), borra: n => { if (!c) return; const a = c.selectionStart; if (a !== c.selectionEnd) return pon(c, a, ''); const v = c.value, k = Math.max(0, a - n); c.value = v.slice(0, k) + v.slice(a); c.setSelectionRange(k, k); c.dispatchEvent(new Event('input', { bubbles: true })); }, entra: () => { if (!c) return; if (c.tagName === 'TEXTAREA') return pon(c, c.selectionStart, '\n'); c.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); }, mueve: d => { if (c) { const p = Math.max(0, Math.min(c.value.length, c.selectionStart + d)); c.setSelectionRange(p, p); } },
     clips: CASA.clips, pega: i => { const x = CASA.clips().filter(y => y.i === i)[0]; if (x && c) pon(c, c.selectionStart, x.t); return x && x.t; }, son: k => CASA.suena(k, .8), vib, lado: () => S.kl, cambia: () => { S.kl = S.kl === 'L' ? 'R' : 'L'; save(true); }, cierra: () => c && c.blur(), loc });
   document.addEventListener('pointerdown', x => { dedo = x.pointerType === 'touch' || !!x.target.closest('[data-kb]'); }, true);
-  document.addEventListener('focusin', x => { const i = x.target; if (!/^(INPUT|TEXTAREA)$/.test(i.tagName) || /range|file|date/.test(i.type)) return; if (!dedo) { if (!e.hidden) { c = i; } else return; } c = i; if (/url|email/.test(i.type)) i.type = 'text'; i.setAttribute('inputmode', 'none'); CASA.pide('copia'); e.hidden = false; $('os').classList.add('conkb'); KB.abre({ clave: i.type === 'password', nomay: i.type !== 'textarea' && i.id !== 'ta', ir: i.tagName !== 'TEXTAREA' }, i.value.slice(0, i.selectionStart)); setTimeout(() => { if (i.scrollIntoView && $('view').contains(i)) { const v = i.closest('.vb'); if (v) v.scrollTop += (ROT ? 0 : (i.getBoundingClientRect().top - v.getBoundingClientRect().top) / EZ) - 14; } }, 40); });
+  document.addEventListener('focusin', x => { const i = x.target; if (!/^(INPUT|TEXTAREA)$/.test(i.tagName) || /range|file|date/.test(i.type)) return; if (!dedo) { if (!e.hidden) { c = i; } else return; } c = i; if (/url|email/.test(i.type)) i.type = 'text'; i.setAttribute('inputmode', 'none'); CASA.pide('copia'); e.hidden = false; $('os').classList.add('conkb'); $('os').classList.toggle('kb1', $('p1').contains(i)); KB.abre({ clave: i.type === 'password', nomay: i.type !== 'textarea' && i.id !== 'ta', ir: i.tagName !== 'TEXTAREA' }, i.value.slice(0, i.selectionStart)); setTimeout(() => { if (i.scrollIntoView && $('view').contains(i)) { const v = i.closest('.vb'); if (v) v.scrollTop += (ROT ? 0 : (i.getBoundingClientRect().top - v.getBoundingClientRect().top) / EZ) - 14; } }, 40); });
   document.addEventListener('focusout', () => { c = null; setTimeout(() => { if (c || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName) && dedo && !e.hidden && document.activeElement.type !== 'range') return; e.hidden = true; $('os').classList.remove('conkb'); }, 60); });
 }
 load(); fit(); aplica();
@@ -1050,8 +1080,10 @@ setInterval(() => { if (document.hidden) return; if (!PANEL || open) tick(); }, 
 setInterval(() => { if ($('sw')) $('sw').textContent = fmt(swMs()); if ($('tm') && S.tmp) $('tm').textContent = fmt(tmMs() + 999); }, 200);
 if (location.hash === '#suena') CASA.despierta(N ? N.que() : ''); else if (location.hash === '#cam') CASA.sobre();
 try { if (sessionStorage.getItem('palsos')) { sessionStorage.removeItem('palsos'); toast('Algo estaba roto: he vuelto a los ajustes de serie'); } } catch (e) {}
-entra(); if (!PANEL && !SOLO) { const enc = N ? N.arranque && N.arranque() === true : location.hash !== '#ya'; setTimeout(() => CASA.sonidos(), enc ? 2700 : 0); CASA.trastos.templa(); if (!N) setInterval(CASA.trastos.templa, 60000); if (N) { CASA.alarmas(); CASA.pide('copia'); } let paso = 0; try { paso = +localStorage.palpaso || 0; delete localStorage.palpaso; } catch (e) {} if (paso) CASA.hola(paso); else if (!S.hola && location.hash !== '#ya') CASA.hola(); if (enc) ENC(); }
+entra(); if (!PANEL && !SOLO) { const enc = N ? N.arranque && N.arranque() === true : location.hash !== '#ya'; setTimeout(() => CASA.sonidos(), enc ? 2700 : 0); CASA.trastos.templa(); if (!N) setInterval(CASA.trastos.templa, 60000); if (N) { CASA.alarmas(); CASA.pide('copia'); } let paso = 0; try { paso = +localStorage.palpaso || 0; delete localStorage.palpaso; } catch (e) {} if (paso) CASA.hola(paso); else if (!S.hola && location.hash !== '#ya' && !PLEG) CASA.hola(); if (enc) ENC(); }
 if (SOLO && N && N.listo) N.listo();
-window.addEventListener('resize', () => { fit(); vuelve(true); cierraMenu(); setX(open ? W() : 0); look(); if (!$('drg').hidden) return; build(); tools(); });
+// el marco de la demo del plegable: apagar y encender la pantalla, y volver a arrancar
+if (PLEG) window.addEventListener('message', e => { if (e.source !== window.parent) return; if (e.data === 'palos:reposo') rest($('aod').hidden); else if (e.data === 'palos:arranca') { rest(false); home(); ENC(); } else if (/^palos:abre:[a-z]+$/.test(e.data)) { const k = e.data.slice(11); rest(false); setOpen(false); if (k === 'dos') juntas('note', 'calc'); else if (k === 'inicio') { cierra($('navf')); home(); } else if (k === 'cam' || DOS.includes(k)) { if (cur2) home(); go(k); } } });
+window.addEventListener('resize', () => { const era = ABI; fit(); if (PLEG) cambia(era); vuelve(true); cierraMenu(); setX(open ? W() : 0); look(); if (!$('drg').hidden) return; build(); tools(); });
 }
 window.PalVivo = 1; // ha arrancado entero; si no, index.html hace de red

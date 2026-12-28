@@ -1,15 +1,3 @@
-/* encendido. La escena mide 640 x 360 y el centro de la pantalla del dibujo cae en 236, 178 */
-#enc { z-index: 20; overflow: hidden; background: #fff; color: #0d1b26; }
-.ees { position: absolute; left: 50%; top: 50%; width: 640px; height: 360px; margin: -180px 0 0 -320px; transform: scale(var(--k, 1)); transform-origin: 50% 50%; }
-.ebr { position: absolute; left: 0; top: 0; width: 640px; height: 360px; overflow: visible; fill: #d9effc; } .ebr .eli { fill: #d9effc; stroke: #9fd3f2; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
-.eco { position: absolute; left: 158px; top: 87px; width: 156px; height: 183px; overflow: hidden; } .eco i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #4fc1f5; border-radius: 10px; box-shadow: inset 6px 0 0 #7dd3f9, inset -6px 0 0 #7dd3f9; }
-.emo { position: absolute; left: 112px; top: 106px; width: 248px; height: 144px; border-radius: 26px; background: #0d1b26; } .epn { position: absolute; left: 8px; top: 8px; right: 8px; bottom: 8px; border-radius: 19px; background: #eaf7ff; overflow: hidden; text-align: center; }
-.epa { position: absolute; left: 50%; top: 9px; width: 84px; height: 67px; margin-left: -42px; } .epa .face { width: 100%; height: 100%; } .epn b { position: absolute; left: 0; right: 0; top: 76px; font-size: 27px; line-height: 1; font-weight: 700; letter-spacing: -.03em; } .era { position: absolute; left: 36px; right: 36px; bottom: 11px; height: 4px; border-radius: 2px; background: #cbe6f6; overflow: hidden; } .era i { display: block; height: 100%; background: #0d1b26; transform: scaleX(0); transform-origin: 0 50%; transition: transform .38s cubic-bezier(.3,.7,.3,1); }
-.edi { position: absolute; left: 0; right: 0; bottom: 5.5%; margin: 0; text-align: center; font-size: 19px; font-weight: 500; } .edi.pasa { animation: edic .3s ease-out; } @keyframes edic { from { opacity: 0; transform: translateY(8px); } }
-.va .ebr { animation: ebra .75s cubic-bezier(.16,1,.3,1) both; } @keyframes ebra { from { transform: translateX(-660px); } }
-.va .eco i { animation: ecor .5s cubic-bezier(.3,.8,.2,1) .85s both; } @keyframes ecor { from { transform: translateY(-101%); } }
-.va .emo { animation: emov .55s cubic-bezier(.3,1.25,.45,1) 1.3s both; } @keyframes emov { from { transform: translateY(-330px) rotate(-7deg); } }
-.va .epn { animation: epan .35s ease-out 1.95s both; } @keyframes epan { from { background: #0d1b26; } } .va .epa, .va .epn b, .va .era { animation: eapa .3s ease-out 2s both; } .va .epn b { animation-delay: 2.15s; } .va .era { animation-delay: 2.45s; } @keyframes eapa { from { opacity: 0; } }
-/* la pantalla del dibujo se acerca hasta ser la de verdad */
-#enc.va.abre .ees { transform-origin: 236px 178px; transform: translate(84px, 2px) scale(var(--zz)); transition: transform .62s cubic-bezier(.65,0,.2,1); } #enc.va.abre .epa, #enc.va.abre .epn b, #enc.va.abre .era { animation: none; opacity: 0; transition: opacity .22s ease-in .12s; } #enc.va.abre .edi { opacity: 0; transition: opacity .15s; } #enc.va.abre { opacity: 0; transition: opacity .36s ease-in .42s; }
-#enc.fija.abre { opacity: 0; transition: opacity .4s; }
+/* encendido: negro y el logo */
+#enc { z-index: 40; background: #000; display: flex; align-items: center; justify-content: center; } #enc img { width: 38%; max-width: 270px; opacity: 0; }
+#enc.ve img { opacity: 1; transition: opacity .7s ease-out .25s; } #enc.va { opacity: 0; transition: opacity .45s ease-in; }

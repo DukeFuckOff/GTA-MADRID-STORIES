@@ -2,6 +2,7 @@ node_modules/
 *.log
 .DS_Store
 palos/muestra/palos
+palos/plegable/palos
 palos/muestra/video/pan
 palos/muestra/video/gal
 palos/muestra/video/cu

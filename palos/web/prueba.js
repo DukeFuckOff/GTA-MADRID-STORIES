@@ -82,7 +82,7 @@ const MANO = [
   ['Piezas del móvil'],
   ['lin', 'Linterna', 'Se enciende. Toca otra vez para apagarla', () => K.torch(!K.st().torch)], ['sen', 'Sensores en directo', 'Mueve el móvil y tapa la parte de arriba', sensores], ['cam', 'Cámara', 'Haz una foto y mira que se guarde', () => K.go('cam'), () => mov.cam], ['cap', 'Captura', 'Hace una y abre el editor', () => K.go('cap')],
   ['Movimiento'],
-  ['enc', 'Encendido', 'El móvil encaja en el brazo, carga y su pantalla pasa a ser esta', () => { K.home(); setTimeout(K.enciende, 450); }], ['bri', 'Brillo', 'En el panel, bajo el volumen. Muévelo: tiene que cambiar la pantalla', () => K.panel()], ['vol', 'Barra de volumen', 'Baja y sube sola. En el móvil, dale también a los botones', () => { [60, 45, 30, 45, 60].forEach((p, i) => setTimeout(() => K.vol(p), i * 260)); }],
+  ['enc', 'Encendido', 'Pantalla negra con el logo y, al estar todo listo, el inicio', () => { K.home(); setTimeout(K.enciende, 450); }], ['bri', 'Brillo', 'En el panel, bajo el volumen. Muévelo: tiene que cambiar la pantalla', () => K.panel()], ['vol', 'Barra de volumen', 'Baja y sube sola. En el móvil, dale también a los botones', () => { [60, 45, 30, 45, 60].forEach((p, i) => setTimeout(() => K.vol(p), i * 260)); }],
   ['luz', 'Luz de aviso', 'Una luz recorre el borde', K.luz], ['car', 'Enchufarlo', 'La energía sube y Pal come', K.carga], ['ent', 'Iconos que llegan', 'Al volver al inicio caen en su sitio', () => { K.home(); setTimeout(K.entra, 500); }], ['tem', 'Paseo por los temas', 'Pasa por los demás en el inicio y vuelve al tuyo. Toca para parar', pasea],
   ['Pal'], ['pal', 'Las diez caras', 'Toca para cambiar de tema', caras],
   ['Pantallas'],

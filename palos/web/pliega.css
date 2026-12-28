@@ -1,0 +1,33 @@
+/* El plegable. Abierto, #os es la pantalla de abajo (354 de alto) y la de arriba (360) queda 379 por encima, con la bisagra en medio */
+#alto, #tira { display: none; } #gra { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; } #gra svg.i { width: 22px; height: 22px; }
+.pleg, .pleg body { background: #000; } .pleg #strap { display: none; } .pleg.pleg .web #os, .pleg.pleg #os { max-width: none; border-radius: 0; box-shadow: none; }
+.abi#os { overflow: visible; background: none; } .abi #sky, .abi #veil { top: -379px; }
+.abi #sky { background: var(--bg); overflow: hidden; }
+.abi #tira { display: block; position: absolute; left: 0; right: 0; top: -19px; height: 19px; background: #000; z-index: 8; pointer-events: none; }
+.abi #view, .abi #navf, .abi .fant { top: -379px; bottom: auto; height: 360px; transition: height .32s cubic-bezier(.22,1,.36,1); }
+.abi #enc { top: -379px; } .abi #enc::before { content: ''; } .abi #enc img { position: absolute; left: 50%; top: 180px; transform: translate(-50%, -50%); }
+.abi #cartel { top: -379px; bottom: auto; height: 360px; } .abi #velo { display: none; }
+
+/* arriba, sin nada abierto */
+.abi #alto { display: flex; align-items: center; position: absolute; left: 0; right: 0; top: -379px; height: 360px; padding: 0 38px 0 44px; color: var(--ink); }
+.az1 { flex: 1; min-width: 0; } .az1 b { display: block; font: var(--dw) 190px/.82 var(--disp); letter-spacing: -.05em; font-variant-numeric: tabular-nums; margin-left: -6px; } .az1 span { display: block; font-size: 21px; font-weight: 500; line-height: 1.25; } .az1 b + span { margin-top: 26px; font-size: 27px; } .az1 span::first-letter { text-transform: uppercase; }
+.az2 { flex: 1.25; min-width: 0; } .az2 button { display: flex; align-items: center; width: 100%; min-height: 68px; text-align: left; border-bottom: 1px solid var(--ed); } .az2 button:last-child { border: 0; }
+.az2 i { flex: none; width: 34px; height: 34px; margin-right: 16px; display: flex; align-items: center; justify-content: center; } .az2 i svg { width: 30px; height: 30px; } .az2 button > span { min-width: 0; } .az2 b, .az2 small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .az2 b { font-size: 18px; font-weight: 600; } .az2 small { font-size: 15px; opacity: .78; }
+.t-bunker .az1 b { font-size: 150px; }
+.abi.rest #alto, .abi.rest #view, .abi.rest #navf, .abi.rest #sky { visibility: hidden; } .abi.rest::before { content: ''; position: absolute; left: 0; right: 0; top: -379px; height: 360px; background: #000; }
+
+/* dos apps: una en cada pantalla */
+.abi .dosv { display: block; } .abi .dosv .pane { position: absolute; left: 0; right: 0; width: auto !important; } .abi .dosv #p0 { top: 0; height: 360px; } .abi .dosv #p1 { top: 379px; height: 308px; }
+
+/* una app en las dos: lo que se mira arriba, lo que se toca abajo */
+.mesa .pane { position: relative; } .mesa header { position: relative; z-index: 2; } .mesa .vb { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 0 !important; overflow: hidden !important; zoom: 1 !important; }
+.mesa #calc { display: block; } .mesa #cd { position: absolute; left: 24px; right: 28px; top: 48px; height: 312px; padding: 0 0 22px !important; } .mesa #cd b { font-size: 104px; letter-spacing: -.03em; } .mesa #cd small { font-size: 28px; min-height: 40px; }
+.mesa #ck { position: absolute; left: 14px; right: 14px; top: 391px; height: 286px; grid-gap: 8px; } .mesa #ck button { height: auto; border-radius: 26px; font-size: 27px; } .lux .mesa #ck button { border-radius: var(--rad); }
+.mesa .dos2 { display: block; height: auto; } .mesa .dos2 > :first-child { position: absolute; left: 24px; right: 24px; top: 48px; height: 306px; margin: 0; } .mesa .dos2 > .lis { position: absolute; left: 0; right: 0; top: 379px; height: 308px; padding: 6px 24px 14px; overflow-y: auto; }
+.mesa .tel > :first-child { top: 385px; height: 296px; left: 18%; right: 18%; } .mesa .tel > .lis { top: 48px; height: 312px; }
+.mesa .dsc { height: 282px !important; justify-content: flex-start !important; } .mesa .dsc .dbo { position: absolute; left: 0; right: 0; top: 350px; margin: 0; z-index: 2; } .mesa .dbo .rd { width: 62px; height: 62px; margin: 0 12px; } .mesa .dos2 > .dsc + .lis { top: 474px; height: 213px; } .mesa .dvi { width: 172px; height: 172px; } .mesa .mg7 button { height: 36px; font-size: 17px; }
+.mesa .v-cam .cmr { height: 100%; } .mesa .cde { height: 360px; } .mesa .cno { bottom: auto; top: 322px; } .mesa .cta { top: 180px; } .mesa .cba, .mesa .cba.izq { left: 0; right: 0; top: 379px; bottom: 0; flex-direction: row; background: #0b0d0f; } .mesa .cba .rd { width: 58px; height: 58px; margin: 0 16px; } .mesa .obt { width: 112px; height: 112px; margin: 0 26px; padding: 8px; }
+
+/* el teclado se queda con la pantalla de abajo entera y lo que escribes sube a la de arriba */
+.abi #kb { height: 354px; } .abi.conkb #view { bottom: auto; height: 360px !important; } .abi.conkb.kb1 #p0 { display: none; } .abi.conkb.kb1 #p1 { top: 0; height: 360px; } .abi.conkb.pide #cmd { top: -379px; bottom: auto; height: 360px; } .abi.conkb #cr { padding-bottom: 14px; }
+@media (prefers-reduced-motion: reduce) { .abi #view, .abi #navf { transition: none; } }

@@ -1,6 +1,6 @@
 # PalOS 9
 
-El sistema del **Armpal** sin pantalla plegable. No tiene nada que ver con el juego, solo comparte repo.
+El sistema del **Armpal**, para el de pantalla normal y para el plegable. No tiene nada que ver con el juego, solo comparte repo.
 
 - **La línea**: la barra de abajo es la correa y su borde negro, la línea. Enseña lo que está en marcha (temporizador, crono, avisos) y, si tiras de ella, sube el buscador: abre apps, calcula, convierte, apunta, pone temporizadores o busca en la web (`pide()` en `web/palos.js`). Todo se entiende en el propio móvil; el dictado lo pone Android.
 - **Modo brazo**: levantas el antebrazo y la pantalla se enciende con lo justo (hora, música, crono, batería y cuántos avisos, nunca su texto); lo bajas y se queda en negro hasta que Android la apaga. Al andar o correr salen la hora enorme y cuatro botones: música, crono, linterna y Pal. Deslizar de lado cambia de canción. La detección está en `Brazo.java` (solo acelerómetro) y la pantalla en `brazo()` de `web/palos.js`. No quita el bloqueo. Va apagado de serie porque mantiene el sensor despierto y gasta más; se para con menos del 15 %.
@@ -79,13 +79,20 @@ En la calculadora: `×5727` y `cos`. Está en `web/prueba.js` y no sale en Recie
 PalOS es la pantalla de inicio: si no arranca, no hay móvil. Tres redes: `cura()` en `web/base.js` quita de los mundos lo que no se puede dibujar; `sana()` en `web/palos.js` devuelve al valor de serie cada dato que no sea de su clase (también en las copias de la nube); y si aun así peta, `index.html` prueba una vez con los ajustes de serie. Lo roto queda en `localStorage.palrota`. Un dato nuevo en `S` ya va protegido por el valor con el que nace.
 
 ## Lo que trae cualquier móvil (9.5)
-- **Encendido** (`web/enciende.js`): un brazo, la correa se abrocha, el móvil encaja y su pantalla pasa a ser la tuya. La raya de carga es de verdad: cada paso (`K.pasos()`) espera a que esa pieza esté lista, con un tope de 9 segundos. Antes sale el arranque de Android, que solo se puede cambiar desde la ROM.
+- **Encendido** (`web/enciende.js`): pantalla negra y el logo (`logo.webp`), sin frases ni barra de carga. Por detrás espera a que PalOS esté listo (`K.listo()`), con un tope de 9 segundos. Antes sale el arranque de Android, que solo se puede cambiar desde la ROM.
 - **Tonos** (`TONO`, `AVISO` y `ALARMA` en `web/sonido.js`): 14 de llamada, 9 de aviso y 5 de alarma, además del de cada tema. Todos calculados, sin grabaciones de nadie. Se eligen en Ajustes > Tonos y volumen, y si los pones en Android se cambian allí solos.
 - **Volumen de cada cosa y sonar, vibrar o silencio** (`Trastos.java`). La alarma nunca baja a cero. El silencio pide el permiso de «no molestar» la primera vez (`ACCESS_NOTIFICATION_POLICY`, nuevo).
 - **Grabadora** (`Graba.java`): el micro solo se abre al tocar el botón rojo y mientras tanto hay un aviso fijo con «Parar». Guarda en la carpeta Grabaciones. Nada sale del móvil si no lo compartes.
 - **Luz cálida**: un velo sobre la pantalla, siempre o de 22 a 7. Se quita solo cuando PalOS pide un permiso. En los permisos que abre otra app, Android puede no dejar tocar: hay que quitarla un momento.
 - **Hora en el mundo** en Tiempo y **cuánto tarda en apagarse** la pantalla en Ajustes.
 - El tema de serie es **Armpal**. La 8 dejaba puesto Líquido sin preguntar; a quien siga con él se le devuelve una vez (`v95`).
+
+## El plegable (9.8)
+El mismo PalOS, con otra forma. Se activa con `#plegable` y se fía de la forma de su ventana: alargada (1012 x 360) es la pantalla de fuera; casi cuadrada (856 x 733) son las dos de dentro. Cada mitad mide como la del no plegable, así que nada se rehace.
+- **Arriba se mira, abajo se toca**: abierto, `#os` es la mitad de abajo (inicio, panel, buscador, teclado y personalizar) y las apps suben a la de arriba, que tiene las `y` negativas (`RA()` en `palos.js`, `pliega.css`). Entre las dos hay 19 px de bisagra donde nunca se pinta nada útil.
+- **Apps en las dos** (`MESA`): Calculadora, Música, Teléfono, Calendario y Cámara se reparten. El resto se agranda con el botón de la barra. «Dos a la vez» pone una en cada pantalla, y el teclado se queda la de abajo entera.
+- Al abrir o cerrar, lo que tengas delante cambia de pantalla contigo (`cambia()`).
+- `plegable/` es la página para probarlo, con el móvil dibujado que se abre y se cierra. En local usa el enlace `plegable/palos` a `web/`; publicada, los archivos van en `palos/`. No hay plegable fabricado: falta enganchar la bisagra de Android cuando exista.
 
 ## Un juego de iconos por tema (8.3)
 `web/juegos.js`. Cada tema construye los suyos con otra pieza: Armpal con línea gruesa de cantos redondos, Líquido con una pieza de color bajo otra de vidrio, Ónix con hilo de oro sin caja, Vector con módulos en una rejilla de 4x4, Esmalte con insignias de silueta distinta, Porcelana con objetos en relieve, Clásico con pegatinas y Búnker con píxeles (`iconos.js`). Esmalte y Clásico parten del mismo dibujo base. Se pueden mezclar en Personalizar > Iconos.
