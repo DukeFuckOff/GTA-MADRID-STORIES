@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Haz el Armpal con nosotros</title>
+<meta name="claude:search" content="Web de la comunidad del Armpal, un móvil plegable de antebrazo todavía en diseño. Se personaliza en 3D y se guarda como imagen, se votan los siguientes pasos, se mandan ideas, se prueba PalOS dentro de la página y se deja el correo para recibir avances. Fondo celeste y blanco.">
+<meta name="description" content="Diseña tu Armpal, vota lo siguiente que hacemos, manda tu idea y prueba PalOS.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="web.css">
+</head>
+<body>
+<header id="disena">
+  <div class="top"><b class="lg"><img src="img/logo.png" alt="" width="38" height="38">Armpal</b><button id="len" lang="en">English</button></div>
+  <div class="esc"><canvas id="c3" tabindex="0" role="img" aria-label="Tu Armpal en 3D. Arrastra para girarlo y tócalo para abrirlo o cerrarlo"></canvas><p id="carga" role="status">Cargando el modelo</p></div>
+  <div class="man">
+    <h1>Diseña tu Armpal</h1>
+    <p>Un móvil plegable para el antebrazo. Lo estamos haciendo con quien mira los vídeos: elige colores, vota y manda ideas.</p>
+    <div id="ele"></div>
+    <label for="apo">Tu apodo, para la imagen</label><input id="apo" maxlength="18" autocomplete="off" placeholder="Opcional">
+    <div class="fila"><button id="foto" class="neg">Hacer mi imagen</button><button id="azar">Al azar</button></div>
+    <p class="nota">Es un diseño 3D. El Armpal todavía no se fabrica ni se vende.</p>
+  </div>
+</header>
+<nav aria-label="Secciones"><a href="#vota">Vota</a><a href="#ideas">Manda tu idea</a><a href="#palos">Usa PalOS</a><a href="#va">Cómo va</a><a href="#avisos">Avisos</a></nav>
+<main>
+<section id="vota">
+  <h2>Decide lo siguiente</h2><p>Un voto por pregunta, y puedes cambiarlo. Lo que gane lo enseñamos en TikTok.</p>
+  <p id="avi" class="aviso" hidden></p>
+  <div id="vot"></div>
+</section>
+<section id="ideas" class="cel">
+  <div class="dos"><div><h2>Manda tu idea o echa una mano</h2><p>Leemos todas. Las mejores pasan a votación y salen en un vídeo con tu apodo, si nos lo dejas.</p></div>
+  <form name="ideas" method="POST" data-netlify="true" netlify-honeypot="web" id="f-ideas">
+    <input type="hidden" name="form-name" value="ideas"><p hidden><label>No lo rellenes <input name="web" tabindex="-1" autocomplete="off"></label></p>
+    <label for="i-tipo">Qué traes</label>
+    <select id="i-tipo" name="tipo"><option value="idea">Una idea</option><option value="fallo">Un fallo de PalOS</option><option value="impresora">Tengo impresora 3D</option><option value="fold">Tengo un Fold y puedo medirlo</option><option value="electronica">Sé de electrónica</option><option value="idiomas">Puedo traducir</option></select>
+    <label for="i-txt">Cuéntalo</label><textarea id="i-txt" name="mensaje" rows="4" maxlength="600" required></textarea>
+    <label for="i-apo">Apodo (opcional)</label><input id="i-apo" name="apodo" maxlength="30" autocomplete="off">
+    <label for="i-mail">Mail, si quieres respuesta (opcional)</label><input id="i-mail" name="email" type="email" maxlength="120" autocomplete="email">
+    <label class="si"><input type="checkbox" id="i-edad" name="acepto" value="si" required><span>Tengo 14 años o más y acepto la <a href="privacidad.html">política de privacidad</a>.</span></label>
+    <button class="neg">Enviar</button><p class="res" role="status"></p>
+  </form></div>
+</section>
+<section id="palos">
+  <h2>Usa PalOS aquí mismo</h2><p>Es el sistema del Armpal, y funciona de verdad. Desbloquéalo, abre apps y cambia el tema.</p>
+  <div class="mov"><div class="pan" id="pan"><img src="img/armpal_inicio.webp" alt=""><button id="on">Encender PalOS</button></div></div>
+  <div class="fila"><button id="gr" hidden>Pantalla completa</button></div>
+</section>
+<section id="va">
+  <h2>Cómo va</h2>
+  <ol>
+    <li class="ya"><b>PalOS</b><span>Hecho. Probado en un Samsung J7 de 2017.</span></li>
+    <li class="ya"><b>Carcasa para imprimir</b><span>Diseñada. Falta imprimirla.</span></li>
+    <li><b>El primer Armpal en un brazo</b><span>Lo siguiente, con un móvil normal.</span></li>
+    <li><b>El plegable</b><span>De momento es un diseño 3D con la lista de componentes. Hacerlo cuesta mucho, así que va después.</span></li>
+  </ol>
+</section>
+<section id="avisos" class="cel">
+  <div class="dos"><div><h2>Entérate antes que nadie</h2><p>Un mail cuando haya algo que enseñar. Nada de publicidad de otros, y te borras cuando quieras.</p></div>
+  <form name="avisos" method="POST" data-netlify="true" netlify-honeypot="web" id="f-avisos">
+    <input type="hidden" name="form-name" value="avisos"><p hidden><label>No lo rellenes <input name="web" tabindex="-1" autocomplete="off"></label></p>
+    <label for="a-mail">Tu mail</label><input id="a-mail" name="email" type="email" maxlength="120" required autocomplete="email">
+    <label class="si"><input type="checkbox" id="a-ok" name="acepto" value="si" required><span>Tengo 14 años o más, quiero recibir avances del Armpal y acepto la <a href="privacidad.html">política de privacidad</a>.</span></label>
+    <button class="neg">Avisadme</button><p class="res" role="status"></p>
+  </form></div>
+</section>
+</main>
+<footer><span>Armpal</span><a href="privacidad.html">Privacidad</a></footer>
+<dialog id="img" aria-labelledby="it"><h2 id="it">Tu Armpal</h2><img id="sal" alt="Tu Armpal personalizado"><p>Mantén pulsada la imagen para guardarla.</p><div class="fila"><button id="com" class="neg">Compartir</button><button id="cop">Copiar enlace</button><button id="cer">Cerrar</button></div><p class="res" id="ir" role="status"></p></dialog>
+<button id="ce" hidden>Salir de PalOS</button>
+<script src="three.min.js"></script>
+<script src="escena.js"></script>
+<script src="web.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
