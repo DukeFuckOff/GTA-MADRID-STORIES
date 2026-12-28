@@ -8,12 +8,8 @@
 .abi #enc { top: -379px; } .abi #enc::before { content: ''; } .abi #enc img { position: absolute; left: 50%; top: 180px; transform: translate(-50%, -50%); }
 .abi #cartel { top: -379px; bottom: auto; height: 360px; } .abi #velo { display: none; }
 
-/* arriba, sin nada abierto */
-.abi #alto { display: flex; align-items: center; position: absolute; left: 0; right: 0; top: -379px; height: 360px; padding: 0 38px 0 44px; color: var(--ink); }
-.az1 { flex: 1; min-width: 0; } .az1 b { display: block; font: var(--dw) 190px/.82 var(--disp); letter-spacing: -.05em; font-variant-numeric: tabular-nums; margin-left: -6px; } .az1 span { display: block; font-size: 21px; font-weight: 500; line-height: 1.25; } .az1 b + span { margin-top: 26px; font-size: 27px; } .az1 span::first-letter { text-transform: uppercase; }
-.az2 { flex: 1.25; min-width: 0; } .az2 button { display: flex; align-items: center; width: 100%; min-height: 68px; text-align: left; border-bottom: 1px solid var(--ed); } .az2 button:last-child { border: 0; }
-.az2 i { flex: none; width: 34px; height: 34px; margin-right: 16px; display: flex; align-items: center; justify-content: center; } .az2 i svg { width: 30px; height: 30px; } .az2 button > span { min-width: 0; } .az2 b, .az2 small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .az2 b { font-size: 18px; font-weight: 600; } .az2 small { font-size: 15px; opacity: .78; }
-.t-bunker .az1 b { font-size: 150px; }
+/* la página de arriba */
+.abi #home { overflow: visible; } .abi #alto { display: block; position: absolute; left: 0; right: 0; top: -379px; height: 360px; } #alto .gr { bottom: 10px; }
 .abi.rest #alto, .abi.rest #view, .abi.rest #navf, .abi.rest #sky { visibility: hidden; } .abi.rest::before { content: ''; position: absolute; left: 0; right: 0; top: -379px; height: 360px; background: #000; }
 
 /* dos apps: una en cada pantalla */
@@ -31,3 +27,9 @@
 /* el teclado se queda con la pantalla de abajo entera y lo que escribes sube a la de arriba */
 .abi #kb { height: 354px; } .abi.conkb #view { bottom: auto; height: 360px !important; } .abi.conkb.kb1 #p0 { display: none; } .abi.conkb.kb1 #p1 { top: 0; height: 360px; } .abi.conkb.pide #cmd { top: -379px; bottom: auto; height: 360px; } .abi.conkb #cr { padding-bottom: 14px; }
 @media (prefers-reduced-motion: reduce) { .abi #view, .abi #navf { transition: none; } }
+
+/* los widgets Hoy y Lo que viene, sin tarjeta: solo la letra sobre el fondo */
+#home#home#home .k-w .c > button.lim { background: none; box-shadow: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; } #home#home .k-w .c > button.lim::before, #home#home .k-w .c > button.lim::after { display: none; }
+.hoy { display: flex; flex-direction: column; height: 100%; justify-content: center; padding-left: 14px; } .hoy b { display: block; font-family: var(--disp); font-weight: var(--dw); line-height: .82; letter-spacing: -.05em; margin: 0 0 .13em -.03em; font-variant-numeric: tabular-nums; } .hoy > span { font-size: 21px; line-height: 1.25; font-weight: 500; } .hoy b + span { font-size: 27px; } .mini .hoy b + span, .bajo .hoy > span { font-size: 16px; } .hoy > span::first-letter { text-transform: uppercase; }
+.w-plan .c > button { display: flex !important; flex-direction: column; justify-content: center; } .pln { flex: 0 1 72px; min-height: 0; display: flex; align-items: center; border-bottom: 1px solid var(--ed); } .pln:last-child { border: 0; }
+.pln i { flex: none; width: 34px; height: 34px; margin-right: 16px; display: flex; align-items: center; justify-content: center; } .pln i svg { width: 30px; height: 30px; } .pln > span { min-width: 0; } .pln b, .pln small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pln b { font-size: 18px; line-height: 1.25; font-weight: 600; } #home .pln small { font-size: 15px; opacity: .78; }

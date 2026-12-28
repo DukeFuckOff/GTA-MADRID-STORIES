@@ -182,7 +182,7 @@ const PalBase = (() => {
     if (!o.worlds) return; const n = x => typeof x === 'number' && isFinite(x), obj = x => x && typeof x === 'object' && !Array.isArray(x);
     let L = (Array.isArray(o.worlds) ? o.worlds : []).filter(obj); if (!L.length) { delete o.worlds; return; }
     if (o.v31) L.forEach(w => { const T = TEMA[tema(w.t)] || TEMA.armpal; if (!TEMA[tema(w.t)]) w.t = 'armpal'; if (!Array.isArray(w.c) || w.c.length < 3 || !w.c.every(n)) w.c = T.cols[Object.keys(T.cols)[0]].slice(); if (typeof w.n !== 'string') w.n = T.n; });
-    L.forEach(w => { if (w.pg == null) return; w.pg = (Array.isArray(w.pg) ? w.pg : []).filter(Array.isArray).map(P => P.filter(i => obj(i) && typeof i.k === 'string' && n(i.x) && n(i.y) && n(i.w) && n(i.h)).map(i => { if (i.a || i.k === 'hot' || i.k === 'dir') i.a = (Array.isArray(i.a) ? i.a : []).filter(k => k && typeof k === 'string'); return i; })); });
+    L.forEach(w => { if (w.pg == null) return; const pasa = P => P.filter(i => obj(i) && typeof i.k === 'string' && n(i.x) && n(i.y) && n(i.w) && n(i.h)).map(i => { if (i.a || i.k === 'hot' || i.k === 'dir') i.a = (Array.isArray(i.a) ? i.a : []).filter(k => k && typeof k === 'string'); return i; }); w.pg = (Array.isArray(w.pg) ? w.pg : []).filter(Array.isArray).map(pasa); if (Array.isArray(w.up)) w.up = pasa(w.up); else delete w.up; });
     o.worlds = L;
   }
   function pon(t) {

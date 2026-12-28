@@ -63,7 +63,7 @@ Veintiocho sonidos propios, hechos con el material de cada tema.=Twenty-eight so
 Tiempo=Clock
 Temporizador, cronómetro y la hora en otras ciudades.=Timer, stopwatch and the time in other cities.
 Por dónde vamos=Where we are
-PalOS 9.8, hecho=PalOS 9.8, done
+PalOS 9.9, hecho=PalOS 9.9, done
 Ocho temas, navegador, buscador, teclado, bloqueo, seguridad y apps propias. En español y en inglés.=Eight themes, browser, search, keyboard, lock screen, security and our own apps. In Spanish and English.
 En un móvil de verdad, probado=On a real phone, tested
 La 9.2.2 va en un Samsung Galaxy J7 de 2017 a 59 imágenes por segundo.=Version 9.2.2 runs on a 2017 Samsung Galaxy J7 at 59 frames per second.
@@ -75,6 +75,16 @@ Cámara frontal=Front camera
 Tres cámaras=Three cameras
 Pantalla de fuera=Outer screen
 Bisagra=Hinge
+Lo de dentro es una propuesta: todavía no hay una placa hecha.=The inside is a proposal: no board has been built yet.
+Pantalla de arriba=Top screen
+Pantalla de abajo=Bottom screen
+Procesador=Processor
+Memoria=Memory
+Cámara de vapor=Vapour chamber
+Ventiladores=Fans
+Baterías=Batteries
+Altavoces=Speakers
+Vibración=Vibration motor
 Botones=Buttons
 USB y carga=USB and charging
 Cuero sintético=Synthetic leather
@@ -103,26 +113,27 @@ $('gr').onclick = () => todo(true); $('ce').onclick = () => todo(false); addEven
 
 // ---- el modelo
 async function monta() {
-  const cv = $('c3'), A = await ArmpalEscena(cv, {}), T = A.T, V = A.V, cam = A.cam, D = { ab: 140, yaw: -.42, pit: .42, co: 0 };
+  const cv = $('c3'), A = await ArmpalEscena(cv, {}), T = A.T, V = A.V, cam = A.cam, D = { ab: 140, yaw: -.42, pit: .42, co: 0, pz: 0 };
   if (!quieto) { V.ab = 0; V.yaw = -.95; } let te = 0, es = 0, sucio = true, piezas = false, dado = false, ve = true, vez = 0;
   const viste = async () => { const n = ++vez, t = TEMA[te][0], L = await Promise.all([ESCENA[es][1], ESCENA[es][2], 'fuera'].map(k => A.tex(foto(t + '_' + k)))); if (n === vez) { A.viste(L); sucio = true; } };
-  let PZ, li, pu, et; const rotula = () => { PZ = A.modelo().pz; $('pz').innerHTML = '<svg>' + PZ.map(() => '<line/>').join('') + '</svg>' + PZ.map(p => '<i></i><span>' + tr(p[0]) + '</span>').join(''); li = $('pz').querySelectorAll('line'); pu = $('pz').querySelectorAll('i'); et = $('pz').querySelectorAll('span'); sucio = true; };
+  let PZ, li, pu, et; const rotula = () => { PZ = piezas ? A.modelo().pd : A.modelo().pz; $('pz').innerHTML = '<svg>' + PZ.map(() => '<line/>').join('') + '</svg>' + PZ.map(p => '<i></i><span>' + tr(p[0]) + '</span>').join(''); li = $('pz').querySelectorAll('line'); pu = $('pz').querySelectorAll('i'); et = $('pz').querySelectorAll('span'); sucio = true; };
   let W = 1, H = 1, ancho = 1; const v3 = new T.Vector3(), n3 = new T.Vector3(), o3 = new T.Vector3();
   const etiquetas = () => { $('pz').style.display = piezas ? '' : 'none'; if (!piezas) return; const q = []; PZ.forEach((p, i) => {
-    const g = A.modelo()[p[1]]; v3.set(...p[2]); g.localToWorld(v3); n3.set(...p[3]).transformDirection(g.matrixWorld); o3.copy(cam.position).sub(v3).normalize(); const se = n3.dot(o3) > .12; [li[i], pu[i], et[i]].forEach(e => { e.style.display = se ? '' : 'none'; }); if (!se) return;
-    v3.project(cam); const x = (v3.x + 1) / 2 * W, y = (1 - v3.y) / 2 * H, w = et[i].offsetWidth, d = Math.min(74, ancho * .12), l = Math.hypot(p[4][0], p[4][1]); let ex = Math.max(8, Math.min(ancho - w - 8, x + p[4][0] / l * d - w / 2)), ey = Math.max(8, Math.min(H - 40, y + p[4][1] / l * d - 15));
-    for (let k = 0; k < 6; k++) { const c = q.find(b => ex < b[0] + b[2] + 6 && ex + w + 6 > b[0] && Math.abs(ey - b[1]) < 36); if (!c) break; ey = c[1] + (ey >= c[1] ? 37 : -37); } q.push([ex, ey, w]);
+    const g = A.modelo()[p[1]]; v3.set(...p[2]); g.localToWorld(v3); const dir = p[4] || p[3]; let se = V.pz > .75 && (ancho > 520 || !p[5]); if (p[4]) { n3.set(...p[3]).transformDirection(g.matrixWorld); o3.copy(cam.position).sub(v3).normalize(); se = n3.dot(o3) > .12; } [li[i], pu[i], et[i]].forEach(e => { e.style.display = se ? '' : 'none'; }); if (!se) return;
+    v3.project(cam); const x = (v3.x + 1) / 2 * W, y = (1 - v3.y) / 2 * H, w = et[i].offsetWidth, d = Math.min(74, ancho * .12), l = Math.hypot(dir[0], dir[1]); let ex = Math.max(8, Math.min(ancho - w - (ancho < W ? 44 : 8), x + dir[0] / l * d - w / 2)), ey = Math.max(8, Math.min(H - 40, y + dir[1] / l * d - 15));
+    let sg = 0; for (let k = 0; k < 9; k++) { const c = q.find(b => ex < b[0] + b[2] + 6 && ex + w + 6 > b[0] && Math.abs(ey - b[1]) < 36); if (!c) break; sg = sg || (ey >= c[1] ? 37 : -37); ey = c[1] + sg; } q.push([ex, ey, w]);
     et[i].style.transform = `translate(${ex}px,${ey}px)`; pu[i].style.transform = `translate(${x}px,${y}px)`; li[i].setAttribute('x1', x); li[i].setAttribute('y1', y); li[i].setAttribute('x2', ex + w / 2); li[i].setAttribute('y2', ey + 15); }); };
   const mide = () => { W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return; ancho = innerWidth > 860 ? W * .64 : W; A.mide(W, H, ancho); sucio = true; }; const rt = new ResizeObserver(mide); rt.observe(cv); mide();
   let antes = 0; const suave = (a, b, k) => Math.abs(b - a) < .0008 ? b : a + (b - a) * k;
   function pinta(t) {
     requestAnimationFrame(pinta); const dt = Math.min(.05, (t - antes) / 1000 || 0); antes = t; const k = quieto ? 1 : 1 - Math.exp(-dt * 5.5), g = quieto || dado ? 1 : 1 - Math.exp(-dt * 6);
-    for (const [a, q] of [['ab', k], ['co', k], ['yaw', g], ['pit', g]]) if (V[a] !== D[a]) { V[a] = suave(V[a], D[a], q); sucio = true; }
+    for (const [a, q] of [['ab', k], ['co', k], ['pz', k], ['yaw', g], ['pit', g]]) if (V[a] !== D[a]) { V[a] = suave(V[a], D[a], q); sucio = true; }
+    if (V.pz > .02 && ve && !quieto) { A.modelo().gira(dt * 9); sucio = true; }
     if (sucio && ve) { sucio = false; A.pinta(); etiquetas(); }
   }
   const io = new IntersectionObserver(e => { ve = e[0].isIntersecting; sucio = true; }); io.observe(cv);
   // ---- mandos
-  const abre = g => { D.ab = g; $('ab').value = g; $('abo').textContent = g + '°'; }, conm = () => abre(D.ab > 20 ? 0 : 140);
+  const abre = g => { if (piezas) separa(false); D.ab = g; $('ab').value = g; $('abo').textContent = g + '°'; }, conm = () => abre(D.ab > 20 ? 0 : 140);
   $('ab').oninput = e => { abre(+e.target.value); V.ab = D.ab; sucio = true; };
   let p0 = null; cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); dado = true; p0 = { x: e.clientX, y: e.clientY, a: D.yaw, b: D.pit, m: 0 }; };
   cv.onpointermove = e => { if (!p0) return; const x = e.clientX - p0.x, y = e.clientY - p0.y; p0.m = Math.max(p0.m, Math.hypot(x, y)); if (p0.m < 5) return; D.yaw = p0.a - x * .008; D.pit = Math.max(-.55, Math.min(1.45, p0.b + y * .006)); fuera(); };
@@ -132,7 +143,8 @@ async function monta() {
   $('es').onclick = e => { const b = e.target.closest('button'); if (!b) return; es = +b.dataset.e; marca($('es'), b); if (D.ab < 60) abre(140); viste(); }; $('te').onclick = e => { const b = e.target.closest('button'); if (!b) return; te = +b.dataset.t; marca($('te'), b); viste(); };
   $('mo').onclick = e => { const b = e.target.closest('button'); if (!b) return; A.elige(b.dataset.m); marca($('mo'), b); rotula(); };
   const alt = (b, f) => { b.onclick = () => { const v = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', v); f(v); sucio = true; }; };
-  alt($('bbr'), A.brazo); alt($('bco'), v => { D.co = +v; }); alt($('bpz'), v => { piezas = v; }); alt($('bfu'), v => { D.yaw = v ? Math.PI + .42 : -.42; D.pit = v ? .3 : .42; });
+  alt($('bbr'), v => { arm = v; if (piezas) separa(false); A.brazo(v); }); alt($('bco'), v => { D.co = +v; }); // separa el móvil en capas: tumbado del todo, para que las dos mitades no se tapen
+  let arm = true; const separa = v => { if (piezas === v) return; piezas = v; $('bpz').setAttribute('aria-pressed', v); $('nop').hidden = !v; D.pz = +v; D.ab = v ? 180 : 140; $('ab').value = 140; $('abo').textContent = '140°'; if (v) { arm = $('bbr').getAttribute('aria-pressed') === 'true'; D.yaw = -.3; D.pit = .98; fuera(); } else { D.yaw = -.42; D.pit = .42; } A.brazo(!v && arm); A.sombra(!v); rotula(); }; $('bpz').onclick = () => separa(!piezas); alt($('bfu'), v => { D.yaw = v ? Math.PI + .42 : -.42; D.pit = v ? .3 : .42; });
   A.elige('anuncio'); rotula(); idioma.va = () => { rotula(); viste(); }; await viste(); $('carga').hidden = true; requestAnimationFrame(pinta);
 }
 const falla = e => { console.error(e); $('carga').hidden = false; $('carga').textContent = tr('Este navegador no puede enseñar el modelo en 3D.'); };

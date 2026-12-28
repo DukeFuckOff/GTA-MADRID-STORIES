@@ -62,7 +62,7 @@ function tick() {
   $('ph').children[0].textContent = h + ':' + m; $('ph').children[1].textContent = d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
   if (!PANEL) {
     $('st').textContent = (cur || cmdOn || !$('navf').hidden ? h + ':' + m + ' · ' : st.net + ' · ') + st.bat + ' %'; if (!SOLO) viva();
-    if (!SOLO) { fill(d, h, m, day); if (ABI) alto(d); }
+    if (!SOLO) { if (ABI && !tick.c) { tick.c = 1; CASA.pide('cal', d.getFullYear() + '-' + (d.getMonth() + 1)); } fill(d, h, m, day); }
     if (!$('aod').hidden && !BZ) aod(d, h, m, day); if (BZ) pintaBrz(d, h, m, day);
   }
   if (!PANEL) { ahorra(); templa(); CASA.late(); }
@@ -107,7 +107,7 @@ const DIAL = {
 };
 // monta la esfera en su sitio; solo se rehace la capa que cambia
 function dial(el, k, d, off, h, m, W) {
-  const D = DIAL[k], P = off ? S.aodw.includes('pal') : !M().pg.some(L => L.some(i => i.k === 'pal')), box = D.box || '-100 -100 200 200';
+  const D = DIAL[k], P = off ? S.aodw.includes('pal') : !todas().some(L => L.some(i => i.k === 'pal')), box = D.box || '-100 -100 200 200';
   if (el._k !== k + !!off) { el._k = k + !!off; el.innerHTML = '<div class="esf ' + k + '"><div></div><div class="lu"></div><div></div></div>'; }
   const L = el.firstChild.children, sv = x => '<svg viewBox="' + box + '" aria-hidden="true">' + x + '</svg>';
   if (D.html) put(L[0], D.html(d, h, m)); else { put(L[0], sv(D.s(d, P, h, m))); put(L[2], sv(D.m(d, off))); }
@@ -192,25 +192,29 @@ const WID = {
   dia: { n: 'Cuenta atrás', d: 'Los días que faltan', go: 'dia', min: 2, w: 2, z: 1, h: (w, h) => { const n = daysTo(); if (n == null) return card('Faltan', w < 3 ? 'Fecha' : 'Pon fecha', ''); return card(esc(S.dia.n || 'Faltan'), n > 0 ? n + (n === 1 ? ' día' : ' días') : n ? 'Pasó' : 'Es hoy', ''); } },
   cloud: { n: 'Nube', d: 'Espacio que te queda', go: 'cloud', min: 2, w: 4, z: 1, h: (w, h) => cl.on ? card('Nube', cl.free != null ? size(cl.free) : cl.files.length, h > 1 ? cl.free != null ? 'libres' : 'archivos' : '') + (cl.free != null && w > 2 ? barra(cl.used / (cl.used + cl.free) * 100) : '') : card('Nube', w < 3 ? 'No' : 'Sin conectar', '') },
   cielo: { n: 'Cielo', d: 'El tiempo; grande enseña las próximas horas', go: 'cielo', min: 2, w: 6, z: 2, h: (w, h) => CIE ? CIE.widget(w, h) : '' },
+  hoy: { n: 'Hoy', d: 'El día, en enorme', c: 'lim', go: 'caln', min: 2, w: 6, z: 3, h: (w, h, a, b) => { const d = new Date(), s = d.toLocaleDateString('es-ES', { weekday: w < 4 ? 'short' : 'long' }); if (h < 2) return card(s, d.getDate(), ''); const z = Math.min(b * .6, a * .72); return '<span class="hoy"><b style="font-size:' + z.toFixed(0) + 'px">' + d.getDate() + '</b><span>' + esc(s) + '</span>' + (h > 2 ? '<span>' + esc(d.toLocaleDateString('es-ES', { month: 'long' })) + '</span>' : '') + '</span>'; } },
+  plan: { n: 'Lo que viene', d: 'Citas, tiempo, alarmas y música', c: 'lim', go: '', min: 5, w: 8, z: 3, h: (w, h) => { const L = st.mus ? [['music', st.mus.t, st.mus.a]] : []; ['caln', 'cielo', 'alarm', 'time', 'note'].forEach(k => { if (L.length < h) { const t = asoma(k); if (t) L.push([k, nom(k), t]); } }); return L.slice(0, h).map(x => '<span class="pln" data-go="' + x[0] + '"><i>' + glyph(x[0]) + '</i><span><b>' + esc(x[1]) + '</b><small>' + esc(x[2] || '') + '</small></span></span>').join(''); } },
   sys: { n: 'Sistema', d: 'Red, memoria y espacio', go: 'panel', min: 3, w: 6, z: 2, h: (w, h) => h < 2 ? card('Red', esc(st.net), '') : [['Red', sig()], ['Memoria', st.ram], ['Espacio', st.disk], ['Temperatura', st.temp + ' °C']].map(r => '<span class="li dos"><b>' + r[0] + '</b>' + esc(r[1]) + '</span>').join('') }
 };
 // ------------------------------------------------------------ rejilla del inicio
 const PG = { t: 10, r: 28, b: 46, l: 12 }; // márgenes de la página; a la derecha va la pestaña
 let page = 0, sel2 = null, foldP = new Map();
-const pgs = () => M().pg, find = el => { const t = el && el.closest && el.closest('.t'); return t ? pgs()[+t.dataset.p][+t.dataset.i] : null; };
+const pgs = () => M().pg, find = el => { const t = el && el.closest && el.closest('.t'); return t ? (lst(t.dataset.p) || [])[+t.dataset.i] || null : null; };
+// la pantalla de arriba del plegable es otra página, guardada aparte en `up`: se edita igual y se le puede pasar cualquier cosa de abajo
+const ups = () => M().up || (M().up = [{ k: 'w:hoy', x: 0, y: 0, w: 8, h: 4 }, { k: 'w:plan', x: 8, y: 0, w: 10, h: 4 }]), lst = p => p === 'up' ? ups() : pgs()[+p], todas = () => ABI ? pgs().concat([ups()]) : pgs();
+const fichas = () => document.querySelectorAll('#home .pg .t'), celda = z => z === 'up' ? { w: (OW - PG.l - PG.r) / 18, h: (ARR - 20) / 4, t: 10 - AY } : { w: (OW - PG.l - PG.r) / 18, h: (OH - PG.t - PG.b) / 4, t: PG.t };
 const minW = it => it.k === 'clock' ? 4 : it.k === 'hot' ? 3 : it.k.startsWith('w:') ? WID[it.k.slice(2)].min : 2;
 const cap = it => it.k === 'hot' ? it.h > 1 ? Math.floor(it.w / 2) * it.h : Math.max(1, Math.floor(it.w / 1.6)) : it.h < 2 ? 4 : Math.max(1, Math.floor(it.w / 2)) * Math.max(1, it.h > 2 ? it.h - 1 : it.h);
 function build() {
   if (PANEL || SOLO) return; const P = pgs(); page = Math.max(0, Math.min(page, P.length - 1)); if (S.left) { PG.l = 28; PG.r = 12; } else { PG.l = 12; PG.r = 28; }
-  $('trk').innerHTML = P.map((L, p) => '<div class="pg" style="left:' + p * 100 + '%"><div class="gr" style="left:' + PG.l + 'px;right:' + PG.r + 'px">' + L.map((it, i) => '<div class="t k-' + (it.k.startsWith('w:') ? 'w w-' + it.k.slice(2) : it.k.startsWith('a:') ? 'a' : it.k) + (it === sel2 ? ' sel' : '') + (it.w < 2 ? ' fino' : it.w < 3 ? ' mini' : it.w < 6 ? ' medio' : '') + (it.h < 2 ? ' bajo' : '') + '" data-p="' + p + '" data-i="' + i + '" style="left:' + it.x / .18 + '%;top:' + it.y * 25 + '%;width:' + it.w / .18 + '%;height:' + it.h * 25 + '%"><div class="c"></div></div>').join('') + '</div></div>').join('');
+  const pag = (L, p) => '<div class="pg" style="left:' + (p === 'up' ? 0 : p * 100) + '%"><div class="gr" style="left:' + PG.l + 'px;right:' + PG.r + 'px">' + L.map((it, i) => '<div class="t k-' + (it.k.startsWith('w:') ? 'w w-' + it.k.slice(2) : it.k.startsWith('a:') ? 'a' : it.k) + (it === sel2 ? ' sel' : '') + (it.w < 2 ? ' fino' : it.w < 3 ? ' mini' : it.w < 6 ? ' medio' : '') + (it.h < 2 ? ' bajo' : '') + '" data-p="' + p + '" data-i="' + i + '" style="left:' + it.x / .18 + '%;top:' + it.y * 25 + '%;width:' + it.w / .18 + '%;height:' + it.h * 25 + '%"><div class="c"></div></div>').join('') + '</div></div>'; $('trk').innerHTML = P.map(pag).join(''); $('alto').innerHTML = ABI ? pag(ups(), 'up') : '';
   slide(0); tick(); icoPaint(); cristal();
 }
 function slide(dx, ms) { if (dx || ms) mide(); const T = $('trk'); T.style.transition = ms ? 'transform ' + ms + 'ms cubic-bezier(.22,1,.36,1)' : 'none'; T.style.transform = 'translateX(' + (-page * OW + dx) + 'px)'; put($('dots'), pgs().map((x, i) => '<button data-pg="' + i + '" aria-label="Página ' + (i + 1) + '"' + (i === page ? ' class="on"' : '') + '></button>').join('')); }
 function toPage(n, ms) { page = Math.max(0, Math.min(pgs().length - 1, n)); slide(0, ms == null ? 380 : ms); }
 function fill(d, h, m, day) {
-  const cw = (OW - PG.l - PG.r) / 18, ch = (OH - PG.t - PG.b) / 4;
-  [].forEach.call($('trk').querySelectorAll('.t'), el => {
-    const it = find(el), c = el.firstChild; if (!it) return; const w = it.w * cw - 8, hh = it.h * ch - 8; let H = '';
+  [].forEach.call(fichas(), el => {
+    const it = find(el), c = el.firstChild; if (!it) return; const g = celda(el.dataset.p), w = it.w * g.w - 8, hh = it.h * g.h - 8; let H = '';
     if (it.k === 'clock') {
       const k = M().clock; if (DIAL[k]) { if (!c._k) c.innerHTML = '<div class="dl"></div>'; c._k = 1; const D = DIAL[k], r = k === 'cinta' ? 1.82 : 1, s = Math.min(w, hh * r); dial(c.firstChild, k, d, 0, h, m); if (!D.html) { const e = c.firstChild.firstChild.style; e.width = s + 'px'; e.height = s / r + 'px'; } return; }
       c._k = 0; const t = k === 'doble' ? h + '<br>' + m : k === 'letras' ? words(d.getHours(), d.getMinutes()).replace(/\n/g, '<br>') : h + ':' + m, z = k === 'letras' ? Math.min(w / 6.6, hh / 3.4) : k === 'doble' ? Math.min(w / 1.2, hh / 2.05) : Math.min(w / ({ bunker: 2.02, clasico: 2.32, orbita: 2.75 }[PalBase.tema(M().t)] || 2.42), hh * .82);
@@ -221,7 +225,7 @@ function fill(d, h, m, day) {
       const n = cap(it);
       if (it.h < 2) H = '<button data-dir="1" aria-label="' + esc(it.n || 'Carpeta') + '"><span class="mini4">' + it.a.slice(0, 4).map(k => '<i data-ic="' + esc(k) + '">' + glyph(k) + '</i>').join('') + '</span></button>';
       else { const pn = Math.max(1, Math.ceil(it.a.length / n)), f = Math.min(foldP.get(it) || 0, pn - 1); H = '<div class="fo">' + rej(it.a.slice(f * n, f * n + n), Math.max(1, Math.floor(it.w / 2)), Math.max(1, n / Math.max(1, Math.floor(it.w / 2)))) + '</div><button class="pu" data-fp="1" aria-label="Más apps de la carpeta">' + (pn > 1 ? Array(pn + 1).join('.').split('').map((x, i) => '<i' + (i === f ? ' class="on"' : '') + '></i>').join('') : '<span>' + esc(it.n || '') + '</span>') + '</button>'; }
-    } else if (it.k.startsWith('w:')) { const W = WID[it.k.slice(2)]; H = '<button class="' + (W.c || '') + '" data-go="' + (W.go || '') + '"' + (it.w < 2 ? ' aria-label="' + W.n + '"' : '') + '>' + W.h(it.w, it.h) + '</button>'; }
+    } else if (it.k.startsWith('w:')) { const W = WID[it.k.slice(2)]; H = '<button class="' + (W.c || '') + '" data-go="' + (W.go || '') + '"' + (it.w < 2 ? ' aria-label="' + W.n + '"' : '') + '>' + W.h(it.w, it.h, w, hh) + '</button>'; }
     else H = app(it.k.slice(2));
     if (c._h !== H) { const pasa = it.k === 'clock' && c._h && c._z === w + '.' + hh; c._z = w + '.' + hh; put(c, H); if (pasa) c.firstChild.classList.add('pasa'); el._ic = 1; icoPaint(el); }
   });
@@ -235,23 +239,23 @@ function icoApp(i, p) {
   const suyo = () => { const u = appIcon(p); i.innerHTML = u ? '<img alt="" src="' + u + '">' : ''; i.classList.add('im'); };
   if (!tin) return suyo(); PalBase.tinte(p, pack(), () => capasDe(p), h => { if (i._v !== v) return; if (!h) return suyo(); i.classList.remove('im'); i.innerHTML = h; });
 }
-function icoPaint(el) { [].forEach.call((el || $('trk')).querySelectorAll('[data-ic^="p:"]'), i => icoApp(i, i.dataset.ic.slice(2).split('|')[0])); }
+function icoPaint(el) { [].forEach.call((el || $('home')).querySelectorAll('[data-ic^="p:"]'), i => icoApp(i, i.dataset.ic.slice(2).split('|')[0])); }
 // ---- colocar cosas
 const choca = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 function hueco(L, it, cx, cy) { let best = null, bd = 1e9; for (let y = 0; y + it.h <= 4; y++) for (let x = 0; x + it.w <= 18; x++) { const t = { x, y, w: it.w, h: it.h }; if (L.some(o => o !== it && choca(o, t))) continue; const d = Math.abs(x - cx) / 2 + Math.abs(y - cy) + (it.w === 2 && x % 2 ? .3 : 0); if (d < bd) { bd = d; best = t; } } return best; }
 // pone `it` en (x,y) de la página p; lo que estorbe se aparta al hueco más cercano. Si no cabe, no toca nada.
 function place(p, it, x, y, w, h) {
-  const P = pgs(), L = P[p], from = P.findIndex(l => l.includes(it)), was = [it.x, it.y, it.w, it.h]; w = w || it.w; h = h || it.h; x = Math.max(0, Math.min(18 - w, x)); y = Math.max(0, Math.min(4 - h, y));
+  const L = lst(p), de = todas().find(l => l.includes(it)), was = [it.x, it.y, it.w, it.h]; w = w || it.w; h = h || it.h; x = Math.max(0, Math.min(18 - w, x)); y = Math.max(0, Math.min(4 - h, y));
   const box = { x, y, w, h }, hits = L.filter(o => o !== it && choca(o, box)), rest = L.filter(o => o !== it && !hits.includes(o)), moved = [], fake = [box];
-  if (hits.length === 1 && from === p && hits[0].w === was[2] && hits[0].h === was[3] && w === was[2] && h === was[3] && !choca({ x: was[0], y: was[1], w, h }, box)) moved.push([hits[0], was[0], was[1]]);
+  if (hits.length === 1 && de === L && hits[0].w === was[2] && hits[0].h === was[3] && w === was[2] && h === was[3] && !choca({ x: was[0], y: was[1], w, h }, box)) moved.push([hits[0], was[0], was[1]]);
   else for (const o of hits.sort((a, b) => b.w * b.h - a.w * a.h)) { const s = hueco(rest.concat(fake), o, o.x, o.y); if (!s) return false; fake.push(s); moved.push([o, s.x, s.y]); }
-  moved.forEach(m => { m[0].x = m[1]; m[0].y = m[2]; }); it.x = x; it.y = y; it.w = w; it.h = h; if (from !== p) { if (from >= 0) P[from].splice(P[from].indexOf(it), 1); L.push(it); } return true;
+  moved.forEach(m => { m[0].x = m[1]; m[0].y = m[2]; }); it.x = x; it.y = y; it.w = w; it.h = h; if (de !== L) { if (de) de.splice(de.indexOf(it), 1); L.push(it); } return true;
 }
 function add(it) { // primer hueco desde la página actual; si no hay, página nueva
-  const P = pgs(); for (let n = 0; n < P.length; n++) { const p = (page + n) % P.length, s = hueco(P[p], it, 0, 0); if (s) { it.x = s.x; it.y = s.y; P[p].push(it); sel2 = it; page = p; return true; } }
+  const P = pgs(); for (let n = 0; n < P.length; n++) { const p = (page + n) % P.length, s = hueco(P[p], it, 0, 0); if (s) { it.x = s.x; it.y = s.y; P[p].push(it); sel2 = it; page = p; return true; } if (ABI && !n) { const u = hueco(ups(), it, 0, 0); if (u) { it.x = u.x; it.y = u.y; ups().push(it); sel2 = it; return true; } } }
   if (P.length >= 6) { toast('No cabe nada más'); return false; } it.x = it.y = 0; P.push([it]); sel2 = it; page = P.length - 1; return true;
 }
-function quitar(it) { pgs().forEach(L => { const i = L.indexOf(it); if (i >= 0) L.splice(i, 1); }); if (sel2 === it) sel2 = null; }
+function quitar(it) { todas().forEach(L => { const i = L.indexOf(it); if (i >= 0) L.splice(i, 1); }); if (sel2 === it) sel2 = null; }
 function limpia() { const P = pgs(); for (let i = P.length - 1; i > 0; i--) if (!P[i].length) P.splice(i, 1); if (page >= P.length) page = P.length - 1; }
 function paintPanel() {
   q('#bat i').style.width = st.bat + '%'; q('#bat b').textContent = st.bat + ' %'; q('#bat span').textContent = (st.chg ? 'Cargando' : st.bat <= 15 ? 'Toca cargar ya' : 'Batería') + ' · ' + st.temp + ' °C';
@@ -266,7 +270,7 @@ function paintPanel() {
 // piezas de cristal del tema Líquido (y de los iconos «Cristal», que se pueden poner en cualquiera)
 function cristal() {
   if (PANEL || SOLO) return; const T = PalBase.tema(M().t) === 'liquido', I = pack() === 'liquido', no = nivel() < 2 || T && $('os').classList.contains('vuela');
-  PalBase.vidrio(document.querySelectorAll('#trk .k-w .c > button, .k-dir .c, .ho, #viva button'), no || !T); PalBase.vidrio(document.querySelectorAll('.lm, #isla, #fold > div, #oye'), no || !T, 7); PalBase.vidrio(document.querySelectorAll('#trk .k-a .ap i:not(.im)'), no || !I);
+  PalBase.vidrio(document.querySelectorAll('#home .pg .k-w .c > button, .k-dir .c, .ho, #viva button'), no || !T); PalBase.vidrio(document.querySelectorAll('.lm, #isla, #fold > div, #oye'), no || !T, 7); PalBase.vidrio(document.querySelectorAll('#home .pg .k-a .ap i:not(.im)'), no || !I);
 }
 // con poca batería: negro, sin efectos y sin sensores
 let aho = false, calor = false, medido = 0;
@@ -398,13 +402,6 @@ function botGran() { const nv = !$('navf').hidden, s = ABI && (nv || !$('view').
 $('gra').onclick = () => { gran = !gran; alta(); };
 // la app de antes se queda en su sitio mientras la nueva sube desde su icono
 function resto(el) { const g = el.cloneNode(true); g.removeAttribute('id'); g.className += ' fant'; g.setAttribute('aria-hidden', 'true'); if (el === $('navf')) g.innerHTML = ''; el.parentNode.insertBefore(g, el.nextSibling); /* detrás en el árbol: lleva los mismos id y manda el primero */ setTimeout(() => { if (g.parentNode) g.parentNode.removeChild(g); }, 650); }
-// la de arriba cuando no hay nada abierto: el día y lo que viene. La hora ya está abajo
-function alto(d) {
-  if (!ABI) return; if (!alto.c) { alto.c = 1; CASA.pide('cal', d.getFullYear() + '-' + (d.getMonth() + 1)); } const L = []; if (st.mus) L.push(['music', st.mus.t, st.mus.a]);
-  ['caln', 'cielo', 'alarm', 'time', 'note'].forEach(k => { if (L.length < 4) { const t = asoma(k); if (t) L.push([k, nom(k), t]); } });
-  put($('alto'), '<div class="az1"><b>' + d.getDate() + '</b><span>' + esc(d.toLocaleDateString('es-ES', { weekday: 'long' })) + '</span><span>' + esc(d.toLocaleDateString('es-ES', { month: 'long' })) + '</span></div><div class="az2">' + L.map(x => '<button data-alt="' + x[0] + '"><i>' + glyph(x[0]) + '</i><span><b>' + esc(x[1]) + '</b><small>' + esc(x[2] || '') + '</small></span></button>').join('') + '</div>');
-}
-$('alto').onclick = e => { const b = e.target.closest('[data-alt]'); if (b) go(b.dataset.alt, b.firstChild); };
 // al abrirlo o cerrarlo, lo que estuvieras haciendo cambia de pantalla contigo
 function cambia(era) {
   if (era === ABI) return; F.slice().forEach(f => { baja(f); asienta(f); }); if (!ABI) gran = false; reparte(); lejos = !ABI && (cur && !$('view').hidden || !$('navf').hidden) ? 1 : 0; $('home').classList.toggle('lejos', !!lejos); fondo(); draw();
@@ -422,7 +419,7 @@ function caja(el) {
 }
 // de dónde sale lo que no tiene icono a la vista: de la correa
 const correa = () => ({ x: OW / 2 - 60, y: OH - 40, w: 120, h: 59, r: 20 });
-const icono = k => { const P = $('trk').children[page]; return P && k ? [].slice.call(P.querySelectorAll('[data-go]')).filter(b => b.dataset.go === k).map(b => b.querySelector('i[data-ic]') || b)[0] || null : null; };
+const icono = k => { const P = $('trk').children[page]; return P && k ? [].slice.call(P.querySelectorAll('[data-go]')).concat([].slice.call($('alto').querySelectorAll('[data-go]'))).filter(b => b.dataset.go === k).map(b => b.querySelector('i[data-ic]') || b)[0] || null : null; };
 let F = [], lejos = 0, rafT = 0, antes = 0, lento = false, tardes = 0, cuadros = 0, suma = 0;
 const enVuelo = el => F.find(f => f.el === el);
 // copia del icono o del widget que tapa la app mientras aún es pequeña
@@ -498,7 +495,7 @@ function go(k, src, enP1) {
   if (k.slice(0, 2) === 's:') { const u = k.split('|')[1]; if (N) { deDonde(k, src); N.site(u); } else { navega(u, src); $('navf')._k = k; const f = enVuelo($('navf')); if (f) f.k = k; } return; }
   if (k === 'edit') { if (cur) home(); return editMode(true); }
   if (k === 'panel') return setOpen(true); if (k === 'moon') { if (cur) home(); return rest(true); } if (k === 'torch') return torch(!st.torch);
-  if (k === 'pal') { const casa = src && src.closest('.k-pal'); happy = Date.now() + 2500; poke++; tick(); if (B) vuelve(); else if (!sale(casa && $('trk').contains(casa) ? casa : null)) toast(mood()[1]); setTimeout(tick, 2600); return; }
+  if (k === 'pal') { const casa = src && src.closest('.k-pal'); happy = Date.now() + 2500; poke++; tick(); if (B) vuelve(); else if (!sale(casa && $('home').contains(casa) ? casa : null)) toast(mood()[1]); setTimeout(tick, 2600); return; }
   if (k === 'agua') { S.agua = { d: today(), n: (S.agua.d === today() ? S.agua.n : 0) + 1 }; if (S.agua.n > 8) S.agua.n = 0; save(); return tick(); }
   if (k === 'tonos' && cur2) cur2 = null;
   if (k === 'cap') return CASA.pide('captura'); if (k === 'cam' && propia(k) && N) { deDonde(k, src); return N.camara('abre'); }
@@ -523,7 +520,7 @@ function deVuelta() {
 function home() { PRU.fuera(); if (edit >= 0) endNote(); cur = cur2 = vengo = null; S.div = 50; cierra(); tick(); }
 function back() { if (PRU.atras() || CASA.back()) return; if (BZ) dejaBrz(); else if (!$('cartel').hidden) $('cartel').hidden = true; else if (menuL) cierraMenu(); else if (open) setOpen(false); else if (islaK) isla(); else if (!$('fold').hidden) cierraDir(); else if (editing && !$('edit').hidden) sheet(null); else if (!$('aod').hidden) rest(false); else if (cmdOn) cmd(false); else if (edit >= 0) { endNote(); draw('note'); } else if (cur2) suelta(1); else if (cur === 'rec') deVuelta(); else if (cur === 'tonos') { CASA.trastos.sale(); go('set'); } else if (cur) home(); else if (editing) editMode(false); else if (!$('navf').hidden && !(enVuelo($('navf')) && !enVuelo($('navf')).abre)) { cierra($('navf')); tick(); } else toPage(0); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
-$('trk').onclick = e => {
+$('home').onclick = e => {
   if (Date.now() - swiped < 350 || editing) return; const T = s => e.target.closest(s); let b;
   if (T('[data-fp]')) { const it = find(e.target), n = Math.max(1, Math.ceil(it.a.length / cap(it))); if (n > 1) { foldP.set(it, ((foldP.get(it) || 0) + 1) % n); tick(); } else openDir(it, e.target); }
   else if (T('[data-dir]')) openDir(find(e.target), e.target); else if ((b = T('[data-go]'))) go(b.dataset.go, b.querySelector('i[data-ic]') || b);
@@ -533,25 +530,25 @@ function openDir(it, de) { $('fold').innerHTML = '<div><h2>' + esc(it.n || 'Carp
 $('fold').onclick = e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go, b.querySelector('i[data-ic]')); if (b) { $('fold').hidden = true; $('home').classList.remove('men'); } else if (e.target === $('fold')) cierraDir(); };
 // ---- el dedo en el inicio: tocar, deslizar páginas, mantener para editar, arrastrar y estirar
 let swiped = 0;
-{ let D = null, hold, turn; const H = $('home'), stop = () => clearTimeout(hold), cel = () => [(OW - PG.l - PG.r) / 18, (OH - PG.t - PG.b) / 4];
+{ let D = null, hold, turn; const H = $('home'), stop = () => clearTimeout(hold), zona = () => ABI && D.y < -TIRA / 2 ? 'up' : page, cel = z => { const g = celda(z == null ? D.z : z); return [g.w, g.h, g.t]; };
   const pick = () => { // el elemento se despega y flota
-    const el = D.el, c = cel(), g = $('drg'); D.mode = 'drag'; g.className = el.className + ' drg'; g.innerHTML = el.innerHTML; const it = D.it; g.style.width = it.w * c[0] + 'px'; g.style.height = it.h * c[1] + 'px'; D.ox = D.x0 - (PG.l + it.x * c[0]); D.oy = D.y0 - (PG.t + it.y * c[1]); g.hidden = false; el.classList.add('ido'); sel2 = it; tools(); move();
+    const el = D.el, c = cel(), g = $('drg'); D.mode = 'drag'; g.className = el.className + ' drg'; g.innerHTML = el.innerHTML; const it = D.it; g.style.width = it.w * c[0] + 'px'; g.style.height = it.h * c[1] + 'px'; D.ox = D.x0 - (PG.l + it.x * c[0]); D.oy = D.y0 - (c[2] + it.y * c[1]); g.hidden = false; el.classList.add('ido'); sel2 = it; tools(); move();
   };
   const move = () => {
-    const c = cel(), g = $('drg'), it = D.it, x = D.x - D.ox, y = D.y - D.oy, s = $('som'); g.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(1.04)';
-    D.nx = Math.max(0, Math.min(18 - it.w, Math.round((x - PG.l) / c[0]))); D.ny = Math.max(0, Math.min(4 - it.h, Math.round((y - PG.t) / c[1])));
+    D.z = zona(); const c = cel(), g = $('drg'), it = D.it, x = D.x - D.ox, y = D.y - D.oy, s = $('som'); g.style.height = it.h * c[1] + 'px'; g.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(1.04)';
+    D.nx = Math.max(0, Math.min(18 - it.w, Math.round((x - PG.l) / c[0]))); D.ny = Math.max(0, Math.min(4 - it.h, Math.round((y - c[2]) / c[1])));
     // encima del centro de otra app se hace carpeta; sobre carpeta o hotbar, se mete dentro
-    D.into = null; if (it.k.startsWith('a:')) { const px = (D.x - PG.l) / c[0], py = (D.y - PG.t) / c[1], o = pgs()[page].find(o => o !== it && px > o.x && px < o.x + o.w && py > o.y && py < o.y + o.h); if (o && (o.k === 'dir' || o.k === 'hot' || o.k.startsWith('a:') && Math.abs(px - o.x - 1) < .45 && Math.abs(py - o.y - .5) < .24)) D.into = o; }
-    const b = D.into || { x: D.nx, y: D.ny, w: it.w, h: it.h }; s.hidden = false; s.className = D.into ? 'en' : ''; s.style.left = PG.l + b.x * c[0] + 'px'; s.style.top = PG.t + b.y * c[1] + 'px'; s.style.width = b.w * c[0] + 'px'; s.style.height = b.h * c[1] + 'px';
-    const side = D.x < 14 ? -1 : D.x > OW - 14 ? 1 : 0; if (side !== D.side) { clearTimeout(turn); D.side = side; if (side) turn = setTimeout(() => { if (!D) return; D.side = 0; if (side > 0 && page === pgs().length - 1 && pgs().length < 6 && pgs()[page].length > (D.it && pgs()[page].includes(D.it) ? 1 : 0)) { pgs().push([]); const e = document.createElement('div'); e.className = 'pg'; e.style.left = (pgs().length - 1) * 100 + '%'; $('trk').appendChild(e); } toPage(page + side); move(); }, 650); }
+    D.into = null; if (it.k.startsWith('a:')) { const px = (D.x - PG.l) / c[0], py = (D.y - c[2]) / c[1], o = lst(D.z).find(o => o !== it && px > o.x && px < o.x + o.w && py > o.y && py < o.y + o.h); if (o && (o.k === 'dir' || o.k === 'hot' || o.k.startsWith('a:') && Math.abs(px - o.x - 1) < .45 && Math.abs(py - o.y - .5) < .24)) D.into = o; }
+    const b = D.into || { x: D.nx, y: D.ny, w: it.w, h: it.h }; s.hidden = false; s.className = D.into ? 'en' : ''; s.style.left = PG.l + b.x * c[0] + 'px'; s.style.top = c[2] + b.y * c[1] + 'px'; s.style.width = b.w * c[0] + 'px'; s.style.height = b.h * c[1] + 'px';
+    const side = D.z === 'up' ? 0 : D.x < 14 ? -1 : D.x > OW - 14 ? 1 : 0; if (side !== D.side) { clearTimeout(turn); D.side = side; if (side) turn = setTimeout(() => { if (!D) return; D.side = 0; if (side > 0 && page === pgs().length - 1 && pgs().length < 6 && pgs()[page].length > (D.it && pgs()[page].includes(D.it) ? 1 : 0)) { pgs().push([]); const e = document.createElement('div'); e.className = 'pg'; e.style.left = (pgs().length - 1) * 100 + '%'; $('trk').appendChild(e); } toPage(page + side); move(); }, 650); }
   };
-  const coloca = () => { if (editing) return; sel2 = D.it; const i = D.el && [D.el.dataset.p, D.el.dataset.i]; editMode(true); if (i) D.el = $('trk').querySelector('.t[data-p="' + i[0] + '"][data-i="' + i[1] + '"]'); };
+  const coloca = () => { if (editing) return; sel2 = D.it; const i = D.el && [D.el.dataset.p, D.el.dataset.i]; editMode(true); if (i) D.el = $('home').querySelector('.pg .t[data-p="' + i[0] + '"][data-i="' + i[1] + '"]'); };
   const end = ok => { clearTimeout(turn); $('drg').hidden = $('som').hidden = true; const it = D.it;
     if (ok && D.into) { const o = D.into, k = it.k.slice(2); if (o.k.startsWith('a:')) { const a = [o.k.slice(2), k]; o.k = 'dir'; o.n = 'Carpeta'; o.a = a; } else if (!o.a.includes(k)) o.a.push(k); quitar(it); sel2 = o; }
-    else if (ok && !place(page, it, D.nx, D.ny)) toast('Ahí no cabe');
+    else if (ok && !place(D.z, it, D.nx, D.ny)) toast('Ahí no cabe');
     save(); build(); eje(); tools(); };
   H.addEventListener('pointerdown', e => {
-    if (D) return; const c = loc(e), el = e.target.closest('.t'); D = { id: e.pointerId, x0: c.x, y0: c.y, x: c.x, y: c.y, t: e.timeStamp, el, it: el && find(el), mode: '' }; stop();
+    if (D) return; const c = loc(e), el = e.target.closest('.t'); D = { id: e.pointerId, x0: c.x, y0: c.y, x: c.x, y: c.y, t: e.timeStamp, el, it: el && find(el), mode: '' }; D.z = zona(); stop();
     if (editing && e.target.closest('.hs')) { D.mode = 'size'; D.w = D.it.w; D.h = D.it.h; H.setPointerCapture(e.pointerId); return; }
     if (editing && e.target.closest('.rm')) { D.mode = 'rm'; return; }
     hold = setTimeout(() => { if (!D || D.mode) return; swiped = Date.now() + 600; try { H.setPointerCapture(D.id); } catch (x) {} if (!editing && D.it && D.it.k.startsWith('a:')) { D.mode = 'menu'; menu(D.it, D.el); return; } vib(20); coloca(); if (D.it) pick(); else D.mode = 'x'; }, editing ? 180 : 480);
@@ -566,7 +563,7 @@ let swiped = 0;
   });
   const up = (e, ok) => {
     if (!D || e.pointerId !== D.id) return; stop(); const dx = D.x - D.x0, m = D.mode, v = dx / Math.max(1, e.timeStamp - D.t);
-    if (m === 'drag') { swiped = Date.now(); end(ok); } else if (m === 'size') { swiped = Date.now(); if (ok && D.nw && !place(+D.el.dataset.p, D.it, D.it.x, D.it.y, D.nw, D.nh)) toast('No hay sitio para hacerlo más grande'); save(); build(); eje(); tools(); if (tab === 'dir') paintEdit(); }
+    if (m === 'drag') { swiped = Date.now(); end(ok); } else if (m === 'size') { swiped = Date.now(); if (ok && D.nw && !place(D.el.dataset.p, D.it, D.it.x, D.it.y, D.nw, D.nh)) toast('No hay sitio para hacerlo más grande'); save(); build(); eje(); tools(); if (tab === 'dir') paintEdit(); }
     else if (m === 'swipe') { swiped = Date.now(); toPage(page + (ok && (Math.abs(dx) > OW * .22 || Math.abs(v) > .45) ? dx < 0 ? 1 : -1 : 0)); }
     else if (m === 'fold') { swiped = Date.now(); const n = Math.ceil(D.it.a.length / cap(D.it)); foldP.set(D.it, Math.max(0, Math.min(n - 1, (foldP.get(D.it) || 0) + (dx < 0 ? 1 : -1)))); tick(); }
     else if (m === 'rm') { if (ok) { puf(caja(D.el)); quitar(D.it); save(); build(); tools(); } } else if (m === 'x' || m === 'menu') swiped = Date.now();
@@ -582,7 +579,7 @@ function editMode(o) { vuelve(true); cierraMenu(); cmd(false); if (o) { if (cur)
 function tools() {
   $('tb').hidden = !editing; $('nb').hidden = editing; if (!editing) return; const x = $('tb').firstChild ? $('tb').firstChild.scrollLeft : 0;
   $('tb').innerHTML = '<div role="tablist">' + (sel2 && sel2.a ? '<button data-tab="dir" aria-selected="' + (tab === 'dir') + '">Apps de dentro</button>' : '') + Object.keys(TABS).map(k => '<button role="tab" data-tab="' + k + '" aria-selected="' + (k === tab) + '">' + TABS[k] + '</button>').join('') + '</div><button class="ok" data-tab="ok">Listo</button>'; $('tb').firstChild.scrollLeft = x;
-  [].forEach.call($('trk').querySelectorAll('.rm,.hs'), b => b.parentNode.removeChild(b)); [].forEach.call($('trk').querySelectorAll('.t'), t => { const it = find(t), s = it === sel2; t.classList.toggle('sel', s); if (s) t.insertAdjacentHTML('beforeend', '<button class="rm" aria-label="Quitar">' + ico('x') + '</button>' + (it.k.startsWith('a:') ? '' : '<span class="hs" role="button" aria-label="Cambiar tamaño"></span>')); });
+  [].forEach.call($('home').querySelectorAll('.pg .rm,.pg .hs'), b => b.parentNode.removeChild(b)); [].forEach.call(fichas(), t => { const it = find(t), s = it === sel2; t.classList.toggle('sel', s); if (s) t.insertAdjacentHTML('beforeend', '<button class="rm" aria-label="Quitar">' + ico('x') + '</button>' + (it.k.startsWith('a:') ? '' : '<span class="hs" role="button" aria-label="Cambiar tamaño"></span>')); });
 }
 function sheet(k) { tab = k; $('edit').hidden = !k; if (k) { paintEdit(); $('ec').scrollTop = 0; } tools(); }
 const lista = () => { if (!inst) { inst = []; if (N) try { inst = JSON.parse(N.apps()); } catch (e) {} else inst = PalBase.FALSAS.map(f => ({ p: f[0], n: f[1] })); } return inst.map(a => 'p:' + a.p + '|' + a.n); };
@@ -619,7 +616,7 @@ $('ec').onclick = e => {
   else if (D.col) m.c = TEMA[m.t].cols[D.col].slice(); else if (D.wall === 'foto') return $('pick').click(); else if (D.wall) m.wall = D.wall; else if (D.pal) S.pal.m = D.pal; else if (D.palc) S.pal.c = D.palc; else if (D.pack != null) m.pack = D.pack; else if (D.shape) m.shape = D.shape; else if (D.clk) m.clock = D.clk; else if (D.pn) S.pan[D.pn] = !S.pan[D.pn];
   else if (D.wm === 'add') { S.worlds.push(Object.assign(JSON.parse(JSON.stringify(m)), { n: 'Mundo ' + (S.worlds.length + 1), wall: m.wall === 'foto' ? TEMA[m.t].wall : m.wall })); S.w = S.worlds.length - 1; sel2 = null; }
   else if (D.wm === 'del') { if (!b._ok) { b._ok = 1; b.textContent = 'Toca otra vez para borrarlo'; return; } delWorld(); sel2 = null; }
-  else if (D.wm === 'tpl') { if (!b._ok) { b._ok = 1; b.textContent = 'Se pierde este orden. Toca otra vez'; return; } m.pg = PalBase.plantilla(lista().slice(0, 12)); page = 0; sel2 = null; }
+  else if (D.wm === 'tpl') { if (!b._ok) { b._ok = 1; b.textContent = 'Se pierde este orden. Toca otra vez'; return; } m.pg = PalBase.plantilla(lista().slice(0, 12)); delete m.up; page = 0; sel2 = null; }
   else if (D.wm === 'set') { editMode(false); return go('set'); }
   save(); look(); build(); tools(); paintEdit(); $('ec').scrollTop = y;
 };
@@ -1053,7 +1050,7 @@ window.PalUI = { vol, casa: (op, d) => op === 'sens' ? PRU.llega(d) : CASA.llega
 // al enfocar un campo el navegador intenta desplazar la pantalla: aquí no se mueve
 $('os').addEventListener('scroll', () => { $('os').scrollLeft = $('os').scrollTop = 0; });
 const cop = u => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width || 1280, im.height || 720)), c = document.createElement('canvas'); c.width = (im.width || 1280) * k; c.height = (im.height || 720) * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); try { localStorage.setItem('palfoto' + S.w, c.toDataURL('image/jpeg', .72)); M().wall = 'foto'; M().ph = avg(c); save(); look(); } catch (x) { toast('La foto no cabe'); } }; im.src = u; };
-let KB = null; const VER = '9.8';
+let KB = null; const VER = '9.9';
 const CASA = PalBase.casa({ VER, N, S, $, ico, esc, two, fmt, size, toast, save, draw, pane, go, vib, row, lnk, face, loc, M, quieto, tick, look: () => look(), build, home, entra, torch, mando, ahorra, SOLO, PANEL, fondo: cop, st: () => st, cur: () => cur, rot: () => ROT, EZ: () => EZ, mov, examina, nivel, enciende: () => ENC(), reinicia, web: u => { if (N) N.site(u); else toast('En el móvil se abre en Rumbo'); }, OW: () => OW, OH: () => OH, kb: () => KB });
 const ENC = PalBase.enciende({ N, $, quieto, son: () => { if (N || navigator.userActivation && navigator.userActivation.hasBeenActive) setTimeout(() => CASA.suena('hola'), 500); }, listo: () => (!document.fonts || document.fonts.status === 'loaded') && !!document.querySelector('#trk .pg .t') && (!N || lista().length > 0) && CASA.afinado() && Array.isArray(st.nots), fin: () => { idle = Date.now(); if (!cur && !$('hola')) entra(); } });
 CIE = CASA.cielo;
