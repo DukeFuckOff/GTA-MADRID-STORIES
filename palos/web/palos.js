@@ -314,7 +314,7 @@ function light(x) {
     $('lz').style.transform = 'translateX(' + (lx * -16).toFixed(2) + '%)'; }); // la luz va al revés que el fondo: por eso parece que hay fondo
 }
 // tocar el fondo o una app deja huella, y en cada material es distinta
-document.addEventListener('pointerdown', e => { if (PANEL || SOLO || lento || quieto() || editing || cur || !e.target.closest('#home')) return; const c = loc(e), q = $('tq'); q.style.left = c.x + 'px'; q.style.top = c.y + 'px'; q.className = ''; q.offsetWidth; q.className = 'va'; }, true);
+document.addEventListener('pointerdown', e => { if (PANEL || SOLO || lento || quieto() || editing || cur || !e.target.closest('#home')) return; const c = loc(e), q = $('tq'); q.style.left = c.x + 'px'; q.style.top = c.y - $('sky').offsetTop + 'px'; q.className = ''; q.offsetWidth; q.className = 'va'; }, true);
 const lim = v => Math.max(-1, Math.min(1, v));
 document.addEventListener('pointermove', e => { light(lim(loc(e).x / OW * 2 - 1)); });
 if (!PANEL && !SOLO) window.addEventListener('deviceorientation', e => { if (e.gamma != null && $('aod').hidden) light(lim(e.beta / 30)); });
@@ -1070,7 +1070,7 @@ window.PalUI = { vol, dobla: a => dobla(+a), casa: (op, d) => op === 'sens' ? PR
 // al enfocar un campo el navegador intenta desplazar la pantalla: aquí no se mueve
 $('os').addEventListener('scroll', () => { $('os').scrollLeft = $('os').scrollTop = 0; });
 const cop = u => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width || 1280, im.height || 720)), c = document.createElement('canvas'); c.width = (im.width || 1280) * k; c.height = (im.height || 720) * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); try { localStorage.setItem('palfoto' + S.w, c.toDataURL('image/jpeg', .72)); M().wall = 'foto'; M().ph = avg(c); save(); look(); } catch (x) { toast('La foto no cabe'); } }; im.src = u; };
-let KB = null; const VER = '9.10';
+let KB = null; const VER = '9.10.1';
 const CASA = PalBase.casa({ VER, N, S, $, ico, esc, two, fmt, size, toast, save, draw, pane, go, vib, row, lnk, face, loc, M, quieto, tick, look: () => look(), build, home, entra, torch, mando, ahorra, SOLO, PANEL, fondo: cop, st: () => st, cur: () => cur, rot: () => ROT, EZ: () => EZ, mov, examina, nivel, enciende: () => ENC(), reinicia, web: u => { if (N) N.site(u); else toast('En el móvil se abre en Rumbo'); }, OW: () => OW, OH: () => OH, kb: () => KB });
 const ENC = PalBase.enciende({ N, $, quieto, son: () => { if (N || navigator.userActivation && navigator.userActivation.hasBeenActive) setTimeout(() => CASA.suena('hola'), 500); }, listo: () => (!document.fonts || document.fonts.status === 'loaded') && !!document.querySelector('#trk .pg .t') && (!N || lista().length > 0) && CASA.afinado() && Array.isArray(st.nots), fin: () => { idle = Date.now(); if (!cur && !$('hola')) entra(); } });
 CIE = CASA.cielo;
