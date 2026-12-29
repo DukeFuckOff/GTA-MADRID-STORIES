@@ -156,6 +156,10 @@ Página aparte con el modelo del plegable (Roblox Studio > `modelo.py` > `modelo
 ## Deshacer al personalizar (9.17)
 `HIS` en `web/palos.js`: `save()` apunta cómo estaba todo antes de cada cambio mientras se edita (hasta 40 pasos; los últimos se guardan en `palhis`, que no va en la copia de la nube). `faltan()` saca lo que venía en la plantilla y ya no está. Lo que cambie el inicio desde fuera del editor tiene que llamar a `HIS.abre()` antes y `HIS.anota()` después. Las fotos de fondo se guardan solo cuando se cambian.
 
+## Widgets, editor y bienvenida (9.26)
+
+Los widgets llevan fondo propio en `.wfo` (batería que llena la tarjeta, agua con olas, nota con su color) y Avisos enseña caras. En Personalizar, `mues()` dibuja cada widget como quedaría y `relojito()` cada reloj a las 10:09. La bienvenida enseña los tres gestos en un móvil pequeño animado (`.hmv`), al lado de la mano que toque.
+
 ## Pantallas con volumen (9.25)
 
 `web/vivo.js` y `web/vivo.css`. `PalBase.luz()` saca de los colores de cada tema las luces y sombras (`--g1 --g2` resplandor de la hoja, `--rf --sb` botón lleno, `--sc` tarjeta, `--st` tecla, `--hu` hueco) y `look()` las pone en `:root`: Búnker lleva trazo, Clásico papel recortado, y con más contraste, ahorro o Relieve en «Plano» no hay nada. Las usan las apps, el panel, el buscador, la alarma y Rumbo.

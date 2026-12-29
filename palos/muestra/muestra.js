@@ -54,7 +54,7 @@ Vídeo en inglés, con subtítulos. La voz es de una IA y el plegable es un dise
 Vídeo que explica el Armpal=Video explaining the Armpal
 Tres pantallas, cada una para lo suyo=Three screens, each with its own job
 Arriba, lo que miras=On top, what you look at
-Se levanta hasta 140°, como un portátil. La cámara frontal va en su marco, a la altura de la cara.=It lifts up to 140°, like a laptop. The front camera sits in its frame, at face height.
+Se levanta como un portátil o se abre del todo, a 180°, y las dos pantallas se hacen una. La cámara frontal va en su marco, a la altura de la cara.=It lifts like a laptop or opens all the way to 180°, and both screens become one. The front camera sits in its frame, at face height.
 Abajo, lo que tocas=Below, what you touch
 Se queda fija al brazo: el teclado, los mandos o una segunda app. Las dos juntas son casi un cuadrado.=It stays fixed to your arm: keyboard, controls or a second app. Together they make almost a square.
 Fuera, lo justo=Outside, just enough
@@ -79,7 +79,7 @@ Veintiocho sonidos propios, hechos con el material de cada tema.=Twenty-eight so
 Tiempo=Clock
 Temporizador, cronómetro y la hora en otras ciudades.=Timer, stopwatch and the time in other cities.
 Por dónde vamos=Where we are
-PalOS 9.25, hecho=PalOS 9.25, done
+PalOS 9.26, hecho=PalOS 9.26, done
 Catorce temas, navegador, buscador, teclado, bloqueo, seguridad y apps propias. En español y en inglés.=Fourteen themes, browser, search, keyboard, lock screen, security and our own apps. In Spanish and English.
 En un móvil de verdad, probado=On a real phone, tested
 La 9.2.2 va en un Samsung Galaxy J7 de 2017 a 59 imágenes por segundo.=Version 9.2.2 runs on a 2017 Samsung Galaxy J7 at 59 frames per second.
@@ -149,7 +149,7 @@ async function monta() {
   }
   const io = new IntersectionObserver(e => { ve = e[0].isIntersecting; sucio = true; }); io.observe(cv);
   // ---- mandos
-  const abre = g => { if (piezas) separa(false); D.ab = g; $('ab').value = g; $('abo').textContent = g + '°'; }, conm = () => abre(D.ab > 20 ? 0 : 140);
+  const abre = g => { if (piezas) separa(false); D.ab = g; $('ab').value = g; $('abo').textContent = g + '°'; }, conm = () => abre(D.ab < 20 ? 140 : D.ab < 170 ? 180 : 0);
   $('ab').oninput = e => { abre(+e.target.value); V.ab = D.ab; sucio = true; };
   let p0 = null; cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); dado = true; p0 = { x: e.clientX, y: e.clientY, a: D.yaw, b: D.pit, m: 0 }; };
   cv.onpointermove = e => { if (!p0) return; const x = e.clientX - p0.x, y = e.clientY - p0.y; p0.m = Math.max(p0.m, Math.hypot(x, y)); if (p0.m < 5) return; D.yaw = p0.a - x * .008; D.pit = Math.max(-.55, Math.min(1.45, p0.b + y * .006)); fuera(); };

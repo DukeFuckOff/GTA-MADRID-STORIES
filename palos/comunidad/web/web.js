@@ -138,7 +138,7 @@ async function monta() {
   const mide = () => { const w = cv.clientWidth, h = cv.clientHeight; if (w && h) { S.mide(w, h, w); sucio = true; } }; const rt = new ResizeObserver(mide); rt.observe(cv); mide();
   const bucle = t => { requestAnimationFrame(bucle); const dt = Math.min(.05, (t - antes) / 1000 || 0); antes = t; for (const a in D) if (V[a] !== D[a]) { const k = quieto || dado && a !== 'ab' ? 1 : 1 - Math.exp(-dt * 5.5); V[a] = Math.abs(D[a] - V[a]) < .001 ? D[a] : V[a] + (D[a] - V[a]) * k; sucio = true; } if (sucio && ve) { sucio = false; S.pinta(); } };
   const io = new IntersectionObserver(e => { ve = e[0].isIntersecting; sucio = true; }); io.observe(cv);
-  let p = null; const alza = v => Math.max(-.4, Math.min(1.4, v)), abre = () => { D.ab = D.ab > 20 ? 0 : 140; };
+  let p = null; const alza = v => Math.max(-.4, Math.min(1.4, v)), abre = () => { D.ab = D.ab < 20 ? 140 : D.ab < 170 ? 180 : 0; };
   cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); p = { x: e.clientX, y: e.clientY, a: D.yaw, b: D.pit, m: 0 }; dado = true; };
   cv.onpointermove = e => { if (!p) return; const x = e.clientX - p.x, y = e.clientY - p.y; p.m = Math.max(p.m, Math.hypot(x, y)); if (p.m > 5) { D.yaw = p.a - x * .008; D.pit = alza(p.b + y * .006); } };
   cv.onpointerup = () => { if (p && p.m <= 5) abre(); p = null; dado = false; }; cv.onpointercancel = () => { p = null; dado = false; };

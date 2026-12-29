@@ -1,6 +1,6 @@
 {
- "code": 50,
- "v": "9.25",
- "n": "Todas las pantallas rehechas, con luz y volumen: reloj con aro, notas de colores, calculadora con cinta, panel y editor nuevos",
- "sha": "a1fabafec42d514f3e855512797407415d2a967bd3e62b034608425dbb715478"
+ "code": 51,
+ "v": "9.26",
+ "n": "Widgets nuevos, editor con dibujos, bienvenida animada y todas las pantallas con luz y volumen",
+ "sha": "5b0d3527eb83861e09c13c5af7f83ff8f5b91e47c1b9d376eb2327bbbf398679"
 }
