@@ -14,7 +14,7 @@ def mat(n, color=(.8, .8, .8), r=.4, m=0., bisel=0., grano=0., escala=60., capa=
     P.inputs['Base Color'].default_value = (*color, 1); P.inputs['Roughness'].default_value = r; P.inputs['Metallic'].default_value = m; P.inputs['IOR'].default_value = ior
     P.inputs['Coat Weight'].default_value = capa; P.inputs['Coat Roughness'].default_value = .03
     co = N.new('ShaderNodeTexCoord'); nor = None
-    if bisel: b = N.new('ShaderNodeBevel'); b.samples = 4; b.inputs['Radius'].default_value = bisel * K; nor = b.outputs[0]
+    if bisel and (n == 'Acero' or os.environ.get('BISEL') != '0'): b = N.new('ShaderNodeBevel'); b.samples = 4; b.inputs['Radius'].default_value = bisel * K; nor = b.outputs[0]
     if grano:
         t = N.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = escala; t.inputs['Detail'].default_value = 3; L.new(co.outputs['Object'], t.inputs['Vector'])
         u = N.new('ShaderNodeBump'); u.inputs['Strength'].default_value = grano; u.inputs['Distance'].default_value = .002; L.new(t.outputs[0], u.inputs['Height'])
@@ -247,6 +247,39 @@ def pliega(ab):  # 0 cerrado, 180 plano
     m = (math.sin(g / 2), -math.cos(g / 2))  # hacia fuera del pliegue
     q = 3.2 + 1.8 * min(1, ab / 120)
     for o in O['lomo']: o.location = Vector((0, 35.1 + q * m[0], zp + q * m[1])) * K
+
+# ---------- colores: marco, silla, correa y botón; 'claro' es la versión transparente, con lo de dentro a la vista
+COLOR = {'titanio': None, 'negro': ((.022, .023, .026), (.018, .019, .021), (.012, .012, .014), (.02, .02, .022)), 'rojo': ((.42, .012, .022), (.36, .010, .018), (.10, .006, .010), (.8, .8, .82)), 'azul': ((.022, .10, .36), (.02, .085, .30), (.008, .02, .06), (.95, .42, .05)),
+    'arena': ((.62, .43, .25), (.62, .50, .37), (.20, .105, .045), (.30, .13, .05)), 'claro': 'claro', 'noche': ((.40, .41, .43), (.016, .017, .019), (.012, .012, .014), (.30, .31, .33))}
+def pinta(c):
+    G = O['G']; q = COLOR[c]
+    if q is None: return
+    def base(m, col):
+        P = m.node_tree.nodes['Principled BSDF']; P.inputs['Base Color'].default_value = (*col, 1)
+    if q == 'claro':
+        for n in ('alu', 'alu2', 'blanco'):
+            m = G[n]; N = m.node_tree.nodes; L = m.node_tree.links; P = N['Principled BSDF']
+            for k in ('Base Color', 'Metallic'):
+                for l in list(P.inputs[k].links): L.remove(l)
+            P.inputs['Metallic'].default_value = 0; P.inputs['Base Color'].default_value = (.93, .96, 1, 1); P.inputs['Transmission Weight'].default_value = 1; P.inputs['Roughness'].default_value = .04 if n != 'blanco' else .08; P.inputs['IOR'].default_value = 1.33  # menos que el plástico de verdad, para que se vea limpio en paredes finas
+        base(G['goma'], (.62, .65, .69)); P = G['espuma'].node_tree.nodes['Principled BSDF']; base(G['espuma'], (.9, .95, 1)); P.inputs['Transmission Weight'].default_value = 1; P.inputs['Roughness'].default_value = .25; P.inputs['IOR'].default_value = 1.2
+        P = G['negro'].node_tree.nodes['Principled BSDF']; base(G['negro'], (.95, .97, 1)); P.inputs['Transmission Weight'].default_value = 1; P.inputs['IOR'].default_value = 1.33; c = bpy.context.scene.cycles; c.max_bounces = 28; c.transmission_bounces = 28; dentro(); return
+    for n in ('alu', 'alu2'):
+        for x in G[n].node_tree.nodes:
+            if x.type == 'MIX': x.inputs[6].default_value = (*q[0], 1); x.inputs[7].default_value = (*[v * .55 + .01 for v in q[0]], 1)
+    base(G['blanco'], q[1]); base(G['goma'], q[2]); base(G['acento'], q[3])
+def dentro():  # componentes simplificados, colocados como en el modelo de componentes
+    G = O['G']; b, t = O['raiz'], O['tapa']; ba = mat('batería', (.50, .52, .55), .38, .6, bisel=.4); et = mat('etiqueta', (.75, .76, .78), .5); pl = mat('placa', (.008, .10, .055), .35, bisel=.05); ch = mat('chip', (.012, .012, .014), .3, bisel=.1); co = mat('cobre', (.85, .36, .16), .25, 1)
+    for s in (-1, 1): losa('pila', 62, 33, 2, -7.6, -2.6, ba, b, b0=.6, b1=.6, cx=s * 38.5, cy=2); losa('pila_et', 40, 14, .5, -7.66, -7.6, et, b, cx=s * 38.5, cy=2); losa('altavoz', 15, 11, 2, -7.6, -3, ch, b, b0=.4, cx=s * 64, cy=-26)
+    losa('placa_c', 84, 11, .6, -7.3, -6.5, pl, b, cx=4, cy=-22); losa('placa_t', 118, 44, 1.5, -6.6, -5.8, pl, t, cx=-6, cy=-2)
+    for x, y, w, h in ((-20, -22, 7, 5), (8, -22, 6, 6), (22, -23, 4, 3), (36, -21, 7, 4)): losa('chip', w, h, .3, -8, -7.3, ch, b, cx=x, cy=y)
+    for x, y, w, h in ((-10, 0, 16, 16), (12, 4, 12, 10), (-32, -8, 9, 9), (-32, 8, 9, 7), (30, -10, 8, 6), (32, 8, 6, 9), (12, -12, 7, 5)): losa('chip', w, h, .4, -7.6, -6.6, ch, t, cx=x, cy=y)
+    for x in (-50.5, 37): aro('vent', 17, 15.5, -5.7, -2, ch, t, x, -15.4); disco('vent_n', 6, -5, -2.2, co, t, x, -15.4); [losa('aspa', 1, 5.4, .2, -4.8, -2.4, ch, t, cx=x + 5.4 * math.cos(a), cy=-15.4 + 5.4 * math.sin(a)) for a in [i * PI / 5 for i in range(10)]]
+    import random; R = random.Random(3)
+    for i in range(70): losa('smd', R.choice((1.2, .8)), .7, .1, -7.0, -6.6, R.choice((ch, co, et)), t, cx=R.uniform(-62, 48), cy=R.uniform(-22, 18))
+    for i in range(30): losa('smd', 1, .6, .1, -7.7, -7.3, R.choice((ch, co, et)), b, cx=R.uniform(-36, 44), cy=R.uniform(-26.5, -18))
+    losa('cable', 9, 40, 1, -8, -7.75, co, b, cx=0, cy=4)
+def brillo(p=1.35, f=1.): O['G']['pant'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = p; O['G']['fuera'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = f
 
 # ---------- cámara y luces
 def camara_foto(de, a, mm=85, f=5.6, foco=None):

@@ -12,9 +12,11 @@ def tex(t, arriba='inicio', abajo='apps'):
     return n + 'p.png', n + 'f.png'
 def oscuro(k=1):
     mundo(.05, color=(.55, .6, 1)); luz('techo', (0, 160, 420), (0, 0, 0), 460, 150, 30000 * k); luz('dcha', (420, 60, 60), (0, 0, -20), 50, 460, 17000 * k, (.72, .8, 1)); luz('izq', (-420, 100, 60), (0, 0, -20), 50, 460, 15000 * k, (.86, .8, 1)); luz('front', (-160, -480, 240), (0, 0, 0), 260, 110, 9000 * k)
+ANCHO = 60
+def claro_k(): global ANCHO; ANCHO = 130; claro()
 def claro():
     mundo(.6); luz('techo', (0, 60, 420), (0, 0, 0), 380, 240, 24000); luz('dcha', (430, -120, 80), (0, 0, -20), 60, 420, 9000); luz('izq', (-430, -60, 60), (0, 0, -20), 60, 420, 7000)
-    bpy.ops.mesh.primitive_plane_add(size=1); p = bpy.context.object; p.scale = (60, 34, 1); p.location = (0, -62, 22); p.rotation_euler = (PI / 2 - .3, 0, 0); p.data.materials.append(mat('bandera0', (.004, .004, .005), .9)); p.visible_camera = False  # quita el velo de la pantalla
+    bpy.ops.mesh.primitive_plane_add(size=1); p = bpy.context.object; p.scale = (ANCHO, 34, 1); p.location = (0, -62, 22); p.rotation_euler = (PI / 2 - .3, 0, 0); p.data.materials.append(mat('bandera0', (.004, .004, .005), .9)); p.visible_camera = False  # quita el velo de la pantalla
     for s in (-1, 1):  # paneles negros a los lados: dibujan el contorno del metal
         bpy.ops.mesh.primitive_plane_add(size=1); p = bpy.context.object; p.scale = (16, 50, 1); p.location = (s * 30, -14, 2); p.rotation_euler = (0, PI / 2, .3 * s); p.data.materials.append(mat('bandera', (.004, .004, .005), .9)); p.visible_camera = False
 def boton(i, u): O['boton%d' % i].location.y = .062 * u
@@ -48,8 +50,29 @@ def mesa():  # una habitación de verdad, desenfocada, y una mesa de madera oscu
 MESA_GIRO = float(os.environ.get('GIRO', 4.2))
 def t_foto(u, i): return (-170, -400, 175), (0, 6, 1), 140
 TOMAS['foto'] = (1, mesa, 'cosmos', 50, 2.8, t_foto)
+# ---- edit oscuro: casi nada de luz, y dos tiras que barren los cantos
+BA = {}
+def negro():
+    mundo(0); BA['a'] = luz('tira', (0, -330, 120), (0, 0, 0), 26, 320, 9000, (.85, .9, 1)); BA['b'] = luz('tira2', (0, 0, 330), (0, 0, 0), 26, 420, 11000, (.85, .9, 1)); luz('contra', (0, 420, 120), (0, 0, 0), 420, 14, 6000, (.6, .7, 1))
+def barre(x, y=None):
+    if y is None: BA['a'].location.x = BA['b'].location.x = x * K
+    else: BA['a'].location = Vector((340, y, 60)) * K; BA['a'].rotation_euler = (Vector((60, 0, 0)) * K - BA['a'].location).to_track_quat('-Z', 'Y').to_euler(); BA['b'].location.x = 9999
+def o_canto(u, i): brillo(0, 0); barre(-140 + 460 * u); return mez((-95, -185, 15), (-10, -190, 11), u), mez((-45, -35, -3), (-8, -35, -3), u), 0
+def o_cams(u, i): brillo(0, 0); barre(-340 + 560 * u); return mez((-125, -40, 135), (-150, 20, 120), u), (-66, 4, 10), 0
+def o_lado(u, i): brillo(0, 0); barre(0, -190 + 520 * u); return mez((225, -70, 40), (225, 10, 34), u), mez((78, 12, 0), (78, 24, 0), u), 60
+def o_cerrado(u, i): brillo(0, 1.1 * ent((u - .72) / .08)); barre(-520 + 900 * u); return mez((-60, -420, 210), (-20, -400, 235), u), (0, 0, -14), 0
+def o_abre(u, i): brillo(1.5 * ent(u * 5), 1); barre(-160 + 120 * u); return mez((-40, -470, 200), (-120, -400, 190), sal(u)), (0, 8, -8), 150 * sal(u * 1.9)
+def o_final(u, i): brillo(1.35, 1); barre(-260 + 420 * u); a = -.55 + .62 * u; return (440 * math.sin(a), -440 * math.cos(a), 165 - 25 * u), (0, 8, -14), 140
+for n, N, tm, mm, fn in (('o_canto', 50, 'onix', 80, o_canto), ('o_cams', 50, 'onix', 80, o_cams), ('o_lado', 50, 'onix', 70, o_lado), ('o_cerrado', 50, 'cosmos', 56, o_cerrado), ('o_abre', 40, 'cosmos', 54, o_abre), ('o_final', 80, 'cosmos', 56, o_final)): TOMAS[n] = (N, negro, tm, mm, 9, fn)
+# ---- edit de colores: k_<color>_<vista>, y giro_<color>, donde cada color hace solo sus fotogramas de la vuelta
+COLS = ['titanio', 'negro', 'rojo', 'azul', 'arena', 'claro']; TC = dict(titanio='cosmos', negro='onix', rojo='solar', azul='abismo', arena='alba', claro='aurora')
+VI = {'a': (50, (-190, -420, 215), (0, 6, -20), 140), 'b': (62, (-175, -150, 200), (-45, 0, 0), 0), 'c': (64, (-150, -330, -10), (-20, -20, -24), 125)}
+def t_giro(u, i): a = -.5 + 2 * PI * i / 144; return (500 * math.sin(a), -500 * math.cos(a), 150), (0, 4, -18), 140
+for c in COLS:
+    for v, (mm, de, a, ab) in VI.items(): TOMAS['k_%s_%s' % (c, v)] = (1, claro_k, TC[c], mm, 8, lambda u, i, de=de, a=a, ab=ab: (de, a, ab))
+    TOMAS['giro_' + c] = (144, claro_k, TC[c], 46, 9, t_giro)
 def rueda(n, w, spp, f0, f1, paso):
-    N, lz, tema, mm, f, fn = TOMAS[n]; limpia(); hace(*tex(tema)); lz(); ajusta(w, w * 16 // 9, spp); s = bpy.context.scene; s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('HILOS', 4)); s.render.film_transparent = n != 'foto'; s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA'; s.render.image_settings.compression = 30
+    N, lz, tema, mm, f, fn = TOMAS[n]; limpia(); hace(*tex(tema)); lz(); ajusta(w, w * 16 // 9, spp); [pinta(c) for c in COLS if '_' + c in n]; n.startswith('o_') and pinta('noche'); O['paso'] = n; s = bpy.context.scene; s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('HILOS', 4)); s.render.film_transparent = n != 'foto'; s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA'; s.render.image_settings.compression = 30
     c = camara_foto((0, -400, 100), (0, 0, 0), mm=mm, f=f)
     for i in range(f0, min(N, f1), paso):
         F = D + '%s_%02d.png' % (n, i)

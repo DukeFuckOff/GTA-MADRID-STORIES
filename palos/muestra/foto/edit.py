@@ -14,10 +14,12 @@ def letra(t, p=800):
     except OSError: pass
     return f
 hexa = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+@functools.lru_cache(200)
+def cuantos(n): import glob, re; return max([0] + [int(re.search(r'_(\d+)\.png$', f)[1]) for f in glob.glob(D + n + '_*.png') if re.fullmatch(re.escape(D + n) + r'_\d+\.png', f)]) + 1
 @functools.lru_cache(14)
 def capa(n, i):  # toma con transparencia ya multiplicada, en BGR
-    N = {'abre': 40, 'pliega': 40, 'piezas': 40, 'final': 40, 'cams': 20, 'puertos': 20, 'sim': 20, 'boton': 20, 'correa': 20, 'bisagra': 20}.get(n, 1); i = max(0, min(N - 1, i)); f = '%s%s_%02d.png' % (D, n, i)
-    while not os.path.exists(f) and i > 0: i -= 1; f = '%s%s_%02d.png' % (D, n, i)
+    N = cuantos(n); i = max(0, min(N - 1, i)); f = '%s%s_%02d.png' % (D, n, i)
+    if not os.path.exists(f): import glob; f = min(glob.glob(D + n + '_[0-9]*.png'), key=lambda q: abs(int(q[-7:-4].strip('_')) - i))  # en pruebas faltan fotogramas: el más cercano
     a = cv2.imread(f, -1); a = np.dstack([a, np.full(a.shape[:2], 255, np.uint8)]) if a.shape[2] == 3 else a; a = a.astype(np.float32) / 255; a[..., :3] *= a[..., 3:]; return a
 def pega(im, a, esc=1., x=W / 2, y=H / 2, giro=0., op=1., sombra=0., aplasta=1.):  # centra la capa en x, y
     h, w = a.shape[:2]; k = W / w * esc; c, s = math.cos(giro) * k, math.sin(giro) * k; M = np.float32([[c * aplasta, -s, x - c * aplasta * w / 2 + s * h / 2], [s * aplasta, c, y - s * aplasta * w / 2 - c * h / 2]])
@@ -121,14 +123,17 @@ RU = [np.random.default_rng(i).normal(0, .011, (H, W, 1)).astype(np.float32) for
 def grano(f): return RU[f % 5]
 def trozo(a):
     n, i, j = a; s = '%s_v%d.mp4' % (D, n); p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', '%dx%d' % (W, H), '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-threads', '1', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', s], stdin=subprocess.PIPE)
-    for f in range(i, j): p.stdin.write(cuadro(f).tobytes())
+    for f in range(i, j): p.stdin.write(FN[0](f).tobytes())
     p.stdin.close(); assert p.wait() == 0; return s
-if __name__ == '__main__':
+FN = [cuadro]
+def monta(fn, golpes, g=G):  # hoja de prueba (en golpes) o vídeo entero, según los argumentos; g: fotogramas por golpe
+    FN[0] = fn
     if len(sys.argv) > 3 and not sys.argv[3].endswith('.wav'):
         T = [float(x) for x in sys.argv[3].split(',')]
-        with Pool(4) as p: L = p.map(cuadro, [int(t * G) for t in T], 1)
+        with Pool(4) as p: L = p.map(fn, [int(t * g) for t in T], 1)
         L = [cv2.resize(i, (270, 480), interpolation=cv2.INTER_AREA) for i in L]; c = 8; L += [np.zeros_like(L[0])] * (-len(L) % c); cv2.imwrite(sys.argv[2], np.vstack([np.hstack(L[i:i + c]) for i in range(0, len(L), c)]))
     else:
-        N = NG * G; Q = 8; T = [(k, N * k // Q, N * (k + 1) // Q) for k in range(Q)]
+        N = int(golpes * g); Q = 8; T = [(k, N * k // Q, N * (k + 1) // Q) for k in range(Q)]
         with Pool(4) as p: L = p.map(trozo, T, 1)
         open(D + '_l.txt', 'w').write(''.join("file '%s'\n" % os.path.abspath(s) for s in L)); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', D + '_l.txt', '-i', sys.argv[3], '-t', '%.4f' % (N / FPS), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'loudnorm=I=-13:TP=-2:LRA=11,lowpass=f=15500,alimiter=limit=0.7:level=false', '-ar', '48000', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', sys.argv[2]], check=True); print(N / FPS)
+if __name__ == '__main__': monta(cuadro, NG)
