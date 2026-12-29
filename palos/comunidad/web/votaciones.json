@@ -1,0 +1,5 @@
+[
+  { "id": "correa-1", "es": "¿De qué color hacemos la primera correa?", "en": "What colour should the first strap be?", "op": [["negra", "Negra", "Black"], ["celeste", "Celeste", "Sky blue"], ["blanca", "Blanca", "White"]] },
+  { "id": "video-1", "es": "¿Qué quieres ver en el próximo vídeo?", "en": "What do you want in the next video?", "op": [["carcasa", "La carcasa saliendo de la impresora", "The case coming out of the printer"], ["brazo", "PalOS puesto en el brazo", "PalOS on a real arm"], ["pal", "Cómo se hizo Pal", "How Pal was made"]] },
+  { "id": "app-1", "es": "¿Qué app le falta a PalOS?", "en": "Which app is PalOS missing?", "op": [["dibujo", "Dibujar", "Drawing"], ["deporte", "Entrenar", "Workouts"], ["juegos", "Más juegos", "More games"], ["musica", "Hacer música", "Making music"]] }
+]

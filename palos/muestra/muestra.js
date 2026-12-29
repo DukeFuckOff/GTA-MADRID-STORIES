@@ -1,7 +1,7 @@
 {
 let fr = null; const $ = i => document.getElementById(i), quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // id, nombre, material de Pal, fondo, acento
-const TEMA = [['armpal', 'Armpal', 'Goma', '#ffffff', '#62c9f6'], ['liquido', 'Líquido', 'Cristal', '#dff2fd', '#0b6ba3'], ['onix', 'Ónix', 'Piedra', '#12100e', '#c6b08a'], ['orbita', 'Vector', 'Vinilo', '#101010', '#fa7043'], ['neon', 'Esmalte', 'Esmalte', '#103d2a', '#d9e4de'], ['cristal', 'Porcelana', 'Porcelana', '#e4e5e7', '#b02d10'], ['bunker', 'Búnker', 'Píxel', '#0a0f0b', '#88d68b'], ['clasico', 'Clásico', 'Papel', '#b22c18', '#fbd0b4']];
+const TEMA = [['armpal', 'Armpal', 'Goma', '#ffffff', '#62c9f6'], ['liquido', 'Líquido', 'Cristal', '#dff2fd', '#0b6ba3'], ['onix', 'Ónix', 'Piedra', '#12100e', '#c6b08a'], ['orbita', 'Vector', 'Vinilo', '#101010', '#fa7043'], ['neon', 'Esmalte', 'Esmalte', '#103d2a', '#d9e4de'], ['cristal', 'Porcelana', 'Porcelana', '#e4e5e7', '#b02d10'], ['bunker', 'Búnker', 'Píxel', '#0a0f0b', '#88d68b'], ['clasico', 'Clásico', 'Papel', '#b22c18', '#fbd0b4'], ['cosmos', 'Cosmos', 'Polvo de estrellas', '#12081f', '#c78cf7'], ['abismo', 'Abisal', 'Agua', '#052a30', '#5fe8dc'], ['alba', 'Alba', 'Luna', '#070b14', '#75aefa'], ['solar', 'Sistema solar', 'Sol', '#0c0e1d', '#fcb94a'], ['aurora', 'Aurora', 'Hielo', '#0b161e', '#76e6ae'], ['nubes', 'Nubes', 'Nube', '#e4effb', '#0f64c4']];
 const ESCENA = [['Inicio', 'inicio', 'apps'], ['Escribir', 'nota', 'teclado'], ['Dos apps', 'musica', 'pal']];
 // ---- idioma: la página está en español y esto la cambia entera
 const DIC = {}; `Un móvil plegable que se lleva en el antebrazo. Gíralo con el dedo y tócalo para abrirlo o cerrarlo.=A foldable phone you wear on your forearm. Drag to spin it, tap to open or close it.
@@ -25,6 +25,18 @@ Líquido=Liquid
 Ónix=Onyx
 Esmalte=Enamel
 Porcelana=Porcelain
+Cosmos=Cosmos
+Abisal=Abyss
+Alba=Dawn
+Sistema solar=Solar system
+Aurora=Aurora
+Nubes=Clouds
+Polvo de estrellas=Stardust
+Agua=Water
+Luna=Moon
+Sol=Sun
+Hielo=Ice
+Nube=Cloud
 Búnker=Bunker
 Clásico=Classic
 Goma=Rubber
@@ -63,8 +75,8 @@ Veintiocho sonidos propios, hechos con el material de cada tema.=Twenty-eight so
 Tiempo=Clock
 Temporizador, cronómetro y la hora en otras ciudades.=Timer, stopwatch and the time in other cities.
 Por dónde vamos=Where we are
-PalOS 9.9, hecho=PalOS 9.9, done
-Ocho temas, navegador, buscador, teclado, bloqueo, seguridad y apps propias. En español y en inglés.=Eight themes, browser, search, keyboard, lock screen, security and our own apps. In Spanish and English.
+PalOS 9.20, hecho=PalOS 9.20, done
+Catorce temas, navegador, buscador, teclado, bloqueo, seguridad y apps propias. En español y en inglés.=Fourteen themes, browser, search, keyboard, lock screen, security and our own apps. In Spanish and English.
 En un móvil de verdad, probado=On a real phone, tested
 La 9.2.2 va en un Samsung Galaxy J7 de 2017 a 59 imágenes por segundo.=Version 9.2.2 runs on a 2017 Samsung Galaxy J7 at 59 frames per second.
 El no plegable, ahora=The non-foldable, now

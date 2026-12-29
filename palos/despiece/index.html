@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Armpal capa a capa</title>
+<meta name="claude:search" content="Visor 3D del Armpal, un móvil plegable de antebrazo, hecho con su modelo a escala. Se quitan las capas una a una, se separan, se abre y se cierra, y al tocar una pieza sale qué componente es, su precio visto y dónde se vende. Vista explosionada o despiece sobre fondo azul oscuro.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="visor.css">
+</head>
+<body>
+<section id="esc">
+  <canvas id="c" tabindex="0" role="img" aria-label="Modelo 3D del Armpal por capas. Arrastra para girar, pellizca para acercar y toca una pieza para ver qué es"></canvas>
+  <div id="et"></div>
+  <h1>Armpal capa a capa</h1>
+  <p id="carga" role="status">Cargando el modelo</p>
+  <div id="vis"><button id="vuelta">Dar la vuelta</button><button id="centra">Centrar</button></div>
+</section>
+<section id="pan">
+  <div id="man">
+    <label for="sep">Separar<input id="sep" type="range" min="0" max="100" value="100"></label>
+    <label for="abr">Abrir<input id="abr" type="range" min="0" max="180" value="180"></label>
+    <button id="quita" class="p">Quitar capa</button><button id="pon">Poner capa</button>
+  </div>
+  <div id="cap"></div>
+  <div id="fic" hidden></div>
+</section>
+<script src="three.min.js"></script>
+<script src="piezas.js"></script>
+<script src="visor.js"></script>
+</body>
+</html>

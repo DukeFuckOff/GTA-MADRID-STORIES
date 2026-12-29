@@ -63,6 +63,15 @@ En la calculadora: `×5727` y `cos`. Está en `web/prueba.js` y no sale en Recie
 
 `Prueba.java` da los sensores en directo y los datos técnicos; se apagan al salir.
 
+## Cambiar de OS (9.16)
+En la calculadora: `×276725` (ARMPAL en el teclado del móvil) y `cos`. Tampoco sale en Recientes ni en la lista de apps.
+- Sin ROM: guardar la copia, volver al inicio de antes, desinstalar, quitar cuentas y dejarlo de fábrica. PalOS no borra nada: abre la pantalla de Android y ella pregunta.
+- Con la ROM: sale además el botón que abre `com.armpal.cambio`, y solo si es una app del sistema. Es la misma que se abre marcando `*#*#276725#*#*`.
+
+## Fondos y capturas (9.16)
+Un fondo nuevo que sea claro o muy cargado va en `CLARAS` o `FUERTES` (`web/palos.js`): con un tema oscuro llevan un velo y los widgets se oscurecen, para que se lea.
+Los fondos nuevos y los rehechos están en `web/escenas.js`; las capturas de cada tema para la página 3D y la web las hace `muestra/fotos.js`.
+
 ## Encendido, Brazal y avisos (9.3)
 - **Encendido**: rehecho en la 9.5. Una vez por arranque (`Bridge.arranque`), siempre con los colores de la marca. Un toque lo salta. Se repite en Ajustes > PalOS.
 - **Brazal** (`web/brazal.js`, `Brazal.java`): la seguridad. Seis piezas: cerradura, parches, cifrado, puertas, apps y llaves. Repasa ajustes y permisos; **no es un antivirus** y la interfaz lo dice. Java da los hechos y la nota de cada app (`nota()`); PalOS no cambia nada, solo lleva al ajuste de Android. De guardia mira cada app nueva mientras `Edge` está vivo. En Rumbo, `Brazal.raro()` huele la dirección antes de entrar. Las apps de las que te fías se guardan con su firma en `localStorage.palbrz`, fuera de la copia de la nube. No pide ningún permiso nuevo.
@@ -92,8 +101,11 @@ El mismo PalOS, con otra forma. Se activa con `#plegable` y se fía de la forma 
 - **Arriba se mira, abajo se toca**: abierto, `#os` es la mitad de abajo (inicio, panel, buscador, teclado y personalizar) y las apps suben a la de arriba, que tiene las `y` negativas (`RA()` en `palos.js`, `pliega.css`). Entre las dos hay 19 px de bisagra donde nunca se pinta nada útil.
 - **Apps en las dos** (`MESA`): Calculadora, Música, Teléfono, Calendario y Cámara se reparten. El resto se agranda con el botón de la barra. «Dos a la vez» pone una en cada pantalla, y el teclado se queda la de abajo entera.
 - **La de arriba se edita como el inicio** (9.9): es otra página, guardada en `up` dentro de cada mundo (`ups()`, `lst()`, `todas()`). Mantén pulsado, arrastra, estira, quita o pasa cosas de una pantalla a otra. Nace con dos widgets nuevos, Hoy y Lo que viene, que también están en el PalOS normal.
+- **Junta o separada** (9.10): `ANG` es el ángulo de la bisagra. Desde 165 grados `#os` lleva `una` (una sola pantalla, sin franja, apps enteras y dos apps lado a lado); por debajo de 155 lleva `sep` (portátil). `S.dob` en Ajustes, Pantalla plegable, lo fija en `una` o `dos`. Lo cambia `dobla()` sin redibujar, para no perder lo que se escribe.
+- **Ratón** (`#pad`, `#fle`): separada, con una app arriba, la mitad de abajo mueve una flecha, pulsa y desplaza. Solo manda sobre PalOS, no sobre otras apps ni webs de Android.
+- **En Android**: `Pal.bisagra()` es true si hay sensor de ángulo (tipo 36, Android 11), y entonces PalOS arranca como plegable sin `#plegable`. `Main` manda cada cambio con `PalUI.dobla()`. Sin probar en un plegable real.
 - Al abrir o cerrar, lo que tengas delante cambia de pantalla contigo (`cambia()`).
-- `plegable/` es la página para probarlo, con el móvil dibujado que se abre y se cierra. En local usa el enlace `plegable/palos` a `web/`; publicada, los archivos van en `palos/`. No hay plegable fabricado: falta enganchar la bisagra de Android cuando exista.
+- `plegable/` es la página para probarlo, con el móvil dibujado que se abre y se cierra. En local usa el enlace `plegable/palos` a `web/`; publicada, los archivos van en `palos/`. No hay plegable fabricado.
 
 ## Un juego de iconos por tema (8.3)
 `web/juegos.js`. Cada tema construye los suyos con otra pieza: Armpal con línea gruesa de cantos redondos, Líquido con una pieza de color bajo otra de vidrio, Ónix con hilo de oro sin caja, Vector con módulos en una rejilla de 4x4, Esmalte con insignias de silueta distinta, Porcelana con objetos en relieve, Clásico con pegatinas y Búnker con píxeles (`iconos.js`). Esmalte y Clásico parten del mismo dibujo base. Se pueden mezclar en Personalizar > Iconos.
@@ -125,6 +137,9 @@ La bienvenida empieza por el saludo en varios idiomas, elegir idioma y los ajust
 ## Presentación en 3D (`muestra/`)
 Página aparte con el modelo del plegable (Roblox Studio > `modelo.py` > `modelo.json`), que se abre por su bisagra, y PalOS funcionando dentro. `img/` son capturas reales de PalOS con la forma de cada pantalla. Para verla en local hace falta un enlace `muestra/palos` a `web/`; en la página publicada van los archivos de `web/` en `palos/`. Colores según su autor: piezas de los lados blancas, metal arriba y cuero sintético negro abajo; no cambian con el tema.
 «Ver las piezas» separa el móvil en capas (`dentro()` en `escena.js`): placa con procesador, memoria y almacenamiento, cámara de vapor, dos ventiladores y cámaras en la tapa; dos baterías, altavoces, vibración y placa de carga en la base. El calor va en la tapa porque es la parte que no toca el brazo. Es una propuesta de diseño: no hay placa hecha ni medidas reales de componentes.
-`escena.js` tiene los dos modelos (el original y la versión anuncio, hecha por código con sus medidas) y lo usan la página y el vídeo. `Armpal-anuncio.zip` es esa versión en OBJ para Roblox. `video/` hace el vídeo: `video.html` coloca cada fotograma con `cuadro(segundo)` y `musica.js` compone la banda con el sintetizador de PalOS. La voz es de una IA (Supertonic 3).
+`escena.js` tiene los dos modelos (el original y la versión anuncio, hecha por código con sus medidas) y lo usan la página y el vídeo. `Armpal-anuncio.zip` es esa versión en OBJ para Roblox. `video/` hace el vídeo: `video.html` coloca cada fotograma con `cuadro(segundo)` y `musica.js` compone la banda con el sintetizador de PalOS. La voz es de una IA (Supertonic 3). `roblox/` saca el modelo actual en GLB con las piezas sueltas (`exp.js` y luego `glb.py`, con los servidores 8768 y 8769 puestos y una carpeta `sal/`) y trae el script que lo abre y lo cierra.
 
 La serie en vertical está en `video/serie.html`: `?v=d` por dentro, `e` los 60 idiomas, `f` un día y `g` Pal la lía. Para rehacer uno, con `python3 -m http.server 8123` en `palos/`: `capturas.js dia` y `capturas.js len` (pantallas), `voces.py` (voz), `musica-serie.js` (música y efectos) y `graba.js` (el mp4). Los textos y las pausas van en `serie-X.json`.
+
+## Deshacer al personalizar (9.17)
+`HIS` en `web/palos.js`: `save()` apunta cómo estaba todo antes de cada cambio mientras se edita (hasta 40 pasos; los últimos se guardan en `palhis`, que no va en la copia de la nube). `faltan()` saca lo que venía en la plantilla y ya no está. Lo que cambie el inicio desde fuera del editor tiene que llamar a `HIS.abre()` antes y `HIS.anota()` después. Las fotos de fondo se guardan solo cuando se cambian.

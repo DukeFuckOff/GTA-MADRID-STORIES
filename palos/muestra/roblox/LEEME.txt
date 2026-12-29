@@ -1,0 +1,21 @@
+ARMPAL PARA ROBLOX STUDIO
+
+1. Abre Roblox Studio > pestaña de avatar o inicio > Importar 3D (3D Importer) y elige Armpal.glb.
+2. Deja activado que importe como modelo (no como una sola malla) para tener las 48 piezas sueltas.
+3. Si sale muy grande o muy pequeño, cambia la escala del modelo entero, no de una pieza.
+4. Para que se abra y se cierre: crea un Script dentro del modelo, pega "Abrir y cerrar.lua" y dale a Play. Haz clic en el Armpal.
+
+NOMBRES
+Tapa_...      la mitad que se levanta
+Base_...      la mitad que va en el brazo
+Bisagra_...   las tres piezas de la bisagra
+Brazalete_... y Correa_...   lo que abraza el brazo
+Eje_A, Eje_B  dos cubitos rojos que marcan la bisagra. El script los usa y los hace invisibles. No los borres.
+
+COLORES Y PANTALLAS
+Los colores vienen puestos. Si una pantalla sale blanca, ponle a mano su imagen:
+Tapa_Pantalla_dentro = Pantalla_arriba.png
+Base_Pantalla        = Pantalla_abajo.png
+Tapa_Pantalla_fuera  = Pantalla_fuera.png
+
+Armpal.obj es el mismo modelo por si el .glb no te entra. Ese usa Armpal.mtl y las tres imágenes de la misma carpeta.

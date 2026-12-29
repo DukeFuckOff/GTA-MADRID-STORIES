@@ -22,13 +22,22 @@ body { --font: Gabarito, 'Trebuchet MS', system-ui, sans-serif; --disp: var(--fo
 .t-cristal { --font: Hanken, system-ui, sans-serif; --dw: 400; --rad: 17px; }
 .t-neon { --font: Hanken, system-ui, sans-serif; --disp: Jost, sans-serif; --dw: 400; --rad: 15px; }
 .t-bunker { --font: ShareTech, 'Courier New', monospace; --disp: VT323, 'Courier New', monospace; --dw: 400; --rad: 0; }
-.lux svg.i { stroke-width: 1.4; } .t-armpal svg.i { stroke-width: 1.7; } .t-bunker svg.i { stroke-width: 1.8; stroke-linecap: square; stroke-linejoin: miter; }
+.t-cosmos { --font: Jost, system-ui, sans-serif; --dw: 500; --rad: 20px; }
+.t-abismo { --font: Hanken, system-ui, sans-serif; --dw: 600; --rad: 26px; }
+.t-alba { --font: Hanken, system-ui, sans-serif; --dw: 300; --rad: 16px; }
+.t-solar { --font: Jost, system-ui, sans-serif; --dw: 500; --rad: 14px; }
+.t-aurora { --font: Hanken, system-ui, sans-serif; --dw: 400; --rad: 18px; }
+.t-nubes { --font: Gabarito, 'Trebuchet MS', system-ui, sans-serif; --dw: 700; --rad: 26px; }
+.lux svg.i { stroke-width: 1.4; } .t-nubes svg.i { stroke-width: 1.8; } .t-armpal svg.i { stroke-width: 1.7; } .t-bunker svg.i { stroke-width: 1.8; stroke-linecap: square; stroke-linejoin: miter; }
 .t-orbita h1, .t-orbita .disp { font-stretch: 125%; }
 h1, h2, .dsp { font-family: var(--disp); font-weight: var(--dw); }
 /* idiomas con letras que las de PalOS no traen: manda la del móvil, para no mezclar dos en una palabra. El reloj sigue con la suya */
 .letra body, .letra body[class*="t-"] { --font: system-ui, Roboto, 'Noto Sans', sans-serif; --disp: var(--font); }
 .letra .hh, .letra .nm { font-family: Gabarito, sans-serif; } .letra .t-liquido .hh, .letra .t-cristal .hh { font-family: Hanken; } .letra .t-orbita .hh { font-family: Archivo; } .letra .t-onix .hh, .letra .t-neon .hh { font-family: Jost; }
+.letra .t-cosmos .hh, .letra .t-solar .hh { font-family: Jost; } .letra .t-abismo .hh, .letra .t-alba .hh, .letra .t-aurora .hh { font-family: Hanken; }
 .letra .t-bunker .hh { font-family: VT323; } .eur .t-bunker { --font: 'Courier New', monospace; }
 /* de derecha a izquierda: las apps se giran enteras; el inicio, la línea y el panel siguen en su sitio, que dependen del brazo */
 .dcha .pane { direction: rtl; } .dcha .pane .row, .dcha .pane .k-w .c > button { text-align: right; } .dcha .pane .row > span { padding: 0 0 0 12px; } .dcha .pane p, .dcha .pane small, .dcha .pane span, .dcha .pane h2 { unicode-bidi: plaintext; }
 .dcha .pane p { text-align: right; } .dcha .pane .hb svg { margin: 0 0 0 10px; } .dcha .pane .in + button { margin: 0 8px 0 0; }
+/* fondos con dibujo: en los temas oscuros el color fuerte baja, para que los iconos se vean */
+.t-onix .sv, .t-orbita .sv { opacity: .26; } .t-bunker .sv { opacity: .24; }

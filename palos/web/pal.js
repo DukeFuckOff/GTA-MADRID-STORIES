@@ -2,7 +2,7 @@
 // Sin boca: habla con la postura y con la mirada.
 {
 const n1 = v => +v.toFixed(1), P = (c, d, x) => '<path class="' + c + '" d="' + d + '"' + (x || '') + '/>', El = (c, x, y, rx, ry, z) => '<ellipse class="' + c + '" cx="' + n1(x) + '" cy="' + n1(y) + '" rx="' + n1(rx) + '" ry="' + n1(ry) + '"' + (z || '') + '/>';
-const NOM = { liquido: 'Cristal', armpal: 'Goma', onix: 'Piedra', orbita: 'Vinilo', neon: 'Esmalte', cristal: 'Porcelana', bunker: 'Píxel', clasico: 'Papel' };
+const NOM = { liquido: 'Cristal', armpal: 'Goma', onix: 'Piedra', orbita: 'Vinilo', neon: 'Esmalte', cristal: 'Porcelana', bunker: 'Píxel', clasico: 'Papel', cosmos: 'Polvo de estrellas', abismo: 'Agua', alba: 'Luna', solar: 'Sol', aurora: 'Hielo', nubes: 'Nube' };
 const CUE = 'M85 17C118 17 133 36 133 67 133 97 113 116 80 116 46 116 26 97 26 65 26 35 50 17 85 17Z';
 
 // s: escala x, y y giro del cuerpo · g: hacia dónde mira · o: ojo izquierdo y derecho [ancho, alto], con alto 0 cerrado
@@ -21,7 +21,16 @@ const luz = (c, n) => ['oj' + n + c.replace(/[^a-z0-9]/gi, ''), i => '<defs><rad
 
 // ---- materiales: d lo que va detrás, a el cuerpo, luz el color de los ojos. Con un color elegido a mano, el cuerpo es de ese color
 const de = x => x.auto ? 'bl' : 'r', luzde = (K, x) => x.auto ? K.r : K.rw, baja = P('bj', 'M28 78C33 98 53 109 81 108 110 107 129 92 132 74 131 99 112 116 80 116 49 116 30 100 28 78z');
+// cuerpo con degradado propio: el nombre sale del color, así dos Pales iguales lo comparten
+const baño = (t, K, L, d) => { const i = 'cu' + t + (K.r + K.rb).replace(/[^a-z0-9]/gi, ''); return '<defs><' + (d ? 'radial' : 'linear') + 'Gradient id="' + i + '" ' + (d || 'x1=".3" y1="0" x2=".62" y2="1"') + '>' + L.map(s => '<stop offset="' + s[0] + '" stop-color="' + s[1] + '"' + (s[2] == null ? '' : ' stop-opacity="' + s[2] + '"') + '/>').join('') + '</' + (d ? 'radial' : 'linear') + 'Gradient></defs><path d="' + CUE + '" fill="url(#' + i + ')"/>'; };
+const brillo = '<ellipse cx="55" cy="36" rx="13" ry="6.500" transform="rotate(-36 55 36)" fill="#fff" opacity=".8"/>', motas = (L, o) => L.map(m => '<circle cx="' + m[0] + '" cy="' + m[1] + '" r="' + m[2] + '" fill="#fff" opacity="' + (o || .9) + '"/>').join('');
 const MAT = {
+  cosmos: { a: (x, K) => (x.auto ? baño('c', K, [[0, '#fff'], [.4, K.s], [.74, K.r], [1, K.rb]]) : P('r', CUE)) + motas([[44, 92, 1.5], [58, 104, 1.1], [116, 88, 1.7], [103, 104, 1.2], [122, 64, 1], [36, 70, 1.1], [82, 108, 1.4], [92, 28, 1]]) + P('lm', CUE), luz: luzde },
+  abismo: { a: (x, K) => baño('a', K, [[0, '#fff', .95], [.5, K.s, .9], [.86, K.r, .88], [1, '#fff', .95]], 'cx=".4" cy=".3" r=".76"') + '<circle cx="109" cy="96" r="5" fill="#fff" opacity=".35"/><circle cx="119" cy="84" r="2.800" fill="#fff" opacity=".45"/><circle cx="101" cy="105" r="2.200" fill="#fff" opacity=".45"/>' + brillo + '<path d="M108 108C120 100 127 88 128 74" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75"/>', luz: luzde },
+  alba: { a: (x, K) => (x.auto ? baño('l', K, [[0, '#fff'], [.5, '#eceff5'], [.8, '#aab4c8'], [1, K.rb]], 'cx=".38" cy=".28" r=".82"') : P('r', CUE)) + '<g fill="#5f6b85" opacity=".22"><circle cx="113" cy="92" r="7"/><circle cx="99" cy="106" r="3.500"/><circle cx="42" cy="88" r="5"/><circle cx="104" cy="32" r="4"/><circle cx="124" cy="70" r="2.600"/></g><path d="M34 88C44 108 60 115 80 115 112 115 131 97 132 70" fill="none" stroke="' + K.r + '" stroke-width="2.400" stroke-linecap="round"/>', luz: luzde },
+  solar: { d: K => '<defs><radialGradient id="cuh"><stop offset=".55" stop-color="' + K.r + '" stop-opacity=".5"/><stop offset="1" stop-color="' + K.r + '" stop-opacity="0"/></radialGradient></defs><ellipse cx="80" cy="66" rx="74" ry="66" fill="url(#cuh)"/>', a: (x, K) => x.auto ? baño('s', K, [[0, '#fffbe2'], [.45, K.s], [.8, K.r], [1, K.rb]], 'cx=".4" cy=".3" r=".8"') + brillo : P('r', CUE) + brillo, luz: (K, x) => x.auto ? K.rb : K.rw },
+  aurora: { a: (x, K) => baño('h', K, [[0, '#fff'], [.38, K.s], [.68, K.r], [1, '#8d6bea']]) + '<g fill="#fff"><path d="M26 65C26 35 50 17 85 17L52 58 30 88C27 81 26 73 26 65z" opacity=".34"/><path d="M133 67C133 97 113 116 80 116L104 82z" opacity=".16"/><path d="M85 17C118 17 133 36 133 67L104 82 98 44z" opacity=".12"/></g>' + P('v3', CUE), luz: luzde },
+  nubes: { d: () => El('so', 80, 119, 38, 4), a: (x, K) => (x.auto ? baño('n', K, [[0, '#fff'], [.52, '#fff'], [.78, '#ffe9ec'], [1, K.s]]) : P('r', CUE)) + baja + brillo, luz: luzde },
   liquido: { a: x => (x.auto ? P('v8', CUE) : P('r va', CUE)) + P('v1', CUE) + P('v0', CUE) + P('v3', CUE) + P('v7', 'M38 50C43 36 54 28 68 25'), luz: K => K.r },
   armpal: { d: () => El('so', 80, 117, 40, 5), a: x => '<defs><radialGradient id="pvb" cx=".46" cy=".4" r=".64"><stop offset=".62" stop-color="#fff"/><stop offset=".84" stop-color="#e6f5fe"/><stop offset="1" stop-color="#a9dcf8"/></radialGradient></defs>' + P(de(x), CUE) + baja, luz: luzde },
   onix: { a: () => P('m', CUE) + baja + P('lu fi', 'M38 50C43 36 54 28 68 25'), luz: K => K.rw },
@@ -35,7 +44,7 @@ const G = 1.62, cada = (p, f) => [[-14, p.o[0]], [14, p.o[1]]].map(q => f(q[0] *
 const mira = (m, p, O) => '<g class="look"><g transform="translate(' + n1(81 + p.g[0] * 1.7) + ' ' + n1(66 + p.g[1] * 1.7 - (m === 'comer' ? 12 : 0)) + ')"><g class="ojs"><g class="eyes">' + O + '</g></g></g></g>';
 function dibuja(m, t, K, x, r) {
   const p = POSE[m] || POSE.bien, M = MAT[t], [id, def] = luz(M.luz(K, x), 'a');
-  return def(id) + '<g' + cuerpo(p) + '>' + (M.d ? M.d() : '') + '<g class="' + (m === 'comer' ? 'boca' : '') + '">' + M.a(x) + '</g>' + mira(m, p, cada(p, (X, o) => (o[1] ? El('ne', X, 0, o[0] / 2, o[1] / 2) : '') + ojo(n1(X), o, id))) + r + '</g>';
+  return def(id) + '<g' + cuerpo(p) + '>' + (M.d ? M.d(K) : '') + '<g class="' + (m === 'comer' ? 'boca' : '') + '">' + M.a(x, K) + '</g>' + mira(m, p, cada(p, (X, o) => (o[1] ? El('ne', X, 0, o[0] / 2, o[1] / 2) : '') + ojo(n1(X), o, id))) + r + '</g>';
 }
 // solo la línea: para la pantalla apagada, que no debe encender manchas, y para el Pal simple
 function linea(m) {

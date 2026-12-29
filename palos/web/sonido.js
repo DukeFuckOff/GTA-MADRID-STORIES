@@ -16,6 +16,12 @@ const MAT = {
   cristal: parciales([[1, .5, 1.4], [2.32, .36, 2.2], [4.25, .24, 3.6], [6.6, .1, 6]], .17), // porcelana
   bunker: (b, t, f, v, l) => pon(b, t, .17 * l, s => v * .3 * (Math.sin(TAU * f * s) > 0 ? 1 : -1)), // pitido
   clasico: (b, t, f, v, l) => { const n = Math.round(HZ / f), c = new Float32Array(n); for (let i = 0; i < n; i++) c[i] = ruido(); let k = 0; pon(b, t, 1.3 * l, () => { const y = c[k], j = (k + 1) % n; c[k] = (c[k] + c[j]) * .498; k = j; return y * v * .95; }); }, // cuerda
+  cosmos: parciales([[1, .42, .8], [1.006, .3, .8], [2.01, .2, 1.1], [3.02, .12, 1.5], [6.05, .05, 2.6]], .52), // polvo de estrellas
+  abismo: (b, t, f, v, l) => { pon(b, t, .8 * l, s => v * .66 * Math.sin(TAU * f * .5 * (s + .0016 * Math.sin(TAU * 6 * s))) * Math.exp(-s * 6 / l)); pon(b, t + .02, .12, s => v * .4 * Math.sin(TAU * f * (.8 * s + 4 * s * s)) * Math.exp(-s * 26)); }, // hondo, con una burbuja que sube
+  alba: (b, t, f, v, l) => pon(b, t, 1.3 * l, s => v * .5 * (Math.sin(TAU * f * s) + .4 * Math.sin(TAU * f * 1.5 * s) + .3 * Math.sin(TAU * f * .5 * s)) * (1 - Math.exp(-s * 34)) * Math.exp(-s * 3.4 / l)), // amanece: entra despacio
+  solar: parciales([[1, .72, 1], [2, .1, 2], [5.42, .15, 7]], .3), // kalimba
+  aurora: parciales([[1, .4, 1], [2, .24, 1.1], [3.01, .18, 1.3], [4.23, .12, 1.9]], .6), // copas de cristal
+  nubes: (b, t, f, v, l) => { let y = 0; pon(b, t, .8 * l, s => { y += (ruido() - y) * .3; return v * (.6 * Math.sin(TAU * f * s) + .1 * Math.sin(TAU * f * 2 * s) + y * .07) * (1 - Math.exp(-s * 46)) * Math.exp(-s * 4.4 / l); }); }, // flauta
   // estos no son de ningún tema: los usan los tonos
   timbre: (b, t, f, v, l) => pon(b, t, .9 * l, s => v * .3 * (Math.sin(TAU * f * s) + .7 * Math.sin(TAU * f * 2.41 * s) + .45 * Math.sin(TAU * f * 3.9 * s)) * (.35 + .65 * Math.abs(Math.sin(TAU * 11 * s)))), // campanilla de teléfono fijo
   bip: (b, t, f, v, l) => pon(b, t, .1 * l, s => v * .55 * Math.sin(TAU * f * s)),
@@ -31,6 +37,8 @@ const PIEZA = {
   aviso: [1.6, [[0, 7, .7, 1], [.13, 12, .85, 1.4]]],
   abre: [1.3, [[0, 0, .5, .7], [.08, 7, .5, .7], [.16, 12, .6, 1]]],
   cierra: [1, [[0, 7, .5, .6], [.09, 0, .5, .8]]],
+  campana: [2.8, [[0, -12, .95, 2.2, 'onix'], [.01, -5, .35, 2, 'onix']]], cuarto: [1.8, [[0, 0, .6, 1.2, 'onix'], [.42, -5, .7, 1.4, 'onix']]],
+  despliega: [.9, [[0, 0, .4, .5], [.05, 12, .5, .9]]], pliega: [.7, [[0, 7, .4, .4], [.05, -5, .5, .6]]],
   carga: [1.6, [[0, -5, .5, 1], [.12, 0, .55, 1], [.24, 7, .65, 1.5]]],
   hola: [3, mas(RIFF, 0, 0).concat([[.6, 0, .4, 2], [.6, 7, .4, 2]])],
   toque: [.25, [[0, 12, .28, .3]]], tecla: [.12, [[0, 5, .22, .14]]], borra: [.12, [[0, -4, .22, .14]]], foto: [.4, [[0, 19, .4, .2], [.09, 12, .4, .3]]]
