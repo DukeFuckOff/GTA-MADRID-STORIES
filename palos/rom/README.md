@@ -6,6 +6,7 @@ Qué hace:
 - PalOS pasa a ser app del sistema: no se puede desinstalar por error y se sigue actualizando con el APK normal.
 - Sale como inicio desde el primer arranque (si los datos están limpios). El inicio de la base se queda de reserva, y si eliges otro en Ajustes se respeta.
 - Leer notificaciones viene dado la primera vez. Si lo quitas, no vuelve.
+- Sin el cartel de «pantalla completa» de Android tapando a Pal al estrenar (solo se quita para PalOS).
 - Encendido propio, tumbado como va el Armpal: el logo sobre negro, «powered by PalOS» y «secured by Brazal». Antes sale unos segundos la pantalla de Samsung: es del cargador de arranque y no se toca, porque ahí un fallo deja el móvil muerto.
 - **Cambiar de OS**, una app oculta por si un día lo dejas (abajo).
 - En LineageOS aguanta las actualizaciones (`addon.d`). En /e/OS no: hay que volver a poner el zip después de actualizar la base.

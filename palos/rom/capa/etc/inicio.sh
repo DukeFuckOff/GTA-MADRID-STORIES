@@ -3,6 +3,8 @@
 # Si nadie tiene ese papel, se lo da a PalOS. En cuanto eliges otro inicio en Ajustes, esto ya no toca nada.
 R=android.app.role.HOME; n=0; bien=0; dado=
 while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 3; done
+# fuera el cartel de «pantalla completa» de Android, que tapaba a Pal al estrenar. Solo para PalOS, y si nadie ha puesto otra cosa
+[ "$(settings get global policy_control)" = null ] && settings put global policy_control immersive.preconfirms=com.armpal.palos
 # Android reparte los papeles varias veces al arrancar y puede vaciarlo: hasta que no aguanta puesto un rato, no se va
 while [ $n -lt 60 ] && [ $bien -lt 6 ]; do
   D=$(dumpsys role 2>/dev/null)
