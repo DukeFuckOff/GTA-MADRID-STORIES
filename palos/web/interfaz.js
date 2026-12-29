@@ -27,8 +27,7 @@ PalBase.interfaz = K => {
   }
   // lo que se pone en el cuerpo de la página
   const clases = () => ' ui-' + S.ui.f + ' es-' + S.ui.e + (S.ui.d === 'junta' ? ' apr' : '') + (S.ui.o === 'izda' ? ' nvi' : '') + (S.ui.g ? ' nvg' : '') + (S.ui.v === 'sin' ? ' sinm' : '');
-  // hoja y tarjeta: siempre un paso de claridad entre las dos, en cualquier tema y color
-  function tonos(P, t, aho) { const h = c => 'hsl(' + c[0].toFixed(0) + ',' + Math.min(100, c[1]).toFixed(1) + '%,' + c[2].toFixed(1) + '%)', L = P.ink[2] < 50; return aho ? ['#000', '#141414'] : t === 'armpal' ? [h([P.bg[0], 62, 95.5]), '#fff'] : t === 'clasico' ? [h(P.bg), h(P.hi)] : L ? [h(P.bg), h([P.hi[0], P.hi[1], Math.min(99, P.hi[2] + 1)])] : [h(P.bg), h([P.hi[0], P.hi[1], P.bg[2] + (P.hi[2] - P.bg[2]) * .55])]; }
+  const tonos = PalBase.tonos;
   const VEL = { lenta: .62, normal: 1, rapida: 1.6, sin: 1 };
   return { V, click, sana, clases, tonos, vel: () => VEL[S.ui.v] || 1 };
 };

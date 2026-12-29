@@ -10,16 +10,10 @@ const cancion = n => '<i class="vv-fi vv-cn" style="--fh:' + tinta(n) + '">' + i
 // qué es lo copiado y qué se puede hacer con ello
 const copiado = t => { t = t.trim(); return /^https?:\/\/[^\s]+$/i.test(t) ? ['web', 'Abrir', 212] : /^[+]?[\d\s().-]{9,20}$/.test(t) && t.replace(/\D/g, '').length > 8 ? ['phone', 'Llamar', 140] : /^(calle|c\/|avenida|avda|av\.|plaza|pza|paseo|camino|carretera|ronda|glorieta|street|rue)\s/i.test(t) && /\d/.test(t) ? ['maps', 'Ver en el mapa', 24] : ['note', '', 265]; };
 const pieza = x => '<i class="vv-fi" style="--fh:' + x[1] + '">' + ico(x[0]) + '</i>';
-PalBase.fichas = { ficha, tipo, cara, cancion, copiado, pieza };
-}
-PalBase.vivo = K => {
-const { N, S, $, esc, ico, two, fmt, size, save, toast, vib, face, draw, pane } = K, z = K.z, L7 = 'palcin';
-const TAU = Math.PI * 2, pct = x => Math.max(0, Math.min(1, x));
-
 // ------------------------------------------------------------ luz y sombra
 // P: los colores del tema en h, s, l. Cada familia tiene su manera de levantar las cosas: brillo, papel recortado o trazo de terminal
-function luz(P, t, aho, plano, lento) {
-  const c = (k, a, dh, dl) => 'hsla(' + (k[0] + (dh || 0)).toFixed(0) + ',' + k[1].toFixed(0) + '%,' + Math.max(0, Math.min(100, k[2] + (dl || 0))).toFixed(0) + '%,' + a + ')', claro = P.ink[2] < 50, A = P.acc, no = { pcs: claro ? '88%' : '32%', pcl: claro ? '87%' : aho ? '13%' : '25%', fl: claro ? '38%' : '74%', g1: 'transparent', g2: 'transparent', rf: 'none', sb: 'none', sc: 'none', st: 'none', hu: 'none', re: 'transparent' };
+function luz(P, t, aho, plano, lento, negro) {
+  const c = (k, a, dh, dl) => 'hsla(' + (k[0] + (dh || 0)).toFixed(0) + ',' + k[1].toFixed(0) + '%,' + Math.max(0, Math.min(100, k[2] + (dl || 0))).toFixed(0) + '%,' + a + ')', claro = !negro && P.ink[2] < 50, A = P.acc, no = { pcs: claro ? '88%' : '32%', pcl: claro ? '87%' : negro ? '15%' : '25%', fl: claro ? '38%' : '74%', g1: 'transparent', g2: 'transparent', rf: 'none', sb: 'none', sc: 'none', st: 'none', hu: 'none', re: 'transparent' };
   if (plano || aho || t === 'bunker') return Object.assign(no, t === 'bunker' && !plano && !aho ? { g1: c(A, .1), sb: 'inset 0 0 0 1px ' + c(A, .9), sc: 'inset 0 0 0 1px ' + c(A, .26), st: 'inset 0 0 0 1px ' + c(A, .26), hu: 'inset 0 0 0 1px ' + c(A, .4), re: c(A, .5) } : null);
   if (t === 'clasico') return Object.assign(no, { sb: '0 3px 0 rgba(0,0,0,.22)', sc: '0 3px 0 rgba(0,0,0,.13)', st: '0 2px 0 rgba(0,0,0,.14)', hu: 'inset 0 3px 0 rgba(0,0,0,.12)' });
   const o = claro ? { pcs: no.pcs, pcl: no.pcl, fl: no.fl, g1: c(A, t === 'cristal' ? .1 : .34, 0, 8), g2: c(A, t === 'cristal' ? .06 : .2, 34, 12), sc: 'inset 0 1px 0 #fff, 0 1px 2px ' + c(P.ink, .07) + ', 0 12px 22px -16px ' + c(A, .75, 6, -34), st: 'inset 0 1px 0 rgba(255,255,255,.85), 0 1px 2px ' + c(P.ink, .12) + ', 0 5px 9px -6px ' + c(A, .6, 6, -34), hu: 'inset 0 2px 5px ' + c(A, .28, 6, -36), re: c(A, .5) }
@@ -28,6 +22,14 @@ function luz(P, t, aho, plano, lento) {
   if (lento) { o.sb = 'inset 0 1px 0 rgba(255,255,255,.4)'; o.sc = o.st = claro ? '0 1px 2px ' + c(P.ink, .1) : 'inset 0 1px 0 rgba(255,255,255,.1)'; }
   return o;
 }
+// hoja y tarjeta: siempre un paso de claridad entre las dos, en cualquier tema y color
+function tonos(P, t, aho) { const h = c => 'hsl(' + c[0].toFixed(0) + ',' + Math.min(100, c[1]).toFixed(1) + '%,' + c[2].toFixed(1) + '%)', L = P.ink[2] < 50; return aho ? ['#000', '#141414'] : t === 'armpal' ? [h([P.bg[0], 62, 95.5]), '#fff'] : t === 'clasico' ? [h(P.bg), h(P.hi)] : L ? [h(P.bg), h([P.hi[0], P.hi[1], Math.min(99, P.hi[2] + 1)])] : [h(P.bg), h([P.hi[0], P.hi[1], P.bg[2] + (P.hi[2] - P.bg[2]) * .55])]; }
+Object.assign(PalBase, { luz, tonos });
+PalBase.fichas = { tinta, ficha, tipo, cara, cancion, copiado, pieza };
+}
+PalBase.vivo = K => {
+const { N, S, $, esc, ico, two, fmt, size, save, toast, vib, face, draw, pane } = K, z = K.z, L7 = 'palcin';
+const TAU = Math.PI * 2, pct = x => Math.max(0, Math.min(1, x));
 
 // ------------------------------------------------------------ piezas
 const aro = (r, k, w, id) => '<circle class="vv-ca" r="' + r + '" style="stroke-width:' + w + '"/><circle class="vv-cb' + (id ? ' ' + id : '') + '" r="' + r + '" pathLength="100" stroke-dasharray="' + (pct(k) * 100).toFixed(2) + ' 200" transform="rotate(-90)" style="stroke-width:' + w + (k > 0 ? '' : ';opacity:0') + '"/>';
@@ -98,6 +100,7 @@ function tras(k, v) {
   if (k === 'calc') { const c = v.querySelector('.vv-cin'); if (c) c.scrollTop = 1e6; }
   if (k === 'note') { const t = v.querySelector('#ta'); if (t) t.onclick = () => tacha(t); }
   if (k === 'cartel') { const i = v.querySelector('#ctx'); i.oninput = () => { txt = i.value; encaja(v); }; encaja(v); }
+  [].forEach.call(v.querySelectorAll('input[type=range]'), e => e.style.setProperty('--v', (e.value - (e.min || 0)) / ((e.max || 100) - (e.min || 0))));
   if (k === 'rec') [].forEach.call(v.querySelectorAll('[data-mv]'), mini);
 }
 // recién abierta aún no tiene tamaño: se mide en cuanto lo tenga
@@ -151,9 +154,11 @@ function click(x, b) {
   if (k === 'fe') { const f = fechas()[+a]; $('dn').value = K.tr(f[0]); $('dd').value = f[1]; S.dia = { n: K.tr(f[0]), d: f[1] }; save(); K.build(); return draw('dia'); }
   if (k === 'ct') { S.car.c = a; save(true); const v = pane('cartel'); if (v) { v.querySelector('.vv-pla').dataset.ct = a; [].forEach.call(b.parentNode.children, e => e.setAttribute('aria-pressed', e === b)); } }
 }
-// una línea nueva dentro de una lista empieza con su cuadrito
-document.addEventListener('keydown', e => { if (e.target.id !== 'ta' || e.key !== 'Enter' || e.shiftKey) return; const t = e.target, q = t.selectionStart, i = t.value.lastIndexOf('\n', q - 1) + 1, m = /^[☐☑] ?/.exec(t.value.slice(i, q)); if (!m) return; e.preventDefault(); const sola = !t.value.slice(i + m[0].length, q).trim(), s = sola ? '' : '\n☐ ', a = sola ? i : q; t.value = t.value.slice(0, a) + s + t.value.slice(q); t.setSelectionRange(a + s.length, a + s.length); t.dispatchEvent(new Event('input', { bubbles: true })); });
+// una línea nueva dentro de una lista empieza con su cuadrito. Se mira el texto y no la tecla: muchos teclados de Android no la dicen
+let lar = 0; document.addEventListener('focusin', e => { if (e.target.id === 'ta') lar = e.target.value.length; });
+document.addEventListener('input', e => { if (e.target.id !== 'ta') return; const t = e.target, q = t.selectionStart, v = t.value, uno = v.length === lar + 1; lar = v.length; if (!uno || v[q - 1] !== '\n') return; const i = v.lastIndexOf('\n', q - 2) + 1, m = /^[☐☑] ?/.exec(v.slice(i, q - 1)); if (!m) return; const sola = !v.slice(i + m[0].length, q - 1).trim(), a = sola ? i : q; t.value = v.slice(0, a) + (sola ? '' : '☐ ') + v.slice(q); lar = t.value.length; t.setSelectionRange(sola ? a : a + 2, sola ? a : a + 2); }, true);
+document.addEventListener('input', e => { if (e.target.type === 'range') e.target.style.setProperty('--v', (e.target.value - (e.target.min || 0)) / ((e.target.max || 100) - (e.target.min || 0))); });
 function sana() { S.notes.forEach(n => { n.c = n.c > 0 && n.c < 5 ? n.c | 0 : 0; n.p = n.p === true; if (!isFinite(n.f)) n.f = 0; }); if (['tema', 'blanco', 'negro', 'aviso'].indexOf(S.car.c) < 0) S.car.c = 'tema'; S.lap = S.lap.filter(x => typeof x === 'number' && isFinite(x)); }
 const papel = i => { const e = document.querySelector('.nli .vv-pa.sl'), x = S.notes[i]; if (e && x) e.innerHTML = (x.p ? '<i class="vv-chi">' + ico('star') + '</i>' : '') + trozo(x.t) + '<em>' + hace(x.f) + '</em>'; };
-return { V, papel, luz, tras, click, late, cuenta, guarda, olvida: k => { if (k) delete MI[k]; else for (const x in MI) delete MI[x]; }, lampara, sana, ficha, tipo, cartel: () => S.car.c, texto: t => { txt = t; } };
+return { V, papel, luz: PalBase.luz, tras, click, late, cuenta, guarda, olvida: k => { if (k) delete MI[k]; else for (const x in MI) delete MI[x]; }, lampara, sana, ficha, tipo, cartel: () => S.car.c, texto: t => { txt = t; } };
 };

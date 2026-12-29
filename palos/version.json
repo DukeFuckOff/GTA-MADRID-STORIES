@@ -1,6 +1,6 @@
 {
- "code": 49,
- "v": "9.24",
- "n": "Interfaz: apartado propio con listas, esquinas, animaciones y botones a tu gusto. Mantén pulsado el botón que elijas y sale la isla de Pal. Ajustes nuevos.",
- "sha": "e949837c298673b5b03b1d06890a62a5af79b517a8ad40522906697bd8bfee9d"
+ "code": 50,
+ "v": "9.25",
+ "n": "Todas las pantallas rehechas, con luz y volumen: reloj con aro, notas de colores y listas, calculadora con cinta, panel nuevo y recientes con miniaturas",
+ "sha": "dcb61ac5eb4afb97d42fb4e10dc7d081f2974aaaf95c31a6351164d197cfd998"
 }
