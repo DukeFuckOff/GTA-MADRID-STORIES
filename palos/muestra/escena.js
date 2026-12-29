@@ -53,8 +53,8 @@ const dos = () => {
   // silla blanca: de la espalda del móvil al arco
   const arco = (x, y, a, b, n) => { const o = []; for (let i = 0; i <= n; i++) { const t = a + (b - a) * i / n; o.push(new T.Vector2(ex[0] + Math.cos(t) * x, ex[1] + Math.sin(t) * y)); } return o; }, gr = Math.PI / 180;
   { const s = new T.Shape(); s.moveTo(-.64, -G); s.lineTo(-.07, -G); s.bezierCurveTo(.02, -G - .004, .075, -.12, .09, -.24); arco(rx, ry, 24 * gr, 156 * gr, 40).forEach(p => s.lineTo(p.x, p.y)); s.bezierCurveTo(-.79, -.12, -.735, -G - .004, -.64, -G); const g = bloque(s, 1.42, .03, 30); g.translate(0, 0, -.71); pon(m.todo, g, blanco); }
-  const tira = (a, b, gx, l, bi, n) => { const o = arco(rx, ry, a * gr, b * gr, n), i = arco(rx - gx, ry - gx, b * gr, a * gr, n), s = new T.Shape(o.concat(i)); const g = bloque(s, l, bi, 1); g.translate(0, 0, -l / 2); return g; };
-  pon(m.todo, tira(-6, 186, .028, 1.5, .008, 90), acero); pon(m.todo, tira(10, 170, .036, 1.38, .004, 60), mate);
+  const tira = (a, b, gx, l, bi, n, de) => { const o = arco(rx - (de || 0), ry - (de || 0), a * gr, b * gr, n), i = arco(rx - gx, ry - gx, b * gr, a * gr, n), s = new T.Shape(o.concat(i)); const g = bloque(s, l, bi, 1); g.translate(0, 0, -l / 2); return g; };
+  pon(m.todo, tira(-6, 186, .028, 1.5, .008, 90), acero); pon(m.todo, tira(10, 170, .036, 1.38, .004, 60, .016), mate);
   // correa de cuero sintético con costura
   const c = document.createElement('canvas'); c.width = c.height = 256; const q = c.getContext('2d'); q.fillStyle = '#808080'; q.fillRect(0, 0, 256, 256); let s = 7; const az = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 2600; i++) { q.fillStyle = 'rgba(' + (az() < .5 ? '0,0,0' : '255,255,255') + ',.16)'; q.beginPath(); q.ellipse(az() * 256, az() * 256, 1.5 + az() * 4, 1 + az() * 2.5, az() * 3, 0, 7); q.fill(); }
   const bu = new T.CanvasTexture(c); bu.wrapS = bu.wrapT = T.RepeatWrapping; bu.repeat.set(9, 9); const cuero = mat('#191c1f', .66, 0, { bumpMap: bu, bumpScale: .0035 }), hilo = mat('#9aa7b1', .8); cuero.name = 'Cuero_negro'; hilo.name = 'Costura';
