@@ -442,7 +442,7 @@ function resto(el) { const g = el.cloneNode(true); g.removeAttribute('id'); g.cl
 function cambia(era) {
   if (era === ABI) return; F.slice().forEach(f => { baja(f); asienta(f); }); gran = null; reparte(); lejos = !ABI && (cur && !$('view').hidden || !$('navf').hidden) ? 1 : 0; $('home').classList.toggle('lejos', !!lejos); fondo(); draw();
 }
-function juntas(a, b) { if (!a || !b) return; if (PANEL && N && N.va) return N.va('dos:' + a + ':' + b); if (edit >= 0) endNote(); cur = a; cur2 = b; S.div = Math.max(35, Math.min(65, S.div)); abre(null); if (b !== 'elige') { S.rec = [a, b].concat(S.rec.filter(x => x !== a && x !== b)).slice(0, 12); save(true); } }
+function juntas(a, b) { if (!a || !b) return; if (PANEL && N && N.va) return N.va('dos:' + a + ':' + b); if (edit >= 0) endNote(); [a, b].forEach(k => { if (k !== 'elige' && !pane(k)) CASA.entra(k); }); cur = a; cur2 = b; S.div = Math.max(35, Math.min(65, S.div)); abre(null); if (b !== 'elige') { S.rec = [a, b].concat(S.rec.filter(x => x !== a && x !== b)).slice(0, 12); save(true); } }
 function suelta(n) { if (edit >= 0) endNote(); if (n) cur2 = null; else { cur = cur2; cur2 = null; } S.div = 50; reparte(); draw(); }
 // ------------------------------------------------------------ movimiento
 // La app es su icono, estirado. Cada ficha en vuelo es un rectángulo con muelles, así que se puede frenar, coger con el dedo
@@ -1148,7 +1148,7 @@ window.PalUI = { vol, deVuelta: c => VUE.vuelve(c), archivo: (op, t) => ARC.lleg
 // al enfocar un campo el navegador intenta desplazar la pantalla: aquí no se mueve
 $('os').addEventListener('scroll', () => { $('os').scrollLeft = $('os').scrollTop = 0; });
 const cop = u => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width || 1280, im.height || 720)), c = document.createElement('canvas'); c.width = (im.width || 1280) * k; c.height = (im.height || 720) * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); try { localStorage.setItem('palfoto' + S.w, c.toDataURL('image/jpeg', .72)); M().wall = 'foto'; M().ph = avg(c); save(); look(); } catch (x) { toast('La foto no cabe'); } }; im.src = u; };
-let KB = null; const VER = '9.27';
+let KB = null; const VER = '9.28';
 const CASA = PalBase.casa({ VER, N, S, $, ico, esc, two, fmt, size, toast, save, draw, pane, go, vib, row, lnk, face, loc, M, quieto, tick, look: () => look(), build, home, entra, torch, mando, ahorra, SOLO, PANEL, fondo: cop, st: () => st, cur: () => cur, rot: () => ROT, EZ: () => EZ, mov, examina, nivel, enciende: () => ENC(), reinicia, web: u => { if (N) N.site(u); else toast('En el móvil se abre en Rumbo'); }, OW: () => OW, OH: () => OH, kb: () => KB });
 VIV = PalBase.vivo({ N, S, $, esc, ico, two, fmt, size, save, toast, vib, face, draw, pane, loc, glyph, nom, asoma, torch, build, ponT, tmMs, swMs, daysTo, z: CASA.z, marco: CASA.marco, uvas: () => CASA.uvas.carta(), mundo: () => CASA.trastos.mundo(), edita: i => i == null ? edit : (edit = i), ancha, nube: () => cl, ocupada: () => busy, elegido: () => sel, lento: () => lento, OW: () => OW, OH: () => OH, tr: t => PalBase.idioma.t(t),
   escena: () => '<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + (WALL[M().wall] || WALL[TEMA[M().t].wall])('vd') + '</svg>', numero: s => { let l = T.length - 1; if (T[0] === 'Error') T = ['0']; if (l % 2) T.push(s); else T[l] = s; calc(); done = true; } });
@@ -1181,7 +1181,7 @@ MIN = PalBase.isleta({ N, S, $, esc, ico, face, vib, quieto, save, loc, PANEL, O
   // contactos y calendario tardan un momento la primera vez: true si hay que esperar
   espera: (t, f) => { let y = false; const g = () => { if (!y) { y = true; f(); } }; if (mov.tel && PalBase.gente.orden(t)) { CASA.contactos(g); setTimeout(g, 1800); return true; } if (/\b(?:tengo|hay|hago|toca|agenda|mi) .*(?:hoy|manana|dia)\W*$/.test(llano(t)) && sabida(llano(t))) { setTimeout(g, 700); return true; } return false; } });
 // lo que pide la isla desde encima de otra app, ya con PalOS delante
-function llega(k) { rest(false); let m; if (k === 'micro') { if (N) N.oye(true); } else if ((m = /^dos:(\w+):(\w+)$/.exec(k))) juntas(m[1], m[2]); else if (k.slice(0, 4) === 'car:') ensena(k.slice(4)); else if (k.slice(0, 3) === 'ch:') { try { CH = JSON.parse(k.slice(3)).filter(x => x && typeof x.t === 'string').map(x => ({ r: x.r === 'yo' ? 'yo' : 'pal', t: x.t })); } catch (e) {} go('ia'); } else go(k); }
+function llega(k) { rest(false); let m; if (k === 'micro') { if (N) N.oye(true); } else if ((m = /^dos:(\w+):(\w+)$/.exec(k))) { if (DOS.includes(m[1]) && DOS.includes(m[2])) juntas(m[1], m[2]); } else if (k.slice(0, 4) === 'car:') ensena(k.slice(4)); else if (k.slice(0, 3) === 'ch:') { try { CH = JSON.parse(k.slice(3)).filter(x => x && typeof x.t === 'string').map(x => ({ r: x.r === 'yo' ? 'yo' : 'pal', t: x.t })); } catch (e) {} go('ia'); } else go(k); }
 load(); fit(); aplica();
 // sin sensor de proximidad, dormirlo es tocar dos veces el fondo
 if (N && !mov.prox && !PANEL && !SOLO) { let t = 0; $('home').addEventListener('click', e => { if (!S.palma || editing || cur || e.target.closest('.t')) { t = 0; return; } const n = Date.now(); if (n - t < 380) { t = 0; rest(true); } else t = n; }); }
