@@ -32,3 +32,5 @@ h1, h2, .dsp { font-family: var(--disp); font-weight: var(--dw); }
 /* de derecha a izquierda: las apps se giran enteras; el inicio, la línea y el panel siguen en su sitio, que dependen del brazo */
 .dcha .pane { direction: rtl; } .dcha .pane .row, .dcha .pane .k-w .c > button { text-align: right; } .dcha .pane .row > span { padding: 0 0 0 12px; } .dcha .pane p, .dcha .pane small, .dcha .pane span, .dcha .pane h2 { unicode-bidi: plaintext; }
 .dcha .pane p { text-align: right; } .dcha .pane .hb svg { margin: 0 0 0 10px; } .dcha .pane .in + button { margin: 0 8px 0 0; }
+/* fondos con dibujo: en los temas oscuros el color fuerte baja, para que los iconos se vean */
+.t-onix .sv, .t-orbita .sv { opacity: .26; } .t-bunker .sv { opacity: .24; }

@@ -120,6 +120,11 @@ const PalBase = (() => {
   const all = '<rect x="-60" y="-60" width="760" height="480"', u = (id, k) => ' fill="url(#' + id + k + ')"', us = (id, k, w, o) => ' fill="none" stroke="url(#' + id + k + ')" stroke-width="' + w + '"' + (o ? ' opacity="' + o + '"' : '');
   const bl = (i, s) => '<defs><filter id="' + i + 'd" filterUnits="userSpaceOnUse" x="-160" y="-160" width="960" height="680"><feGaussianBlur stdDeviation="' + s + '"/></filter></defs>', bg = (i, x) => '<g filter="url(#' + i + 'd)">' + x + '</g>';
   const WALL = {
+    // los del vídeo de los comentarios: con las tintas del tema, para que se lea lo de encima
+    lava: i => bl(i, 7) + all + f('bg') + '/>' + bg(i, seq(7, k => '<path d="M-160 ' + (20 + k * 56) + seq(5, j => 'q100 ' + ((j + k) % 2 ? -1 : 1) * (46 + rnd(k * 7 + j) * 60).toFixed(0) + ' 200 0') + '" class="' + (k % 2 ? 'sv' : '') + '"' + st(k % 2 ? 'ag' : 'hi', 10 + k % 3 * 12) + '/>')),
+    flores: () => all + f('bg') + '/>' + seq(5, y => seq(8, x => '<g transform="translate(' + (x * 96 + y % 2 * 48 - 16) + ' ' + (y * 88 + 6) + ')">' + seq(6, k => '<circle cx="' + (17 * Math.cos(k * 1.0472)).toFixed(1) + '" cy="' + (17 * Math.sin(k * 1.0472)).toFixed(1) + '" r="11.500" class="' + ((x + y) % 3 ? '' : 'sv') + '"' + f((x + y) % 3 ? 'hi' : 'ag') + '/>') + '<circle r="8" class="sv"' + f((x + y) % 3 ? 'ag' : 'bg') + '/></g>')),
+    espacio: i => bl(i, 40) + all + f('bg') + '/>' + bg(i, '<ellipse cx="150" cy="110" rx="190" ry="90" transform="rotate(-24 150 110)" class="sv"' + f('ag') + '/><ellipse cx="520" cy="300" rx="180" ry="80" transform="rotate(-24 520 300)"' + f('hi') + '/>') + seq(130, k => '<circle cx="' + (rnd(k) * 640).toFixed(0) + '" cy="' + (rnd(k + 400) * 360).toFixed(0) + '" r="' + (.5 + Math.pow(rnd(k + 900), 5) * 2.6).toFixed(1) + '"' + f('acc', (.35 + rnd(k + 60) * .6).toFixed(2)) + '/>'),
+    fresa: () => all + f('hi') + '/>' + seq(7, y => seq(12, x => '<ellipse cx="' + (x * 60 + y % 2 * 30) + '" cy="' + (y * 56 + 14) + '" rx="5" ry="9.500" transform="rotate(' + (12 - rnd(x * 9 + y) * 24).toFixed(0) + ' ' + (x * 60 + y % 2 * 30) + ' ' + (y * 56 + 14) + ')" class="sv"' + f('ag') + '/>')),
     // Armpal: la correa celeste cruzando el blanco, desenfocada
     bruma: i => bl(i, 32) + all + f('bg') + '/>' + bg(i, '<path d="M-160 420C120 300 260 330 420 190S640 20 820-20"' + st('ag', 150) + '/><path d="M-160 540C160 430 330 440 520 300S700 170 820 150"' + st('hi', 90) + '/>'),
     // Ónix: metal al rojo muy lejos, en la oscuridad
@@ -153,7 +158,7 @@ const PalBase = (() => {
     lunares: () => seq(4, y => seq(6, x => '<circle cx="' + (x * 122 + (y % 2) * 61 - 10) + '" cy="' + (y * 112 + 20) + '" r="' + (12 + ((x * 3 + y * 5) % 4) * 10) + '"' + f((x + y) % 3 ? 'hi' : 'lo', .8) + '/>')),
     liso: () => ''
   };
-  const WN = { bruma: 'Bruma', brasa: 'Brasa', horizonte: 'Horizonte', nata: 'Nata', tubo: 'Tubo', capas: 'Capas', cauce: 'Cauce', burbujas: 'Burbujas', anillo: 'Anillo', correa: 'Correa', soleil: 'Soleil', guilloche: 'Guilloché', ginebra: 'Ginebra', cepillado: 'Cepillado', relieve: 'Relieve', olas: 'Olas', sierra: 'Sierra', arcos: 'Arcos', placas: 'Placas', lunares: 'Lunares', liso: 'Liso' };
+  const WN = { bruma: 'Bruma', brasa: 'Brasa', horizonte: 'Horizonte', nata: 'Nata', tubo: 'Tubo', capas: 'Capas', cauce: 'Cauce', burbujas: 'Burbujas', anillo: 'Anillo', correa: 'Correa', soleil: 'Soleil', guilloche: 'Guilloché', ginebra: 'Ginebra', cepillado: 'Cepillado', relieve: 'Relieve', olas: 'Olas', sierra: 'Sierra', arcos: 'Arcos', placas: 'Placas', lunares: 'Lunares', liso: 'Liso', lava: 'Lava', flores: 'El de la abuela', espacio: 'Nebulosa', fresa: 'Fresa' };
   // La plantilla del Armpal: 18 medias columnas por 4 filas. k dice qué es: clock, pal, hot, dir, w:widget o a:app
   function plantilla(mias) {
     const fila = (L, x, y) => L.map((k, i) => ({ k: 'a:' + k, x: x + i * 2, y, w: 2, h: 1 })), m = (mias || []).slice(0, 12);
