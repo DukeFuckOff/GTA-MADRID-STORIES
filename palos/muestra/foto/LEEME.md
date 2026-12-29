@@ -15,3 +15,15 @@ v/bin/python edit.py SAL edit.mp4 SAL/m.wav
 - `tomas.py`: cada toma con su cámara, luz y tema. Si se corta, al relanzarlo sigue donde iba.
 - `musica.py`: música y efectos propios, 180 BPM.
 - `edit.py`: montaje a 60 fps. Un corte cada dos golpes; no más de dos destellos por segundo.
+
+Otros edits, con el mismo modelo y `edit.py` como motor (`python X.py SAL salida.mp4 musica.wav`, o golpes sueltos para una hoja de prueba); la música, con `musica.py salida.wav nombre`:
+
+| Montaje | Tomas (`tomas.py`) | Música |
+|---|---|---|
+| `oscuro.py` | `o_*` | `oscuro` |
+| `colores.py` | `k_<color>_<a,b,c>`, `giro_<color>` (12 fotogramas por color) | `colores` |
+| `monta.py` | `m_monta` (se monta solo, con baterías, placas y ventiladores simplificados) | `monta` |
+| `pelea.py` | `g_*` (móvil genérico sin marca) y las del primer edit | `pelea` |
+| `sitios.py` | `s_*` (ocho sitios) | `pov` |
+
+`BISEL=0` casi dobla la velocidad; para fotos, sin él.

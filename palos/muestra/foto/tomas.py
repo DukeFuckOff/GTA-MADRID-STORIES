@@ -71,13 +71,118 @@ def t_giro(u, i): a = -.5 + 2 * PI * i / 144; return (500 * math.sin(a), -500 * 
 for c in COLS:
     for v, (mm, de, a, ab) in VI.items(): TOMAS['k_%s_%s' % (c, v)] = (1, claro_k, TC[c], mm, 8, lambda u, i, de=de, a=a, ab=ab: (de, a, ab))
     TOMAS['giro_' + c] = (144, claro_k, TC[c], 46, 9, t_giro)
+# ---- se monta solo: 15 fotogramas por golpe (120 BPM). pieza: (golpe en que encaja, desplazamiento en mm, vuelta)
+MO = [('lomo', 1, (0, 0, -34), 0), ('pila', 2, (0, -10, 62), .5), ('pila_et', 2, (0, -10, 62), .5), ('altavoz', 3, (0, -34, 40), -.6), ('cable', 3, (0, 0, 88), .4), ('placa_c', 3.5, (0, -40, 74), -.3), ('chip_b', 3.5, (0, -40, 74), -.3), ('smd_b', 3.5, (0, -40, 74), -.3),
+    ('placa_t', 4, (0, -30, 78), .3), ('chip_t', 4, (0, -30, 78), .3), ('smd_t', 4, (0, -30, 78), .3), ('vent', 4.5, (0, 0, 112), 0), ('vent_n', 4.5, (0, 0, 112), 0), ('aspa', 5, (0, 0, 134), 0),
+    ('cristal_fuera', 5.5, (0, 0, -40), 0), ('pantalla_fuera', 5.5, (0, 0, -40), 0), ('isla', 6, (0, 0, -34), 0), ('cam_fondo', 6.25, (0, 0, -30), 0), ('cam_tubo', 6.5, (0, 0, -36), 0), ('cam_el', 6.75, (0, 0, -44), 0), ('cam_cristal', 7, (0, 0, -54), 0), ('cam_aro2', 7.25, (0, 0, -62), 0), ('cam_aro', 7.5, (0, 0, -70), 0), ('flash', 7.75, (0, 0, -50), 0),
+    ('hoja_marco', 8, (0, 0, 150), 0), ('hoja', 9, (0, 0, 185), 0), ('camF', 9, (0, 0, 185), 0), ('sim', 10.5, (0, -44, 0), 0), ('boton0', 11, (0, -26, 0), 0), ('boton1', 11.25, (0, -32, 0), 0), ('boton2', 11.5, (0, -38, 0), 0), ('usb', 10, (0, -30, 0), 0), ('tornillo', 11.75, (0, 0, 0), 0),
+    ('silla', 12, (0, 0, -52), .0), ('trabilla', 12, (0, 0, -52), 0), ('pasador', 12, (0, 0, -52), 0), ('almohadilla', 13, (0, 0, -74), 0), ('correa_i', 14, (-30, 0, -96), 0), ('correa_d', 14.5, (30, 0, -96), 0)]
+MD = {n: r for n, *r in MO}
+def clave(o):
+    n = o.name.split('.')[0]
+    if n in ('chip', 'smd'): return n + ('_b' if o.parent == O['raiz'] else '_t')
+    if n == 'correa': return 'correa_i' if o['cx'] < 0 else 'correa_d'
+    for p in (n, 'lomo' if n.startswith('lomo') else '', 'usb' if n.startswith('usb') else '', 'flash' if n.startswith('flash') else '', 'camF' if n.startswith('camF') else ''):
+        if p in MD: return p
+def cae(b, g):  # 0 en su sitio, 1 fuera: flota, y en el último medio golpe entra de golpe con un rebote pequeño
+    t = (g - b) / .6
+    if t >= 1: return 1 + .12 * (t - 1) / 10
+    if t > 0: return 1 - (1 - t) ** 3
+    return -.022 * math.exp(t * 7) * math.sin(-t * 14)
+def t_monta(u, i):
+    b = i / 15; F9 = b >= 9; brillo(1.35 * ent((b - 15.95) * 4), 1.0 * (b > 16)); ap = 180 - 40 * sal((b - 16) / 1.3) if b > 16 else 180; pliega(ap)
+    if 'mo' not in O:
+        O['mo'] = [];
+        for o in list(O['raiz'].children) + list(O['tapa'].children):
+            if o.name.startswith(('hoja', 'lomo')) or not (o.data or o == O['sim']): continue
+            c = [sum(v[k] for v in o.bound_box) / 8 for k in range(3)] if o.data else (0, 0, 0); o['cx'] = c[0]; q = clave(o)
+            if q: O['mo'].append((o, q, Vector(c), o.location.copy()))
+    def pon(o, q, c, l):
+        g, d, r = MD[q]; e = cae(b, g); s = math.sin(b * .9 + g * 2.1) * 2.2 * min(1, max(0, e)); R = Matrix.Rotation(r * e, 3, 'X') @ Matrix.Rotation(r * .5 * e, 3, 'Z'); o.rotation_euler = R.to_euler(); o.location = l + (Vector(d) * e + Vector((0, 0, s))) * K + c - R @ c
+        if q == 'aspa' or q == 'vent_n': o.location = l + (Vector(d) * e + Vector((0, 0, s))) * K
+    for x in O['mo']: pon(*x)
+    for o in O['lomo']: pon(o, 'lomo', Vector(), o.location.copy())
+    for n in ('hoja', 'hoja_marco'): o = bpy.data.objects[n]; pon(o, n, Vector(), o.location.copy())
+    e = cae(b, 1); O['tapa'].location.y += 34 * e * K; O['tapa'].location.z += 6 * e * K
+    if b < 6 or 8 <= b < 10: a = -.62 + .055 * b; return (560 * math.sin(a), 35 - 560 * math.cos(a), 330 - 6 * b), (0, 32, 34 - (0 if b < 8 else 16)), ap
+    if b < 8: v = (b - 6) / 2; return mez((-215, -10, -120), (-190, 130, -130), v), (-52, 66, -22 + 8 * v), ap
+    if b < 12: v = (b - 10) / 2; return mez((-150, -205, 60), (-60, -225, 50), v), mez((-36, -48, -6), (6, -40, -6), v), ap
+    v = sal((b - 15) / 2.5); a = -.62 + .055 * b; k = mez(560, 440, v); return (k * math.sin(a), 20 - k * math.cos(a), mez(mez(120, 190, (b - 12) / 3), 190, v)), (0, mez(32, 8, v), mez(-34, -16, v)), ap
+def taller(): mundo(.22, color=(.75, .82, 1)); luz('techo', (0, 160, 420), (0, 20, 0), 460, 200, 26000); luz('dcha', (420, 0, 60), (0, 20, -20), 70, 460, 14000, (.8, .88, 1)); luz('izq', (-420, 0, 80), (0, 20, -20), 70, 460, 14000, (1, .92, .84)); luz('front', (-160, -480, 200), (0, 0, 0), 260, 120, 9000); luz('abajo', (-160, 60, -420), (0, 40, 0), 260, 200, 9000, (.8, .86, 1))
+TOMAS['m_monta'] = (300, taller, 'cosmos', 50, 10, t_monta)
+# ---- contra un móvil cualquiera
+def pant_g():  # pantalla de bloqueo inventada
+    from PIL import ImageDraw, ImageFont; f = D + '_gen.png'
+    if not os.path.exists(f):
+        im = Image.new('RGB', (680, 1510)); d = ImageDraw.Draw(im)
+        for y in range(1510): u = y / 1510; d.line((0, y, 680, y), fill=(int(70 + 40 * u), int(84 + 30 * u), int(104 + 10 * u)))
+        F = D + '_letra.ttf'
+        if not os.path.exists(F): from fontTools.ttLib import TTFont; t = TTFont(AQUI + '/../gabarito.woff2'); t.flavor = None; t.save(F)
+        d.text((340, 250), '10:42', font=ImageFont.truetype(F, 190), fill='white', anchor='mm'); d.text((340, 390), 'Just a phone', font=ImageFont.truetype(F, 46), fill='white', anchor='mm'); d.rounded_rectangle((230, 1465, 450, 1475), 5, fill='white'); im.save(f)
+    return f
+def g_pose(rx, rz, x=0, z=0): r = O['raiz']; r.rotation_euler = (rx, 0, rz); r.location = Vector((x, 0, z)) * K
+def t_gfrente(u, i): g_pose(PI / 2 - .12, .28 + .2 * u); return (0, -470, 60), (0, 0, 0), None
+def t_gtras(u, i): g_pose(PI / 2 - .1, PI - .4); return (0, -470, 60), (0, 0, 0), None
+def t_gpuerto(u, i): g_pose(0, 0); return (-60, -250, 45), (0, -78, 0), None
+def t_gcae(u, i): e = u ** 2; g_pose(PI / 2 - .12 - 1.5 * e, .28 + 2.2 * u, 40 * u, 30 * math.sin(u * 3) - 260 * e); return (0, -470, 60), (0, 0, 0), None
+for n, (N, mm, f) in {'g_frente': (1, 62, t_gfrente), 'g_tras': (1, 62, t_gtras), 'g_puerto': (1, 62, t_gpuerto), 'g_cae': (20, 62, t_gcae)}.items(): TOMAS[n] = (N, oscuro, 'cosmos', mm, 11, f)
+# ---- 'POV: it's 2030': el Armpal en sitios. Cada uno: mapa de luz, giro, fuerza, suelo, luces extra, cámara
+def sitio(exr, giro, fz, suelo, luces, tam=(110, 70), adornos=None):
+    def f():
+        mundo(fz, os.path.join(bpy.utils.resource_path('LOCAL'), 'datafiles/studiolights/world/%s.exr' % exr), giro=giro)
+        for i, l in enumerate(luces): luz('l%d' % i, *l)
+        M = SUELO[suelo](); bpy.ops.mesh.primitive_grid_add(size=1, x_subdivisions=2, y_subdivisions=2, location=(0, 0, -8.3)); p = bpy.context.object; p.scale = (*tam, 1); bpy.ops.object.transform_apply(scale=True, location=False); p.data.materials.append(M); adornos and adornos()
+    return f
+def nodos(M): return M.node_tree.nodes, M.node_tree.links, M.node_tree.nodes['Principled BSDF']
+def ruido(N, L, esc, det=8, dist=0., estira=(1, 1, 1)):
+    c = N.new('ShaderNodeTexCoord'); m = N.new('ShaderNodeMapping'); m.inputs['Scale'].default_value = estira; t = N.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = esc; t.inputs['Detail'].default_value = det; t.inputs['Distortion'].default_value = dist; L.new(c.outputs['Object'], m.inputs[0]); L.new(m.outputs[0], t.inputs['Vector']); return t
+def rampa(N, L, t, P): r = N.new('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].position, e[0].color = P[0][0], (*P[0][1], 1); e[1].position, e[1].color = P[-1][0], (*P[-1][1], 1); [setattr(e.new(p), 'color', (*c, 1)) for p, c in P[1:-1]]; L.new(t.outputs[0], r.inputs[0]); return r
+def relieve(N, L, P, t, fz, d): b = N.new('ShaderNodeBump'); b.inputs['Strength'].default_value = fz; b.inputs['Distance'].default_value = d; L.new(t.outputs[0], b.inputs['Height']); L.new(b.outputs[0], P.inputs['Normal'])
+def s_asfalto():  # mojado: charcos donde el ruido grande baja
+    M = mat('asfalto', (.02, .02, .022), .5); N, L, P = nodos(M); g = ruido(N, L, .11, 4); r = rampa(N, L, g, [(.44, (.02,) * 3), (.52, (.55,) * 3)]); L.new(r.outputs[0], P.inputs['Roughness']); f = ruido(N, L, 7, 4); x = N.new('ShaderNodeMath'); x.operation = 'MULTIPLY'; L.new(f.outputs[0], x.inputs[0]); L.new(r.outputs[0], x.inputs[1]); relieve(N, L, P, x, .9, .06); return M
+def s_marmol(): M = mat('mármol', (.8, .8, .8), .12); N, L, P = nodos(M); t = ruido(N, L, .16, 12, 2.2); r = rampa(N, L, t, [(.40, (.82, .81, .79)), (.485, (.70, .69, .68)), (.50, (.24, .24, .26)), (.515, (.72, .71, .70)), (.62, (.84, .83, .81))]); L.new(r.outputs[0], P.inputs['Base Color']); return M
+def s_arena(): M = mat('arena', (.55, .40, .25), .95); N, L, P = nodos(M); relieve(N, L, P, ruido(N, L, .5, 12), 1., .9); return M
+def s_roca(): M = mat('roca', (.1, .1, .1), .85); N, L, P = nodos(M); t = ruido(N, L, .8, 15, 0); r = rampa(N, L, t, [(.30, (.02, .02, .02)), (.5, (.10, .095, .088)), (.66, (.21, .20, .18)), (.8, (.27, .26, .23))]); L.new(r.outputs[0], P.inputs['Base Color']); relieve(N, L, P, t, 1., 1.); return M
+def s_madera(o=1.): M = mat('madera2', (.2, .1, .05), .4, manchas=.15); N, L, P = nodos(M); t = ruido(N, L, 1.4, 9, 1.1, (.12, 1.6, 1)); r = rampa(N, L, t, [(.32, (.05 * o, .03 * o, .018 * o)), (.7, (.30 * o, .185 * o, .10 * o))]); L.new(r.outputs[0], P.inputs['Base Color']); relieve(N, L, P, t, .2, .01); return M
+def s_negra(): M = mat('mesa_n', (.012, .012, .015), .16, manchas=.2); return M
+SUELO = {'asfalto': s_asfalto, 'marmol': s_marmol, 'arena': s_arena, 'roca': s_roca, 'madera': s_madera, 'negra': s_negra, 'clara': lambda: s_madera(2.2)}
+def neon(p, tam, col, fz, rot=(0, 0, 0)):  # tubo de luz que sí se ve
+    m = mat('neon', (0, 0, 0), .5); P = m.node_tree.nodes['Principled BSDF']; P.inputs['Emission Color'].default_value = (*col, 1); P.inputs['Emission Strength'].default_value = fz; o = losa('neon', *tam, min(tam) / 2 - .01, -1.5, 1.5, m, None); o.location = Vector(p) * K; o.rotation_euler = rot; return o
+def ad_calle():
+    import random; R = random.Random(4)
+    for k in range(16): neon((R.uniform(-700, 700), R.uniform(500, 1500), R.uniform(60, 700)), (R.choice((8, 14, 60)), R.uniform(80, 260)), R.choice(((1, .05, .35), (.05, .7, 1), (1, .45, .05), (.5, .1, 1), (.1, 1, .5))), 9, (PI / 2, 0, 0))
+    m = mat('gota', (1, 1, 1), 0, ior=1.33); m.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value = 1
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=12, ring_count=8); g = bpy.context.object; g.data.materials.append(m); g.data.shade_smooth(); g.location.z = -500
+    for k in range(420): o = g.copy(); s = R.uniform(.25, 1.1) * K; bpy.context.collection.objects.link(o); o.scale = (s, s, s * .45); o.parent = O['raiz']; o.location = Vector((R.uniform(-75, 75), R.uniform(-33, 27), .35)) * K
+def ad_gamer():
+    neon((0, 330, 60), (6, 700), (.6, .1, 1), 14, (PI / 2, PI / 2, 0)); k = mat('tecla', (.02, .02, .024), .45, bisel=.3); C = [(1, .1, .5), (.4, .2, 1), (.05, .7, 1)]
+    for f in range(5):
+        for c in range(15): o = losa('t', 16, 16, 2.5, 0, 9, k, None, b1=1.5, cx=-175 + c * 19, cy=78 + f * 19); o.location.z = -7.6; q = neon((-175 + c * 19, 78 + f * 19, -78), (17.5, 17.5), C[(c + f) % 3 if 0 else min(2, c // 5)], 5); q.scale.z = .3
+    x = losa('mon', 620, 350, 6, 300, 306, mat('mon', (.01, .01, .012), .4), None, cx=60, cy=190, eje='y'); im = tex('cosmos')[0]
+    malla('mon_p', [(-240, 299, 25), (360, 299, 25), (360, 299, 355), (-240, 299, 355)], [(0, 1, 2, 3)], mat('mon_p', (.003, .003, .004), .3, emi=im, fuerza=.8), None, 0, uv=lambda p: ((p[0] + 240) / 600, .5 + (p[2] - 25) / 660))
+def ad_noche():
+    l = mat('pantalla_l', (.9, .75, .55), .8); P = l.node_tree.nodes['Principled BSDF']; P.inputs['Emission Color'].default_value = (1, .55, .22, 1); P.inputs['Emission Strength'].default_value = 3.2; losa('lampara', 130, 130, 64, 95, 215, l, None, cx=190, cy=230); losa('pie', 16, 16, 7.9, -83, 95, mat('laton', (.7, .45, .2), .25, 1), None, cx=190, cy=230)
+    for k, c in enumerate(((.30, .05, .05), (.05, .12, .22), (.55, .45, .3))): losa('libro', 150 - 8 * k, 105, 2, -83 + 22 * k, -62 + 22 * k, mat('tapa%d' % k, c, .55, bisel=.5), None, cx=-215 + 6 * k, cy=190)
+def ad_cafe():
+    w = mat('taza', (.75, .74, .72), .15); aro('taza', 84, 76, -78, 12, w, None, -175, 165, 1.5); disco('cafe', 77, -20, -8, mat('cafe', (.035, .014, .006), .08), None, -175, 165); aro('plato', 150, 20, -83, -77, w, None, -175, 165, 2)
+S_ = {'s_noche': (sitio('night', 0, .25, 'madera', [((-300, -300, 330), (0, 0, 0), 300, 200, 1500, (.35, .5, 1)), ((190, 180, 210), (0, 0, 0), 120, 120, 5200, (1, .62, .3))], adornos=ad_noche), 'onix', (-150, -400, 170)),
+    's_gamer': (sitio('night', 0, .05, 'negra', [((-420, 100, 220), (0, 0, 0), 60, 420, 12000, (.1, .55, 1)), ((420, 60, 200), (0, 0, 0), 60, 420, 12000, (1, .1, .55))], adornos=ad_gamer), 'neon', (-170, -400, 190)),
+    's_calle': (sitio('night', 1, .35, 'asfalto', [((-400, 260, 300), (0, 0, 0), 60, 420, 15000, (1, .08, .4)), ((420, 120, 240), (0, 0, 0), 60, 420, 13000, (.05, .6, 1)), ((0, -420, 380), (0, 0, 0), 200, 120, 3500)], (900, 900), ad_calle), 'cosmos', (-160, -420, 95)),
+    's_cocina': (sitio('interior', 4.2, 1.1, 'marmol', [((-420, 160, 300), (0, 0, 0), 240, 260, 13000, (1, .96, .9))], adornos=ad_cafe), 'armpal', (150, -400, 190)),
+    's_bosque': (sitio('forest', .6, 1.3, 'roca', [((-300, 300, 420), (0, 0, 0), 60, 60, 26000, (1, .9, .7))], (300, 200)), 'aurora', (-190, -390, 130)),
+    's_playa': (sitio('sunrise', 2.6, 1.3, 'arena', [((380, 420, 130), (0, 0, 0), 120, 90, 24000, (1, .55, .25))], (120, 80)), 'solar', (-120, -400, 210)),
+    's_terraza': (sitio('city', 2.4, 1.1, 'clara', [((-350, -100, 420), (0, 0, 0), 60, 60, 22000, (1, .95, .88))]), 'nubes', (180, -390, 180)),
+    's_patio': (sitio('courtyard', .4, 1.1, 'madera', [((300, 200, 400), (0, 0, 0), 80, 80, 20000, (1, .93, .82))]), 'liquido', (-60, -430, 200))}
+for n, (lz, tm, de) in S_.items(): TOMAS[n] = (1, lz, tm, 50, 2.8, lambda u, i, de=de: (de, (0, 6, 1), 140))
 def rueda(n, w, spp, f0, f1, paso):
-    N, lz, tema, mm, f, fn = TOMAS[n]; limpia(); hace(*tex(tema)); lz(); ajusta(w, w * 16 // 9, spp); [pinta(c) for c in COLS if '_' + c in n]; n.startswith('o_') and pinta('noche'); O['paso'] = n; s = bpy.context.scene; s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('HILOS', 4)); s.render.film_transparent = n != 'foto'; s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA'; s.render.image_settings.compression = 30
+    N, lz, tema, mm, f, fn = TOMAS[n]; limpia(); hace(*tex(tema), vacio=n == 'm_monta'); lz(); n == 'm_monta' and dentro(True);
+    if n[:2] == 'g_': armpal.GEN[0] = pant_g(); armpal.generico()
+    ajusta(w, w * 16 // 9, spp); [pinta(c) for c in COLS if '_' + c in n]; n.startswith('o_') and pinta('noche'); O['paso'] = n; s = bpy.context.scene; s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('HILOS', 4)); s.render.film_transparent = n != 'foto' and n[:2] != 's_'; s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA'; s.render.image_settings.compression = 30
     c = camara_foto((0, -400, 100), (0, 0, 0), mm=mm, f=f)
     for i in range(f0, min(N, f1), paso):
         F = D + '%s_%02d.png' % (n, i)
         if os.path.exists(F): continue
-        de, a, ab = fn(i / max(1, N - 1), i); pliega(ab)
+        de, a, ab = fn(i / max(1, N - 1), i); ab is None or n == 'm_monta' or pliega(ab)
         if n == 'piezas': fn(i / (N - 1), i)
         mira(c, de, a); s.cycles.seed = i; s.render.filepath = F; t = time.time(); bpy.ops.render.render(write_still=True); print(n, i, round(time.time() - t, 1), flush=True)
 if __name__ == '__main__':

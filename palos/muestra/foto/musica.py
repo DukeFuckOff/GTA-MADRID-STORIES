@@ -89,4 +89,59 @@ def colores():  # 150 BPM, alegre y saltarín: 32 golpes y 2 de cola
     for b in (0, 12, 24): pon(b, golpe(), .55); pon(b, plato(1, 4), .22)
     [pon(q, clic(700 + 90 * q, 110), .3) for q in range(12)]; [pon(12 + q, obturador(), .35) for q in range(12)]
     pon(32, golpe(), .9); pon(32, bombo(), .9); pon(32, stab([57, 64, 69, 72, 76], 1), .7); pon(32, bajo(33, .7), .5); cierra(sys.argv[1], .14)
+def encaje(tam=1.):  # una pieza que entra en su sitio: chasquido, cuerpo y un poco de metal
+    t = T(.3); return clic(1500 / tam, 120 / tam)[:0].sum() + filtro(R.normal(size=len(t)), 1200, 9000) * np.exp(-t * 170) * .9 + np.sin(2 * np.pi * (150 / tam) * t) * np.exp(-t * 26 / tam) * .9 + sum(np.sin(2 * np.pi * f / tam * t) for f in (2310, 3740, 5210)) / 3 * np.exp(-t * 34) * .28
+def monta():  # 120 BPM: cada encaje es una nota del ritmo; a los 16 golpes se enciende
+    pista(120, 22); gr = [33, 33, 29, 31]; G1 = [(1, 1.3), (2, 1.6), (3, .8), (3.5, .7), (4, .8), (4.5, .6), (5, .5), (5.5, 1.2), (6, 1), (6.25, .5), (6.5, .5), (6.75, .45), (7, .45), (7.25, .4), (7.5, .4), (7.75, .5), (8, 1.3), (9, 1.7), (10, .6), (10.5, .7), (11, .4), (11.25, .4), (11.5, .4), (11.75, .3), (12, 1.7), (13, 1.3), (14, 1.1), (14.5, 1.1)]
+    for b, k in G1: pon(b - .02, encaje(k), .5 + .25 * min(1, k), pan=.25 * math_s(b)); pon(b - .22, aire(.1), .2)
+    pon(0, capa_((57, 60, 64, 69), 8 * B / SR, 900, 1, .05), .4, bus=sec); pon(8, capa_((53, 57, 60, 65), 4 * B / SR, 1200, 1, .1), .42, bus=sec); pon(12, capa_((55, 59, 62, 67), 4 * B / SR, 2200, 1, .3), .5, bus=sec)
+    for b in range(16):
+        if b >= 1: pon(b, bombo(), .3 + .03 * b); agacha(b, .5)
+        [pon(b + k / 4, plato(.03, 150), .06 + .006 * b, pan=.3 * (-1) ** k) for k in range(4)]
+        if b >= 6 and b % 2: pon(b, palma(), .3)
+        pon(b + .5, lata((69, 72, 76, 72, 69, 72, 77, 76)[b % 8], .2), .2, pan=.3, bus=sec); b >= 4 and pon(b + .75, lata((76, 79, 81, 79)[b % 4], .2), .15, pan=-.3, bus=sec); pon(b, bajo(gr[b // 4], .8 * B / SR), .28 if b > 1 else 0, bus=sec)
+    pon(14.6, aire(1.35 * B / SR), .8); [pon(15 + i / 6, palma(), .1 + .05 * i) for i in range(5)]
+    pon(16, golpe(), 1); pon(16, plato(2, 2), .3)
+    for c, (g, ac) in enumerate(((33, (57, 60, 64, 69, 76)), (29, (53, 57, 60, 69, 77)))):
+        b = 16 + 4 * c
+        for q in range(4 if c == 0 else 2):
+            pon(b + q, bombo(), .95); agacha(b + q); pon(b + q + .5, plato(.09, 35), .3); q % 2 and pon(b + q, palma(), .55); pon(b + q, bajo(g, .45 * B / SR), .5, bus=sec); pon(b + q + .5, bajo(g + 12, .4 * B / SR), .4, bus=sec)
+            for k in (0, .75, 1.5) if q % 2 == 0 else (.25,): pon(b + q + k, stab([n + 12 for n in ac], .4), .5, bus=sec)
+            pon(b + q + .5, lata(ac[(q * 2 + 1) % 5] + 24, .25), .28, pan=.3, bus=sec)
+    cierra(sys.argv[1], .18)
+import math; math_s = lambda b: math.sin(b * 2.3)
+def chip(m, s=.12, w=.25): t = T(s); return ((hz(m) * t % 1 < w) * 2. - 1) * np.exp(-t * 14) * .5
+def puno(): t = T(.28); return np.tanh(3 * np.sin(2 * np.pi * np.cumsum(70 + 240 * np.exp(-t * 45)) / SR) * np.exp(-t * 15)) + filtro(R.normal(size=len(t)), 700, 7000) * np.exp(-t * 45) * .9
+def pelea():  # 150 BPM, de máquina recreativa
+    pista(150, 31); gr = [28, 28, 31, 26]; esc = (0, 3, 5, 6, 7, 10)
+    for c in range(7):
+        b = 4 * c; g = gr[c % 4]
+        for q in range(4):
+            if 21 <= b + q < 22: continue
+            pon(b + q, bombo(), .8); agacha(b + q, .4); q % 2 and pon(b + q, palma(), .5)
+            for k in range(4): pon(b + q + k / 4, bajo(g + (12 if k == 3 else 0), .22 * B / SR), .42, bus=sec); pon(b + q + k / 4, plato(.04, 110), .12 + .1 * (k == 2), pan=.25)
+            for k in range(4): pon(b + q + k / 4, chip(g + 36 + esc[(q * 3 + k * 2 + c) % 6] + (12 if (q + k) % 3 == 0 else 0)), .2, pan=.4 * (-1) ** k, bus=sec)
+        pon(b, stab([g + 24, g + 31, g + 36], .4), .35, bus=sec)
+    pon(0, golpe(), .8); pon(0, puno(), .8); [pon(1.4 + k * .12, chip(64 + 5 * k, .2, .5), .4) for k in range(3)]
+    for r, w in ((3, 1), (6, 1), (9, 1), (12, 1), (15, 0), (18, 0)):
+        pon(r, golpe(), .3); pon(r - .25, aire(.1), .3); pon(r + 1.5, puno(), 1); pon(r + 1.5, clic(2100, 60), .3); [pon(r + 1.65 + k * .1, chip((76, 83, 88)[k] if w else (60, 56, 49)[k], .16, .5), .4) for k in range(3)]
+    pon(21, aire(B / SR * .98), .9); pon(22, golpe(), 1); pon(22, puno(), 1); pon(22, puno(), .6, pan=.5); [pon(22.6 + k * .2, chip(60 - 4 * k, .3, .5), .3) for k in range(5)]
+    for k, m in enumerate((64, 64, 64, 67, 71, 76)): pon(24 + k * .33, chip(m, .4, .5), .45); pon(24 + k * .33, stab([m, m + 4, m + 7], .4), .4)
+    pon(24, golpe(), .8); pon(28, golpe(), .7); pon(28, stab([52, 59, 64, 68, 71], 1.2), .7); pon(28, bajo(28, 1), .5); cierra(sys.argv[1], .1)
+def pov():  # 120 BPM, sintetizadores cálidos
+    pista(120, 27); AC = [(57, 60, 64, 67, 71), (53, 57, 60, 64, 67), (48, 55, 60, 64, 71), (55, 59, 62, 66, 69)]; gr = [33, 29, 36, 31]
+    for c in range(7):
+        b = 4 * c; ac, g = AC[c % 4], gr[c % 4]; du = min(4, 27 - b)
+        if du <= 0: break
+        pon(b, capa_(ac, du * B / SR + .2, 1500 + 250 * c, 1, .06), .5, bus=sec)
+        for q in range(du):
+            if b + q >= 26: break
+            pon(b + q, bombo(), .6 if c else .45); agacha(b + q, .35); q % 2 and pon(b + q, palma(), .36); [pon(b + q + k / 4, plato(.035, 120), .07 + .1 * (k == 2), pan=.3) for k in range(4)]
+            for k in (0, .5, .75): pon(b + q + k, bajo(g + (12 if k == .75 else 0), .3 * B / SR), .34, bus=sec)
+            for k in range(4): pon(b + q + k / 4, lata(ac[(q + k * 2) % 5] + 12, .2), .17, pan=.45 * (-1) ** k, bus=sec)
+        if c >= 1:
+            for q, m in ((0, 4), (1.5, 3), (2.5, 2), (3, 3)):
+                if q < du: pon(b + q, piano(ac[m] + 12, 1.6), .42, pan=-.15, bus=sec)
+    for k in range(1, 8): pon(2 * k - .3, aire(.17), .42, pan=.3 * (-1) ** k); pon(2 * k, obturador(), .3)
+    [pon(16 + k / 2, obturador(), .42) for k in range(8)]; pon(18, aire(B / SR * 2), .6); pon(0, golpe(), .4); pon(20, golpe(), .95); pon(20, plato(2, 2), .28); pon(23, golpe(), .5); cierra(sys.argv[1], .2)
 if __name__ == '__main__': globals()[sys.argv[2] if len(sys.argv) > 2 else 'edit']()

@@ -131,7 +131,7 @@ def camara(G, pa, x, y, z):  # z: cara del cristal; mira hacia -z
     disco('cam_fondo', 8.2, z + 3.6, z + 3.9, G['hueco'], pa, x, y)
     disco('cam_cristal', 9.3, z - .55, z - .95, G['lente'], pa, x, y, b1=.12)
 
-def hace(pan, fuera):
+def hace(pan, fuera, vacio=False):  # vacio: carcasas huecas de verdad, para verlas por dentro
     G = materiales(pan, fuera); raiz = bpy.data.objects.new('Armpal', None); bpy.context.collection.objects.link(raiz); O['raiz'] = raiz
     # ---- base
     b, C = cuerpo('base', 9.2, 2, G, raiz); F = -35
@@ -143,6 +143,7 @@ def hace(pan, fuera):
     C.append(disco('c', .8, F - 3, F + 2.5, None, None, 9.3, -4.75, 'y') if 0 else disco('c', .7, F - 3, F + 2.5, None, None, 46, -4.75, 'y'))
     for s in (-1, 1):
         for y in (24, 28.8): C.append(disco('c', 3.1, s * 77, s * 80, None, None, y, -4.7, 'x'))
+    if vacio: C.append(losa('c', 150.8, 64, 5.5, -7.9, 1, None, cy=1.2))
     resta(b, C); usb_a(G, raiz, F, -20, -4.8); usb_c(G, raiz, F, 0, -4.75)
     for s in (-1, 1):
         for y in (24, 28.8): tornillo(G, raiz, s * 77.85, y, -4.7, s)
@@ -163,7 +164,9 @@ def hace(pan, fuera):
     for s in (-1, 1):
         for i in range(8): C.append(losa('c', 2.4, 2.2, 1, s * 75, s * 80, None, cx=-14 + i * 4, cy=-5.4, eje='x'))
         for y in (24, 28.8): C.append(disco('c', 3.1, s * 77, s * 80, None, None, y, -4.7, 'x'))
-    C.append(losa('c', 26, 2.4, .9, .9, -1.2, None, cy=-35.3)); resta(c, C)
+    C.append(losa('c', 26, 2.4, .9, .9, -1.2, None, cy=-35.3))
+    if vacio: C.append(losa('c', 150.8, 64, 5.5, -7.4, 1, None, cy=1.2))
+    resta(c, C)
     for a in (-50.5, 37): losa('rejilla', 27, 3, .5, F + 1.7, F + 1.9, G['hueco'], ta, cx=a, cy=-3.6, eje='y')
     for s in (-1, 1):
         losa('rejilla2', 32, 3, .5, s * 76, s * 75.8, G['hueco'], ta, cx=0, cy=-5.4, eje='x')
@@ -268,8 +271,8 @@ def pinta(c):
         for x in G[n].node_tree.nodes:
             if x.type == 'MIX': x.inputs[6].default_value = (*q[0], 1); x.inputs[7].default_value = (*[v * .55 + .01 for v in q[0]], 1)
     base(G['blanco'], q[1]); base(G['goma'], q[2]); base(G['acento'], q[3])
-def dentro():  # componentes simplificados, colocados como en el modelo de componentes
-    G = O['G']; b, t = O['raiz'], O['tapa']; ba = mat('batería', (.50, .52, .55), .38, .6, bisel=.4); et = mat('etiqueta', (.75, .76, .78), .5); pl = mat('placa', (.008, .10, .055), .35, bisel=.05); ch = mat('chip', (.012, .012, .014), .3, bisel=.1); co = mat('cobre', (.85, .36, .16), .25, 1)
+def dentro(arriba=False):  # componentes simplificados, colocados como en el modelo de componentes
+    G = O['G']; b, t = O['raiz'], O['tapa']; ba = mat('batería', (.50, .52, .55) if not arriba else (.05, .052, .06), .42, .3, bisel=.4); et = mat('etiqueta', (.75, .76, .78), .5); pl = mat('placa', (.008, .10, .055), .35, bisel=.05); ch = mat('chip', (.012, .012, .014), .3, bisel=.1); co = mat('cobre', (.85, .36, .16), .25, 1)
     for s in (-1, 1): losa('pila', 62, 33, 2, -7.6, -2.6, ba, b, b0=.6, b1=.6, cx=s * 38.5, cy=2); losa('pila_et', 40, 14, .5, -7.66, -7.6, et, b, cx=s * 38.5, cy=2); losa('altavoz', 15, 11, 2, -7.6, -3, ch, b, b0=.4, cx=s * 64, cy=-26)
     losa('placa_c', 84, 11, .6, -7.3, -6.5, pl, b, cx=4, cy=-22); losa('placa_t', 118, 44, 1.5, -6.6, -5.8, pl, t, cx=-6, cy=-2)
     for x, y, w, h in ((-20, -22, 7, 5), (8, -22, 6, 6), (22, -23, 4, 3), (36, -21, 7, 4)): losa('chip', w, h, .3, -8, -7.3, ch, b, cx=x, cy=y)
@@ -279,7 +282,22 @@ def dentro():  # componentes simplificados, colocados como en el modelo de compo
     for i in range(70): losa('smd', R.choice((1.2, .8)), .7, .1, -7.0, -6.6, R.choice((ch, co, et)), t, cx=R.uniform(-62, 48), cy=R.uniform(-22, 18))
     for i in range(30): losa('smd', 1, .6, .1, -7.7, -7.3, R.choice((ch, co, et)), b, cx=R.uniform(-36, 44), cy=R.uniform(-26.5, -18))
     losa('cable', 9, 40, 1, -8, -7.75, co, b, cx=0, cy=4)
+    if arriba:
+        for o in list(b.children) + list(t.children):
+            n = o.name.split('.')[0]
+            if n in ('chip', 'smd', 'placa_c', 'placa_t', 'pila_et', 'cable'):
+                e = {'pila_et': -5.1, 'cable': -7.87}.get(n, -6.55 if o.parent == b else -6.0) * K; o.data.transform(Matrix.Translation((0, 0, 2 * e)) @ Matrix.Diagonal((1, 1, -1, 1))); o.data.flip_normals()
 def brillo(p=1.35, f=1.): O['G']['pant'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = p; O['G']['fuera'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = f
+
+def generico():  # un móvil cualquiera, sin marca: losa negra, dos cámaras y un USB-C
+    G = O['G']; r = O['raiz']
+    for o in list(r.children_recursive): bpy.data.objects.remove(o)
+    al = mat('marco_g', (.20, .205, .215), .32, 1, bisel=.2); c = losa('g_cuerpo', 74, 158, 11, -4, 4, al, r, b0=1.2, b1=1.2); resta(c, [losa('c', 9.2, 3.4, 1.6, -82, -70, None, cx=0, cy=0, eje='y')])
+    losa('g_c', 9.2, 3.4, 1.6, -78, -72, G['hueco'], r, cx=0, cy=0, eje='y'); losa('g_frente', 71.5, 155.5, 10, 3.9, 4.35, G['negro'], r, b1=.25); losa('g_tras', 71.5, 155.5, 10, -3.9, -4.35, mat('g_tras', (.06, .063, .07), .3, bisel=.2), r, b1=.25)
+    p = malla('g_pant', [(-34, -75.5, 4.37), (34, -75.5, 4.37), (34, 75.5, 4.37), (-34, 75.5, 4.37)], [(0, 1, 2, 3)], mat('g_pant', (.003, .003, .004), .05, emi=GEN[0], fuerza=1.1), r, 0, uv=lambda p: (p[0] / 68 + .5, p[1] / 151 + .5)); disco('g_cam', 3.6, 4.3, 4.42, G['hueco'], r, 0, 69)
+    losa('g_isla', 26, 46, 9, -4.3, -5.8, G['negro'], r, b1=.4, cx=20, cy=50); [camara(G, r, 20, y, -5.8) for y in (60, 40)]
+    for y, h in ((22, 10), (36, 10)): losa('g_boton', 2.2, h, 1, 36.6, 37.6, al, r, b1=.3, cx=y, cy=0, eje='x') if 0 else losa('g_boton', h, 2.2, 1, 36.6, 37.7, al, r, b1=.3, cx=y, cy=0, eje='x')
+GEN = [None]
 
 # ---------- cámara y luces
 def camara_foto(de, a, mm=85, f=5.6, foco=None):
