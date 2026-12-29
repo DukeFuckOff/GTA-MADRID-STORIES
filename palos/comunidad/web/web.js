@@ -4,6 +4,7 @@ const lee = k => { try { return localStorage[k] || ''; } catch (e) { return ''; 
 
 // ---- idioma: la página está en español y esto la cambia entera
 const DIC = {}; `Diseña tu Armpal=Design your Armpal
+Haz el Armpal con nosotros=Help us make the Armpal
 Un móvil plegable para el antebrazo. Lo estamos haciendo con quien mira los vídeos: elige colores, vota y manda ideas.=A foldable phone for your forearm. We're making it with the people who watch the videos: pick colours, vote and send ideas.
 Tu Armpal en 3D. Arrastra para girarlo y tócalo para abrirlo o cerrarlo=Your Armpal in 3D. Drag to spin it, tap to open or close it
 Cargando el modelo=Loading the model
@@ -183,8 +184,10 @@ const encaja = () => { if (!fr) return; const w = pan.clientWidth, h = pan.clien
 const enciende = () => { fr = document.createElement('iframe'); fr.name = 'pal-' + (EN ? 'en' : 'es'); fr.src = 'palos/index.html'; fr.title = 'PalOS'; pan.replaceChildren(fr); $('gr').hidden = false; encaja(); fr.focus(); }; $('on').onclick = enciende;
 const todo = v => { document.body.classList.toggle('todo', v); $('ce').hidden = !v; encaja(); (v ? $('ce') : $('gr')).focus(); }; $('gr').onclick = () => todo(true); $('ce').onclick = () => todo(false); addEventListener('keydown', e => { if (e.key === 'Escape' && !$('ce').hidden) todo(false); }); const rp = new ResizeObserver(encaja); rp.observe(pan);
 
-const idioma = () => { document.documentElement.lang = EN ? 'en' : 'es'; $('len').textContent = EN ? 'Español' : 'English'; $('len').lang = EN ? 'es' : 'en'; traduce(document.body); const im = document.querySelector('#pan img'); if (im) im.src = 'img/' + (EN ? 'en/' : '') + 'armpal_inicio.webp'; botones(); urna(); };
+const idioma = () => { document.documentElement.lang = EN ? 'en' : 'es'; document.title = tr('Haz el Armpal con nosotros'); $('len').textContent = EN ? 'Español' : 'English'; $('len').lang = EN ? 'es' : 'en'; traduce(document.body); const im = document.querySelector('#pan img'); if (im) im.src = 'img/' + (EN ? 'en/' : '') + 'armpal_inicio.webp'; botones(); urna(); };
 $('len').onclick = () => { EN = !EN; guarda('armidi', EN ? 'en' : 'es'); idioma(); viste(); if (fr) enciende(); }; idioma();
-cuenta().catch(() => {});
+// si el enlace trae a un apartado (/#ideas), se vuelve a él cuando los votos ya han ocupado su sitio
+let mano0 = false; for (const g of ['pointerdown', 'wheel', 'keydown', 'touchstart']) addEventListener(g, () => { mano0 = true; }, { once: true, passive: true });
+cuenta().catch(() => {}).then(() => { const a = /^#(vota|ideas|palos|va|avisos)$/.exec(location.hash); if (a && !mano0) $(a[1]).scrollIntoView({ behavior: 'instant' }); });
 monta().catch(e => { console.error(e); $('carga').hidden = false; pon($('carga'), 'Este navegador no puede enseñar el modelo en 3D.'); $('foto').disabled = true; });
 }
