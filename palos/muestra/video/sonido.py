@@ -44,6 +44,13 @@ def efecto(n,k):
     if n=='ding': t=T(1.6); f=hz(84+ES[k%8]%12); s=sum(np.sin(2*np.pi*f*x*t)*a*np.exp(-t*c) for x,a,c in((1,1,3),(2.76,.4,6),(5.4,.2,11))); return fade(s,.001,.1),.42,.5
     if n=='alarma':
         d=[1.1,1.1,1.1,1.75][k]; t=T(d); q=(t%.25)<.13; f=1180+90*k; s=np.sign(np.sin(2*np.pi*f*t))*.3+np.sin(2*np.pi*f*2*t)*.3; return fade(lp(s*q,5200),.002,.02),[.34,.42,.5,.62][k],.12
+    if n=='mordisco':  # crujido: varios chasquidos seguidos y un golpe sordo
+        d=.42; t=T(d); s=np.sin(2*np.pi*(70+8*k)*t)*np.exp(-t*20)*.9
+        for a in(0,.018,.045,.08,.13,.19): i=int(a*HZ); q=np.arange(len(t)-i)/HZ; s[i:]+=lp(hp(rng.uniform(-1,1,len(q)),900),5200)*np.exp(-q*rng.uniform(55,95))*rng.uniform(.5,1)
+        return fade(np.tanh(1.5*s),.0008,.05),.8,.12
+    if n=='eructo':  # pulsos graves que tiemblan, con dos formantes de garganta
+        d=.85; t=T(d); f=78+26*np.sin(np.pi*t/d)-30*(t/d)**2+7*np.sin(2*np.pi*13*t)+lp(rui(d),30)*60; ph=np.cumsum(f)/HZ; x=((ph%1)<.22)*1.-.22; x+=.12*rui(d)
+        s=sum(lp(hp(x,a),b)*g for a,b,g in((220,620,1.),(850,1300,.6),(60,200,.5))); return fade(np.tanh(2.6*s)*(.75+.25*np.sin(2*np.pi*24*t)),.02,.16),.8,.2
     return None
 # acordes en semitonos desde do central
 AC={'triste':[[57,60,64,67],[53,57,60,64],[48,55,60,64],[55,59,62,67]],'drama':[[50,57,62,65],[46,53,58,62],[53,57,60,65],[48,55,60,64]],'suave':[[53,57,60,64],[55,59,62,67],[52,55,59,64],[57,60,64,67]],'curioso':[[48,52,55,59],[57,60,64,67],[50,53,57,60],[55,59,62,65]],'nana':[[48,55,60,64],[53,57,60,65],[48,55,60,64],[55,59,62,67]],'saltos':[[48,52,55,60],[53,57,60,65],[55,59,62,67],[53,57,60,65]],'cine':[[45,52,57,60],[41,48,53,57],[48,52,55,60],[43,50,55,59]]}[P['mus']]
