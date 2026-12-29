@@ -1,0 +1,17 @@
+# Armpal en foto y su edit
+
+Modelo del Armpal en Blender, hecho por código con las medidas del modelo de componentes, y el edit de TikTok que sale de él. **Es un render: el plegable no está fabricado**, y el vídeo lo dice al final.
+
+```
+python3 -m venv v && v/bin/pip install bpy pillow opencv-python-headless fonttools brotli   # bpy pide Python 3.13
+v/bin/python tomas.py SAL abre,cams,puertos 810 14     # una toma por nombre; HILOS=1 para lanzar varias a la vez
+v/bin/python tomas.py SAL foto 1080 48                 # la foto de la mesa
+v/bin/python musica.py SAL/m.wav
+v/bin/python edit.py SAL hoja.jpg 0,8.6,13.05          # mirar momentos sueltos, en golpes
+v/bin/python edit.py SAL edit.mp4 SAL/m.wav
+```
+
+- `armpal.py`: el modelo (`hace`), el pliegue (`pliega(0…180)`), materiales, cámara y luces. Todo en milímetros.
+- `tomas.py`: cada toma con su cámara, luz y tema. Si se corta, al relanzarlo sigue donde iba.
+- `musica.py`: música y efectos propios, 180 BPM.
+- `edit.py`: montaje a 60 fps. Un corte cada dos golpes; no más de dos destellos por segundo.
