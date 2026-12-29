@@ -1,7 +1,81 @@
 // PalOS en otros idiomas. Se traduce lo ya escrito en pantalla: la interfaz sigue en español por dentro y esto cambia cada texto antes de pintarse.
 // Cada línea: español=inglés. Con ~ delante vale también como trozo de una frase más larga.
 {
-const TX = `Nuevos=New
+const TX = `Ahora mismo=Right now
+Ninguna alarma puesta=No alarm set
+Dime «alarma a las 7:30»=Say “alarm at 7:30”
+Nada apuntado=Nothing on
+¿qué tengo hoy?=what’s on today?
+Llamar o escribir por el nombre=Call or write by name
+Primero deja que PalOS vea tus contactos=Let PalOS see your contacts first
+En tu móvil se abre el mensaje, listo para enviar=On your phone the message opens, ready to send
+No hay app de mensajes=There’s no messaging app
+llama a mamá=call mamá
+Copia en un archivo=Backup file
+Guardar una copia=Save a backup
+Mundos, notas, alarmas, ajustes y fondos. Sin claves. Cualquiera que tenga el archivo puede leer tus notas=Worlds, notes, alarms, settings and wallpapers. No keys. Anyone with the file can read your notes
+Traer una copia=Bring a backup back
+De un archivo que guardaste antes=From a file you saved before
+Cambiar lo de ahora por esto=Replace what’s here with this
+Dejarlo como está=Leave it as it is
+Copia guardada=Backup saved
+Como estaba=Back as it was
+No se ha podido con ese archivo=That file didn’t work
+Las fotos de fondo no caben=The wallpaper photos don’t fit
+O en un archivo=Or in a file
+Para pasarlo al ordenador=To move it to a computer
+Guardar una copia de PalOS=Save a PalOS backup
+En un archivo. Pásalo al ordenador=In a file. Move it to the computer
+Volver a Android=Back to Android
+Móvil de pruebas=Test phone
+El Android de Samsung y cómo está Knox=Samsung’s Android and how Knox is doing
+Knox: entero=Knox: intact
+Knox: saltó=Knox: tripped
+Knox: no se sabe=Knox: unknown
+Entero=Intact
+Saltó=Tripped
+No se sabe=Unknown
+No ha saltado nunca (0x0). Carpeta Segura y Samsung Pay no están bloqueados=It has never tripped (0x0). Secure Folder and Samsung Pay aren’t blocked
+Ha saltado (0x1). Es un fusible: no vuelve ni reinstalando el Android de Samsung=It has tripped (0x1). It’s a fuse: it doesn’t come back, not even by reinstalling Samsung’s Android
+Este Android no lo cuenta. En el modo descarga sale como «Warranty void»=This Android won’t say. In download mode it shows as “Warranty void”
+Esto solo sale en el móvil de pruebas.=This only shows on the test phone.
+Apunta esto=Write this down
+Tu firmware=Your firmware
+Tu región=Your region
+El CSC, para bajar el tuyo=The CSC, so you download the right one
+Guardarlo en Notas=Save it in Notes
+Estás en la ROM de PalOS=You’re on the PalOS ROM
+Debajo sigue tu Samsung=Your Samsung is still underneath
+El Android de Samsung ya no está en el móvil. Se puede volver, con un ordenador.=Samsung’s Android is no longer on the phone. You can go back, with a computer.
+PalOS va encima. Si se aparta, tienes tu Android de siempre.=PalOS runs on top. If it steps aside, you have your usual Android.
+Usar el inicio de Android=Use Android’s home
+Volver al Android de Samsung=Back to Samsung’s Android
+PalOS quita su pestaña, el giro y el reposo. Las alarmas siguen sonando. Para volver, abre PalOS.=PalOS removes its tab, the rotation and the rest screen. Alarms still ring. To come back, open PalOS.
+Cómo está=How it is
+Abrir Carpeta Segura=Open Secure Folder
+PalOS no lo ha tocado: es una app, y las apps no pueden hacerlo saltar.=PalOS didn’t touch it: it’s an app, and apps can’t trip it.
+Instalar o quitar PalOS no lo toca. Lo que lo hace saltar, y para siempre, es meter la ROM: su recovery no es de Samsung.=Installing or removing PalOS doesn’t touch it. What trips it, for good, is installing the ROM: its recovery isn’t Samsung’s.
+Vuelve al de Samsung=Go back to Samsung’s
+Ahora usas el de PalOS en todas las apps=You’re using the PalOS one in every app
+Volver del todo, con un ordenador=Going all the way back, with a computer
+Si algún día metes la ROM, así se vuelve=If you ever install the ROM, this is the way back
+1. Copia tus fotos y quita tus cuentas=1. Copy your photos and remove your accounts
+Volver borra el móvil entero=Going back wipes the whole phone
+2. Baja el firmware oficial antes de nada=2. Download the official firmware first
+El del SM-J730F, de tu región. Sin él en el ordenador, no empieces=The SM-J730F one, for your region. Don’t start without it on the computer
+3. Entra en modo descarga=3. Enter download mode
+Volumen abajo, Inicio y Encendido a la vez=Volume down, Home and Power at the same time
+4. Ponlo con Odin=4. Install it with Odin
+BL, AP, CP y CSC. Con la ROM se cambió el reparto: hace falta también el archivo .pit de ese firmware=BL, AP, CP and CSC. The ROM changed the partitions: you also need the .pit file from that firmware
+Así vuelve el Android de Samsung entero. Knox no: una vez salta, se queda así.=That brings Samsung’s Android back whole. Not Knox: once it trips, it stays that way.
+Quitar PalOS=Remove PalOS
+Desinstalarlo o dejar el móvil de fábrica=Uninstall it or factory reset the phone
+Apuntado en Notas=Saved in Notes
+Android no me deja abrirlo=Android won’t let me open it
+PalOS otra vez al mando=PalOS is back in charge
+Sigues en PalOS: no elegiste otro inicio=Still on PalOS: you didn’t pick another home
+Este Android no tiene otro inicio=This Android has no other home
+Nuevos=New
 Los de siempre=The classics
 Vidrio=Glass
 Trazo=Stroke
@@ -1124,7 +1198,7 @@ Va en el brazo y en horizontal, así que lo miras levantando el brazo y te deja 
 Dos planeados: uno con pantalla normal y otro con pantalla plegable. PalOS ya funciona en los dos, aunque el plegable todavía no está fabricado.=Two planned: one with a regular screen and a foldable one. PalOS already runs on both, although the foldable hasn't been built yet.
 Lo que hay en la lista: probar PalOS en un móvil de verdad montado en la correa (el candidato es un Samsung Galaxy J7) y la versión plegable. Fechas y precio no hay todavía.=On the list: testing PalOS on a real phone mounted on the strap (the candidate is a Samsung Galaxy J7) and the foldable version. No dates or price yet.
 El sistema del Armpal. Es un launcher propio que va encima de Android: tiene su inicio, sus temas, su navegador (Rumbo), su buscador (Brújula), su teclado, su pantalla de bloqueo, sus sonidos, sus apps de música, galería, archivos, calendario, alarmas, teléfono y cámara, y a mí.=The Armpal's system. It's our own launcher on top of Android: its own home, themes, browser (Rumbo), search engine (Brújula), keyboard, lock screen, sounds, apps for music, gallery, files, calendar, alarms, phone and camera, and me.
-Pídelo en la línea de abajo: «5 min», «12 × 8,50», «apunta comprar pan», «notas y calculadora», «modo estudio», «enseña gracias» o «tema Ónix». También hay mundos con distinto diseño, nube propia series de gym, modo brazo (se enciende al levantarlo y saca botones enormes si andas) y hablarme manteniendo pulsado.=Ask in the line below: “5 min”, “12 × 8.50”, “note buy bread”, “notes and calculator”, “study mode”, “show thank you” or “theme Onyx”. There are also worlds with different designs, your own cloud, gym sets, arm mode (wakes when you raise it and shows huge buttons if you walk) and talking to me by holding.
+Pídelo en la línea de abajo: «5 min», «12 × 8,50», «llama a mamá», «¿qué tengo hoy?», «apunta comprar pan», «notas y calculadora», «modo estudio», «enseña gracias» o «tema Ónix». También hay mundos con distinto diseño, nube propia, series de gym, modo brazo (se enciende al levantarlo y saca botones enormes si andas) y hablarme manteniendo pulsado.=Ask in the line below: “5 min”, “12 × 8.50”, “call mum”, “what’s on today?”, “note buy bread”, “notes and calculator”, “study mode”, “show thank you” or “theme Onyx”. There are also worlds with different designs, your own cloud, gym sets, arm mode (wakes when you raise it and shows huge buttons if you walk) and talking to me by holding.
 ¿Quién es Pal?=Who is Pal?
 Yo. Soy blandito, con dos ojos y sin boca. Vivo en el Armpal y cambio de material con cada tema: goma, cristal, piedra, vinilo, esmalte, porcelana, píxeles o papel. Si me tocas salgo a la barra y me puedes lanzar.=Me. I'm squishy, with two eyes and no mouth. I live in the Armpal and change material with every theme: rubber, glass, stone, vinyl, enamel, porcelain, pixels or paper. Tap me and I hop onto the bar, and you can throw me.
 ¿En qué móviles funciona?=Which phones does it work on?
@@ -1174,6 +1248,11 @@ const mes = x => MEN[MES.indexOf(x)] || x, dia = x => DIN[DIA.indexOf(x.toLowerC
 const dec = s => s.replace(/(\d),(\d)/g, '$1.$2');
 const PAT = [
   [/^(.+): (bien|mal|ojo)$/, (m, x, e) => t(x) + ': ' + ({ bien: 'fine', mal: 'needs fixing', ojo: 'have a look' })[e]],
+  [/^El de Samsung que bajes tiene que ser de este modelo y con binary (.+) o más$/, (m, x) => 'The Samsung one you download must be for this model and binary ' + (x === 'igual' ? 'the same' : x) + ' or higher'],
+  [/^(.* · )?(\d+) mundos? · (\d+) notas?$/, (m, d, w, n) => (d || '') + w + (w === '1' ? ' world · ' : ' worlds · ') + n + (n === '1' ? ' note' : ' notes')],
+  [/^(?:Son )?-?[\d.,]+ (?:milla|pie|pulgada|libra|onza|litro|gramo|metro)$/, m => { const U = { milla: 'miles', pie: 'feet', pulgada: 'inches', libra: 'pounds', onza: 'ounces', litro: 'litres', gramo: 'grams', metro: 'metres' }; return m.replace('Son ', 'That’s ').replace(',', '.').replace(/[a-z]+$/, x => U[x]); }], [/^(?:Son las|Es la) (\d+:\d\d)$/, 'It’s $1'], [/^Son (-?[\d.,]+.*)$/, (m, x) => 'That’s ' + x.replace(',', '.')], [/^Hoy es (.+)$/, (m, x) => 'Today is ' + t(x)], [/^Queda un (\d+ %)(, cargando)?$/, (m, x, c) => x + ' left' + (c ? ', charging' : '')], [/^A las (\d+:\d\d), en (.+)$/, 'At $1, in $2'], [/^(Hoy|Mañana): (.+)$/, (m, d, x) => (d === 'Hoy' ? 'Today' : 'Tomorrow') + ': ' + x], [/^(Hoy|Mañana), nada apuntado$/, (m, d) => 'Nothing on ' + (d === 'Hoy' ? 'today' : 'tomorrow')],
+  [/^Llamar a (.+)$/, (m, x) => 'Call ' + x], [/^Mensaje a (.+)$/, (m, x) => 'Message ' + x], [/^WhatsApp a (.+)$/, (m, x) => 'WhatsApp ' + x], [/^Toca y llamo a (.+)$/, (m, x) => 'Tap and I’ll call ' + x], [/^Toca y se lo escribes a (.+)$/, (m, x) => 'Tap to write to ' + x],
+  [/^Android te pregunta qué inicio quieres: elige «(.+)»\. (PalOS quita .+)$/, (m, x, r) => 'Android asks which home you want: pick “' + x + '”. ' + t(r)],
   [/^(.+) ya está en su sitio$/, (m, x) => t(x) + ' is back'],
   [/^Llevas (\d+)$/, '$1 so far'], [/^Te has comido (\d+) y Pal doce$/, 'You ate $1, Pal ate twelve'],
   [new RegExp('^(' + RD + '),? (\\d+)(?: de (' + RM + '))?$', 'i'), (m, d, n, k) => dia(d) + ' ' + n + (k ? ' ' + mes(k) : '')], [new RegExp('^(\\d+) de (' + RM + ')$'), (m, n, k) => n + ' ' + mes(k)], [new RegExp('^(' + RM + ') de (\\d+)$'), (m, k, n) => mes(k) + ' ' + n], [new RegExp('^Foto del (\\d+) de (' + RM + ')$'), (m, n, k) => 'Photo from ' + n + ' ' + mes(k)], [new RegExp('^(' + RD + ')$', 'i'), dia],
@@ -1213,8 +1292,8 @@ if (QUE !== 'es') {
 // lo que se escribe en inglés, a las órdenes que ya entiende
 const REV = { clock: 'reloj', timer: 'temporizador', stopwatch: 'cronómetro' }; if (CASA) for (const a in REV) delete REV[a]; else for (const a in DI) if (DI[a].length < 22 && !REV[DI[a].toLowerCase()]) REV[DI[a].toLowerCase()] = a; ['Clásico', 'Ónix', 'Líquido', 'Esmalte', 'Porcelana', 'Búnker', 'Cielo', 'Teléfono', 'Notas', 'Ajustes', 'Series', 'Cartel', 'Grabadora'].forEach(x => { if (!CASA) REV[DI[x].toLowerCase()] = x; }); { const V = {}; for (const a in X) { const k = X[a].toLowerCase(); if (!V[k]) { V[k] = 1; REV[k] = a; } } }
 const HOR = h => { const m = /^(\d{1,2})(?::(\d\d))?\s*(am|pm)?$/i.exec(h.trim()); if (!m) return h; let n = +m[1]; if (/pm/i.test(m[3]) && n < 12) n += 12; if (/am/i.test(m[3]) && n === 12) n = 0; return n + (m[2] ? ':' + m[2] : ''); };
-const ORD = [[/^(?:note|write down|remember) (.+)/i, 'apunta $1'], [/^(?:show|sign) (.+)/i, (m, x) => 'enseña ' + x], [/^theme (.+)/i, (m, x) => 'tema ' + (REV[x.toLowerCase()] || x)], [/^(?:timer|remind me in) (\d+)(?: ?min(?:utes?)?)?$/i, '$1 min'], [/^(\d+) ?minutes?$/i, '$1 min'], [/^(?:alarm|wake me up)(?: at)? (.+)/i, (m, h) => 'alarma a las ' + HOR(h)], [/^study mode$/i, 'modo estudio'], [/^sleep mode$/i, 'modo dormir'], [/^volume (?:to )?(\d+)%?$/i, 'volumen $1'], [/^call (.+)/i, 'llama a $1'], [/^open (.+)/i, (m, x) => 'abre ' + (REV[x.toLowerCase()] || x)], [/^(\S.*) and (\S.*)$/i, (m, a, b) => REV[a.toLowerCase()] && REV[b.toLowerCase()] ? REV[a.toLowerCase()] + ' y ' + REV[b.toLowerCase()] : m], [/^(?:weather|will it rain|do i need an umbrella)\??$/i, '¿va a llover?'], [/^battery$/i, 'batería']];
+const ORD = [[/^(?:note|write down|remember) (.+)/i, 'apunta $1'], [/^(?:show|sign) (.+)/i, (m, x) => 'enseña ' + x], [/^theme (.+)/i, (m, x) => 'tema ' + (REV[x.toLowerCase()] || x)], [/^(?:timer|remind me in) (\d+)(?: ?min(?:utes?)?)?$/i, '$1 min'], [/^(\d+) ?minutes?$/i, '$1 min'], [/^(?:alarm|wake me up)(?: at)? (.+)/i, (m, h) => 'alarma a las ' + HOR(h)], [/^study mode$/i, 'modo estudio'], [/^sleep mode$/i, 'modo dormir'], [/^volume (?:to )?(\d+)%?$/i, 'volumen $1'], [/^call (.+)/i, 'llama a $1'], [/^(?:text|message|tell|send a (?:text|message) to) (.+)/i, 'escribe a $1'], [/^(?:whatsapp|send a whatsapp to) (.+)/i, 'whatsapp a $1'], [/^open (.+)/i, (m, x) => 'abre ' + (REV[x.toLowerCase()] || x)], [/^(\S.*) and (\S.*)$/i, (m, a, b) => REV[a.toLowerCase()] && REV[b.toLowerCase()] ? REV[a.toLowerCase()] + ' y ' + REV[b.toLowerCase()] : m], [/^(?:weather|will it rain|do i need an umbrella)\??$/i, '¿va a llover?'], [/^(?:how much )?battery(?: (?:is )?left| do i have(?: left)?)?\??$/i, 'batería'], [/^(?:what time is it|what[’']?s the time|time now)\??$/i, '¿qué hora es?'], [/^(?:what day is it|what[’']?s the date|what[’']?s today[’']?s date|date)(?: today)?\??$/i, '¿qué día es hoy?'], [/^(-?[\d.,]+ ?(?:[a-z]+|°[cf])) (?:to|in) ([a-z]+)$/i, (m, a, b) => { const U = { mile: 'milla', foot: 'pie', feet: 'pie', inch: 'pulgada', inche: 'pulgada', pound: 'libra', ounce: 'onza', litre: 'litro', liter: 'litro', gram: 'gramo', metre: 'metro', meter: 'metro' }, u = x => U[x.toLowerCase().replace(/s$/, '')] || U[x.toLowerCase()] || x; return a.replace(/[a-z]+$/i, u) + ' en ' + u(b); }], [/^(?:when(?:[’']?s| is) (?:the |my )?next alarm|next alarm)\??$/i, 'próxima alarma'], [/^what(?:[’']?s| is| do i have) on (?:for )?(today|tomorrow)\??$|^what do i have (today|tomorrow)\??$/i, (m, a, b) => '¿qué tengo ' + (/tod/i.test(a || b) ? 'hoy' : 'mañana') + '?']];
 const PRE = [[/what (is|are) (the |an? )?armpal|what is this/i, '¿Qué es el Armpal?'], [/different|better than/i, '¿En qué cambia de un móvil?'], [/what.*(next|future)|when|price|cost|buy/i, '¿Qué viene después?'], [/models?|fold/i, '¿Qué modelos hay?'], [/what can|features?|help/i, '¿Qué sabe hacer PalOS?'], [/what is palos|launcher|system/i, '¿Qué es PalOS?'], [/who are you|who is pal/i, '¿Quién es Pal?'], [/which phones|compatib|android/i, '¿En qué móviles funciona?'], [/ringtone|tones?/i, '¿Cómo cambio el tono de llamada?'], [/record/i, '¿Tiene grabadora?'], [/weather|umbrella|sky app/i, '¿Qué es Cielo?'], [/brazal|security|virus|safe/i, '¿Qué es Brazal?'], [/colou?rs?/i, '¿De qué colores es?'], [/^(hi|hello|hey)\b/i, 'hola'], [/^thanks?/i, 'gracias']];
 const entra = q => { if (QUE === 'es') return q; dicho = q.trim(); for (const k in M) if (k.slice(0, 7) === 'Buscar ') delete M[k]; const s = q.trim(), r = REV[s.toLowerCase()]; if (r) return r; if (EN) for (const o of ORD) if (o[0].test(s)) return s.replace(o[0], o[1]); if (s.length > 2) { const k = Object.keys(REV).filter(x => x.indexOf(s.toLowerCase()) === 0)[0]; if (k && REV[k].length < 16) return REV[k]; } return q; }, duda = q => { if (!EN) return q; const p = PRE.filter(x => x[0].test(q))[0]; return p ? p[1] : q; };
-PalBase.idioma = { EN, L: QUE, tag: TAG, nombre: TODAS.filter(x => x[0] === QUE)[0][1], TODAS, casa: CASA ? 'es-ES' : 'en-GB', t, entra, duda, crudo: q => QUE !== 'es' && dicho || q, ley: () => ley, toca: cual, pon: v => { ley = v || ''; try { if (/^pal-/.test(window.name)) window.name = ''; if (v) localStorage.palidi = v; else delete localStorage.palidi; } catch (e) {} } };
+PalBase.idioma = { EN, L: QUE, tag: TAG, nombre: TODAS.filter(x => x[0] === QUE)[0][1], TODAS, casa: CASA ? 'es-ES' : 'en-GB', t, voz: s => CASA ? s : DI[s] != null ? DI[s] : t(s), entra, duda, crudo: q => QUE !== 'es' && dicho || q, ley: () => ley, toca: cual, pon: v => { ley = v || ''; try { if (/^pal-/.test(window.name)) window.name = ''; if (v) localStorage.palidi = v; else delete localStorage.palidi; } catch (e) {} } };
 }

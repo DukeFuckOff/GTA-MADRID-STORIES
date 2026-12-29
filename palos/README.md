@@ -68,6 +68,20 @@ En la calculadora: `×276725` (ARMPAL en el teclado del móvil) y `cos`. Tampoco
 - Sin ROM: guardar la copia, volver al inicio de antes, desinstalar, quitar cuentas y dejarlo de fábrica. PalOS no borra nada: abre la pantalla de Android y ella pregunta.
 - Con la ROM: sale además el botón que abre `com.armpal.cambio`, y solo si es una app del sistema. Es la misma que se abre marcando `*#*#276725#*#*`.
 
+## Pal contesta y llama por el nombre (9.22)
+- `web/gente.js`: «llama a mamá», «dile a Lucía que llego tarde», «whatsapp a Marcos…». Los contactos se piden al usarlo y no salen del móvil. **Nunca llama ni envía solo**: propone, tocas tú, y el mensaje se abre escrito para que lo mandes. Con el móvil bloqueado, nada.
+- `sabida()` en `palos.js`: hora, día, batería, próxima alarma y qué hay hoy o mañana, al momento y sin clave ni internet.
+- Pal habla en el idioma de su voz: `idioma.voz()`.
+
+## Volver a Android en el móvil de pruebas (9.21)
+Solo sale en un Galaxy J7 2017 (`Vuelta.prueba()`: modelo `SM-J730…` o aparato `j7y17…`), arriba en Ajustes o pidiendo «volver a android» o «knox».
+- **Sin ROM**: PalOS se aparta (para `Edge`, así que ni panel, ni giro, ni reposo) y abre el inicio de Samsung. Si PalOS es el inicio fijo, antes se elige el otro en Android. Al abrir PalOS vuelve todo. Las alarmas siguen.
+- **Con la ROM**: usa el inicio de reserva o abre «Cambiar de OS» para el modo descarga.
+- **Knox** solo se lee (`ro.boot.warranty_bit`). Si ha saltado no hay manera de devolverlo, y la pantalla lo dice.
+
+## Copia en un archivo (9.21)
+`web/archivo.js`. Mundos, notas, alarmas, ajustes y fotos de fondo en un `.json` que se guarda donde elijas; sin claves. Al traerla se pregunta y se puede deshacer. Un archivo ajeno puede venir trucado: `limpia()` quita lo que parezca código fuera de los textos, y vale también para la nube.
+
 ## Fondos y capturas (9.16)
 Un fondo nuevo que sea claro o muy cargado va en `CLARAS` o `FUERTES` (`web/palos.js`): con un tema oscuro llevan un velo y los widgets se oscurecen, para que se lea.
 Los fondos nuevos y los rehechos están en `web/escenas.js`; las capturas de cada tema para la página 3D y la web las hace `muestra/fotos.js`.
