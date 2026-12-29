@@ -126,6 +126,9 @@ def t_gtras(u, i): g_pose(PI / 2 - .1, PI - .4); return (0, -470, 60), (0, 0, 0)
 def t_gpuerto(u, i): g_pose(0, 0); return (-60, -250, 45), (0, -78, 0), None
 def t_gcae(u, i): e = u ** 2; g_pose(PI / 2 - .12 - 1.5 * e, .28 + 2.2 * u, 40 * u, 30 * math.sin(u * 3) - 260 * e); return (0, -470, 60), (0, 0, 0), None
 for n, (N, mm, f) in {'g_frente': (1, 62, t_gfrente), 'g_tras': (1, 62, t_gtras), 'g_puerto': (1, 62, t_gpuerto), 'g_cae': (20, 62, t_gcae)}.items(): TOMAS[n] = (N, oscuro, 'cosmos', mm, 11, f)
+# ---- enteros en cuadro, para usarlos pequeños sin que se vea el corte
+def t_gana(u, i): a = -.62 + .5 * u; return (520 * math.sin(a), -520 * math.cos(a), 215), (0, 8, -16), 140 * sal(u * 1.9)
+TOMAS['h_gana'] = (40, oscuro, 'cosmos', 46, 9, t_gana); TOMAS['h_pliega'] = (40, oscuro, 'neon', 40, 9, lambda u, i: ((400, -190, 90), (0, 22, 2), t_pliega(u, i)[2]))
 # ---- 'POV: it's 2030': el Armpal en sitios. Cada uno: mapa de luz, giro, fuerza, suelo, luces extra, cámara
 def sitio(exr, giro, fz, suelo, luces, tam=(110, 70), adornos=None):
     def f():
@@ -174,6 +177,55 @@ S_ = {'s_noche': (sitio('night', 0, .25, 'madera', [((-300, -300, 330), (0, 0, 0
     's_terraza': (sitio('city', 2.4, 1.1, 'clara', [((-350, -100, 420), (0, 0, 0), 60, 60, 22000, (1, .95, .88))]), 'nubes', (180, -390, 180)),
     's_patio': (sitio('courtyard', .4, 1.1, 'madera', [((300, 200, 400), (0, 0, 0), 80, 80, 20000, (1, .93, .82))]), 'liquido', (-60, -430, 200))}
 for n, (lz, tm, de) in S_.items(): TOMAS[n] = (1, lz, tm, 50, 2.8, lambda u, i, de=de: (de, (0, 6, 1), 140))
+# ---- bucle infinito: la mitad de arriba de la pantalla, casi de frente. b_<color> y b_brillo (pantalla apagada, solo reflejos)
+def esquinas(n):  # dónde cae la pantalla de arriba en la imagen (de 0 a 1), para meter dentro el siguiente
+    import json; from bpy_extras.object_utils import world_to_camera_view as w2c; s = bpy.context.scene; bpy.context.view_layer.update(); m = O['tapa'].matrix_world
+    json.dump([list(w2c(s, s.camera, m @ (Vector((x, y, .45)) * K))[:2]) for x, y in ((75.6, -33.2), (-75.6, -33.2), (-75.6, 33.4), (75.6, 33.4))], open(D + n + '.json', 'w'))
+def t_bucle(u, i): O['paso'] == 'b_brillo' and brillo(0, 0); O['fin'] = esquinas; return (0, -330, 330), (0, 26, -4), 140
+for c in COLS: TOMAS['b_' + c] = (1, oscuro if c == 'negro' else claro, TC[c], 46, 16, t_bucle)
+TOMAS['b_brillo'] = (1, claro, 'cosmos', 46, 16, t_bucle)
+# ---- ola: 16 posturas de cerrado a abierto por color; el montaje las recorre como quiera
+for c in COLS: TOMAS['f_' + c] = (16, claro_k, TC[c], 46, 9, lambda u, i: ((-190, -470, 200), (0, 8, -18), 142 * u))
+# ---- ¿qué es esto?: de la lente a todo el Armpal, alejándose siempre al mismo ritmo
+def t_que(u, i):
+    k = ent(u * .5) * 2 if u < .06 else u; d = 46 * (860 / 46) ** (1 - (1 - k) ** 1.15); v = ent((u - .25) / .7); a, h = mez(-1.35, -.32, v), mez(1.05, .42, v); q = mez((-68.3, -4, 9), (0, 6, -18), ent((u - .12) / .75)); brillo(1.35 * ent((u - .86) * 12), 1.1 * ent((u - .55) * 12))
+    return (q[0] + d * math.sin(a) * math.cos(h), q[1] - d * math.cos(a) * math.cos(h), q[2] + d * math.sin(h)), q, 142 * sal((u - .84) / .15)
+TOMAS['q_que'] = (240, oscuro, 'cosmos', 75, 60, t_que)
+# ---- plátano para la escala: 15 fotogramas por golpe; cada cosa cae en su golpe
+def tubo(n, P, R, ma, m=24, s=.0):  # tubo por los puntos P con radios R (en el plano xy)
+    v, f = [], []
+    for i, (p, r) in enumerate(zip(P, R)):
+        a, b = P[max(0, i - 1)], P[min(len(P) - 1, i + 1)]; t = (Vector(b) - Vector(a)).normalized(); no = Vector((-t.y, t.x, 0))
+        for j in range(m): g = j / m * 2 * PI; q = r * (1 + s * math.cos(5 * g)); v.append(tuple(Vector(p) + no * q * math.cos(g) + Vector((0, 0, 1)) * q * math.sin(g)))
+    for i in range(len(P) - 1): f += [(i * m + j, i * m + (j + 1) % m, i * m + m + (j + 1) % m, i * m + m + j) for j in range(m)]
+    return malla(n, v, f + [tuple(range(m)), tuple(range(len(v) - m, len(v)))], ma, None, 40)
+def grupo(n, L):
+    e = bpy.data.objects.new(n, None); bpy.context.collection.objects.link(e)
+    for o in L: o.parent = e
+    return e
+COSAS = {}
+def cosas():
+    S = COSAS; S.clear()
+    am = mat('plátano', (.86, .56, .03), .42); N, L, P = nodos(am); r = rampa(N, L, ruido(N, L, 2.2, 9, .6, (.5, 1, 1)), [(.34, (.12, .055, .012)), (.40, (.78, .47, .025)), (.6, (.90, .60, .04))]); L.new(r.outputs[0], P.inputs['Base Color']); ma = mat('punta', (.05, .035, .015), .7)
+    A = [math.radians(-148 + 116 * i / 40) for i in range(41)]; C = [(98 * math.cos(a), 98 * math.sin(a) + 90, 0) for a in A]; R = [17.5 * min(1, .28 + 1.5 * math.sin(PI * min(1, max(0, (i + .5) / 41))) ** .8) for i in range(41)]
+    t = Vector(C[-1]) - Vector(C[-2]); S['platano'] = grupo('platano', [tubo('pl', C, R, am, 25, .035), tubo('rabo', [tuple(Vector(C[-1]) + t * k) for k in (0, 1.2, 2.6, 3.6)], [5.2, 4.2, 3.8, 5], am, 25), tubo('rabo2', [tuple(Vector(C[-1]) + t * k) for k in (3.6, 3.9)], [5, 4.6], ma, 25), tubo('punta', [tuple(Vector(C[0]) - t * 0 + (Vector(C[0]) - Vector(C[1])) * k) for k in (0, .5)], [5, 3], ma, 25)])
+    S['tarjeta'] = grupo('tarjeta', [losa('tj', 85.6, 54, 3.2, -.4, .4, mat('tarj', (.05, .08, .22), .28, .3), b0=.1, b1=.1), losa('chip', 12, 9.5, 1.6, .4, .46, mat('chip_t', (.85, .62, .28), .25, 1), cx=-26, cy=5)] + [losa('num', 13, 2.4, .4, .4, .5, mat('num%d' % i, (.7, .72, .76), .3, 1), cx=-27 + 18 * i, cy=-8) for i in range(4)])
+    S['moneda'] = grupo('moneda', [aro('mo_a', 25.75, 18.7, -1.1, 1.1, mat('laton_m', (.80, .58, .26), .28, 1), b=.25), disco('mo_c', 18.7, -.85, .85, mat('niquel', (.62, .62, .62), .3, 1)), losa('mo_r', 7, 1.6, .5, .85, 1.0, mat('ni2', (.7, .7, .7), .2, 1))])
+    S['pila_aa'] = grupo('pila_aa', [disco('aa', 14.2, -24.5, 11, mat('aa1', (.02, .02, .022), .3), b0=.6), disco('aa2', 14.2, 11, 24.5, mat('aa2', (.75, .38, .12), .3, .9), b1=.6), disco('aa3', 5.5, 24.5, 26, mat('aa3', (.7, .7, .72), .25, 1), b1=.3)])
+    S['lapiz'] = grupo('lapiz', [capas('lp', [([(3.7 * math.cos(k * PI / 3), 3.7 * math.sin(k * PI / 3)) for k in range(6)], -88), ([(3.7 * math.cos(k * PI / 3), 3.7 * math.sin(k * PI / 3)) for k in range(6)], 68)], mat('lp', (.75, .09, .05), .35), None, 'x', 20), capas('lp_m', [([(3.5 * math.cos(k * PI / 12), 3.5 * math.sin(k * PI / 12)) for k in range(24)], 68), ([(1. * math.cos(k * PI / 12), 1. * math.sin(k * PI / 12)) for k in range(24)], 84)], mat('lpm', (.72, .5, .28), .7), None, 'x'), capas('lp_g', [([(1. * math.cos(k * PI / 12), 1. * math.sin(k * PI / 12)) for k in range(24)], 84), ([(.2 * math.cos(k * PI / 12), .2 * math.sin(k * PI / 12)) for k in range(24)], 88)], mat('lpg', (.03, .03, .03), .4), None, 'x')])
+    la = mat('lata', (.75, .76, .78), .22, 1); S['lata'] = grupo('lata', [capas('lt', [([(d / 2 * math.cos(k * PI / 32), d / 2 * math.sin(k * PI / 32)) for k in range(64)], z) for d, z in ((50, 0), (56, 2), (66, 11), (66, 103), (62, 108), (54, 114), (54, 116), (51.5, 116), (51, 112))], la), disco('lt_b', 66.3, 13, 101, mat('lt_b', (.05, .16, .42), .3, .3)), losa('anilla', 16, 24, 7, 112.6, 113.8, la, cy=5)])
+SITIO_ = {'platano': (3, (10, -96, 17.5), .1), 'lata': (6, (104, 122, 0), .3), 'tarjeta': (7, (-50, -205, .5), .22), 'moneda': (8, (28, -205, 1.2), -.3), 'pila_aa': (9, (72, -200, 7.1), .5), 'lapiz': (10, (0, -160, 3.4), .06)}
+def estudio():
+    mundo(.75); luz('techo', (-120, 60, 620), (0, -40, -80), 420, 320, 48000); luz('dcha', (560, -120, 160), (0, 0, -40), 80, 460, 15000); luz('izq', (-560, -60, 160), (0, 0, -40), 80, 460, 15000)
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, -8.3)); p = bpy.context.object; p.scale = (400, 400, 1); p.is_shadow_catcher = True; cosas()
+def t_platano(u, i):
+    b = i / 15; t = sal((b - 2.6) / 1.4); v = sal((b - 5.6) / 1.6)
+    for n, (g, l, r) in SITIO_.items():
+        o = COSAS[n]; e = (b - g) / .8; h = 620 * max(0, -e) ** 1.7 + (26 * 4 * (e / .75) * (1 - e / .75) if 0 < e < .75 else 7 * 4 * ((e - .75) / .4) * (1 - (e - .75) / .4) if .75 < e < 1.15 else 0); w = max(0, 1 - max(0, e) / 1.15) if e > 0 else 1
+        o.location = Vector((l[0], l[1], l[2] - 83 + h)) * K; o.rotation_euler = (.35 * w * (1 if e < 0 else math.sin(e * 9)) + (PI / 2 if n == 'pila_aa' else 0), 0, r + .8 * max(0, -e))
+        for q in o.children: q.hide_render = e < -1.6
+    a = -.34 + .024 * b; d = mez(mez(560, 720, t), 960, v); q = mez(mez((0, 4, -20), (0, -30, -50), t), (0, -42, -56), v); h = mez(.46, .64, v); return (q[0] + d * math.sin(a) * math.cos(h), q[1] - d * math.cos(a) * math.cos(h), q[2] + d * math.sin(h)), q, 140
+TOMAS['p_platano'] = (240, estudio, 'cosmos', 58, 22, t_platano)
 def rueda(n, w, spp, f0, f1, paso):
     N, lz, tema, mm, f, fn = TOMAS[n]; limpia(); hace(*tex(tema), vacio=n == 'm_monta' or '_claro' in n); lz(); n == 'm_monta' and dentro(True);
     if n[:2] == 'g_': armpal.GEN[0] = pant_g(); armpal.generico()
@@ -184,7 +236,7 @@ def rueda(n, w, spp, f0, f1, paso):
         if os.path.exists(F): continue
         de, a, ab = fn(i / max(1, N - 1), i); ab is None or n == 'm_monta' or pliega(ab)
         if n == 'piezas': fn(i / (N - 1), i)
-        mira(c, de, a); s.cycles.seed = i; s.render.filepath = F; t = time.time(); bpy.ops.render.render(write_still=True); print(n, i, round(time.time() - t, 1), flush=True)
+        mira(c, de, a); O.get('fin') and O['fin'](n); s.cycles.seed = i; s.render.filepath = F; t = time.time(); bpy.ops.render.render(write_still=True); print(n, i, round(time.time() - t, 1), flush=True)
 if __name__ == '__main__':
     A = sys.argv[3:] + [None] * 5; w = int(A[0] or 720); spp = int(A[1] or 20)
     for n in sys.argv[2].split(','): rueda(n, w, spp, int(A[2] or 0), int(A[3] or 999), int(A[4] or 1))

@@ -1,8 +1,8 @@
 # Tu móvil contra el Armpal: python pelea.py <tomas g_*, y las del primer edit> <salida> <musica.wav | golpes>. 150 BPM, 24 fotogramas por golpe.
 from edit import *
 # golpe, prueba, (toma del móvil, texto), (toma del Armpal, texto), quién gana
-R_ = [(3, 'USB-A PORT', ('g_puerto', 'nope'), ('puertos', 'yep'), 1), (6, 'FOLDS', ('g_frente', 'only once'), ('pliega', 'as often as you like'), 1), (9, 'CAMERAS', ('g_tras', '3'), ('cams', '4'), 1),
-      (12, 'STAYS ON YOUR ARM', ('g_frente', 'good luck'), ('correa', 'strapped in'), 1), (15, 'FITS IN A POCKET', ('g_frente', 'easy'), ('canto', '…no'), 0), (18, 'ACTUALLY EXISTS', ('g_tras', 'obviously'), ('cerrado', 'working on it'), 0)]
+R_ = [(3, 'USB-A PORT', ('g_puerto', 'nope'), ('puertos', 'yep'), 1), (6, 'FOLDS', ('g_frente', 'only once'), ('h_pliega', 'as often as you like'), 1), (9, 'SCREENS', ('g_frente', '1'), ('cerrado', '2'), 1),
+      (12, 'STAYS ON YOUR ARM', ('g_tras', 'good luck'), ('correa', 'strapped in'), 1), (15, 'FITS IN A POCKET', ('g_frente', 'easy'), ('canto', '…no'), 0), (18, 'ACTUALLY EXISTS', ('g_tras', 'obviously'), ('h_gana', 'working on it'), 0)]
 RO, VI_ = '#ff3d4f', '#7a4dff'
 @functools.lru_cache(2)
 def masc(s):  # mitad de arriba o de abajo, con el corte en diagonal
@@ -29,12 +29,12 @@ def cuadro(f):
     b = f / 24; im = np.zeros((H, W, 3), np.float32); bob = 8 * math.sin(b * PI_)
     if b < 21:
         r = [x for x in R_ if x[0] <= b < x[0] + 3]
-        if not r: e = sal((b + .35) / .8); mitad(im, 0, 'g_frente', 0, .92, W / 2 - 700 * (1 - e), 600 + bob, -.12); mitad(im, 1, 'abre', 39, .82, W / 2 + 700 * (1 - e), 1420 - bob, .05); cartel(im, b, (('VS', 330, 800),), '#ffd21f', 985, 1.4); cartel(im, b - 1.4, (('FIGHT!', 260, 800),), '#ffffff', 985, 1.6) if b > 1.4 else None
+        if not r: e = sal((b + .35) / .8); mitad(im, 0, 'g_frente', 0, .92, W / 2 - 700 * (1 - e), 600 + bob, -.12); mitad(im, 1, 'h_gana', 39, .95, W / 2 + 700 * (1 - e), 1420 - bob, .05); cartel(im, b, (('VS', 330, 800),), '#ffd21f', 985, 1.4); cartel(im, b - 1.4, (('FIGHT!', 260, 800),), '#ffffff', 985, 1.6) if b > 1.4 else None
         else:
             g, pr, (tm, xm), (ta, xa), w = r[0]; t = b - g; z = 1 + .1 * (1 - sal(t / .5)); u = t - 1.5; go = max(0, 1 - u / .5) if u >= 0 else 0; q = 26 * go ** 2
             i = int(min(1, t / 3) * (cuantos(ta) - 1)); em = {'g_puerto': 1.0, 'g_tras': .95, 'g_frente': .95}[tm]; mac = ta in ('puertos', 'cams', 'correa')
             mitad(im, 0, tm, 0, em * z, W / 2 + (q * math.sin(b * 60) if w else 0), (640 if tm != 'g_puerto' else 760) + bob * .6, -.1 + (.12 * sal(u / .4) if w and u > 0 else 0), .5 * sal(u / .4) if w and u > 0 else 0)
-            mitad(im, 1, ta, i, (1.16 if mac else .8) * z, W / 2 + (q * math.sin(b * 60) if not w else 0), 1420 - bob * .6, 0 if mac else .03, .5 * sal(u / .4) if not w and u > 0 else 0)
+            mitad(im, 1, ta, i, (1.16 if mac else .95 if ta[0] == 'h' else .8) * z, W / 2 + (q * math.sin(b * 60) if not w else 0), 1420 - bob * .6, 0 if mac else .03, .5 * sal(u / .4) if not w and u > 0 else 0)
             for s, x, y in ((0, xm, 770), (1, xa, 1610)): cartel(im, t - .5 - .45 * s, ((x, 92 if len(x) < 14 else 76, 800),), '#ffffff', y)
             cartel(im, t, ((pr, 150 if len(pr) < 11 else 104, 800),), '#ffd21f', 985, 2.95, -.0)
             if u >= 0: cartel(im, u, (('+1', 210, 800),), RO if not w else '#b79bff', 520 if not w else 1290, 1.4); tinte(im, RO if not w else VI_, u, .3, .4)
@@ -42,9 +42,9 @@ def cuadro(f):
         t = b - 21; go = max(0, 1 - (t - 1) / .5) if t >= 1 else 0; q = 40 * go ** 2; im += fondo('#0a0618', '#4a2bb0')
         if t < 1: pega(im, capa('g_frente', 0), 1 + .02 * math.sin(t * 40), W / 2, 960)
         else: pega(im, capa('g_cae', int((t - 1) * 12)), 1.0, W / 2 + 60 * (t - 1), 960)
-        x = -500 + (W / 2 + 500 + 60) * ent(t, 2.6) if t < 1 else W / 2 - 30 + 20 * sal(t - 1); pega(im, capa('final', 25), .86, x + q * math.sin(b * 60), 1080, .35 * (1 - min(1, t)) - .1); cartel(im, t, (('FINISH IT', 170, 800),), '#ffd21f', 470, .98); cartel(im, t - 1, (('K.O.', 420, 800),), '#ff3d4f', 520); tinte(im, '#ffffff', t - 1, .5, .8)
+        x = -500 + (W / 2 + 500 + 60) * ent(t, 2.6) if t < 1 else W / 2 - 30 + 20 * sal(t - 1); pega(im, capa('h_gana', 39), 1.0, x + q * math.sin(b * 60), 1080, .35 * (1 - min(1, t)) - .1); cartel(im, t, (('FINISH IT', 170, 800),), '#ffd21f', 470, .98); cartel(im, t - 1, (('K.O.', 420, 800),), '#ff3d4f', 520); tinte(im, '#ffffff', t - 1, .5, .8)
     else:
-        t = b - 24; im += fondo('#05040d', '#4b2f9e'); pega(im, capa('final', int(min(39, 8 + t * 5))), 1.04 + .1 * (1 - sal(t)) + .008 * t, W / 2, 1090); cartel(im, t, (('ARMPAL WINS', 158, 800),), '#ffd21f', 420); rotulo(im, (('(once it’s built)', 78, 700),), NG_, t - 1, 530); rotulo(im, (('Who’s your pick?', 96, 800),), NG_, t - 2.5, 1440); rotulo(im, (('3D design. The foldable isn’t built yet.', 46, 700),), '#d5d5e2', t - .5, 1560); tinte(im, '#ffd21f', t, .4, .6)
+        t = b - 24; im += fondo('#05040d', '#4b2f9e'); pega(im, capa('h_gana', int(min(39, 6 + t * 7))), 1.12 + .1 * (1 - sal(t)) + .006 * t, W / 2, 1090); cartel(im, t, (('ARMPAL WINS', 142, 800),), '#ffd21f', 330); rotulo(im, (('(once it’s built)', 78, 700),), NG_, t - 1, 450); rotulo(im, (('Who’s your pick?', 96, 800),), NG_, t - 2.5, 1440); rotulo(im, (('3D design. The foldable isn’t built yet.', 46, 700),), '#d5d5e2', t - .5, 1560); tinte(im, '#ffd21f', t, .4, .6)
     if b < 24: marcador_(im, b); rotulo(im, (('3D design, not built yet', 40, 700),), '#ffffff', b - .2, 1740)
     im = im * VIN + grano(f); return (np.clip(im, 0, 1) * 255 + .5).astype(np.uint8)
 PI_ = math.pi
