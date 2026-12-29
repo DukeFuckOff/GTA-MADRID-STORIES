@@ -33,7 +33,7 @@ public class Edge extends Service implements SensorEventListener {
     WindowManager wm;
     FrameLayout grip, panel;
     WebView web;
-    boolean gripOn, panelOn, left;
+    boolean gripOn, panelOn, left, islaOn; Oido oido;
     float dens;
     Trastos.Calor calor; Aod.Off off; final Brazal.Guardia guardia = new Brazal.Guardia();
 
@@ -59,7 +59,7 @@ public class Edge extends Service implements SensorEventListener {
                 return super.dispatchKeyEvent(e);
             }
         };
-        panel.addView(web);
+        panel.addView(web); oido = new Oido(this, new Ia.Sale() { public void js(String x) { if (islaOn) Edge.this.js(x); } });
 
         grip = new FrameLayout(this);
         View line = new View(this);
@@ -74,6 +74,7 @@ public class Edge extends Service implements SensorEventListener {
         f.addAction(Intent.ACTION_USER_PRESENT);
         registerReceiver(off, f);
         IntentFilter g = new IntentFilter(Intent.ACTION_PACKAGE_ADDED); g.addDataScheme("package"); registerReceiver(guardia, g);
+        IntentFilter x = new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS); x.addAction(Intent.ACTION_SCREEN_OFF); registerReceiver(aparta, x);
     }
 
     void foreground() {
@@ -156,6 +157,21 @@ public class Edge extends Service implements SensorEventListener {
         else if (a.equals("panel")) { if (Main.front && Main.me != null) Main.me.js("open()"); else { if (gripOn) { wm.removeView(grip); gripOn = false; } showPanel(); js("open()"); } }
     }
 
+    /** Al irte a Inicio o apagar la pantalla, la isla se quita sola. */
+    final android.content.BroadcastReceiver aparta = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, Intent i) { String r = i.getStringExtra("reason"); if (islaOn && (Intent.ACTION_SCREEN_OFF.equals(i.getAction()) || "homekey".equals(r) || "recentapps".equals(r))) hidePanel(); } };
+    /** La mini isla de Pal, encima de la app que haya. Nunca con el móvil bloqueado ni en una llamada. */
+    boolean isla() {
+        if (((android.media.AudioManager) getSystemService(AUDIO_SERVICE)).getMode() != android.media.AudioManager.MODE_NORMAL) return false;
+        if (islaOn) { js("mini()"); return true; } if (panelOn || Main.front || Aod.me != null || Aod.locked(this)) return false;
+        WindowManager.LayoutParams p = params(-1, -1, 0); p.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
+        try { wm.addView(panel, p); } catch (RuntimeException e) { stopSelf(); return false; }
+        panelOn = islaOn = true; web.onResume(); web.requestFocus(); js("mini()"); return true;
+    }
+    int oye(final boolean on) {
+        if (!android.speech.SpeechRecognizer.isRecognitionAvailable(this)) return -1; if (on && !Casa.tiene(this, android.Manifest.permission.RECORD_AUDIO)) return -2;
+        panel.post(new Runnable() { @Override public void run() { if (islaOn || !on) oido.oye(on); } }); return 1;
+    }
+
     void showPanel() {
         if (panelOn || Aod.me != null || Aod.locked(this)) return;
         WindowManager.LayoutParams p = params(-1, -1, 0);
@@ -167,7 +183,7 @@ public class Edge extends Service implements SensorEventListener {
     }
     void hidePanel() {
         if (!panelOn) return;
-        panelOn = false;
+        panelOn = false; if (islaOn) { islaOn = false; oido.cierra(); if (Voz.me != null) Voz.me.calla(); js("miniX()"); }
         web.onPause();
         wm.removeView(panel);
         layout();
@@ -176,7 +192,8 @@ public class Edge extends Service implements SensorEventListener {
 
     /** El dedo manda: el panel lo sigue desde el primer milímetro. */
     class Pull implements View.OnTouchListener {
-        float x0; boolean live; VelocityTracker vt;
+        float x0, y0; boolean live, larga; VelocityTracker vt;
+        final Runnable tira = new Runnable() { @Override public void run() { larga = isla(); } };
         @Override public boolean onTouch(View v, MotionEvent e) {
             float d = (left ? e.getRawX() - x0 : x0 - e.getRawX()) / dens;
             // el rastreador mide en coordenadas de pantalla, no de la pestaña
@@ -184,13 +201,15 @@ public class Edge extends Service implements SensorEventListener {
             raw.setLocation(e.getRawX(), e.getRawY());
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
-                    x0 = e.getRawX(); live = false; vt = VelocityTracker.obtain(); vt.addMovement(raw); break;
+                    x0 = e.getRawX(); y0 = e.getRawY(); live = larga = false; grip.removeCallbacks(tira); if ("tab".equals(getSharedPreferences("edge", 0).getString("isla", "home"))) grip.postDelayed(tira, 450); vt = VelocityTracker.obtain(); vt.addMovement(raw); break;
                 case MotionEvent.ACTION_MOVE:
                     if (vt != null) vt.addMovement(raw);
-                    if (!live && d > 6) { live = true; showPanel(); }
+                    if (Math.abs(d) > 6 || Math.abs(e.getRawY() - y0) > dp(10)) grip.removeCallbacks(tira);
+                    if (!live && !larga && d > 6) { live = true; showPanel(); }
                     if (live) js("drag(" + d + ")");
                     break;
                 case MotionEvent.ACTION_UP: case MotionEvent.ACTION_CANCEL:
+                    grip.removeCallbacks(tira);
                     if (live) {
                         vt.addMovement(raw);
                         vt.computeCurrentVelocity(1);
@@ -209,7 +228,7 @@ public class Edge extends Service implements SensorEventListener {
 
     @Override public void onDestroy() {
         me = null;
-        if (off != null) { unregisterReceiver(off); unregisterReceiver(guardia); }
+        if (off != null) { unregisterReceiver(off); unregisterReceiver(guardia); unregisterReceiver(aparta); } if (oido != null) oido.cierra();
         if (calor != null) calor.quita();
         sense(false);
         vela(false);

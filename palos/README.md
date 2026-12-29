@@ -77,7 +77,7 @@ En la calculadora: `×276725` (ARMPAL en el teclado del móvil) y `cos`. Tampoco
 Solo sale en un Galaxy J7 2017 (`Vuelta.prueba()`: modelo `SM-J730…` o aparato `j7y17…`), arriba en Ajustes o pidiendo «volver a android» o «knox».
 - **Sin ROM**: PalOS se aparta (para `Edge`, así que ni panel, ni giro, ni reposo) y abre el inicio de Samsung. Si PalOS es el inicio fijo, antes se elige el otro en Android. Al abrir PalOS vuelve todo. Las alarmas siguen.
 - **Con la ROM**: usa el inicio de reserva o abre «Cambiar de OS» para el modo descarga.
-- **Knox** solo se lee (`ro.boot.warranty_bit`). Si ha saltado no hay manera de devolverlo, y la pantalla lo dice.
+- **Knox** solo se lee (`ro.boot.warranty_bit`), y solo con el Android de Samsung: con otra ROM esa propiedad puede decir 0 aunque haya saltado, así que ahí se da por saltado. Si ha saltado no hay manera de devolverlo, y la pantalla lo dice.
 
 ## Copia en un archivo (9.21)
 `web/archivo.js`. Mundos, notas, alarmas, ajustes y fotos de fondo en un `.json` que se guarda donde elijas; sin claves. Al traerla se pregunta y se puede deshacer. Un archivo ajeno puede venir trucado: `limpia()` quita lo que parezca código fuera de los textos, y vale también para la nube.
@@ -155,3 +155,7 @@ Página aparte con el modelo del plegable (Roblox Studio > `modelo.py` > `modelo
 
 ## Deshacer al personalizar (9.17)
 `HIS` en `web/palos.js`: `save()` apunta cómo estaba todo antes de cada cambio mientras se edita (hasta 40 pasos; los últimos se guardan en `palhis`, que no va en la copia de la nube). `faltan()` saca lo que venía en la plantilla y ya no está. Lo que cambie el inicio desde fuera del editor tiene que llamar a `HIS.abre()` antes y `HIS.anota()` después. Las fotos de fondo se guardan solo cuando se cambian.
+
+## Interfaz y la mini isla (9.24)
+`web/interfaz.js` es el apartado Interfaz (`S.ui`): listas, esquinas, separación, animaciones, botones de abajo, panel lateral y accesibilidad. `web/ui.css` pone las filas en tarjetas (`tarjetas()` en `palos.js`) y los controles nuevos.
+`web/isleta.js` es la isla de Pal (`S.isl`): sale al mantener el botón elegido. Dentro de PalOS la pinta la página; encima de otras apps, la ventana del panel (`Edge.isla()`), con la pestaña, con el asistente de Android (`Asiste.java`) o con las teclas de volumen (`Teclas.java`, accesibilidad opcional que solo mira esas teclas y no puede leer la pantalla). No sale con el móvil bloqueado ni en llamada. Llamar y escribir a alguien siempre piden un toque. Lo que la isla manda a PalOS va por `Main.orden`, nunca en un Intent.

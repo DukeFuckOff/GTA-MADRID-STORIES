@@ -41,9 +41,12 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /** `window.Pal`: lo que la interfaz puede pedirle al móvil. */
-public class Bridge {
+public class Bridge implements Ia.Sale {
     static volatile boolean torch;
     final Context c; final Main main; final Edge edge; Aod aod;
+    /** Contesta a quien ha preguntado: PalOS o la isla que va encima de otras apps. */
+    public void js(String x) { if (main != null) { if (Main.me == main) main.js(x); } else if (edge != null && Edge.me == edge) edge.js(x); }
+    boolean alguien() { return main != null || edge != null && edge.islaOn; }
     final Handler ui = new Handler(Looper.getMainLooper()); String que;
 
     Bridge(Context c, Main main, Edge edge) { this.c = c; this.main = main; this.edge = edge; }
@@ -103,7 +106,7 @@ public class Bridge {
             AudioManager a = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
             o.put("vol", Math.round(100f * a.getStreamVolume(AudioManager.STREAM_MUSIC) / a.getStreamMaxVolume(AudioManager.STREAM_MUSIC)));
             Cielo.estado(c, o); o.put("toff", Settings.System.getInt(c.getContentResolver(), Settings.System.SCREEN_OFF_TIMEOUT, 30000) / 1000).putOpt("gra", Graba.json());
-            o.put("model", Build.MODEL).put("torch", torch).put("overOk", Main.overOk(c));
+            o.put("model", Build.MODEL).put("torch", torch).put("overOk", Main.overOk(c)).put("asis", tieneYo("assistant")).put("acces", tieneYo("enabled_accessibility_services"));
             String on = Settings.Secure.getString(c.getContentResolver(), "enabled_notification_listeners");
             o.put("notOk", on != null && on.contains(c.getPackageName() + "/")).put("nots", Notifs.list()).putOpt("mus", Notifs.musica());
             o.put("sil", a.getRingerMode() != AudioManager.RINGER_MODE_NORMAL).putOpt("dis", Disco.json()).put("hechas", Citas.hechas(c));
@@ -254,6 +257,7 @@ public class Bridge {
     @JavascriptInterface public void open(String comp) {
         start(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(ComponentName.unflattenFromString(comp)));
     }
+    boolean tieneYo(String k) { String s = Settings.Secure.getString(c.getContentResolver(), k); return s != null && s.contains(c.getPackageName() + "/"); }
     @JavascriptInterface public boolean launch(String k) {
         if (k.equals("web")) return start(new Intent(c, Nav.class));
         if (k.equals("phone")) return start(new Intent(Intent.ACTION_DIAL));
@@ -272,6 +276,8 @@ public class Bridge {
         else if (k.equals("notok")) start(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
         else if (k.equals("over")) { if (Build.VERSION.SDK_INT >= 23) start(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, me)); }
         else if (k.equals("tecl")) { String l = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ENABLED_INPUT_METHODS); if (l != null && l.contains(c.getPackageName() + "/")) ui.post(new Runnable() { @Override public void run() { ((android.view.inputmethod.InputMethodManager) c.getSystemService(Context.INPUT_METHOD_SERVICE)).showInputMethodPicker(); } }); else start(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)); }
+        else if (k.equals("asis")) { if (!start(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS))) start(new Intent(Settings.ACTION_SETTINGS)); }
+        else if (k.equals("acces")) start(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
         else if (k.equals("home")) start(new Intent(Settings.ACTION_HOME_SETTINGS));
         // cambiar de OS: solo se abre la pantalla de Android que toca; lo que borra lo confirma ella
         else if (k.equals("quita")) start(new Intent(Intent.ACTION_DELETE, me));
@@ -319,7 +325,7 @@ public class Bridge {
     @JavascriptInterface public boolean busca(String q) { return start(new Intent(c, Nav.class).putExtra("q", q)); }
     /** Pal piensa con Gemini. Contesta por PalUI.ia(). */
     @JavascriptInterface public void ia(final String op, final String arg) {
-        if (main != null) ui.post(new Runnable() { @Override public void run() { Ia.get(c).cmd(op, arg, new Ia.Sale() { public void js(String x) { main.js(x); } }); } });
+        if (alguien()) ui.post(new Runnable() { @Override public void run() { Ia.get(c).cmd(op, arg, Bridge.this); } });
     }
     /** Abre el teléfono con el número puesto; llamar lo decides tú. */
     @JavascriptInterface public boolean dial(String n) { return n.matches("\\+?[0-9]{3,16}") && start(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + n))); }
@@ -345,11 +351,15 @@ public class Bridge {
     }
     /** Desde la pantalla de mirar: abre PalOS (Android pide antes el bloqueo) y Pal se pone a escuchar. */
     @JavascriptInterface public void pal() { start(new Intent(c, Main.class).putExtra("pal", true)); aodClose(); }
-    @JavascriptInterface public void di(final String t, final String l) { if (main != null) ui.post(new Runnable() { @Override public void run() { Voz.get(c).di(t, l, main); } }); }
+    @JavascriptInterface public void di(final String t, final String l) { if (alguien()) ui.post(new Runnable() { @Override public void run() { Voz.get(c).di(t, l, Bridge.this); } }); }
     /** En qué idioma escucha el micrófono. */
-    @JavascriptInterface public void oido(String l) { if (main != null && l != null && l.matches("[a-z]{2,3}(-[A-Z]{2})?")) Main.lengua = l; }
+    @JavascriptInterface public void oido(String l) { if (alguien() && l != null && l.matches("[a-z]{2,3}(-[A-Z]{2})?")) Main.lengua = l; }
     @JavascriptInterface public void calla() { ui.post(new Runnable() { @Override public void run() { if (Voz.me != null) Voz.me.calla(); } }); }
-    @JavascriptInterface public int oye(boolean on) { return main == null ? -1 : main.oye(on); }
+    @JavascriptInterface public int oye(boolean on) { return main != null ? main.oye(on) : edge != null && edge.islaOn ? edge.oye(on) : -1; }
+    /** El botón que se mantiene para sacar la isla. */
+    @JavascriptInterface public void isla(String k) { if (k != null && k.matches("home|back|rec|lupa|tab|up|down|no")) c.getSharedPreferences("edge", 0).edit().putString("isla", k).apply(); }
+    /** Desde la isla, encima de otra app: lo que necesita PalOS entero se abre allí. */
+    @JavascriptInterface public void va(final String k) { if (edge == null || !edge.islaOn || k == null || k.length() > 60000 || Aod.locked(c)) return; ui.post(new Runnable() { @Override public void run() { Main.orden = k; if (!start(new Intent(c, Main.class))) Main.orden = null; edge.hidePanel(); } }); }
     @JavascriptInterface public void turn(boolean on) {
         c.getSharedPreferences("edge", 0).edit().putBoolean("turn", on).apply();
         ui.post(new Runnable() { @Override public void run() { Edge.refresh(); } });
@@ -371,7 +381,7 @@ public class Bridge {
     /** Llama. Solo desde el teclado de números o un contacto que tocas; la IA y la voz no llegan aquí. */
     /** Abre el mensaje ya escrito en la app de mensajes o en WhatsApp. Enviarlo lo haces tú allí. */
     @JavascriptInterface public boolean mensaje(String a, String n, String t) {
-        if (main == null || Aod.locked(c) || n == null || !n.matches("\\+?[0-9]{2,16}")) return false; if (t == null) t = ""; if (t.length() > 1000) t = t.substring(0, 1000);
+        if (!alguien() || Aod.locked(c) || n == null || !n.matches("\\+?[0-9]{2,16}")) return false; if (t == null) t = ""; if (t.length() > 1000) t = t.substring(0, 1000);
         if ("wa".equals(a)) return start(new Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + n.replace("+", "") + (t.isEmpty() ? "" : "?text=" + Uri.encode(t)))).setPackage("com.whatsapp"));
         return start(new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + n)).putExtra("sms_body", t));
     }
