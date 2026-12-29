@@ -52,7 +52,7 @@ class Casa {
     void haz(String op, String a) throws Exception {
         if (op.equals("musica")) { if (!falta(op, "fich")) manda(op, new JSONObject().put("l", musica())); }
         else if (op.equals("fotos")) { if (!falta(op, "fich")) manda(op, new JSONObject().put("l", fotos())); }
-        else if (op.equals("mini") || op.equals("foto")) { long id = Long.parseLong(a); Bitmap b = op.equals("mini") ? mini(id) : grande(id, 1600); if (b != null) manda(op, new JSONObject().put("id", id).put("u", jpg(b, op.equals("mini") ? 72 : 85))); else if (op.equals("mini")) manda(op, new JSONObject().put("id", id).put("u", "")); }
+        else if (op.equals("mini") || op.equals("foto")) { int co = a.indexOf(','); long id = Long.parseLong(co < 0 ? a : a.substring(0, co)); Bitmap b = op.equals("mini") ? mini(id, co < 0 ? 260 : 640) : grande(id, 1600); if (b != null) manda(op, new JSONObject().put("id", id).put("u", jpg(b, op.equals("mini") ? 72 : 85))); else if (op.equals("mini")) manda(op, new JSONObject().put("id", id).put("u", "")); }
         else if (op.equals("fborra")) { int n = cr.delete(uri(Long.parseLong(a)), null, null); dice("nada", n > 0 ? "Borrada" : "Android no deja borrarla"); haz("fotos", ""); }
         else if (op.equals("fcomp") || op.equals("abrev")) { long id = Long.parseLong(a); Uri u = uri(id); if (op.equals("abrev")) ve(new Intent(Intent.ACTION_VIEW).setDataAndType(u, "video/*")); else comparte(u, id < 0 ? "video/*" : "image/*"); }
         else if (op.equals("guarda")) { if (falta("nada", "fich")) { dice("nada", "Falta el permiso de archivos"); return; } guarda(a); haz("fotos", ""); }
@@ -89,9 +89,9 @@ class Casa {
         JSONArray o = new JSONArray(); for (int i = 0; i < l.size() && i < 800; i++) o.put(l.get(i)); return o;
     }
     static Uri uri(long id) { return ContentUris.withAppendedId(id < 0 ? MediaStore.Video.Media.EXTERNAL_CONTENT_URI : MediaStore.Images.Media.EXTERNAL_CONTENT_URI, Math.abs(id)); }
-    @SuppressWarnings("deprecation") Bitmap mini(long id) {
-        Bitmap b = id < 0 ? MediaStore.Video.Thumbnails.getThumbnail(cr, -id, MediaStore.Video.Thumbnails.MINI_KIND, null) : grande(id, 260); if (b == null) return null;
-        float k = 260f / Math.max(b.getWidth(), b.getHeight()); return k >= 1 ? b : Bitmap.createScaledBitmap(b, Math.max(1, Math.round(b.getWidth() * k)), Math.max(1, Math.round(b.getHeight() * k)), true);
+    @SuppressWarnings("deprecation") Bitmap mini(long id, int px) {
+        Bitmap b = id < 0 ? MediaStore.Video.Thumbnails.getThumbnail(cr, -id, MediaStore.Video.Thumbnails.MINI_KIND, null) : grande(id, px); if (b == null) return null;
+        float k = (float) px / Math.max(b.getWidth(), b.getHeight()); return k >= 1 ? b : Bitmap.createScaledBitmap(b, Math.max(1, Math.round(b.getWidth() * k)), Math.max(1, Math.round(b.getHeight() * k)), true);
     }
     Bitmap grande(long id, int max) {
         try {
