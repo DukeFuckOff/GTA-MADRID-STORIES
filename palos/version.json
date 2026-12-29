@@ -1,6 +1,6 @@
 {
- "code": 38,
- "v": "9.13",
- "n": "Cuatro fondos nuevos: lava, flores, nebulosa y fresa. Se pintan con los colores de tu tema",
- "sha": "f586be52292031d966e9e1dd99cb52b5c9606499eebe2d7036ec6a124ba123e3"
+ "code": 39,
+ "v": "9.14",
+ "n": "PalOS arranca aunque los datos guardados se estropeen",
+ "sha": "7e7bd9a42116508962686b564dabee96a5de6701d8f7ac3ed92a32a9562aa713"
 }

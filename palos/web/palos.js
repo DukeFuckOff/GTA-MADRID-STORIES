@@ -15,8 +15,10 @@ function sana() {
   const D = JSON.parse(DEF), tipo = x => x === null ? 'nada' : Array.isArray(x) ? 'lista' : typeof x === 'object' ? 'caja' : 'dato';
   Object.keys(D).forEach(k => { const d = tipo(D[k]), v = tipo(S[k] === undefined ? null : S[k]);
     if (d === 'nada') { if (v === 'lista' || (k === 'modo' || k === 'tmp') && v === 'dato') S[k] = null; return; } if (d !== v) { S[k] = D[k]; return; }
-    if (d === 'caja') Object.keys(D[k]).forEach(j => { if (S[k][j] == null) S[k][j] = D[k][j]; }); else if (d === 'lista') S[k] = S[k].filter(x => PLANO.includes(k) ? x && typeof x === 'string' : tipo(x) === 'caja'); });
+    if (d === 'caja') Object.keys(D[k]).forEach(j => { if (S[k][j] == null || D[k][j] !== null && typeof S[k][j] !== typeof D[k][j]) S[k][j] = D[k][j]; }); else if (d === 'lista') S[k] = S[k].filter(x => PLANO.includes(k) ? x && typeof x === 'string' : tipo(x) === 'caja'); });
   S.notes = S.notes.filter(n => typeof n.t === 'string'); S.eve = S.eve.filter(e => typeof e.t === 'string' && typeof e.d === 'string'); S.alr = S.alr.filter(a => isFinite(a.h) && isFinite(a.m)); S.alr.forEach(a => { if (!Array.isArray(a.di)) a.di = []; });
+  // un tamaño imposible en una pieza dejaba el inicio sin pintar
+  const LIM = { x: [0, 17], y: [0, 11], w: [1, 18], h: [1, 12] }; S.worlds.forEach(m => [m.pg, [m.up]].forEach(P => Array.isArray(P) && P.forEach(L => Array.isArray(L) && L.forEach(i => { if (i && typeof i === 'object') for (const k in LIM) if (i[k] != null) i[k] = Math.max(LIM[k][0], Math.min(LIM[k][1], Math.round(+i[k]) || 0)); }))));
 }
 function load() { Object.assign(S, PalBase.read()); sana(); if (N && MV.poda(mov, S.worlds)) try { localStorage.setItem('palos1', JSON.stringify(S)); } catch (e) {} }
 let syncT;
@@ -1089,7 +1091,7 @@ window.PalUI = { vol, dobla: a => dobla(+a), casa: (op, d) => op === 'sens' ? PR
 // al enfocar un campo el navegador intenta desplazar la pantalla: aquí no se mueve
 $('os').addEventListener('scroll', () => { $('os').scrollLeft = $('os').scrollTop = 0; });
 const cop = u => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width || 1280, im.height || 720)), c = document.createElement('canvas'); c.width = (im.width || 1280) * k; c.height = (im.height || 720) * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); try { localStorage.setItem('palfoto' + S.w, c.toDataURL('image/jpeg', .72)); M().wall = 'foto'; M().ph = avg(c); save(); look(); } catch (x) { toast('La foto no cabe'); } }; im.src = u; };
-let KB = null; const VER = '9.13';
+let KB = null; const VER = '9.14';
 const CASA = PalBase.casa({ VER, N, S, $, ico, esc, two, fmt, size, toast, save, draw, pane, go, vib, row, lnk, face, loc, M, quieto, tick, look: () => look(), build, home, entra, torch, mando, ahorra, SOLO, PANEL, fondo: cop, st: () => st, cur: () => cur, rot: () => ROT, EZ: () => EZ, mov, examina, nivel, enciende: () => ENC(), reinicia, web: u => { if (N) N.site(u); else toast('En el móvil se abre en Rumbo'); }, OW: () => OW, OH: () => OH, kb: () => KB });
 const ENC = PalBase.enciende({ N, $, quieto, son: () => { if (N || navigator.userActivation && navigator.userActivation.hasBeenActive) setTimeout(() => CASA.suena('hola'), 500); }, listo: () => (!document.fonts || document.fonts.status === 'loaded') && !!document.querySelector('#trk .pg .t') && (!N || lista().length > 0) && CASA.afinado() && Array.isArray(st.nots), fin: () => { idle = Date.now(); if (!cur && !$('hola')) entra(); } });
 CIE = CASA.cielo;
