@@ -16,6 +16,24 @@ mensajes=messages
 llamadas=calls
 contactos=contacts
 Nota nueva=New note
+Las uvas=The 12 grapes
+Las doce campanadas, con Pal=In Spain, one per chime at midnight
+Un ensayo=Practice run
+Prepara doce uvas=Get twelve grapes ready
+Deja esto abierto y Pal da las campanadas solo=Leave this open and Pal rings the chimes on time
+Ensayar=Practise
+Los cuartos=Warning bells
+Todavía no comas=Don’t eat yet
+Que no, que son los cuartos=Not yet, these are the warning bells
+Campanada=Chime
+Toca la pantalla por cada uva que te comas=Tap the screen for every grape you eat
+Ensayo terminado=Practice over
+Feliz año=Happy new year
+Las doce. Pal no se lo cree=All twelve. Pal can’t believe it
+Pal se ha comido las doce=Pal ate all twelve
+Otra vez=Again
+A por el año=Let’s go
+Hoy hay uvas. Están en Tiempo=Grapes tonight. They’re in Clock
 Apartados=Sections
 General=General
 días=days
@@ -1050,6 +1068,7 @@ const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'ag
 const mes = x => MEN[MES.indexOf(x)] || x, dia = x => DIN[DIA.indexOf(x.toLowerCase())] || x, RM = MES.join('|'), RD = DIA.join('|');
 const dec = s => s.replace(/(\d),(\d)/g, '$1.$2');
 const PAT = [
+  [/^Llevas (\d+)$/, '$1 so far'], [/^Te has comido (\d+) y Pal doce$/, 'You ate $1, Pal ate twelve'],
   [new RegExp('^(' + RD + '),? (\\d+)(?: de (' + RM + '))?$', 'i'), (m, d, n, k) => dia(d) + ' ' + n + (k ? ' ' + mes(k) : '')], [new RegExp('^(\\d+) de (' + RM + ')$'), (m, n, k) => n + ' ' + mes(k)], [new RegExp('^(' + RM + ') de (\\d+)$'), (m, k, n) => mes(k) + ' ' + n], [new RegExp('^Foto del (\\d+) de (' + RM + ')$'), (m, n, k) => 'Photo from ' + n + ' ' + mes(k)], [new RegExp('^(' + RD + ')$', 'i'), dia],
   [/^(\d+) avisos?$/, (m, n) => n + (n === '1' ? ' alert' : ' alerts')], [/^(\d+) de (\d+)$/, '$1 of $2'], [/^([\d.,]+) (GB|MB|KB) libres$/, (m, n, u) => dec(n) + ' ' + u + ' free'], [/^\d+,\d+ (GB|MB|KB)$/, dec], [/^(\d+), (\d+) citas?$/, (m, a, b) => a + ', ' + b + (b === '1' ? ' event' : ' events')], [/^(\d+) minutos?$/, '$1 minutes'], [/^Foto del (.+)$/, (m, x) => 'Photo from ' + t(x)], [/^(Quitar|Escuchar|Parar) (.+)$/, (m, a, x) => ({ Quitar: 'Remove ', Escuchar: 'Play ', Parar: 'Stop ' })[a] + t(x)], [/^Volumen de (.+)$/, (m, x) => 'Volume for ' + ({ avisos: 'alerts' }[x] || t(x))],
   [/^Coge paraguas: a las (\S+) puede llover\.?$/, 'Take an umbrella: it may rain at $1.'], [/^Coge paraguas: (.+)$/, 'Take an umbrella, rain is likely.'], [/^Mañana refresca: (\S+) grados menos\.?$/, 'Colder tomorrow: $1 degrees less.'], [/^Mañana hace más calor: (\S+) grados más\.?$/, 'Warmer tomorrow: $1 degrees more.'],
