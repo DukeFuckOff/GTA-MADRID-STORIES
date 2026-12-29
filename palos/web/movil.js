@@ -1,7 +1,7 @@
 // Qué sabe hacer este móvil y qué se hace cuando no sabe. Es el único sitio donde se decide:
 // el resto de PalOS pregunta aquí, así que una función nueva solo tiene que añadir su línea en LISTA.
 {
-const TODO = { sdk: 28, ver: '', ram: 4096, baja: false, nuc: 8, acc: true, prox: true, flash: true, vib: true, cam: true, tel: true, bt: true, oido: true, sims: 1, sis: false };
+const TODO = { sdk: 28, ver: '', ram: 4096, baja: false, nuc: 8, acc: true, prox: true, flash: true, vib: true, cam: true, tel: true, bt: true, oido: true, sims: 1, sis: false, wa: true, pais: 'es' };
 // lo que falte en la respuesta se da por bueno: antes una función de más que quitar una que sí va
 const lee = N => { const o = Object.assign({}, TODO, { demo: !N }); if (N && N.movil) try { Object.assign(o, JSON.parse(N.movil())); } catch (e) {} return o; };
 // hasta dónde se le deja llegar sin haberlo medido: 0 ligero, 1 normal, 2 a tope
