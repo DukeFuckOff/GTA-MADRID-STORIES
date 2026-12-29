@@ -1,6 +1,6 @@
 {
- "code": 48,
- "v": "9.23",
- "n": "Con la ROM puesta, la pantalla de Knox ya no se fía de lo que dice Android.",
- "sha": "3f30dfea3ae2210e5e692c9f3f188411ad830ba1f25b5db4e8a6a757b41ec346"
+ "code": 49,
+ "v": "9.24",
+ "n": "Interfaz: apartado propio con listas, esquinas, animaciones y botones a tu gusto. Mantén pulsado el botón que elijas y sale la isla de Pal. Ajustes nuevos.",
+ "sha": "e949837c298673b5b03b1d06890a62a5af79b517a8ad40522906697bd8bfee9d"
 }

@@ -155,3 +155,7 @@ Página aparte con el modelo del plegable (Roblox Studio > `modelo.py` > `modelo
 
 ## Deshacer al personalizar (9.17)
 `HIS` en `web/palos.js`: `save()` apunta cómo estaba todo antes de cada cambio mientras se edita (hasta 40 pasos; los últimos se guardan en `palhis`, que no va en la copia de la nube). `faltan()` saca lo que venía en la plantilla y ya no está. Lo que cambie el inicio desde fuera del editor tiene que llamar a `HIS.abre()` antes y `HIS.anota()` después. Las fotos de fondo se guardan solo cuando se cambian.
+
+## Interfaz y la mini isla (9.24)
+`web/interfaz.js` es el apartado Interfaz (`S.ui`): listas, esquinas, separación, animaciones, botones de abajo, panel lateral y accesibilidad. `web/ui.css` pone las filas en tarjetas (`tarjetas()` en `palos.js`) y los controles nuevos.
+`web/isleta.js` es la isla de Pal (`S.isl`): sale al mantener el botón elegido. Dentro de PalOS la pinta la página; encima de otras apps, la ventana del panel (`Edge.isla()`), con la pestaña, con el asistente de Android (`Asiste.java`) o con las teclas de volumen (`Teclas.java`, accesibilidad opcional que solo mira esas teclas y no puede leer la pantalla). No sale con el móvil bloqueado ni en llamada. Llamar y escribir a alguien siempre piden un toque. Lo que la isla manda a PalOS va por `Main.orden`, nunca en un Intent.

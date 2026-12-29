@@ -13,7 +13,7 @@ import java.util.Locale;
 class Voz extends UtteranceProgressListener implements TextToSpeech.OnInitListener {
     static Voz me;
     final Context c; final Handler ui = new Handler(Looper.getMainLooper());
-    TextToSpeech t; Main main; String espera, esperaL, puesta = ""; int lista; // 0 arrancando, 1 lista, -1 no hay
+    TextToSpeech t; Ia.Sale main; String espera, esperaL, puesta = ""; int lista; // 0 arrancando, 1 lista, -1 no hay
 
     static Voz get(Context c) { if (me == null) me = new Voz(c.getApplicationContext()); return me; }
     Voz(Context c) { this.c = c; t = new TextToSpeech(c, this); }
@@ -32,7 +32,7 @@ class Voz extends UtteranceProgressListener implements TextToSpeech.OnInitListen
         int r = t.setLanguage(Locale.forLanguageTag(l)); if (r < TextToSpeech.LANG_AVAILABLE) r = t.setLanguage(new Locale(l.split("-")[0]));
         puesta = r < TextToSpeech.LANG_AVAILABLE ? "" : l; return r >= TextToSpeech.LANG_AVAILABLE;
     }
-    void di(String s, String l, Main m) {
+    void di(String s, String l, Ia.Sale m) {
         main = m;
         if (lista == 0) { espera = s; esperaL = l; return; }
         if (lista < 0) { fin("Este móvil no tiene voz. Se baja en Ajustes, Idioma, Síntesis de voz"); me = null; t.shutdown(); return; }
@@ -44,7 +44,7 @@ class Voz extends UtteranceProgressListener implements TextToSpeech.OnInitListen
     AudioManager audio() { return (AudioManager) c.getSystemService(Context.AUDIO_SERVICE); }
     void fin(final String mal) {
         audio().abandonAudioFocus(null);
-        ui.post(new Runnable() { @Override public void run() { if (main != null && Main.me == main) main.js("finDi(" + org.json.JSONObject.quote(mal) + ")"); } });
+        ui.post(new Runnable() { @Override public void run() { if (main != null) main.js("finDi(" + org.json.JSONObject.quote(mal) + ")"); } });
     }
     @Override public void onStart(String id) { }
     @Override public void onDone(String id) { fin(""); }

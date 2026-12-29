@@ -17,6 +17,9 @@ import java.util.List;
 public class Main extends Activity implements android.hardware.SensorEventListener {
     static boolean front;
     static Main me;
+    /** Lo que pide la isla desde encima de otra app, y si hay que sacarla al volver. Van por aquí y no en el Intent, para que otra app no pueda mandarlos. */
+    static volatile String orden; static volatile boolean mini; static long fue;
+    int antes = -1; boolean larga;
     ValueCallback<Uri[]> photo;
     WebView web;
 
@@ -41,7 +44,9 @@ public class Main extends Activity implements android.hardware.SensorEventListen
     static boolean vol(int k) { return k == android.view.KeyEvent.KEYCODE_VOLUME_UP || k == android.view.KeyEvent.KEYCODE_VOLUME_DOWN; }
     @Override public boolean onKeyDown(int k, android.view.KeyEvent e) {
         android.media.AudioManager a = (android.media.AudioManager) getSystemService(AUDIO_SERVICE); if (!vol(k) || a.getMode() != android.media.AudioManager.MODE_NORMAL) return super.onKeyDown(k, e);
-        int s = android.media.AudioManager.STREAM_MUSIC; try { a.adjustStreamVolume(s, k == android.view.KeyEvent.KEYCODE_VOLUME_UP ? android.media.AudioManager.ADJUST_RAISE : android.media.AudioManager.ADJUST_LOWER, 0); } catch (SecurityException x) { return super.onKeyDown(k, e); }
+        int s = android.media.AudioManager.STREAM_MUSIC; if (e.getRepeatCount() == 0) { antes = a.getStreamVolume(s); larga = false; } else if (larga) return true;
+        else if (antes >= 0 && Teclas.mia(this, k)) { larga = true; try { a.setStreamVolume(s, antes, 0); } catch (SecurityException x) { } js("mini()"); return true; }
+        try { a.adjustStreamVolume(s, k == android.view.KeyEvent.KEYCODE_VOLUME_UP ? android.media.AudioManager.ADJUST_RAISE : android.media.AudioManager.ADJUST_LOWER, 0); } catch (SecurityException x) { return super.onKeyDown(k, e); }
         js("vol(" + Math.round(100f * a.getStreamVolume(s) / a.getStreamMaxVolume(s)) + ")"); return true;
     }
     @Override public boolean onKeyUp(int k, android.view.KeyEvent e) { return vol(k) && ((android.media.AudioManager) getSystemService(AUDIO_SERVICE)).getMode() == android.media.AudioManager.MODE_NORMAL || super.onKeyUp(k, e); }
@@ -84,12 +89,13 @@ public class Main extends Activity implements android.hardware.SensorEventListen
         if (getIntent().getBooleanExtra("pal", false)) { getIntent().removeExtra("pal"); js("brazoPal()"); }
         else if (Edge.me != null && Edge.me.brazo.marcha) js("brazo('marcha')");
         String app = getIntent().getStringExtra("app"); if (app != null) { getIntent().removeExtra("app"); if (app.equals("gal") || app.equals("brz")) js("abre('" + app + "')"); }
+        String o = orden; orden = null; if (o != null && !Aod.locked(this)) js("llega(" + org.json.JSONObject.quote(o) + ")"); if (mini) { mini = false; if (!Aod.locked(this)) js("mini()"); }
         Captura.entrega(); Nueva.cadaDia(this);
         if (getIntent().getBooleanExtra("rest", false)) { getIntent().removeExtra("rest"); js("rest()"); }
     }
     @Override protected void onPause() {
         super.onPause();
-        front = false; pliegue(false);
+        front = false; fue = android.os.SystemClock.elapsedRealtime(); pliegue(false);
         siente(); Prueba.cierra();
         oido.cierra();
         if (Voz.me != null) Voz.me.calla();
@@ -99,7 +105,7 @@ public class Main extends Activity implements android.hardware.SensorEventListen
     @Override protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
         setIntent(i);
-        if (!i.getBooleanExtra("rest", false) && !i.getBooleanExtra("pal", false) && i.getStringExtra("app") == null) js("home()");
+        if (!i.getBooleanExtra("rest", false) && !i.getBooleanExtra("pal", false) && i.getStringExtra("app") == null && orden == null && !mini) js("home()");
     }
     @Override public void onBackPressed() { js("back()"); }
     @Override protected void onDestroy() { if (me == this) me = null; web.destroy(); super.onDestroy(); }
@@ -150,7 +156,7 @@ public class Main extends Activity implements android.hardware.SensorEventListen
         } }.start();
     }
 
-    final Oido oido = new Oido(this);
+    final Oido oido = new Oido(this, new Ia.Sale() { public void js(String x) { Main.this.js(x); } });
     /** 1 escucha, 0 pide permiso, -1 este móvil no sabe. */
     int oye(final boolean on) {
         if (!android.speech.SpeechRecognizer.isRecognitionAvailable(this)) return -1;
@@ -163,7 +169,7 @@ public class Main extends Activity implements android.hardware.SensorEventListen
     @Override public void onRequestPermissionsResult(int q, String[] p, int[] g) { vela(false); if (q == 9) { if (g.length > 0 && g[0] == 0) Graba.cmd(this, "empieza", ""); else Casa.dice("nada", "Sin micrófono no puedo grabar"); return; } if (q == 7) js("micro(" + (g.length > 0 && g[0] == 0) + ")"); else if (q == 8) { boolean ok = g.length > 0 && g[0] == 0; js("casa('perm',{no:" + !ok + "})");
         if (!ok && g.length > 0 && Build.VERSION.SDK_INT >= 23 && !shouldShowRequestPermissionRationale(p[0])) startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } } // si dijo «no volver a preguntar», solo se puede ahí
     void pidePerm(String k) { if (Casa.puede(this, k) || Build.VERSION.SDK_INT < 23) js("casa('perm',{})"); else { vela(true); requestPermissions(Casa.permisos(k), 8); } }
-    static void manda(final String s) { final Main m = me; if (m != null) m.runOnUiThread(new Runnable() { @Override public void run() { if (me == m) m.js(s); } }); }
+    static void manda(final String s) { final Edge e = Edge.me; if (e != null && e.islaOn) { e.panel.post(new Runnable() { @Override public void run() { if (Edge.me == e) e.js(s); } }); return; } final Main m = me; if (m != null) m.runOnUiThread(new Runnable() { @Override public void run() { if (me == m) m.js(s); } }); }
 
     void js(String c) { web.evaluateJavascript("window.PalUI&&PalUI." + c, null); }
 
