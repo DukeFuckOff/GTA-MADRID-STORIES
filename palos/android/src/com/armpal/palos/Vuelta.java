@@ -23,7 +23,7 @@ final class Vuelta {
     static String prop(String k) {
         try { String v = (String) Class.forName("android.os.SystemProperties").getMethod("get", String.class).invoke(null, k); return v == null ? "" : v.trim(); } catch (Exception e) { return ""; } catch (LinkageError e) { return ""; }
     }
-    /** "0" entero, "1" ha saltado, "" este Android no lo cuenta. */
+    /** "0" entero, "1" ha saltado, "" este Android no lo cuenta. Solo vale con el Android de Samsung: con otra ROM miente (ver mira). */
     static String knox() {
         String a = prop("ro.boot.warranty_bit"), b = prop("ro.warranty_bit");
         return a.equals("1") || b.equals("1") ? "1" : a.equals("0") || b.equals("0") ? "0" : "";
@@ -50,7 +50,7 @@ final class Vuelta {
         try {
             if (!prueba()) return o.put("test", false).toString();
             ResolveInfo r = otro(c); String b = Build.BOOTLOADER;
-            o.put("test", true).put("serie", serie(c)).put("knox", knox()).put("def", inicio(c)).put("ini", nombre(c, r));
+            o.put("test", true).put("serie", serie(c)).put("knox", serie(c) ? knox() : "1").put("def", inicio(c)).put("ini", nombre(c, r));
             o.put("bl", b == null || b.equals(Build.UNKNOWN) ? "" : b).put("csc", prop("ro.csc.sales_code")).put("seg", segura(c) != null);
         } catch (Exception e) { android.util.Log.e("PalOS", "vuelta", e); }
         return o.toString();
