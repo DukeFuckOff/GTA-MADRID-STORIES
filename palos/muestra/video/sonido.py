@@ -25,6 +25,7 @@ def tuba(m,d): t=T(d); f=hz(m)*(1+.006*np.sin(2*np.pi*5*t)*(t>.12)); ph=2*np.pi*
 ES=[0,2,4,7,9,12,14,16]
 def efecto(n,k):
     t=None
+    if n=='latido': t=T(.5); a=lambda d,v:np.where(t>=d,np.sin(2*np.pi*(46*(t-d)+3*(1-np.exp(-30*(t-d)))))*np.exp(-np.maximum(0,t-d)*14)*v,0); return fade(np.tanh(2*(a(0,1)+a(.14,.7)))),.95,.05
     if n=='pop': t=T(.16); s=np.sin(2*np.pi*(420+60*k)*t+2*np.pi*900*t*t*3)*np.exp(-t*26); return fade(s,.001),.75,.25
     if n=='burb': t=T(.2); f0=[620,440][k%2]; s=np.sin(2*np.pi*(f0*t+f0*1.4*t*t*2))*np.exp(-t*19); return fade(s,.002),.8,.2
     if n=='plof': t=T(.75); s=np.sin(2*np.pi*(330*t-190*t*t))*np.exp(-t*3.4)*(1+.35*np.sin(2*np.pi*7*t)); return fade(s,.01,.1),.55,.3
