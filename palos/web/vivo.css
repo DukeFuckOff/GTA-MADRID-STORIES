@@ -91,3 +91,7 @@ body:not(.t-liquido) #edit, body:not(.t-liquido) #tb { --sh: var(--pa); --si: va
 /* teclado */
 .kc button { box-shadow: var(--st); }
 .t-liquido .kf b.on { background: var(--acc); }
+/* Brazal y Modo TEST */
+.bpz { padding: 8px 6px 0; border-radius: var(--rc); background: linear-gradient(115deg, var(--g1), transparent 75%), var(--car); box-shadow: var(--sc); } .bpz .pzb { fill: none; stroke: #fff; stroke-opacity: .55; stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linecap: round; } .bpz .pz { stroke: var(--car); } .t-bunker .pzl, .t-bunker .pzb, .aho .pzl, .aho .pzb, .contra .pzl, .contra .pzb { display: none; }
+.brd { background: var(--car); box-shadow: var(--sc); border-radius: var(--rc); padding: 10px 14px 10px 18px; margin: 10px 0; } .brf { background: var(--car); box-shadow: var(--sc); border: 0; border-radius: var(--rc); padding: 4px 14px 10px; margin-bottom: 10px; } .brf .row { border: 0; } .brf .acc .pil:not(.g) { background-color: var(--tl) !important; box-shadow: none !important; }
+.ptb button { background: var(--car); box-shadow: var(--st); } .ptb [aria-selected=true] { background: var(--acc) var(--rf); box-shadow: var(--sb); }
