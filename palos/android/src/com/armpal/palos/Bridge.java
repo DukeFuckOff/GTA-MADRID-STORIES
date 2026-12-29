@@ -123,7 +123,7 @@ public class Bridge {
             o.put("flash", Build.VERSION.SDK_INT >= 23 && p.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)).put("cam", p.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)).put("bt", BluetoothAdapter.getDefaultAdapter() != null);
             android.telephony.TelephonyManager t = (android.telephony.TelephonyManager) c.getSystemService(Context.TELEPHONY_SERVICE);
             o.put("tel", p.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)).put("sims", t == null || Build.VERSION.SDK_INT < 23 ? 1 : t.getPhoneCount());
-            o.put("oido", android.speech.SpeechRecognizer.isRecognitionAvailable(c) || Main.dictado().resolveActivity(p) != null).put("cambio", cambio()).put("sis", (c.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0);
+            o.put("oido", android.speech.SpeechRecognizer.isRecognitionAvailable(c) || Main.dictado().resolveActivity(p) != null).put("wa", Vuelta.hay(c, "com.whatsapp")).put("pais", t == null || t.getSimCountryIso() == null ? "" : t.getSimCountryIso().toLowerCase(java.util.Locale.US)).put("cambio", cambio()).put("sis", (c.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0);
         } catch (Exception e) { android.util.Log.e("PalOS", "movil", e); }
         return o.toString();
     }
@@ -369,6 +369,12 @@ public class Bridge {
         else Casa.cmd(c, op, a);
     }
     /** Llama. Solo desde el teclado de números o un contacto que tocas; la IA y la voz no llegan aquí. */
+    /** Abre el mensaje ya escrito en la app de mensajes o en WhatsApp. Enviarlo lo haces tú allí. */
+    @JavascriptInterface public boolean mensaje(String a, String n, String t) {
+        if (main == null || Aod.locked(c) || n == null || !n.matches("\\+?[0-9]{2,16}")) return false; if (t == null) t = ""; if (t.length() > 1000) t = t.substring(0, 1000);
+        if ("wa".equals(a)) return start(new Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + n.replace("+", "") + (t.isEmpty() ? "" : "?text=" + Uri.encode(t)))).setPackage("com.whatsapp"));
+        return start(new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + n)).putExtra("sms_body", t));
+    }
     @JavascriptInterface public boolean llama(String n) {
         if (!n.matches("\\+?[0-9]{2,16}")) return false; Uri u = Uri.parse("tel:" + n);
         return Casa.tiene(c, android.Manifest.permission.CALL_PHONE) && start(new Intent(Intent.ACTION_CALL, u)) || start(new Intent(Intent.ACTION_DIAL, u));
