@@ -78,6 +78,7 @@ public class Main extends Activity implements android.hardware.SensorEventListen
         siente();
         web.onResume();
         js("resume()");
+        String vu = Vuelta.alVolver(this); if (vu.equals("fuera")) return; if (!vu.isEmpty()) js("deVuelta('" + vu + "')");
         startEdge();
         Edge.refresh();
         if (getIntent().getBooleanExtra("pal", false)) { getIntent().removeExtra("pal"); js("brazoPal()"); }
@@ -118,6 +119,7 @@ public class Main extends Activity implements android.hardware.SensorEventListen
     @Override protected void onActivityResult(int q, int r, Intent d) {
         if (q == 1) { if (photo != null) photo.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(r, d)); photo = null; return; }
         if (r != RESULT_OK || d == null) return;
+        if (q == 11 || q == 12) { archivo(q == 11, d.getData()); return; }
         if (q == 4) {
             ArrayList<String> t = d.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
             if (t != null && !t.isEmpty()) js("oido(" + org.json.JSONObject.quote(t.get(0)) + ")");
@@ -127,6 +129,25 @@ public class Main extends Activity implements android.hardware.SensorEventListen
         if (d.getClipData() != null) for (int i = 0; i < d.getClipData().getItemCount(); i++) l.add(d.getClipData().getItemAt(i).getUri());
         else if (d.getData() != null) l.add(d.getData());
         if (!l.isEmpty()) Cloud.get(this).upload(l, q == 3);
+    }
+
+    /** La copia de PalOS en un archivo. El sitio lo elige la persona en Android, así que no hace falta permiso. */
+    String copia;
+    void pideArchivo(boolean guarda, String t) {
+        copia = guarda ? t : null; Intent i = new Intent(guarda ? Intent.ACTION_CREATE_DOCUMENT : Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(guarda ? "application/json" : "*/*");
+        if (guarda) i.putExtra(Intent.EXTRA_TITLE, "PalOS-" + new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date()) + ".json");
+        try { startActivityForResult(i, guarda ? 11 : 12); } catch (RuntimeException e) { js("archivo('mal')"); }
+    }
+    void archivo(final boolean guarda, final Uri u) {
+        final String t = copia; copia = null; if (u == null || guarda && t == null) { js("archivo('mal')"); return; }
+        new Thread() { @Override public void run() {
+            String r = "archivo('mal')";
+            try {
+                if (guarda) { java.io.OutputStream o = getContentResolver().openOutputStream(u, "wt"); try { o.write(t.getBytes("UTF-8")); } finally { o.close(); } r = "archivo('ok')"; }
+                else { java.io.InputStream e = getContentResolver().openInputStream(u); java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); try { byte[] b = new byte[16384]; int n; while ((n = e.read(b)) > 0) { o.write(b, 0, n); if (o.size() > 24 << 20) throw new java.io.IOException("grande"); } } finally { e.close(); } r = "archivo('lee'," + org.json.JSONObject.quote(o.toString("UTF-8")).replace("\u2028", "\\u2028").replace("\u2029", "\\u2029") + ")"; }
+            } catch (Exception e) { android.util.Log.e("PalOS", "archivo", e); }
+            final String f = r; runOnUiThread(new Runnable() { @Override public void run() { if (me != null) js(f); } });
+        } }.start();
     }
 
     final Oido oido = new Oido(this);
@@ -150,7 +171,7 @@ public class Main extends Activity implements android.hardware.SensorEventListen
 
     void startEdge() { edge(this); }
     static void edge(android.content.Context c) {
-        if (!overOk(c)) return;
+        if (!overOk(c) || Vuelta.fuera(c)) return;
         Intent i = new Intent(c, Edge.class);
         if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
     }
