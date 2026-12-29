@@ -1,6 +1,6 @@
 {
- "code": 42,
- "v": "9.17",
- "n": "Deshacer y rehacer al personalizar. Arrastrar una app desde la equis ya no la borra.",
- "sha": "f4c6cfb12217a57489fa06a3c44b914c7a2e0312e759981eb5684a31f77f4895"
+ "code": 43,
+ "v": "9.18",
+ "n": "Te dice qué apps faltan en el inicio y las devuelve a su sitio. Deshacer aguanta aunque se cierre.",
+ "sha": "acd1eb91107caa628d1999a7179166e7200db8ad8f691cd746e0193358180e4c"
 }

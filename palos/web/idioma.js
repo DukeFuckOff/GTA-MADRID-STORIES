@@ -1,7 +1,12 @@
 // PalOS en otros idiomas. Se traduce lo ya escrito en pantalla: la interfaz sigue en español por dentro y esto cambia cada texto antes de pintarse.
 // Cada línea: español=inglés. Con ~ delante vale también como trozo de una frase más larga.
 {
-const TX = `Rehacer=Redo
+const TX = `Te faltan en el inicio=Missing from your home
+Venían puestas y ya no están. Toca una para que vuelva a su sitio.=They came with it and they’re gone. Tap one to put it back where it was.
+Ponerlas todas=Put them all back
+Algo nuevo=Something new
+Ya están en su sitio=Back where they were
+Rehacer=Redo
 Quitado del inicio=Removed from home
 Cosmos=Cosmos
 Abisal=Abyss
@@ -1145,6 +1150,7 @@ const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'ag
 const mes = x => MEN[MES.indexOf(x)] || x, dia = x => DIN[DIA.indexOf(x.toLowerCase())] || x, RM = MES.join('|'), RD = DIA.join('|');
 const dec = s => s.replace(/(\d),(\d)/g, '$1.$2');
 const PAT = [
+  [/^(.+) ya está en su sitio$/, (m, x) => t(x) + ' is back'],
   [/^Llevas (\d+)$/, '$1 so far'], [/^Te has comido (\d+) y Pal doce$/, 'You ate $1, Pal ate twelve'],
   [new RegExp('^(' + RD + '),? (\\d+)(?: de (' + RM + '))?$', 'i'), (m, d, n, k) => dia(d) + ' ' + n + (k ? ' ' + mes(k) : '')], [new RegExp('^(\\d+) de (' + RM + ')$'), (m, n, k) => n + ' ' + mes(k)], [new RegExp('^(' + RM + ') de (\\d+)$'), (m, k, n) => mes(k) + ' ' + n], [new RegExp('^Foto del (\\d+) de (' + RM + ')$'), (m, n, k) => 'Photo from ' + n + ' ' + mes(k)], [new RegExp('^(' + RD + ')$', 'i'), dia],
   [/^(\d+) avisos?$/, (m, n) => n + (n === '1' ? ' alert' : ' alerts')], [/^(\d+) de (\d+)$/, '$1 of $2'], [/^([\d.,]+) (GB|MB|KB) libres$/, (m, n, u) => dec(n) + ' ' + u + ' free'], [/^\d+,\d+ (GB|MB|KB)$/, dec], [/^(\d+), (\d+) citas?$/, (m, a, b) => a + ', ' + b + (b === '1' ? ' event' : ' events')], [/^(\d+) minutos?$/, '$1 minutes'], [/^Foto del (.+)$/, (m, x) => 'Photo from ' + t(x)], [/^(Quitar|Escuchar|Parar) (.+)$/, (m, a, x) => ({ Quitar: 'Remove ', Escuchar: 'Play ', Parar: 'Stop ' })[a] + t(x)], [/^Volumen de (.+)$/, (m, x) => 'Volume for ' + ({ avisos: 'alerts' }[x] || t(x))],
