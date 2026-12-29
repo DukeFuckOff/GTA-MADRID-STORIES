@@ -1,6 +1,6 @@
 {
- "code": 44,
- "v": "9.19",
- "n": "Todos los fondos se leen con todos los temas, Personalizar mejor con letra grande y más cosas en inglés.",
- "sha": "1e122f47e8f4a7572c7218158b27d63947b0867c6337eda215537ed37e04bb48"
+ "code": 45,
+ "v": "9.20",
+ "n": "Los temas nuevos salen los primeros al personalizar, y se nota cuando hay más abajo.",
+ "sha": "855285c79ded16db2296c62e0d7a1dc11d0f84ea75bac3367e830e9892708e82"
 }

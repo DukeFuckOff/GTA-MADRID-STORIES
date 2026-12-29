@@ -1,7 +1,9 @@
 // PalOS en otros idiomas. Se traduce lo ya escrito en pantalla: la interfaz sigue en español por dentro y esto cambia cada texto antes de pintarse.
 // Cada línea: español=inglés. Con ~ delante vale también como trozo de una frase más larga.
 {
-const TX = `Vidrio=Glass
+const TX = `Nuevos=New
+Los de siempre=The classics
+Vidrio=Glass
 Trazo=Stroke
 Hilo de oro=Gold thread
 Módulos=Modules
