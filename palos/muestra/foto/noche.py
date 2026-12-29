@@ -12,7 +12,7 @@ def dibuja(n, w, h, fn):
     return f
 def letra_(t): from PIL import ImageFont; pant_g(); return ImageFont.truetype(D + '_letra.ttf', t)
 def plano(n, w, h, y, m, pa=None, cx=0, cz=0): return malla(n, [(cx - w / 2, y, cz - h / 2), (cx + w / 2, y, cz - h / 2), (cx + w / 2, y, cz + h / 2), (cx - w / 2, y, cz + h / 2)], [(0, 1, 2, 3)], m, pa, 0, uv=lambda p: ((p[0] - cx) / w + .5, (p[2] - cz) / h + .5))
-# ---- evolución: móviles inventados, de pie y mirando a -y. e_1995 … e_2020: 30 posturas de una vuelta
+# ---- evolución: móviles inventados, de pie y mirando a -y. e_1995 … e_2020: entra girando, se deja ver y sale girando
 LCD = ((96, 112, 60), (24, 30, 14))
 def lcd(n, w, h, L, c=LCD):
     def f(d, im):
@@ -58,7 +58,7 @@ def evo(fn):
     def lz(): fuera_armpal(); fn(O['raiz']); oscuro(1.25)
     return lz
 def e2020(r): armpal.GEN[0] = pant_g(); armpal.generico(); q = [o for o in r.children]; e = bpy.data.objects.new('e', None); bpy.context.collection.objects.link(e); [setattr(o, 'parent', e) for o in q]; e.rotation_euler = (PI / 2, 0, 0); e.parent = r
-def t_evo(u, i): O['raiz'].rotation_euler = (-.10, 0, 2 * PI * i / 30); return (0, -470, 60), (0, 0, 0), None
+def t_evo(u, i): s = 2 * i / 29 - 1; O['raiz'].rotation_euler = (-.10, 0, .05 + .30 * s + 1.75 * s ** 5); return (0, -470, 60), (0, 0, 0), None
 for a, f in (('1995', m1995), ('2000', m2000), ('2004', m2004), ('2007', m2007), ('2012', m2012), ('2020', e2020)): TOMAS['e_' + a] = (30, evo(f), 'cosmos', 62, 14, t_evo)
 # ---- dominó: 22 móviles en fila contra el Armpal. Cada uno se apoya en el siguiente; el ángulo sale de la geometría, no hay simulación
 DN, DS, DH, DW = 22, 42., 146., 8.; DT = 4.6; D0 = 14  # fotogramas entre fichas, y en qué fotograma cae la primera
@@ -150,7 +150,7 @@ def t_pal(u, i):
     a = -.30 + .02 * b; d = mez(430, 400, W_(4, 6)); q = mez((6, 8, -8), (-12, -4, 2), W_(4, 6)); O['foco'] = tuple(Vector(q).lerp(pos + Vector((0, -12, 14)), W_(8.6, 9.3) * (1 - W_(12.7, 13.4)))); return (q[0] + d * math.sin(a), q[1] - d * math.cos(a), 190), q, ap
 TOMAS['w_pal'] = (270, pal3, 'cosmos', 52, 11, t_pal)
 # ---- del boceto a lo real: la misma cámara en las dos; las líneas del plano las saca el montaje de aquí
-def t_x(u, i): a = -.75 + 1.25 * u; brillo(1.35 * ent((u - .74) * 14), 1.1); return (510 * math.sin(a), -510 * math.cos(a), 235 - 60 * u), (0, 8, -17), 138
+def t_x(u, i): a = -.75 + 1.25 * u; brillo(1.35 * ent((u - .74) * 14), 1.1); return (510 * math.sin(a), -510 * math.cos(a), 235 - 60 * u), (0, 8, -14), 114
 def barro(): claro(); bpy.context.view_layer.material_override = mat('barro', (.60, .57, .54), .75)
 for n, lz in (('x_barro', barro), ('x_real', claro)): TOMAS[n] = (150, lz, 'cosmos', 50, 14, t_x)
 # ---- temas

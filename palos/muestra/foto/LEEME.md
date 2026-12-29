@@ -29,5 +29,7 @@ Otros edits, con el mismo modelo y `edit.py` como motor (`python X.py SAL salida
 | `ola.py` | `f_<color>` (16 posturas; los golpes, en `olas.py`) | `ola` |
 | `que.py` | `q_que` | `que` |
 | `platano.py` | `p_platano` | `platano` |
+| `trailer.py` | `l_*`, `s_*`, `k_*_a`, `m_monta` | `trailer` |
+| `pal.py` · `ciudad.py` · `evolucion.py` · `domino.py` · `boceto.py` · `temas.py` | las de `noche.py`: `w_pal`, `c_ciudad`, `e_*`, `d_domino`, `x_*`, `y_*` | la del mismo nombre |
 
 `BISEL=0` casi dobla la velocidad; para fotos, sin él.
