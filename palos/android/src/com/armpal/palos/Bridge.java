@@ -235,6 +235,15 @@ public class Bridge {
         float d = c.getResources().getDisplayMetrics().density;
         desde = new int[]{(int) (x * d), (int) (y * d), Math.max(1, (int) (w * d)), Math.max(1, (int) (h * d))}; cuando = System.currentTimeMillis();
     }
+    /** Guardar o traer la copia de PalOS en un archivo. */
+    @JavascriptInterface public void archivo(final String op, final String t) { if (main != null && !Aod.locked(c)) ui.post(new Runnable() { @Override public void run() { if (main != null) main.pideArchivo(op.equals("guarda"), t); } }); }
+    /** Volver a Android, solo en el móvil de pruebas: "mira" cuenta cómo está, "va" aparta PalOS y "segura" abre la Carpeta Segura. */
+    @JavascriptInterface public String vuelta(final String op) {
+        if (op.equals("mira")) return Vuelta.mira(c);
+        if (main == null || Aod.locked(c)) return "";
+        if (op.equals("segura")) { Intent i = Vuelta.segura(c); return i != null && start(i) ? "ok" : ""; }
+        if (op.equals("va")) ui.post(new Runnable() { @Override public void run() { if (main != null && !Vuelta.va(main)) main.js("deVuelta('no')"); } }); return "ok";
+    }
     /** La app oculta de la ROM que reinicia para poner otro sistema. Solo vale la que viene dentro del sistema. */
     boolean cambio() { try { return (c.getPackageManager().getApplicationInfo("com.armpal.cambio", 0).flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0; } catch (android.content.pm.PackageManager.NameNotFoundException e) { return false; } }
     boolean start(Intent i) {

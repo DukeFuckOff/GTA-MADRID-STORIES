@@ -1,7 +1,71 @@
 // PalOS en otros idiomas. Se traduce lo ya escrito en pantalla: la interfaz sigue en español por dentro y esto cambia cada texto antes de pintarse.
 // Cada línea: español=inglés. Con ~ delante vale también como trozo de una frase más larga.
 {
-const TX = `Nuevos=New
+const TX = `Copia en un archivo=Backup file
+Guardar una copia=Save a backup
+Mundos, notas, alarmas, ajustes y fondos. Sin claves. Cualquiera que tenga el archivo puede leer tus notas=Worlds, notes, alarms, settings and wallpapers. No keys. Anyone with the file can read your notes
+Traer una copia=Bring a backup back
+De un archivo que guardaste antes=From a file you saved before
+Cambiar lo de ahora por esto=Replace what’s here with this
+Dejarlo como está=Leave it as it is
+Copia guardada=Backup saved
+Como estaba=Back as it was
+No se ha podido con ese archivo=That file didn’t work
+Las fotos de fondo no caben=The wallpaper photos don’t fit
+O en un archivo=Or in a file
+Para pasarlo al ordenador=To move it to a computer
+Guardar una copia de PalOS=Save a PalOS backup
+En un archivo. Pásalo al ordenador=In a file. Move it to the computer
+Volver a Android=Back to Android
+Móvil de pruebas=Test phone
+El Android de Samsung y cómo está Knox=Samsung’s Android and how Knox is doing
+Knox: entero=Knox: intact
+Knox: saltó=Knox: tripped
+Knox: no se sabe=Knox: unknown
+Entero=Intact
+Saltó=Tripped
+No se sabe=Unknown
+No ha saltado nunca (0x0). Carpeta Segura y Samsung Pay no están bloqueados=It has never tripped (0x0). Secure Folder and Samsung Pay aren’t blocked
+Ha saltado (0x1). Es un fusible: no vuelve ni reinstalando el Android de Samsung=It has tripped (0x1). It’s a fuse: it doesn’t come back, not even by reinstalling Samsung’s Android
+Este Android no lo cuenta. En el modo descarga sale como «Warranty void»=This Android won’t say. In download mode it shows as “Warranty void”
+Esto solo sale en el móvil de pruebas.=This only shows on the test phone.
+Apunta esto=Write this down
+Tu firmware=Your firmware
+Tu región=Your region
+El CSC, para bajar el tuyo=The CSC, so you download the right one
+Guardarlo en Notas=Save it in Notes
+Estás en la ROM de PalOS=You’re on the PalOS ROM
+Debajo sigue tu Samsung=Your Samsung is still underneath
+El Android de Samsung ya no está en el móvil. Se puede volver, con un ordenador.=Samsung’s Android is no longer on the phone. You can go back, with a computer.
+PalOS va encima. Si se aparta, tienes tu Android de siempre.=PalOS runs on top. If it steps aside, you have your usual Android.
+Usar el inicio de Android=Use Android’s home
+Volver al Android de Samsung=Back to Samsung’s Android
+PalOS quita su pestaña, el giro y el reposo. Las alarmas siguen sonando. Para volver, abre PalOS.=PalOS removes its tab, the rotation and the rest screen. Alarms still ring. To come back, open PalOS.
+Cómo está=How it is
+Abrir Carpeta Segura=Open Secure Folder
+PalOS no lo ha tocado: es una app, y las apps no pueden hacerlo saltar.=PalOS didn’t touch it: it’s an app, and apps can’t trip it.
+Instalar o quitar PalOS no lo toca. Lo que lo hace saltar, y para siempre, es meter la ROM: su recovery no es de Samsung.=Installing or removing PalOS doesn’t touch it. What trips it, for good, is installing the ROM: its recovery isn’t Samsung’s.
+Vuelve al de Samsung=Go back to Samsung’s
+Ahora usas el de PalOS en todas las apps=You’re using the PalOS one in every app
+Volver del todo, con un ordenador=Going all the way back, with a computer
+Si algún día metes la ROM, así se vuelve=If you ever install the ROM, this is the way back
+1. Copia tus fotos y quita tus cuentas=1. Copy your photos and remove your accounts
+Volver borra el móvil entero=Going back wipes the whole phone
+2. Baja el firmware oficial antes de nada=2. Download the official firmware first
+El del SM-J730F, de tu región. Sin él en el ordenador, no empieces=The SM-J730F one, for your region. Don’t start without it on the computer
+3. Entra en modo descarga=3. Enter download mode
+Volumen abajo, Inicio y Encendido a la vez=Volume down, Home and Power at the same time
+4. Ponlo con Odin=4. Install it with Odin
+BL, AP, CP y CSC. Con la ROM se cambió el reparto: hace falta también el archivo .pit de ese firmware=BL, AP, CP and CSC. The ROM changed the partitions: you also need the .pit file from that firmware
+Así vuelve el Android de Samsung entero. Knox no: una vez salta, se queda así.=That brings Samsung’s Android back whole. Not Knox: once it trips, it stays that way.
+Quitar PalOS=Remove PalOS
+Desinstalarlo o dejar el móvil de fábrica=Uninstall it or factory reset the phone
+Apuntado en Notas=Saved in Notes
+Android no me deja abrirlo=Android won’t let me open it
+PalOS otra vez al mando=PalOS is back in charge
+Sigues en PalOS: no elegiste otro inicio=Still on PalOS: you didn’t pick another home
+Este Android no tiene otro inicio=This Android has no other home
+Nuevos=New
 Los de siempre=The classics
 Vidrio=Glass
 Trazo=Stroke
@@ -1174,6 +1238,9 @@ const mes = x => MEN[MES.indexOf(x)] || x, dia = x => DIN[DIA.indexOf(x.toLowerC
 const dec = s => s.replace(/(\d),(\d)/g, '$1.$2');
 const PAT = [
   [/^(.+): (bien|mal|ojo)$/, (m, x, e) => t(x) + ': ' + ({ bien: 'fine', mal: 'needs fixing', ojo: 'have a look' })[e]],
+  [/^El de Samsung que bajes tiene que ser de este modelo y con binary (.+) o más$/, (m, x) => 'The Samsung one you download must be for this model and binary ' + (x === 'igual' ? 'the same' : x) + ' or higher'],
+  [/^(.* · )?(\d+) mundos? · (\d+) notas?$/, (m, d, w, n) => (d || '') + w + (w === '1' ? ' world · ' : ' worlds · ') + n + (n === '1' ? ' note' : ' notes')],
+  [/^Android te pregunta qué inicio quieres: elige «(.+)»\. (PalOS quita .+)$/, (m, x, r) => 'Android asks which home you want: pick “' + x + '”. ' + t(r)],
   [/^(.+) ya está en su sitio$/, (m, x) => t(x) + ' is back'],
   [/^Llevas (\d+)$/, '$1 so far'], [/^Te has comido (\d+) y Pal doce$/, 'You ate $1, Pal ate twelve'],
   [new RegExp('^(' + RD + '),? (\\d+)(?: de (' + RM + '))?$', 'i'), (m, d, n, k) => dia(d) + ' ' + n + (k ? ' ' + mes(k) : '')], [new RegExp('^(\\d+) de (' + RM + ')$'), (m, n, k) => n + ' ' + mes(k)], [new RegExp('^(' + RM + ') de (\\d+)$'), (m, k, n) => mes(k) + ' ' + n], [new RegExp('^Foto del (\\d+) de (' + RM + ')$'), (m, n, k) => 'Photo from ' + n + ' ' + mes(k)], [new RegExp('^(' + RD + ')$', 'i'), dia],
