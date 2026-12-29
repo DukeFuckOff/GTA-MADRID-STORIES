@@ -1,6 +1,6 @@
 {
- "code": 43,
- "v": "9.18",
- "n": "Te dice qué apps faltan en el inicio y las devuelve a su sitio. Deshacer aguanta aunque se cierre.",
- "sha": "acd1eb91107caa628d1999a7179166e7200db8ad8f691cd746e0193358180e4c"
+ "code": 44,
+ "v": "9.19",
+ "n": "Todos los fondos se leen con todos los temas, Personalizar mejor con letra grande y más cosas en inglés.",
+ "sha": "1e122f47e8f4a7572c7218158b27d63947b0867c6337eda215537ed37e04bb48"
 }

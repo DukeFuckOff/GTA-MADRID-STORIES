@@ -69,6 +69,7 @@ En la calculadora: `×276725` (ARMPAL en el teclado del móvil) y `cos`. Tampoco
 - Con la ROM: sale además el botón que abre `com.armpal.cambio`, y solo si es una app del sistema. Es la misma que se abre marcando `*#*#276725#*#*`.
 
 ## Fondos y capturas (9.16)
+Un fondo nuevo que sea claro o muy cargado va en `CLARAS` o `FUERTES` (`web/palos.js`): con un tema oscuro llevan un velo y los widgets se oscurecen, para que se lea.
 Los fondos nuevos y los rehechos están en `web/escenas.js`; las capturas de cada tema para la página 3D y la web las hace `muestra/fotos.js`.
 
 ## Encendido, Brazal y avisos (9.3)

@@ -1,7 +1,28 @@
 // PalOS en otros idiomas. Se traduce lo ya escrito en pantalla: la interfaz sigue en español por dentro y esto cambia cada texto antes de pintarse.
 // Cada línea: español=inglés. Con ~ delante vale también como trozo de una frase más larga.
 {
-const TX = `Te faltan en el inicio=Missing from your home
+const TX = `Vidrio=Glass
+Trazo=Stroke
+Hilo de oro=Gold thread
+Módulos=Modules
+Insignias=Badges
+Objetos=Objects
+Pegatinas=Stickers
+Índices=Markers
+Corona=Crown
+Antena=Antenna
+Cascos=Headphones
+Casco=Helmet
+Gafas=Glasses
+Gorro=Beanie
+Burbuja=Bubble
+Fuego=Fire
+Oro=Gold
+Carbón=Charcoal
+Pequeña se abre; grande enseña lo de dentro=Small, it opens; big, it shows what’s inside
+En su ventana de la esfera=In its window on the dial
+Brazal repasa ajustes y permisos. No es un antivirus: no abre los archivos ni busca virus dentro. Lo que ve no sale del móvil. Demo: las apps son de ejemplo.=Brazal checks settings and permissions. It isn’t an antivirus: it doesn’t open files or look for viruses inside. What it sees never leaves the phone. Demo: the apps are examples.
+Te faltan en el inicio=Missing from your home
 Venían puestas y ya no están. Toca una para que vuelva a su sitio.=They came with it and they’re gone. Tap one to put it back where it was.
 Ponerlas todas=Put them all back
 Algo nuevo=Something new
@@ -1150,6 +1171,7 @@ const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'ag
 const mes = x => MEN[MES.indexOf(x)] || x, dia = x => DIN[DIA.indexOf(x.toLowerCase())] || x, RM = MES.join('|'), RD = DIA.join('|');
 const dec = s => s.replace(/(\d),(\d)/g, '$1.$2');
 const PAT = [
+  [/^(.+): (bien|mal|ojo)$/, (m, x, e) => t(x) + ': ' + ({ bien: 'fine', mal: 'needs fixing', ojo: 'have a look' })[e]],
   [/^(.+) ya está en su sitio$/, (m, x) => t(x) + ' is back'],
   [/^Llevas (\d+)$/, '$1 so far'], [/^Te has comido (\d+) y Pal doce$/, 'You ate $1, Pal ate twelve'],
   [new RegExp('^(' + RD + '),? (\\d+)(?: de (' + RM + '))?$', 'i'), (m, d, n, k) => dia(d) + ' ' + n + (k ? ' ' + mes(k) : '')], [new RegExp('^(\\d+) de (' + RM + ')$'), (m, n, k) => n + ' ' + mes(k)], [new RegExp('^(' + RM + ') de (\\d+)$'), (m, k, n) => mes(k) + ' ' + n], [new RegExp('^Foto del (\\d+) de (' + RM + ')$'), (m, n, k) => 'Photo from ' + n + ' ' + mes(k)], [new RegExp('^(' + RD + ')$', 'i'), dia],
