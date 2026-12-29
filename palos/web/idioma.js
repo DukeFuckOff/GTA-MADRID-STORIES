@@ -814,6 +814,14 @@ No hay sitio para hacerlo más grande=No room to make it bigger
 Apps de dentro=Apps inside
 Toca para ponerlo. Luego arrástralo donde quieras o estíralo por la esquina.=Tap to add it. Then drag it anywhere or stretch it from the corner.
 El de este mundo=This world's own
+Hablar con Android=Talk to Android
+Versión=Version
+Acelerómetro=Accelerometer
+Pantallas de dentro=Inner screens
+Grabadora y volúmenes=Recorder and volumes
+Flash: automático=Flash: automatic
+Hacer la foto=Take the photo
+El tiempo; grande enseña las próximas horas=The weather; when big it shows the next few hours
 Tu colega=Your buddy
 Tus fijas, juntas=Your favourites, together
 Nombre=Name
@@ -1338,7 +1346,7 @@ const PAT = [
   [/^(.+) ya está en su sitio$/, (m, x) => t(x) + ' is back'],
   [/^Llevas (\d+)$/, '$1 so far'], [/^Te has comido (\d+) y Pal doce$/, 'You ate $1, Pal ate twelve'],
   [new RegExp('^(' + RD + '),? (\\d+)(?: de (' + RM + '))?$', 'i'), (m, d, n, k) => dia(d) + ' ' + n + (k ? ' ' + mes(k) : '')], [new RegExp('^(\\d+) de (' + RM + ')$'), (m, n, k) => n + ' ' + mes(k)], [new RegExp('^(' + RM + ') de (\\d+)$'), (m, k, n) => mes(k) + ' ' + n], [new RegExp('^Foto del (\\d+) de (' + RM + ')$'), (m, n, k) => 'Photo from ' + n + ' ' + mes(k)], [new RegExp('^(' + RD + ')$', 'i'), dia],
-  [/^(\d+) avisos?$/, (m, n) => n + (n === '1' ? ' alert' : ' alerts')], [/^(\d+) de (\d+)$/, '$1 of $2'], [/^([\d.,]+) (GB|MB|KB) libres$/, (m, n, u) => dec(n) + ' ' + u + ' free'], [/^\d+,\d+ (GB|MB|KB)$/, dec], [/^(\d+), (\d+) citas?$/, (m, a, b) => a + ', ' + b + (b === '1' ? ' event' : ' events')], [/^(\d+) minutos?$/, '$1 minutes'], [/^Foto del (.+)$/, (m, x) => 'Photo from ' + t(x)], [/^(Quitar|Escuchar|Parar) (.+)$/, (m, a, x) => ({ Quitar: 'Remove ', Escuchar: 'Play ', Parar: 'Stop ' })[a] + t(x)], [/^Volumen de (.+)$/, (m, x) => 'Volume for ' + ({ avisos: 'alerts' }[x] || t(x))],
+  [/^(\d+) avisos?$/, (m, n) => n + (n === '1' ? ' alert' : ' alerts')], [/^(\d+) de (\d+)$/, '$1 of $2'], [/^([\d.,]+) (GB|MB|KB) de ([\d.,]+) (GB|MB|KB)$/, (m, a, u, b, v) => dec(a) + ' ' + u + ' of ' + dec(b) + ' ' + v], [/^([\d.,]+) (GB|MB|KB) libres$/, (m, n, u) => dec(n) + ' ' + u + ' free'], [/^\d+,\d+ (GB|MB|KB)$/, dec], [/^(\d+), (\d+) citas?$/, (m, a, b) => a + ', ' + b + (b === '1' ? ' event' : ' events')], [/^(\d+) minutos?$/, '$1 minutes'], [/^Foto del (.+)$/, (m, x) => 'Photo from ' + t(x)], [/^(Quitar|Escuchar|Parar) (.+)$/, (m, a, x) => ({ Quitar: 'Remove ', Escuchar: 'Play ', Parar: 'Stop ' })[a] + t(x)], [/^Volumen de (.+)$/, (m, x) => 'Volume for ' + ({ avisos: 'alerts' }[x] || t(x))],
   [/^Coge paraguas: a las (\S+) puede llover\.?$/, 'Take an umbrella: it may rain at $1.'], [/^Coge paraguas: (.+)$/, 'Take an umbrella, rain is likely.'], [/^Mañana refresca: (\S+) grados menos\.?$/, 'Colder tomorrow: $1 degrees less.'], [/^Mañana hace más calor: (\S+) grados más\.?$/, 'Warmer tomorrow: $1 degrees more.'],
   [/^Avisarme en (.+)$/, 'Remind me in $1'], [/^Tema (.+)$/, (m, x) => t(x) + ' theme'], [/^Modo (.+)$/, (m, x) => t(x[0].toUpperCase() + x.slice(1)) + ' mode'], [/^(Buscar|Enseñar|Apuntar|Preguntar) «(.+)»$/, (m, a, x) => ({ Buscar: 'Search', 'Enseñar': 'Show', Apuntar: 'Note', Preguntar: 'Ask' })[a] + ' “' + (a === 'Buscar' && dicho || (x[0].toUpperCase() + x.slice(1) in D ? D[x[0].toUpperCase() + x.slice(1)] : x)) + '”'], [/^(\S+) y (\S+)$/, (m, a, b) => D[a] && D[b] ? D[a] + ' and ' + D[b] : m],
   [/^Pal: (.+)$/, (m, x) => 'Pal: ' + t(x)], [/^(\d\d:\d\d) (.+)$/, (m, h, x) => h + ' ' + t(x)], [/^(.+) con (\d+) avisos$/, (m, x, n) => t(x) + ', ' + n + ' alerts']

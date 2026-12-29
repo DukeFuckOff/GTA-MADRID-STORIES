@@ -160,5 +160,5 @@ document.addEventListener('input', e => { if (e.target.id !== 'ta') return; cons
 document.addEventListener('input', e => { if (e.target.type === 'range') e.target.style.setProperty('--v', (e.target.value - (e.target.min || 0)) / ((e.target.max || 100) - (e.target.min || 0))); });
 function sana() { S.notes.forEach(n => { n.c = n.c > 0 && n.c < 5 ? n.c | 0 : 0; n.p = n.p === true; if (!isFinite(n.f)) n.f = 0; }); if (['tema', 'blanco', 'negro', 'aviso'].indexOf(S.car.c) < 0) S.car.c = 'tema'; S.lap = S.lap.filter(x => typeof x === 'number' && isFinite(x)); }
 const papel = i => { const e = document.querySelector('.nli .vv-pa.sl'), x = S.notes[i]; if (e && x) e.innerHTML = (x.p ? '<i class="vv-chi">' + ico('star') + '</i>' : '') + trozo(x.t) + '<em>' + hace(x.f) + '</em>'; };
-return { V, papel, luz: PalBase.luz, tras, click, late, cuenta, guarda, olvida: k => { if (k) delete MI[k]; else for (const x in MI) delete MI[x]; }, lampara, sana, ficha, tipo, cartel: () => S.car.c, texto: t => { txt = t; } };
+return { V, papel, luz: PalBase.luz, tras, click, late, cuenta, guarda, olvida: k => { if (k) delete MI[k]; else for (const x in MI) delete MI[x]; }, lampara, sana, trozo, ficha, tipo, cartel: () => S.car.c, texto: t => { txt = t; } };
 };
