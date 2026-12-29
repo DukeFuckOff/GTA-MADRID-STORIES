@@ -175,7 +175,7 @@ S_ = {'s_noche': (sitio('night', 0, .25, 'madera', [((-300, -300, 330), (0, 0, 0
     's_patio': (sitio('courtyard', .4, 1.1, 'madera', [((300, 200, 400), (0, 0, 0), 80, 80, 20000, (1, .93, .82))]), 'liquido', (-60, -430, 200))}
 for n, (lz, tm, de) in S_.items(): TOMAS[n] = (1, lz, tm, 50, 2.8, lambda u, i, de=de: (de, (0, 6, 1), 140))
 def rueda(n, w, spp, f0, f1, paso):
-    N, lz, tema, mm, f, fn = TOMAS[n]; limpia(); hace(*tex(tema), vacio=n == 'm_monta'); lz(); n == 'm_monta' and dentro(True);
+    N, lz, tema, mm, f, fn = TOMAS[n]; limpia(); hace(*tex(tema), vacio=n == 'm_monta' or '_claro' in n); lz(); n == 'm_monta' and dentro(True);
     if n[:2] == 'g_': armpal.GEN[0] = pant_g(); armpal.generico()
     ajusta(w, w * 16 // 9, spp); [pinta(c) for c in COLS if '_' + c in n]; n.startswith('o_') and pinta('noche'); O['paso'] = n; s = bpy.context.scene; s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('HILOS', 4)); s.render.film_transparent = n != 'foto' and n[:2] != 's_'; s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA'; s.render.image_settings.compression = 30
     c = camara_foto((0, -400, 100), (0, 0, 0), mm=mm, f=f)

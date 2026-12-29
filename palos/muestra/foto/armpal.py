@@ -171,10 +171,10 @@ def hace(pan, fuera, vacio=False):  # vacio: carcasas huecas de verdad, para ver
     for s in (-1, 1):
         losa('rejilla2', 32, 3, .5, s * 76, s * 75.8, G['hueco'], ta, cx=0, cy=-5.4, eje='x')
         for y in (24, 28.8): tornillo(G, ta, s * 77.85, y, -4.7, s)
-    v = losa('cristal_fuera', 152.5, 66.5, 6.6, -9.1, -9.9, G['negro'], ta, b1=.3, rf=1)
+    v = losa('cristal_fuera', 152.5, 66.5, 6.6, -9.14, -9.9, G['negro'], ta, b1=.3, rf=1)
     malla('pantalla_fuera', [(-12 + sx * 55.04, sy * 30.96, -9.915) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(0, 1, 2, 3)], G['fuera'], ta, 0, uv=lambda p: ((p[0] + 12) / 110.08 + .5, .5 - p[1] / 61.92) if 0 else (.5 - (p[0] + 12) / 110.08, .5 + p[1] / 61.92))
     # isla: tres cámaras, flash, micro y sensor
-    i_ = losa('isla', 14.2, 62, 7, -9.7, -11.0, G['negro'], ta, b1=.45, cx=68.3, cy=.6); C = [disco('c', 9.45, -8, -13, None, None, 68.3, y) for y in (-22, -6, 10)] + [disco('c', 5.3, -8, -13, None, None, 68.3, 22), disco('c', .8, -10.2, -13, None, None, 68.3, 27.4)]; resta(i_, C)
+    i_ = losa('isla', 14.2, 62, 7, -9.93, -11.0, G['negro'], ta, b1=.45, cx=68.3, cy=.6); C = [disco('c', 9.45, -8, -13, None, None, 68.3, y) for y in (-22, -6, 10)] + [disco('c', 5.3, -8, -13, None, None, 68.3, 22), disco('c', .8, -10.2, -13, None, None, 68.3, 27.4)]; resta(i_, C)
     resta(v, [disco('c', 9.45, -8, -13, None, None, 68.3, y) for y in (-22, -6, 10)] + [disco('c', 5.3, -8, -13, None, None, 68.3, 22)])
     for y in (-22, -6, 10): camara(G, ta, 68.3, y, -11.0)
     disco('flash_led', 4.6, -9.6, -9.9, G['flash'], ta, 68.3, 22); aro('flash_aro', 5.5, 4.7, -10, -11.12, G['pulido'], ta, 68.3, 22, .08); disco('flash_lente', 4.7, -10.4, -10.95, G['lente'], ta, 68.3, 22, b1=.1)
@@ -282,6 +282,8 @@ def dentro(arriba=False):  # componentes simplificados, colocados como en el mod
     for i in range(70): losa('smd', R.choice((1.2, .8)), .7, .1, -7.0, -6.6, R.choice((ch, co, et)), t, cx=R.uniform(-62, 48), cy=R.uniform(-22, 18))
     for i in range(30): losa('smd', 1, .6, .1, -7.7, -7.3, R.choice((ch, co, et)), b, cx=R.uniform(-36, 44), cy=R.uniform(-26.5, -18))
     losa('cable', 9, 40, 1, -8, -7.75, co, b, cx=0, cy=4)
+    if not arriba:  # chapa detrás de la pantalla, como en el modelo de componentes: sin ella se ve la pantalla por detrás
+        for p in (b, t): losa('chapa', 149, 63, 5, -1.5, -1.0, mat('chapa', (.62, .64, .67), .35, .85), p, cy=1.2)
     if arriba:
         for o in list(b.children) + list(t.children):
             n = o.name.split('.')[0]

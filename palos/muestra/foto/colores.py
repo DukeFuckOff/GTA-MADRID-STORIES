@@ -11,7 +11,7 @@ def cuadro(f):
         pega(im, capa('k_%s_%s' % (c, v), 0), 1.0 + .2 * (1 - sal(e / .8, 4)) + .03 * e, W / 2 + l * 90 * (1 - sal(e / .6, 4)), H * (.56 if v == 'b' else .6), l * (.05 * (1 - sal(e / .7)) + .012 * e), sombra=.3)
         rotulo(im, (('%d. %s' % (k + 1, n), 170, 800),), tx, t, 330, 2)
     else:
-        t = b - 24; im = fondo('#c9d2e6', '#ffffff').copy(); rotulo(im, (('Which one?', 170, 800),), TI, t - 3 if t < 3 else t - 3 + .001, 300); q = 1 + .012 * max(0, 1 - (t % 1) / .4)
+        t = b - 24; im = fondo('#c9d2e6', '#ffffff').copy(); rotulo(im, (('Which one?', 170, 800),), TI, t + .1, 300); q = 1 + .012 * max(0, 1 - (t % 1) / .4)
         for k, (c, n, f1, f2, tx) in enumerate(C):
             u = (t - k * .5) / .6
             if u <= 0: continue
