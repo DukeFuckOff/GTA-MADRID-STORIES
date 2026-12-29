@@ -74,3 +74,20 @@ body:not(.t-liquido) #panel { --sh: var(--pa); --si: var(--ink); --fb: var(--acc
 #view .tri [aria-pressed=true] { background-image: var(--rf); box-shadow: var(--sb); }
 .l2 .vv-fil { display: block; } .l2 .vv-fil .vv-reloj { margin: 4px auto 12px; } .l1 .vv-fil .vv-reloj { width: 132px; height: 132px; margin-right: 8px; }
 #view.anc .vv-ser #tm { font-size: 76px; }
+
+/* personalizar */
+body:not(.t-liquido) #edit, body:not(.t-liquido) #tb { --sh: var(--pa); --si: var(--ink); --fb: var(--acc); --fi: var(--on); background: var(--pa); color: var(--ink); border-color: var(--t2); } body:not(.t-liquido):not(.aho):not(.contra) #edit { background-image: radial-gradient(110% 40% at 100% 0, var(--g1), transparent), radial-gradient(90% 40% at 0 100%, var(--g2), transparent); }
+#edit { box-shadow: 0 0 40px rgba(0,0,0,.22); } .aho #edit, .contra #edit { box-shadow: none; } #ec h2 { margin-top: 18px; }
+#tb { padding: 0 6px; } #tb > div { align-items: center; } #tb [role=tab], #tb [data-tab=dir] { height: 36px; margin: 0 1px; border-radius: 18px; } #tb [aria-selected=true], .t-armpal #tb [aria-selected=true] { background: var(--acc) var(--rf); color: var(--on); box-shadow: var(--sb); } #tb .hz { border: 0; width: 44px; } #tb .ok { height: 38px; border-radius: 19px; background-image: var(--rf); box-shadow: var(--sb); margin-left: 6px; } .t-bunker #tb button { border-radius: 0; }
+#ec .cols button { box-shadow: var(--st); border-width: 3px; } #ec .cols button[aria-pressed=true] { box-shadow: var(--sc); } #ec .big { background-image: var(--rf); box-shadow: var(--sb); }
+#ec .vv-rls button { height: 118px; flex-direction: column; align-items: stretch; justify-content: flex-end; background: var(--car); color: var(--ink); padding: 0 6px 8px; text-align: center; font-size: 13.5px; } #ec .aca button, #ec .rop button { background: var(--car); color: var(--ink); }
+.vv-rl { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; font-style: normal; } .vv-rl svg { width: 100%; height: 78px; } .vv-rl b { font: var(--dw) 38px/1 var(--disp); letter-spacing: -.04em; } .vv-rl .d { font-size: 34px; line-height: .86; } .vv-rl .l { font-size: 22px; } .vv-rl tt { font: 600 15px/1.35 'Mono', monospace; text-align: left; }
+.vv-wgs { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 14px 10px; } #ec .vv-wg { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; text-align: left; padding: 0; } .vv-wg b { display: block; font-size: 15px; font-weight: 600; margin: 8px 2px 1px; } .vv-wg > small { display: block; font-size: 12px; line-height: 1.25; opacity: .75; margin: 0 2px; } .vv-wg:active .vv-wm { transform: scale(.97); }
+.vv-wm { display: block; position: relative; height: 90px; overflow: hidden; border-radius: 16px; background: var(--car); box-shadow: var(--sc); } .vv-wm .k-w { position: absolute; left: 0; top: 0; width: 151.5%; height: 136px; transform: scale(.66); transform-origin: 0 0; } .vv-wm .c { display: block; height: 100%; } .vv-wm .bt { display: block; position: relative; height: 100%; padding: 12px 16px; overflow: hidden; } .t-bunker .vv-wm { border-radius: 0; }
+/* mantener pulsado */
+.lm { border-radius: 22px; padding: 6px; background: var(--pa); box-shadow: var(--sc), 0 24px 50px -16px rgba(0,0,0,.45); } .lm button { display: flex; align-items: center; border: 0; border-radius: 16px; padding: 0 12px; } .lm svg.i { width: 20px; height: 20px; margin-right: 12px; flex: none; opacity: .85; } .lm .fin { margin-top: 2px; } .t-bunker .lm, .t-bunker .lm button { border-radius: 0; }
+/* bloqueo */
+#bloq .bco { background: linear-gradient(0deg, var(--co), transparent); height: 86px; align-items: flex-end; padding-bottom: 8px; } #bloq .bco > i { display: none; } #bloq .bco .rd { background: var(--car); box-shadow: var(--st); } #bloq .bpa { top: -8px; } #bloq .bla { background: var(--car); box-shadow: var(--sc); }
+/* teclado */
+.kc button { box-shadow: var(--st); }
+.t-liquido .kf b.on { background: var(--acc); }
