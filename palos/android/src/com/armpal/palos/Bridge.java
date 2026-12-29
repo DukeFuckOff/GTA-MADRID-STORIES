@@ -123,7 +123,7 @@ public class Bridge {
             o.put("flash", Build.VERSION.SDK_INT >= 23 && p.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)).put("cam", p.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)).put("bt", BluetoothAdapter.getDefaultAdapter() != null);
             android.telephony.TelephonyManager t = (android.telephony.TelephonyManager) c.getSystemService(Context.TELEPHONY_SERVICE);
             o.put("tel", p.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)).put("sims", t == null || Build.VERSION.SDK_INT < 23 ? 1 : t.getPhoneCount());
-            o.put("oido", android.speech.SpeechRecognizer.isRecognitionAvailable(c) || Main.dictado().resolveActivity(p) != null).put("sis", (c.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0);
+            o.put("oido", android.speech.SpeechRecognizer.isRecognitionAvailable(c) || Main.dictado().resolveActivity(p) != null).put("cambio", cambio()).put("sis", (c.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0);
         } catch (Exception e) { android.util.Log.e("PalOS", "movil", e); }
         return o.toString();
     }
@@ -235,6 +235,8 @@ public class Bridge {
         float d = c.getResources().getDisplayMetrics().density;
         desde = new int[]{(int) (x * d), (int) (y * d), Math.max(1, (int) (w * d)), Math.max(1, (int) (h * d))}; cuando = System.currentTimeMillis();
     }
+    /** La app oculta de la ROM que reinicia para poner otro sistema. Solo vale la que viene dentro del sistema. */
+    boolean cambio() { try { return (c.getPackageManager().getApplicationInfo("com.armpal.cambio", 0).flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0; } catch (android.content.pm.PackageManager.NameNotFoundException e) { return false; } }
     boolean start(Intent i) {
         final int[] r = desde; desde = null;
         try { c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), r == null || main == null || System.currentTimeMillis() - cuando > 800 ? null : Build.VERSION.SDK_INT >= 23
@@ -262,6 +264,11 @@ public class Bridge {
         else if (k.equals("over")) { if (Build.VERSION.SDK_INT >= 23) start(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, me)); }
         else if (k.equals("tecl")) { String l = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ENABLED_INPUT_METHODS); if (l != null && l.contains(c.getPackageName() + "/")) ui.post(new Runnable() { @Override public void run() { ((android.view.inputmethod.InputMethodManager) c.getSystemService(Context.INPUT_METHOD_SERVICE)).showInputMethodPicker(); } }); else start(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)); }
         else if (k.equals("home")) start(new Intent(Settings.ACTION_HOME_SETTINGS));
+        // cambiar de OS: solo se abre la pantalla de Android que toca; lo que borra lo confirma ella
+        else if (k.equals("quita")) start(new Intent(Intent.ACTION_DELETE, me));
+        else if (k.equals("cuentas")) start(new Intent(Settings.ACTION_SYNC_SETTINGS));
+        else if (k.equals("fabrica")) start(new Intent(Settings.ACTION_PRIVACY_SETTINGS));
+        else if (k.equals("cambio")) { if (cambio()) start(new Intent().setClassName("com.armpal.cambio", "com.armpal.cambio.Cambio")); }
         else start(new Intent(Settings.ACTION_SETTINGS));
     }
     @JavascriptInterface public boolean torch(boolean on) {

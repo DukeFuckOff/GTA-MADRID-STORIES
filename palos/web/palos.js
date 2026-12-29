@@ -131,7 +131,7 @@ const AODW = {
   cal: { n: 'Calendario', d: 'El mes entero', h: () => '<span class="two">' + month() + '</span>' }
 };
 function aod(d, h, m, day) {
-  const E = $('aod'), p = PalBase.raw(M().c, M().t), k = PalBase.tema(M().t) === 'cristal' ? [p.acc[0], Math.max(p.acc[1], 30), 78] : PalBase.tema(M().t) === 'clasico' ? [p.acc[0], 45, 82] : p.acc, c = (l, s) => 'hsl(' + Math.round(k[0]) + ',' + Math.round(s) + '%,' + l + '%)';
+  const E = $('aod'), p = PalBase.raw(M().c, M().t), k = (PalBase.tema(M().t) === 'cristal' || PalBase.tema(M().t) === 'nubes') ? [p.acc[0], Math.max(p.acc[1], 30), 78] : PalBase.tema(M().t) === 'clasico' ? [p.acc[0], 45, 82] : p.acc, c = (l, s) => 'hsl(' + Math.round(k[0]) + ',' + Math.round(s) + '%,' + l + '%)';
   // sobre negro puro; en AMOLED solo se encienden estas líneas
   [['--aa', c(Math.max(64, Math.min(80, k[2])), k[1])], ['--ai', c(84, Math.min(k[1], 6))], ['--al', c(26, k[1] * .5)], ['--al2', c(42, k[1] * .4)]].forEach(v => E.style.setProperty(v[0], v[1]));
   const k2 = M().clock, z = new Date(d), B = E.firstChild; z.setSeconds(0);
@@ -173,7 +173,7 @@ const ROPA = {
   gorro: '<path class="pa" d="M44 28Q58-10 98 0 130 6 140 34 118 18 113 30 78 14 44 28z"/><path class="pf2" d="M40 33Q78 10 117 33q3 6-3 7Q78 20 44 40q-7-2-4-7z"/><circle class="pf2" cx="141" cy="37" r="8"/>',
   burbuja: '<circle cx="80" cy="60" r="60" style="fill:rgba(255,255,255,.07);stroke:var(--m);stroke-width:3"/><path d="M36 38Q46 18 68 11" style="fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round"/>'
 };
-const DETEMA = { liquido: 'burbuja', onix: 'corona', orbita: 'antena', neon: 'cascos', bunker: 'casco', cristal: 'burbuja', armpal: 'cascos' }, DEMODO = { estudio: 'gafas', gym: 'cinta', dormir: 'gorro' };
+const DETEMA = { liquido: 'burbuja', onix: 'corona', orbita: 'antena', neon: 'cascos', bunker: 'casco', cristal: 'burbuja', armpal: 'cascos', cosmos: 'antena', abismo: 'burbuja', alba: 'burbuja', solar: 'gafas', aurora: 'gorro', nubes: 'cinta' }, DEMODO = { estudio: 'gafas', gym: 'cinta', dormir: 'gorro' };
 const puesto = W => DEMODO[S.modo && S.modo.k] || S.pal.g || (S.pal.ropa === true ? DETEMA[PalBase.tema(W.t)] || '' : '');
 // el muñeco se dibuja en pal.js; `S.pal.d` fija un material, si no va a juego con el tema
 function face(m, kind, id, w, off) {
@@ -298,7 +298,7 @@ function ahorra() {
 // los tonos que se confunden pasan a azul o a ámbar
 const vale = c => { if (!S.dal || c[1] < 12) return c; const h = (c[0] + 360) % 360, a = h < 100 || h > 320; return [a ? 40 : 214, Math.max(c[1], 70), a ? Math.max(c[2], 34) : c[2]]; };
 function look() {
-  const m = M(), R = document.documentElement.style, cl = PalBase.tema(m.t) === 'cristal' || PalBase.tema(m.t) === 'liquido' || PalBase.tema(m.t) === 'armpal'; PalBase.paint(aho ? { t: 'orbita', c: vale(m.c) } : { t: m.t, c: vale(m.c) }); if (aho) { R.setProperty('--bg', '#000'); R.setProperty('--lo', '#0b0b0b'); R.setProperty('--sh', '#000'); R.setProperty('--stp', '#111'); }
+  const m = M(), R = document.documentElement.style, cl = PalBase.tema(m.t) === 'cristal' || PalBase.tema(m.t) === 'liquido' || PalBase.tema(m.t) === 'armpal' || PalBase.tema(m.t) === 'nubes'; PalBase.paint(aho ? { t: 'orbita', c: vale(m.c) } : { t: m.t, c: vale(m.c) }); if (aho) { R.setProperty('--bg', '#000'); R.setProperty('--lo', '#0b0b0b'); R.setProperty('--sh', '#000'); R.setProperty('--stp', '#111'); }
   if (S.contra) { const I = PalBase.raw(m.c, m.t).ink[2] > 50 || aho ? '#fff' : '#000'; R.setProperty('--ink', I); R.setProperty('--ed', I); if (m.t !== 'clasico') { R.setProperty('--si', I); R.setProperty('--tl', I === '#fff' ? '#1c1c1c' : cl ? '#fff' : '#eee'); } } document.body.className = 't-' + PalBase.tema(m.t) + ' ' + (PANEL ? 'panel ' : '') + (SOLO ? 'solo ' : '') + (m.t === 'clasico' ? '' : 'lux ') + (N ? '' : 'web ') + (S.left ? 'L ' : '') + m.shape + ' q-' + pack() + (S.nom ? ' nom' : '') + (editing ? ' ed' : '') + (aho ? ' aho' : '') + (S.contra ? ' contra' : '') + (S.dal ? ' dal' : '') + (S.letra ? ' l' + S.letra : '') + (mov.oido ? '' : ' nomic');
   $('grip').style.top = S.y + '%'; $('os').classList.toggle('rest', !$('aod').hidden); if (PANEL) return;
   let ph = null; if (m.wall === 'foto') try { ph = localStorage.getItem('palfoto' + S.w); } catch (e) {}
@@ -383,7 +383,7 @@ for (const t of ['pointerdown', 'keydown', 'pointermove']) document.addEventList
 setInterval(() => { if (S.aod && !aho && !PRU.ocupa() && !CASA.ocupa() && !PANEL && !SOLO && !open && !lamp && !editing && $('navf').hidden && (edit < 0 || ancha() && document.activeElement !== $('ta')) && $('aod').hidden && !BZ && !vozOn && !cmdOn && !menuL && $('cartel').hidden && cur !== 'gym' && Date.now() - idle > 30000 && !document.hidden) rest(true); }, 1000);
 
 // ------------------------------------------------------------ apps
-const APPS = { time: 'Tiempo', calc: 'Calculadora', note: 'Notas', torch: 'Linterna', web: 'Rumbo', cloud: 'Nube', apps: 'Apps', moon: 'Reposo', set: 'Ajustes', phone: 'Teléfono', msg: 'Mensajes', cam: 'Cámara', music: 'Música', dia: 'Cuenta atrás', gal: 'Galería', mail: 'Correo', cont: 'Contactos', maps: 'Mapas', caln: 'Calendario', alarm: 'Alarmas', store: 'Tienda', down: 'Descargas', sys: 'Móvil', wifi: 'WiFi', bt: 'Bluetooth', panel: 'Panel', edit: 'Personalizar', agua: 'Agua', gym: 'Series', cartel: 'Cartel', rec: 'Recientes', ia: 'Pal', arch: 'Archivos', copia: 'Copiado', brz: 'Brazal', cielo: 'Cielo', graba: 'Grabadora', tonos: 'Tonos y volumen', cap: 'Captura', elige: '¿Con cuál?', movil: 'Tu Armpal', idis: 'Idioma', test: 'Modo TEST' };
+const APPS = { time: 'Tiempo', calc: 'Calculadora', note: 'Notas', torch: 'Linterna', web: 'Rumbo', cloud: 'Nube', apps: 'Apps', moon: 'Reposo', set: 'Ajustes', phone: 'Teléfono', msg: 'Mensajes', cam: 'Cámara', music: 'Música', dia: 'Cuenta atrás', gal: 'Galería', mail: 'Correo', cont: 'Contactos', maps: 'Mapas', caln: 'Calendario', alarm: 'Alarmas', store: 'Tienda', down: 'Descargas', sys: 'Móvil', wifi: 'WiFi', bt: 'Bluetooth', panel: 'Panel', edit: 'Personalizar', agua: 'Agua', gym: 'Series', cartel: 'Cartel', rec: 'Recientes', ia: 'Pal', arch: 'Archivos', copia: 'Copiado', brz: 'Brazal', cielo: 'Cielo', graba: 'Grabadora', tonos: 'Tonos y volumen', cap: 'Captura', elige: '¿Con cuál?', movil: 'Tu Armpal', idis: 'Idioma', test: 'Modo TEST', salir: 'Cambiar de OS' };
 const puede = k => MV.hay(mov, k), EXT = ['phone', 'msg', 'cam', 'music', 'gal', 'mail', 'cont', 'maps', 'caln', 'alarm', 'store', 'down', 'sys', 'wifi', 'bt'].filter(puede), MIAS = ['music', 'gal', 'caln', 'alarm', 'phone', 'cam'].filter(puede), propia = k => S.casa && MIAS.includes(k), OWN = ['web', 'ia', 'cloud', 'cielo', 'graba', 'arch', 'copia', 'brz', 'cap', 'note', 'calc', 'time', 'torch', 'moon', 'gym', 'cartel', 'apps', 'set', 'dia', 'agua', 'panel', 'edit', 'rec'];
 // claves de app: 'web' (de PalOS o del sistema), 'p:componente|Nombre' (instalada), 's:Nombre|https://...' (web)
 const nom = k => /^[ps]:/.test(k) ? k.slice(2).split('|')[k[0] === 'p' ? 1 : 0] : APPS[k] || k, pack = () => M().pack || PalBase.tema(M().t), glyph = k => k[1] === ':' ? k[0] === 's' ? PalBase.letra(nom(k), pack()) : '' : k === 'ia' ? face('bien', 'pro', 'ic') : PalBase.icono(k, pack());
@@ -515,7 +515,7 @@ function navega(u, src) { if (ABI) { gran = null; alta(); } $('navi').src = 'nav
 let fueraK = '';
 function go(k, src, enP1) {
   cmd(false);
-  if (!k) return; if (APPS[k] && !['rec', 'panel', 'edit', 'moon', 'agua', 'apps', 'movil', 'idis', 'test', 'tonos'].includes(k) || k[1] === ':') { S.rec = [k].concat(S.rec.filter(x => x !== k)).slice(0, 12); save(true); }
+  if (!k) return; if (APPS[k] && !['rec', 'panel', 'edit', 'moon', 'agua', 'apps', 'movil', 'idis', 'test', 'salir', 'tonos'].includes(k) || k[1] === ':') { S.rec = [k].concat(S.rec.filter(x => x !== k)).slice(0, 12); save(true); }
   if (k.slice(0, 2) === 'p:') { if (N) { deDonde(k, src); N.open(k.slice(2).split('|')[0]); } return; }
   if (k.slice(0, 2) === 's:') { const u = k.split('|')[1]; if (N) { deDonde(k, src); N.site(u); } else { navega(u, src); $('navf')._k = k; const f = enVuelo($('navf')); if (f) f.k = k; } return; }
   if (k === 'edit') { if (cur) home(); return editMode(true); }
@@ -728,6 +728,11 @@ const V = {
   },
   idis: () => '<div class="cols mvf idi idt">' + PalBase.idioma.TODAS.map(x => '<button data-idi="' + x[0] + '" lang="' + (x[0] === 'zht' ? 'zh-Hant' : x[0]) + '" aria-pressed="' + (PalBase.idioma.L === x[0]) + '">' + x[1] + '</button>').join('') + '</div>',
   test: () => PRU.V(),
+  // salir de PalOS. Aquí no se borra nada: cada fila lleva al sitio de Android donde se hace, y Android vuelve a preguntar
+  salir: () => { const f = (id, t, d) => '<button class="row" data-s="os:' + id + '"><span>' + t + '<small>' + d + '</small></span></button>'; return '<p>Por si quieres cambiar de sistema o devolver el móvil. Aquí no se borra nada sin que Android te pregunte.</p>' +
+    (mov.cambio ? '<button class="big" data-s="os:cambio">Cambiar el sistema entero</button><p><small>Abre la pantalla de la ROM para instalar otro Android. Reiniciar lo confirmas allí.</small></p>' : '') +
+    '<h2>Solo quitar PalOS</h2>' + f('nube', '1. Guarda tus cosas', 'Mundos, notas y ajustes, a tu nube') + f('home', '2. Vuelve al inicio de antes', 'Elige el de tu móvil. PalOS se queda, por si vuelves') + (mov.sis ? '' : f('quita', '3. Desinstala PalOS', 'Se van sus notas y ajustes. Tus fotos y archivos no')) +
+    '<h2>Devolver o vender el móvil</h2>' + f('cuentas', '1. Quita tus cuentas', 'La de Google y la de la marca. Si no, quien lo tenga después no podrá usarlo') + f('fabrica', '2. Déjalo de fábrica', 'Borra el móvil entero. Copia antes tus fotos') + (mov.sis ? '<p><small>De fábrica se queda en PalOS. Para volver al Android de Samsung hace falta un ordenador.</small></p>' : ''); },
   set: () => '<button class="big" data-s="pers">Personalizar</button>' + lnk('movil', 'Tu Armpal', 'Lo que puede hacer este móvil y cuántos efectos lleva', S.fx === 'auto' ? 'Automático' : MV.NIVEL[S.fx]) + '<h2>Idioma</h2><div class="cols mvf idi">' + [['', 'Automático'], ['es', 'Español'], ['en', 'English']].map(x => '<button data-idi="' + x[0] + '" aria-pressed="' + (PalBase.idioma.ley() === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' + lnk('idis', 'Más idiomas', '', /^(es|en)$/.test(PalBase.idioma.L) ? PalBase.idioma.TODAS.length : PalBase.idioma.nombre) + CASA.ajustes.son() + CASA.ajustes.tecl() + CASA.ajustes.bloq() +
     (PLEG ? '<h2>Pantalla plegable</h2>' + lnk('dob', 'Las dos mitades', { una: 'Siempre juntas, aunque lo dobles un poco', dos: 'Siempre separadas: arriba se mira y abajo se toca' }[S.dob] || 'Se juntan al abrirlo del todo y se separan al doblarlo', { una: 'Una sola', dos: 'Separadas' }[S.dob] || 'Automático') : '') +
     '<h2>Panel lateral</h2>' + lnk('side', 'Lado de la pestaña', 'A la izquierda si eres zurdo', S.left ? 'Izquierda' : 'Derecha') + lnk('y', 'Altura de la pestaña', 'Toca para cambiarla', S.y < 15 ? 'Arriba' : S.y < 40 ? 'Centro' : 'Abajo') +
@@ -773,6 +778,7 @@ $('view').onclick = e => {
   if (D.gr) { S.gym.r = +D.gr; save(true); return draw('gym'); } if (D.car) return ensena(D.car); if (s === 'mens') { document.activeElement.blur(); return ensena($('ctx').value); }
   if (s === 'mser') { S.gym.n++; vib(30); ponT(S.gym.r * 1000); return draw('gym'); } if (s === 'mmenos') { S.gym.n = Math.max(0, S.gym.n - 1); save(true); return draw('gym'); } if (s === 'mcero') { S.gym.n = 0; quitaT(); return draw('gym'); }
   if (D.idi != null) { const l = PalBase.idioma, v = l.L; l.pon(D.idi); save(true); draw(yo); if (l.toca() === v) return; toast('Cambiando el idioma…'); return reinicia(); } // en el móvil la página no puede recargarse sola: lo hace Android
+  if (s && s.slice(0, 3) === 'os:') { const o = s.slice(3); if (o === 'nube') return go('cloud', null, der); return N && N.settings ? N.settings(o) : toast('Esto solo va en el móvil'); }
   if (s === 'movil' || s === 'idis') return go(s, null, der); if (s === 'marcha') { home(); return brazo('marcha'); } if (D.fx === 'mide') { b.textContent = 'Mirando…'; return setTimeout(() => examina(() => { if (pane('movil')) draw('movil'); }), 60); } if (D.fx) { S.fx = D.fx === 'auto' ? 'auto' : +D.fx; save(true); aplica(); return draw('movil'); }
   if (D.pr === 'mira' || D.pr === 'marcha') { home(); return brazo(D.pr); }
   if (D.pr === 'av') { demoN = [{ k: 'k' + Date.now(), o: 1, r: 1, q: 1, a: 'Mensajes', t: 'Lucía', x: ['Ya estoy abajo', '¿Bajas?', 'Trae pan'][demoN.length % 3] }].concat(demoN).slice(0, 6); return tick(); } if (D.pr === 'ch') { demoC = false; tick(); demoC = true; tick(); setTimeout(() => { demoC = null; tick(); }, 9000); return; }
@@ -799,7 +805,8 @@ const num = s => parseFloat(s.replace(',', '.')), show = n => isFinite(n) ? Stri
 function solve(t) { const a = t.map((x, i) => i % 2 ? x : num(x)); for (let i = 1; i < a.length;) if (a[i] === '×' || a[i] === '÷') a.splice(i - 1, 3, a[i] === '×' ? a[i - 1] * a[i + 1] : a[i - 1] / a[i + 1]); else i += 2; let r = a[0]; for (let i = 1; i < a.length; i += 2) r = a[i] === '+' ? r + a[i + 1] : r - a[i + 1]; return r; }
 function calc(k) {
   let l = T.length - 1, op = l % 2 === 1, ex = '', fijo = false;
-  huella = (huella + (k || '')).slice(-8); if (huella === '×5727cos') { huella = ''; T = ['0']; done = false; vib(60); CASA.suena('hola'); return go('test'); } // la puerta del modo TEST
+  huella = (huella + (k || '')).slice(-10); if (huella === '×276725cos') { huella = ''; T = ['0']; done = false; vib(60); return go('salir'); } // ARMPAL en las teclas: cambiar de OS
+  if (huella.slice(-8) === '×5727cos') { huella = ''; T = ['0']; done = false; vib(60); CASA.suena('hola'); return go('test'); } // la puerta del modo TEST
   if (T[0] === 'Error' || k === 'C') { T = ['0']; l = 0; op = false; }
   if (k && /[0-9]/.test(k)) { if (done) T[l] = k; else if (op) T.push(k); else if (T[l].length < 12) T[l] = T[l] === '0' ? k : T[l] === '-0' ? '-' + k : T[l] + k; }
   else if (k === ',') { if (done) T[l] = '0,'; else if (op) T.push('0,'); else if (!T[l].includes(',')) T[l] += ','; }
@@ -1091,7 +1098,7 @@ window.PalUI = { vol, dobla: a => dobla(+a), casa: (op, d) => op === 'sens' ? PR
 // al enfocar un campo el navegador intenta desplazar la pantalla: aquí no se mueve
 $('os').addEventListener('scroll', () => { $('os').scrollLeft = $('os').scrollTop = 0; });
 const cop = u => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width || 1280, im.height || 720)), c = document.createElement('canvas'); c.width = (im.width || 1280) * k; c.height = (im.height || 720) * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); try { localStorage.setItem('palfoto' + S.w, c.toDataURL('image/jpeg', .72)); M().wall = 'foto'; M().ph = avg(c); save(); look(); } catch (x) { toast('La foto no cabe'); } }; im.src = u; };
-let KB = null; const VER = '9.15';
+let KB = null; const VER = '9.16';
 const CASA = PalBase.casa({ VER, N, S, $, ico, esc, two, fmt, size, toast, save, draw, pane, go, vib, row, lnk, face, loc, M, quieto, tick, look: () => look(), build, home, entra, torch, mando, ahorra, SOLO, PANEL, fondo: cop, st: () => st, cur: () => cur, rot: () => ROT, EZ: () => EZ, mov, examina, nivel, enciende: () => ENC(), reinicia, web: u => { if (N) N.site(u); else toast('En el móvil se abre en Rumbo'); }, OW: () => OW, OH: () => OH, kb: () => KB });
 const ENC = PalBase.enciende({ N, $, quieto, son: () => { if (N || navigator.userActivation && navigator.userActivation.hasBeenActive) setTimeout(() => CASA.suena('hola'), 500); }, listo: () => (!document.fonts || document.fonts.status === 'loaded') && !!document.querySelector('#trk .pg .t') && (!N || lista().length > 0) && CASA.afinado() && Array.isArray(st.nots), fin: () => { idle = Date.now(); if (!cur && !$('hola')) entra(); } });
 CIE = CASA.cielo;
