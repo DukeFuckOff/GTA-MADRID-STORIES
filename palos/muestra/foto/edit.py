@@ -35,9 +35,11 @@ def texto(lin, col):  # lin: ((texto, tamaño, peso), …) -> capa ajustada
     L = [(t, letra(s, p)) for t, s, p in lin]; an = int(max(f.getlength(t) for t, f in L)) + 60; al = sum(int(f.size * 1.08) for _, f in L) + 50; im = Image.new('RGBA', (an, al), (*hexa(col), 0)); d = ImageDraw.Draw(im); y = 10
     for t, f in L: d.text((an / 2, y), t, font=f, fill=(*hexa(col), 255), anchor='ma'); y += int(f.size * 1.08)
     a = np.asarray(im).astype(np.float32)[..., [2, 1, 0, 3]] / 255; a[..., :3] *= a[..., 3:]; return a
-def rotulo(im, lin, col, t, y=330, dur=99, x=W / 2):  # entra con golpe desde abajo; t en golpes
+@functools.lru_cache(40)
+def halo(lin): a = np.pad(texto(lin, '#000000')[..., 3], 60); h = cv2.GaussianBlur(a, (0, 0), 16) * 1.1; h = np.clip(h, 0, 1); return np.dstack([np.zeros((*h.shape, 3), np.float32), h.astype(np.float32)])
+def rotulo(im, lin, col, t, y=330, dur=99, x=W / 2, hal=0.):  # entra con golpe desde abajo; t en golpes
     if t < 0 or t > dur: return
-    a = texto(lin, col); u = rebote(t / .55); o = min(1, t / .18) * min(1, (dur - t) / .15 if dur < 90 else 1); pega(im, a, a.shape[1] / W * (.86 + .14 * u), x, y + 46 * (1 - u), 0, o)
+    a = texto(lin, col); u = rebote(t / .55); o = min(1, t / .18) * min(1, (dur - t) / .15 if dur < 90 else 1); hal and pega(im, halo(lin), (a.shape[1] + 120) / W * (.86 + .14 * u), x, y + 46 * (1 - u) + 5, 0, o * hal); pega(im, a, a.shape[1] / W * (.86 + .14 * u), x, y + 46 * (1 - u), 0, o)
 def tinte(im, col, t, n=.42, f=.9):  # flash de color que se apaga
     if 0 <= t < n: k = f * (1 - t / n) ** 1.5; im *= 1 - k; im += np.float32(hexa(col)[::-1]) / 255 * k
 B = 1; NG_ = '#ffffff'; TI = '#14151c'

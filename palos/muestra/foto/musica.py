@@ -1,5 +1,5 @@
 # Música y efectos de los edits, hechos desde cero: python musica.py salida.wav [edit|oscuro|colores]
-import numpy as np, sys, wave
+import numpy as np, os, sys, wave
 SR = 48000; R = np.random.default_rng(7)
 def pista(bpm, golpes):  # prepara las variables de una canción nueva
     global B, N, mix, sec, duck; B = SR * 60 // bpm; N = golpes * B + SR // 4; mix = np.zeros((N, 2)); sec = np.zeros((N, 2)); duck = np.ones(N)
@@ -144,4 +144,48 @@ def pov():  # 120 BPM, sintetizadores cálidos
                 if q < du: pon(b + q, piano(ac[m] + 12, 1.6), .42, pan=-.15, bus=sec)
     for k in range(1, 8): pon(2 * k - .3, aire(.17), .42, pan=.3 * (-1) ** k); pon(2 * k, obturador(), .3)
     [pon(16 + k / 2, obturador(), .42) for k in range(8)]; pon(18, aire(B / SR * 2), .6); pon(0, golpe(), .4); pon(20, golpe(), .95); pon(20, plato(2, 2), .28); pon(23, golpe(), .5); cierra(sys.argv[1], .2)
+def bucle():  # 100 BPM: la canción da la vuelta sin costura, con un tono que siempre sube (Shepard)
+    global mix, sec, duck
+    NB = 24; pista(100, NB * 2); GR = [33, 33, 36, 31, 33, 38]; AC = [(57, 60, 64, 71), (57, 62, 64, 69), (55, 60, 64, 67), (55, 59, 62, 69), (57, 60, 65, 69), (57, 62, 66, 69)]
+    for v in range(2):
+        for c in range(6):
+            b = v * NB + 4 * c; pon(b, capa_(AC[c], 4 * B / SR + .15, 1700, 1, .05), .42, bus=sec)
+            for q in range(4):
+                pon(b + q, bombo(), .7); agacha(b + q, .3); q % 2 and pon(b + q, palma(), .42)
+                for k in (0, .5, .75): pon(b + q + k, bajo(GR[c] + (12 if k == .5 else 0), .34 * B / SR), .36, bus=sec)
+                for k in range(4): pon(b + q + k / 4, plato(.04, 110), .1 + .1 * (k == 2), pan=.3); pon(b + q + k / 4, lata(AC[c][(q + k) % 4] + 12 * ((q + k) % 3), .2), .16, pan=.45 * (-1) ** k, bus=sec)
+            pon(b + 3, aire(B / SR), .3); pon(b, golpe(), .35)
+    n = NB * B; t = np.arange(2 * n) / n; oc = 8; sh = np.zeros(2 * n)
+    for o in range(oc): p = (o + 2 * t) % oc; sh += np.sin(2 * np.pi * np.cumsum(27.5 * 2 ** p) / SR) * np.exp(-((p - 3.6) / 1.35) ** 2)  # dos octavas por vuelta
+    mix[:2 * n] += (sh * .16)[:, None]
+    mix += sec * duck[:, None]; x = np.tanh(mix * .95); x = np.stack([filtro(x[:, c], 25, 15500) for c in (0, 1)], 1); x = x[n:2 * n]; m = int(.004 * SR); x *= .8 / np.abs(x).max()
+    w = wave.open(sys.argv[1], 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype('<i2').tobytes()); print(len(x) / SR)
+def ola():  # 120 BPM: cada pliegue suena
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from olas import EV, SOLO, FIN
+    pista(120, 32); N_ = (60, 63, 65, 67, 70, 72)
+    for g, q, a in EV: p = (-.35, .35)[q % 2]; pon(g, encaje(.6), .34, pan=p); pon(g, lata(N_[q] + (12 if a else 0), .3), .42, pan=p, bus=sec); a and pon(g, piano(N_[q], 1.2), .22, pan=p, bus=sec)
+    for b in range(6, 28):
+        if b < 22: pon(b, bombo(), .7 if b >= 10 else .5); agacha(b, .4)
+        b % 2 and b >= 10 and b < 22 and pon(b, palma(), .4); [pon(b + k / 4, plato(.035, 120), .1 + .08 * (k == 2), pan=.2) for k in range(4) if b >= 10]
+        g = (36, 36, 39, 34)[b // 4 % 4]; [pon(b + k, bajo(g + (12 if k == .75 else 0), .3 * B / SR), .4, bus=sec) for k in (0, .75)]
+    for j, (g, q) in enumerate(SOLO): pon(g, encaje(1.), .8); pon(g, bombo(), .9); agacha(g, .35); pon(g, stab([N_[q] - 12, N_[q], N_[(q + 2) % 6] + 12], .5), .6, bus=sec); pon(g, lata(N_[q] + 12, .4), .5, bus=sec); pon(g + .55, encaje(.7), .6); pon(g + .55, lata(N_[(q + 3) % 6], .3), .35, bus=sec); pon(g + .55, palma(), .35)
+    pon(21.5, aire(B / SR * .5), .5); pon(FIN - 1, aire(B / SR), .5); pon(FIN, golpe(), .9); pon(FIN + .75, stab([48, 55, 60, 63, 67, 70], 1.6), .7); pon(FIN + .75, bajo(36, 1.2), .5); cierra(sys.argv[1], .22)
+def que():  # 120 BPM: intriga con reloj, y respuesta
+    pista(120, 23); gr = [33, 33, 29, 32]
+    for b in range(13):
+        pon(b, clic(2400, 120), .5, pan=-.2); pon(b + .5, clic(1700, 140), .4, pan=.2); b >= 2 and pon(b, bajo(gr[b // 4 % 4], .7 * B / SR), .4 + .02 * b, bus=sec); b >= 6 and (pon(b, bombo(), .5 + .03 * b), agacha(b, .4))
+        for k in range(4 if b >= 8 else 2): pon(b + k / (4 if b >= 8 else 2), lata((69, 72, 76, 75)[(b + k) % 4] + (12 if b >= 10 else 0), .2), .14 + .01 * b, pan=.4 * (-1) ** k, bus=sec)
+        not b % 2 and pon(b, piano((57, 60, 64, 63, 57, 60, 68)[b // 2], 1.8), .4, bus=sec)
+    pon(10.4, aire(3 * B / SR), .8); pon(13.4, golpe(), 1.); pon(13.4, plato(1.6, 3), .3); AC = [(57, 60, 64, 69), (53, 57, 60, 67), (48, 55, 64, 67)]
+    for c in range(3):
+        b = 14 + 3 * c; pon(b, stab([n for n in AC[c]] + [AC[c][0] - 12], 1.4), .7, bus=sec); pon(b, capa_(AC[c], 3 * B / SR, 2200, 1, .05), .5, bus=sec)
+        for q in range(3): pon(b + q, bombo(), .8); agacha(b + q, .3); pon(b + q + .5, palma(), .36); [pon(b + q + k, bajo((33, 29, 36)[c], .3 * B / SR), .42, bus=sec) for k in (0, .5)]; [pon(b + q + k / 4, lata(AC[c][(q + k) % 4] + 12, .2), .22, pan=.4 * (-1) ** k, bus=sec) for k in range(4)]
+    cierra(sys.argv[1], .2)
+def platano():  # 120 BPM: xilófono tonto, y un golpe por cada cosa que cae
+    pista(120, 19); me_ = (72, 76, 79, 76, 77, 74, 71, 74); g = (48, 48, 43, 43)
+    for b in range(19):
+        if b in (11,): continue
+        pon(b, bajo(g[b // 2 % 4] - 12, .35 * B / SR), .4, bus=sec); pon(b + .5, stab([60, 64, 67], .2), .3, bus=sec); [pon(b + k / 2, lata(me_[(2 * b + k) % 8], .25), .4, pan=.2 * (-1) ** k, bus=sec) for k in (0, 1)]; b % 2 and pon(b, palma(), .3); pon(b + .5, plato(.05, 90), .2)
+    for k, (h, m) in enumerate(((3, 1.3), (6, .9), (7, .6), (8, .5), (9, .6), (10, .8))): t = T(.42); x = np.sin(2 * np.pi * np.cumsum(1500 - 900 * t / .42) / SR) * .22 * np.minimum(1, t * 30); pon(h - .84, x, .5, pan=.2); pon(h, bombo(), min(1, m)); pon(h, encaje(m), .7); pon(h + .75, encaje(.4), .3)
+    pon(10, golpe(), .7); pon(10, cencerro(60, .5), .4); pon(12, golpe(), .5); pon(18, stab([48, 60, 64, 67, 72], .8), .8); cierra(sys.argv[1], .12)
 if __name__ == '__main__': globals()[sys.argv[2] if len(sys.argv) > 2 else 'edit']()

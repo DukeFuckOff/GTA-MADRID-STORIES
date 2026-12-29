@@ -25,5 +25,9 @@ Otros edits, con el mismo modelo y `edit.py` como motor (`python X.py SAL salida
 | `monta.py` | `m_monta` (se monta solo, con baterías, placas y ventiladores simplificados) | `monta` |
 | `pelea.py` | `g_*` (móvil genérico sin marca) y las del primer edit | `pelea` |
 | `sitios.py` | `s_*` (ocho sitios) | `pov` |
+| `bucle.py` | `b_<color>`, `b_brillo` (cada pantalla contiene el siguiente; el final enlaza con el principio) | `bucle` |
+| `ola.py` | `f_<color>` (16 posturas; los golpes, en `olas.py`) | `ola` |
+| `que.py` | `q_que` | `que` |
+| `platano.py` | `p_platano` | `platano` |
 
 `BISEL=0` casi dobla la velocidad; para fotos, sin él.
