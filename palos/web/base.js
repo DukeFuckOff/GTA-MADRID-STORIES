@@ -48,12 +48,19 @@ const PalBase = (() => {
     neon: { n: 'Esmalte', d: 'Lacado con reflejo', wall: 'soleil', walls: ['soleil', 'ginebra', 'liso'], clock: 'grande', shape: 'suave', cols: { 'Verde inglés': [156, 62, 16], Burdeos: [350, 62, 20], Cobalto: [222, 66, 24], Petróleo: [192, 62, 18], Tabaco: [24, 50, 20] } },
     cristal: { n: 'Porcelana', d: 'Claro y exacto', wall: 'nata', walls: ['nata', 'liso', 'cepillado', 'soleil'], clock: 'grande', shape: 'suave', cols: { Bermellón: [12, 84, 46], Tinta: [216, 52, 34], Pino: [158, 45, 28], Grafito: [210, 4, 25] } },
     bunker: { n: 'Búnker', d: 'Terminal retro', wall: 'tubo', walls: ['tubo', 'liso', 'relieve', 'guilloche'], clock: 'grande', shape: 'recto', cols: { Fósforo: [124, 48, 62], Ámbar: [36, 82, 58], Papel: [60, 10, 78] } },
-    clasico: { n: 'Clásico', d: 'Colores planos', wall: 'capas', walls: ['capas', 'olas', 'sierra', 'arcos', 'placas', 'lunares', 'liso'], clock: 'grande', shape: 'suave', cols: { 'Rojo Volcán': [8, 75, 40], 'Azul Oscuro': [223, 65, 25], 'Verde Menta': [154, 47, 77], 'Rosa Pastel': [344, 71, 84], Titanio: [40, 5, 50], Nebulosa: [268, 45, 34], Mar: [192, 80, 24], Limón: [54, 88, 62], Carbón: [20, 6, 11] } }
+    clasico: { n: 'Clásico', d: 'Colores planos', wall: 'capas', walls: ['capas', 'olas', 'sierra', 'arcos', 'placas', 'lunares', 'liso'], clock: 'grande', shape: 'suave', cols: { 'Rojo Volcán': [8, 75, 40], 'Azul Oscuro': [223, 65, 25], 'Verde Menta': [154, 47, 77], 'Rosa Pastel': [344, 71, 84], Titanio: [40, 5, 50], Nebulosa: [268, 45, 34], Mar: [192, 80, 24], Limón: [54, 88, 62], Carbón: [20, 6, 11] } },
+    // los que tienen paisaje: sus fondos están en escenas.js
+    cosmos: { n: 'Cosmos', d: 'Luz de estrella', wall: 'espacio', walls: ['espacio', 'galaxia', 'eclipse', 'perseidas', 'saturno'], clock: 'grande', shape: 'suave', cols: { Violeta: [268, 84, 66], Magenta: [318, 82, 64], Índigo: [232, 84, 68], Carmesí: [348, 82, 62] } },
+    abismo: { n: 'Abisal', d: 'Bajo el agua', wall: 'marino', walls: ['marino', 'medusas', 'arrecife', 'burbujas', 'olas'], clock: 'grande', shape: 'redondo', cols: { Turquesa: [186, 86, 52], Laguna: [166, 74, 50], 'Mar abierto': [208, 88, 58], Alga: [142, 58, 50] } },
+    alba: { n: 'Alba', d: 'Amanece en órbita', wall: 'limbo', walls: ['limbo', 'lunas', 'saturno', 'horizonte', 'eclipse'], clock: 'grande', shape: 'redondo', cols: { Tierra: [212, 92, 62], Marte: [16, 88, 60], Neptuno: [236, 84, 68], Esmeralda: [158, 70, 52] } },
+    solar: { n: 'Sistema solar', d: 'Ocho planetas y tú', wall: 'solar', walls: ['solar', 'saturno', 'lunas', 'galaxia', 'limbo'], clock: 'grande', shape: 'redondo', cols: { Sol: [38, 96, 60], Naranja: [22, 94, 60], Limón: [54, 92, 60], Coral: [352, 86, 68] } },
+    aurora: { n: 'Aurora', d: 'Luces del norte', wall: 'aurora', walls: ['aurora', 'cumbres', 'perseidas', 'bokeh', 'seda'], clock: 'grande', shape: 'suave', cols: { Verde: [150, 78, 56], Hielo: [186, 82, 62], Violeta: [276, 74, 68], Rosa: [326, 80, 66] } },
+    nubes: { n: 'Nubes', d: 'Por encima de todo', wall: 'nubes', walls: ['nubes', 'ocaso', 'dunas', 'cumbres', 'seda'], clock: 'grande', shape: 'suave', cols: { Cielo: [210, 88, 60], Amanecer: [14, 88, 66], Lavanda: [262, 74, 70], Menta: [164, 58, 52] } }
   };
   const COL = TEMA.clasico.cols, OLD = { volcan: 'Rojo Volcán', azul: 'Azul Oscuro', menta: 'Verde Menta', rosa: 'Rosa Pastel', titanio: 'Titanio', nebulosa: 'Nebulosa' };
   const tema = t => TEMA[t] ? t : 'clasico';
 
-  const claro = t => tema(t) === 'cristal' || tema(t) === 'liquido';
+  const claro = t => tema(t) === 'cristal' || tema(t) === 'liquido' || tema(t) === 'nubes';
   function clasico(c) {
     const h = c[0], s = c[1], l = c[2], A = [h + 14, Math.min(s, 80), 96], B = [h, Math.min(s, 60), 8], dark = con(A, c) > con(B, c), ink = dark ? A : B;
     // acerca el tono al fondo hasta que la letra tenga contraste de sobra
@@ -70,6 +77,12 @@ const PalBase = (() => {
     else if (t === 'bunker') p = { bg: [h, s * .35, 4.5], lo: [h, s * .35, 8], hi: [h, s * .4, 16], ink: [h, s, 68], acc: [h, s, 68], ac2: [h, s * .7, 44], on: [h, s * .5, 5] };
     else if (t === 'neon') p = { bg: [h, s, 15], lo: [h, s, 11], hi: [h, s * .8, 23], ink: [h, 14, 94], acc: [h, 14, 86], ac2: [h, s * .35, 60], on: [h, s, 10] };
     else if (t === 'liquido') p = { bg: [h, s * .6, 91], lo: [h, s * .65, 86], hi: [h, s * .75, 96], ink: [h, 45, 9], acc: [h + 4, s, 42], ac2: [h, 30, 34], on: [h, 40, 98] };
+    else if (t === 'cosmos') p = { bg: [h, s * .55, 7], lo: [h, s * .55, 11], hi: [h + 8, s * .55, 21], ink: [h, 30, 95], acc: [h + 6, s, 77], ac2: [h, s * .3, 66], on: [h, 60, 9] };
+    else if (t === 'abismo') p = { bg: [h + 12, s * .85, 10], lo: [h + 14, s * .85, 8], hi: [h + 6, s * .75, 20], ink: [h - 8, 45, 95], acc: [h - 10, s * .88, 68], ac2: [h, s * .36, 66], on: [h + 10, 80, 8] };
+    else if (t === 'alba') p = { bg: [h + 8, s * .5, 6], lo: [h + 8, s * .5, 9], hi: [h + 4, s * .45, 19], ink: [h, 24, 95], acc: [h, s, 72], ac2: [h, s * .22, 65], on: [h, 60, 8] };
+    else if (t === 'solar') p = { bg: [234, 42, 8], lo: [234, 40, 12], hi: [232, 34, 22], ink: [44, 45, 95], acc: [h, s, 64], ac2: [232, 20, 68], on: [h, 70, 9] };
+    else if (t === 'aurora') p = { bg: [h + 52, 48, 8], lo: [h + 52, 46, 11], hi: [h + 46, 40, 20], ink: [h, 30, 95], acc: [h, s * .9, 69], ac2: [h + 30, 22, 66], on: [h + 20, 60, 8] };
+    else if (t === 'nubes') p = { bg: [h, s * .75, 94], lo: [h, s * .7, 89], hi: [h, s * .8, 98], ink: [h + 6, 45, 14], acc: [h + 2, s, 46], ac2: [h, 24, 36], on: [h, 40, 99] };
     else p = { bg: [210, 5, 89], lo: [210, 5, 84], hi: [210, 8, 96], ink: [210, 10, 11], acc: [h, s, 46], ac2: [210, 4, 42], on: [h, 20, 98] };
     if (t !== 'clasico') { p.ink = reach(p.ink, p.hi, 5, claro(t) ? -1 : 1); p.acc = reach(p.acc, p.lo, 4.5, claro(t) ? -1 : 1); }
     return p;
@@ -84,9 +97,11 @@ const PalBase = (() => {
     o.tl = K ? o.lo : css(f('ink')[0], f('ink')[1], f('ink')[2], L ? .07 : .075); o.t2 = K ? css(f('ink')[0], f('ink')[1], f('ink')[2], .14) : css(f('ink')[0], f('ink')[1], f('ink')[2], L ? .1 : .11);
     // iconos (azul hondo del cromo, metal) y grupos: translúcidos y algo más oscuros que lo de detrás
     const Hu = f('acc')[0], Sa = f('acc')[1], g = tema(t); o.i1 = css(Hu + 8, Math.max(Sa * .9, g === 'armpal' ? 74 : 0), 40); o.o1 = css(Hu, Math.min(Sa, 60) + 6, 84); o.o2 = css(Hu, Math.min(Sa, 52), 66); o.o3 = css(Hu - 4, Math.min(Sa, 48), 44);
-    o.grp = g === 'armpal' ? css(Hu + 6, 80, 28, .2) : g === 'liquido' ? 'rgba(255,255,255,.2)' : g === 'cristal' ? 'rgba(20,28,36,.15)' : g === 'neon' || g === 'clasico' ? 'rgba(0,0,0,.26)' : css(p.ink[0], p.ink[1], 80, .13);
+    o.grp = g === 'armpal' ? css(Hu + 6, 80, 28, .2) : g === 'liquido' ? 'rgba(255,255,255,.2)' : g === 'nubes' ? css(Hu, 60, 40, .14) : g === 'cristal' ? 'rgba(20,28,36,.15)' : g === 'neon' || g === 'clasico' ? 'rgba(0,0,0,.26)' : css(p.ink[0], p.ink[1], 80, .13);
     o.ag = css(c[0], c[1], c[2]); if (g === 'liquido') { o.tl = 'rgba(255,255,255,.26)'; o.t2 = 'rgba(255,255,255,.5)'; o.sh = css(c[0], c[1] * .6, 95, .72); }
     if (tema(t) === 'armpal') { const h = c[0], s = c[1]; o.sh = o.bg; o.tl = css(h, s * .85, 87); o.t2 = css(h, s * .9, 78); o.tico = o.ink; o.stp = css(h, s * .9, 80); o.som = css(h, s * .7, 40, .16); }
+    // luz para las escenas: z0 lo más hondo … z5 el brillo; y1, y2 los vecinos, y3 el contraluz; zs la sombra y ze las estrellas. Con letra oscura, la escena es de día
+    { const noche = p.ink[2] > 50, h = g === 'solar' ? 234 : c[0], s = g === 'solar' ? 62 : c[1] < 12 ? c[1] : Math.max(46, c[1]), H = (h + 720) % 360, cal = H < 70 || H > 330 ? 44 : H < 172 ? 352 : 28, Z = noche ? { z0: [h + 10, s * .7, 5], z1: [h + 8, s * .8, 12], z2: [h + 3, s * .85, 26], z3: [h - 3, s * .95, 48], z4: [h - 9, s, 73], z5: [h - 12, s * .8, 93], y1: [h + 52, s * .8, 46], y2: [h - 48, s * .8, 46], y3: g === 'solar' ? [c[0], c[1], 62] : [cal, Math.min(94, s + 6), 64], zs: [h + 12, s * .6, 2.5], ze: [h, 40, 97] } : { z0: [h, s * .75, 80], z1: [h, s * .75, 88], z2: [h, s * .8, 83], z3: [h, s * .85, 74], z4: [h - 6, s * .7, 94], z5: [h, 40, 99.5], y1: [h + 42, s * .7, 83], y2: [h - 42, s * .7, 85], y3: [cal, s * .85, 84], zs: [h + 6, s * .5, 48], ze: [h, 30, 100] }; for (const k in Z) o[k] = css(Z[k][0], Z[k][1], Z[k][2]); }
     return o;
   }
   const vars = (c, t) => { const p = pal(c, t); return Object.keys(p).map(k => '--' + k + ':' + p[k]).join(';'); };

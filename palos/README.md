@@ -63,6 +63,14 @@ En la calculadora: `×5727` y `cos`. Está en `web/prueba.js` y no sale en Recie
 
 `Prueba.java` da los sensores en directo y los datos técnicos; se apagan al salir.
 
+## Cambiar de OS (9.16)
+En la calculadora: `×276725` (ARMPAL en el teclado del móvil) y `cos`. Tampoco sale en Recientes ni en la lista de apps.
+- Sin ROM: guardar la copia, volver al inicio de antes, desinstalar, quitar cuentas y dejarlo de fábrica. PalOS no borra nada: abre la pantalla de Android y ella pregunta.
+- Con la ROM: sale además el botón que abre `com.armpal.cambio`, y solo si es una app del sistema. Es la misma que se abre marcando `*#*#276725#*#*`.
+
+## Fondos y capturas (9.16)
+Los fondos nuevos y los rehechos están en `web/escenas.js`; las capturas de cada tema para la página 3D y la web las hace `muestra/fotos.js`.
+
 ## Encendido, Brazal y avisos (9.3)
 - **Encendido**: rehecho en la 9.5. Una vez por arranque (`Bridge.arranque`), siempre con los colores de la marca. Un toque lo salta. Se repite en Ajustes > PalOS.
 - **Brazal** (`web/brazal.js`, `Brazal.java`): la seguridad. Seis piezas: cerradura, parches, cifrado, puertas, apps y llaves. Repasa ajustes y permisos; **no es un antivirus** y la interfaz lo dice. Java da los hechos y la nota de cada app (`nota()`); PalOS no cambia nada, solo lleva al ajuste de Android. De guardia mira cada app nueva mientras `Edge` está vivo. En Rumbo, `Brazal.raro()` huele la dirección antes de entrar. Las apps de las que te fías se guardan con su firma en `localStorage.palbrz`, fuera de la copia de la nube. No pide ningún permiso nuevo.

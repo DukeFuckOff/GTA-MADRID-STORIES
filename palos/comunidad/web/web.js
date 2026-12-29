@@ -33,6 +33,12 @@ Dorado=Gold
 Líquido=Liquid
 Ónix=Onyx
 Porcelana=Porcelain
+Cosmos=Cosmos
+Abisal=Abyss
+Alba=Dawn
+Sistema solar=Solar system
+Aurora=Aurora
+Nubes=Clouds
 Esmalte=Enamel
 Búnker=Bunker
 Clásico=Classic
@@ -108,11 +114,11 @@ const OPC = [
   ['Carcasa', [['Blanco', '#e6edf2'], ['Celeste', '#62c9f6'], ['Negro', '#1a1e22'], ['Rosa', '#f3a3bf'], ['Lila', '#b5a4ea'], ['Naranja', '#fa7043'], ['Verde', '#2f7a57']]],
   ['Correa', [['Negro', '#191c1f'], ['Blanco', '#e9eef1'], ['Celeste', '#62c9f6'], ['Marrón', '#6f472e'], ['Rojo', '#b22c18'], ['Verde', '#46583a']]],
   ['Metal', [['Plata', '#dfe5ea'], ['Grafito', '#4b535a'], ['Dorado', '#e3c081'], ['Celeste', '#8fd3f5']]],
-  ['Tema de PalOS', [['Armpal', '#62c9f6', 'armpal'], ['Líquido', '#dff2fd', 'liquido'], ['Ónix', '#12100e', 'onix'], ['Vector', '#fa7043', 'orbita'], ['Esmalte', '#103d2a', 'neon'], ['Porcelana', '#e4e5e7', 'cristal'], ['Búnker', '#88d68b', 'bunker'], ['Clásico', '#b22c18', 'clasico']]]
+  ['Tema de PalOS', [['Armpal', '#62c9f6', 'armpal'], ['Líquido', '#dff2fd', 'liquido'], ['Ónix', '#12100e', 'onix'], ['Vector', '#fa7043', 'orbita'], ['Esmalte', '#103d2a', 'neon'], ['Porcelana', '#e4e5e7', 'cristal'], ['Búnker', '#88d68b', 'bunker'], ['Clásico', '#b22c18', 'clasico'], ['Cosmos', '#c78cf7', 'cosmos'], ['Abisal', '#5fe8dc', 'abismo'], ['Alba', '#75aefa', 'alba'], ['Sistema solar', '#fcb94a', 'solar'], ['Aurora', '#76e6ae', 'aurora'], ['Nubes', '#9cc8f5', 'nubes']]]
 ];
 const NOM = [['Blanco', 'Blanco_mate'], ['Cuero_negro'], ['Marco_metal', 'Acero', 'Metal_claro']];
 const M = OPC.map(() => 0);
-const deHash = () => { const m = /^#a((?:-\d){4})$/.exec(location.hash); if (!m) return false; m[1].slice(1).split('-').forEach((n, i) => { if (OPC[i][1][+n]) M[i] = +n; }); return true; };
+const deHash = () => { const m = /^#a((?:-\d{1,2}){4})$/.exec(location.hash); if (!m) return false; m[1].slice(1).split('-').forEach((n, i) => { if (OPC[i][1][+n]) M[i] = +n; }); return true; };
 deHash();
 const botones = () => { $('ele').innerHTML = OPC.map(([n, L], i) => `<fieldset><legend>${tr(n)}: <span>${tr(L[M[i]][0])}</span></legend><div class="col">${L.map((c, k) => `<button type="button" data-g="${i}" data-k="${k}" aria-pressed="${k === M[i]}" aria-label="${tr(c[0])}"><i style="background:${c[1]}"></i></button>`).join('')}</div></fieldset>`).join(''); };
 let A = null, pinta = () => {}, vez = 0;
