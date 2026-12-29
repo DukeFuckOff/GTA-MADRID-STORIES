@@ -1,6 +1,6 @@
 {
- "code": 42,
- "v": "9.17",
- "n": "Deshacer y rehacer al personalizar. Arrastrar una app desde la equis ya no la borra.",
- "sha": "f4c6cfb12217a57489fa06a3c44b914c7a2e0312e759981eb5684a31f77f4895"
+ "code": 45,
+ "v": "9.20",
+ "n": "Los temas nuevos salen los primeros al personalizar, y se nota cuando hay más abajo.",
+ "sha": "855285c79ded16db2296c62e0d7a1dc11d0f84ea75bac3367e830e9892708e82"
 }

@@ -69,6 +69,7 @@ En la calculadora: `×276725` (ARMPAL en el teclado del móvil) y `cos`. Tampoco
 - Con la ROM: sale además el botón que abre `com.armpal.cambio`, y solo si es una app del sistema. Es la misma que se abre marcando `*#*#276725#*#*`.
 
 ## Fondos y capturas (9.16)
+Un fondo nuevo que sea claro o muy cargado va en `CLARAS` o `FUERTES` (`web/palos.js`): con un tema oscuro llevan un velo y los widgets se oscurecen, para que se lea.
 Los fondos nuevos y los rehechos están en `web/escenas.js`; las capturas de cada tema para la página 3D y la web las hace `muestra/fotos.js`.
 
 ## Encendido, Brazal y avisos (9.3)
@@ -139,4 +140,4 @@ Página aparte con el modelo del plegable (Roblox Studio > `modelo.py` > `modelo
 `escena.js` tiene los dos modelos (el original y la versión anuncio, hecha por código con sus medidas) y lo usan la página y el vídeo. `Armpal-anuncio.zip` es esa versión en OBJ para Roblox. `video/` hace el vídeo: `video.html` coloca cada fotograma con `cuadro(segundo)` y `musica.js` compone la banda con el sintetizador de PalOS. La voz es de una IA (Supertonic 3). `roblox/` saca el modelo actual en GLB con las piezas sueltas (`exp.js` y luego `glb.py`, con los servidores 8768 y 8769 puestos y una carpeta `sal/`) y trae el script que lo abre y lo cierra.
 
 ## Deshacer al personalizar (9.17)
-`HIS` en `web/palos.js`: `save()` apunta cómo estaba todo antes de cada cambio mientras se edita (hasta 40 pasos, solo en memoria). Lo que cambie el inicio desde fuera del editor tiene que llamar a `HIS.abre()` antes y `HIS.anota()` después. Las fotos de fondo se guardan solo cuando se cambian.
+`HIS` en `web/palos.js`: `save()` apunta cómo estaba todo antes de cada cambio mientras se edita (hasta 40 pasos; los últimos se guardan en `palhis`, que no va en la copia de la nube). `faltan()` saca lo que venía en la plantilla y ya no está. Lo que cambie el inicio desde fuera del editor tiene que llamar a `HIS.abre()` antes y `HIS.anota()` después. Las fotos de fondo se guardan solo cuando se cambian.
