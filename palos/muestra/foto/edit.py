@@ -93,25 +93,27 @@ def cuadro(f):
         cuela(im, b)
     elif b >= 40:
         t = b - 40; a = capa('foto', 0); z = 1.0 + .16 * (1 - sal(t / 1.2, 3)) + .012 * t; im = np.zeros((H, W, 3), np.float32); pega(im, a, z, W / 2, H / 2); 
-        s = np.ones((H, 1, 1), np.float32); s[:620, 0, 0] = np.linspace(.45, 1, 620); s[1330:, 0, 0] = np.linspace(1, .42, H - 1330); im *= s
-        rotulo(im, (('Armpal', 230, 800),), NG_, t, 250); rotulo(im, (('Would you wear it?', 84, 700),), NG_, t - 1, 420); rotulo(im, (('3D design. The foldable isn’t built yet.', 42, 600),), NG_, t - .3, 1490)
+        s = np.ones((H, 1, 1), np.float32); s[:620, 0, 0] = np.linspace(.45, 1, 620); s[1330:, 0, 0] = np.linspace(1, .3, H - 1330); im *= s
+        rotulo(im, (('Armpal', 230, 800),), NG_, t, 250); rotulo(im, (('Would you wear it?', 84, 700),), NG_, t - 1, 420); rotulo(im, (('3D design. The foldable isn’t built yet.', 46, 700),), NG_, t - .3, 1545)
         tinte(im, '#ffffff', t, .6, .85)
         if t > 5.55: im *= 1 - .9 * (t - 5.55) / .45  # enlaza con el principio
     else:
         g0, n, toma, fo, so, fl, tx = [c for c in C if c[0] <= b < c[0] + c[1]][0]; t = b - g0; im = fondo(*fo).copy()
-        k = f / G - g0; fr = int(t / n * (40 if n == 4 else 20)); z = 1.02 + .16 * (1 - sal(t / .7, 3)) + .02 * t; mac = toma in ('cams', 'puertos', 'sim', 'boton', 'correa', 'bisagra'); q = 14 * max(0, 1 - (t % 2) / .4) ** 2 if t % 2 < .4 else 0
+        k = f / G - g0; fr = int(t / n * (40 if n == 4 else 20)); fr = int(6 * t if t < 1 else 6 + 14 * (t - 1)) if toma == 'cams' else fr; z = 1.02 + .16 * (1 - sal(t / .7, 3)) + .02 * t; mac = toma in ('cams', 'puertos', 'sim', 'boton', 'correa', 'bisagra'); q = 14 * max(0, 1 - (t % 2) / .4) ** 2 if t % 2 < .4 else 0
         if not mac:
             for t0, du, l, co in tx: rotulo(im, l, co, t - t0, 330, du)  # detrás del producto
         pega(im, capa(toma, fr), z, W / 2 + q * math.sin(t * 40), H * (.53 if mac else .56) + q * math.cos(t * 33), .035 * (1 - sal(t / .7)) * (1 if g0 % 4 else -1), sombra=so)
         if toma == 'cams':  # el flash dispara: destello en su sitio y luz por todo el cuadro
             u = t - 1
-            if u >= 0: e = max(0, 1 - u / .7) ** 2; im += e * np.float32([1, .97, .9]) * destello(*FL)[..., None]
+            if u >= 0: e = max(0, 1 - u / .7) ** 2; lx, ly = led(fr); im += e * np.float32([.9, .97, 1]) * destello(round(W / 2 + (lx - W / 2) * z), round(H * .53 + (ly - H / 2) * z))[..., None]
         if mac:
-            y = np.ones((H, 1, 1), np.float32); osc = fo[1] != '#ffffff'; r = np.linspace(1, 0, 760, dtype=np.float32)[:, None, None] ** 1.3 * .72; im[:760] = im[:760] * (1 - r) + (0 if osc else 1) * r
+            y = np.ones((H, 1, 1), np.float32); osc = fo[1] != '#ffffff'; r = np.linspace(1, 0, 760, dtype=np.float32)[:, None, None] ** (1.3 if osc else .8) * (.8 if osc else .95); im[:760] = im[:760] * (1 - r) + (0 if osc else 1) * r
             for t0, du, l, co in tx: rotulo(im, l, co, t - t0, 360, du)
         tinte(im, fl, t, .42, .85); cuela(im, b)
     im = im * VIN + grano(f); return (np.clip(im, 0, 1) * 255 + .5).astype(np.uint8)
-FL = (690, 1010)
+def led(fr):  # dónde cae el flash en la toma de las cámaras: misma cámara que t_cams en tomas.py
+    u = min(1, fr / 19); e = u * u * (3 - 2 * u) * .7 + u * .3; de = np.array([-60, 95, 175.]) * (1 - e) + np.array([-165, -60, 115.]) * e; a = np.array([-62, 4, 10.]) * (1 - u) + np.array([-66, 6, 10.]) * u
+    z = a - de; z /= np.linalg.norm(z); x = np.cross(z, [0, 0, 1]); x /= np.linalg.norm(x); y = np.cross(x, z); q = np.array([-68.3, 22, 11.4]) - de; k = 75 / 36 * H / (q @ z); return W / 2 + k * (q @ x), H / 2 - k * (q @ y)
 @functools.lru_cache(2)
 def destello(cx, cy): y, x = np.mgrid[0:H, 0:W].astype(np.float32); d = np.hypot(x - cx, y - cy); r = 1.6 * np.exp(-d / 60) + .55 * np.exp(-d / 420); return r + .8 * np.exp(-np.abs(y - cy) / 5) * np.exp(-np.abs(x - cx) / 300)
 y_, x_ = np.mgrid[-1:1:H * 1j, -1:1:W * 1j]; VIN = (1 - .13 * np.clip(x_ ** 2 + y_ ** 2 - .5, 0, 2)).astype(np.float32)[..., None]
