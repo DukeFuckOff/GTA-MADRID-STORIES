@@ -129,6 +129,8 @@ for n, (N, mm, f) in {'g_frente': (1, 62, t_gfrente), 'g_tras': (1, 62, t_gtras)
 # ---- enteros en cuadro, para usarlos pequeños sin que se vea el corte
 def t_gana(u, i): a = -.62 + .5 * u; return (520 * math.sin(a), -520 * math.cos(a), 215), (0, 8, -16), 140 * sal(u * 1.9)
 TOMAS['h_gana'] = (40, oscuro, 'cosmos', 46, 9, t_gana); TOMAS['h_pliega'] = (40, oscuro, 'neon', 40, 9, lambda u, i: ((400, -190, 90), (0, 22, 2), t_pliega(u, i)[2]))
+# las mismas, con más fotogramas, para planos lentos
+for n, N in (('cams', 54), ('puertos', 54), ('correa', 72), ('bisagra', 72), ('h_gana', 100)): TOMAS['l_' + n] = (N, *TOMAS[n][1:])
 # ---- 'POV: it's 2030': el Armpal en sitios. Cada uno: mapa de luz, giro, fuerza, suelo, luces extra, cámara
 def sitio(exr, giro, fz, suelo, luces, tam=(110, 70), adornos=None):
     def f():

@@ -188,4 +188,16 @@ def platano():  # 120 BPM: xilófono tonto, y un golpe por cada cosa que cae
         pon(b, bajo(g[b // 2 % 4] - 12, .35 * B / SR), .4, bus=sec); pon(b + .5, stab([60, 64, 67], .2), .3, bus=sec); [pon(b + k / 2, lata(me_[(2 * b + k) % 8], .25), .4, pan=.2 * (-1) ** k, bus=sec) for k in (0, 1)]; b % 2 and pon(b, palma(), .3); pon(b + .5, plato(.05, 90), .2)
     for k, (h, m) in enumerate(((3, 1.3), (6, .9), (7, .6), (8, .5), (9, .6), (10, .8))): t = T(.42); x = np.sin(2 * np.pi * np.cumsum(1500 - 900 * t / .42) / SR) * .22 * np.minimum(1, t * 30); pon(h - .84, x, .5, pan=.2); pon(h, bombo(), min(1, m)); pon(h, encaje(m), .7); pon(h + .75, encaje(.4), .3)
     pon(10, golpe(), .7); pon(10, cencerro(60, .5), .4); pon(12, golpe(), .5); pon(18, stab([48, 60, 64, 67, 72], .8), .8); cierra(sys.argv[1], .12)
+def trailer():  # 100 BPM: piano, colchón y un crescendo; silencio en «no existe» y vuelta
+    pista(100, 50); AC = [(57, 60, 64, 71), (53, 57, 60, 67), (48, 55, 64, 67), (55, 59, 62, 69)]; gr = (33, 29, 36, 31); f = lambda b: min(1, .3 + b / 34)
+    for c in range(12):
+        b = 4 * c; ac = AC[c % 4]
+        if b >= 40 and b < 44: continue
+        pon(b, capa_(ac, 4 * B / SR + .4, 700 + 1500 * f(b) * (b >= 5), 1, .15), .35 + .3 * f(b), bus=sec); pon(b, bajo(gr[c % 4], 3.6 * B / SR), .28 + .16 * f(b), bus=sec)
+        for k, q in enumerate((0, 1.5, 2.5, 3)): pon(b + q, piano(ac[(k * 3 + c) % 4] + 12, 2.4), .5, pan=.25 * (-1) ** k, bus=sec)
+        if b >= 16:
+            for q in range(4): pon(b + q, bombo(), .35 + .4 * f(b - 8)); agacha(b + q, .55); b >= 28 and q % 2 and pon(b + q, palma(), .35); [pon(b + q + k / 4, lata(ac[(q + k) % 4] + 12, .22), .1 + .1 * f(b - 10), pan=.4 * (-1) ** k, bus=sec) for k in range(4)]; b >= 24 and [pon(b + q + k / 4, plato(.04, 110), .1, pan=.3) for k in range(4)]
+    for b in (5, 10, 14, 18, 21, 24, 28, 34): pon(b, golpe(), .3 + .3 * f(b)); pon(b - .6, aire(.6 * B / SR), .3)
+    [pon(28 + k, encaje(.7), .35) for k in range(6)]; [pon(34 + k, obturador(), .4) for k in range(6)]
+    pon(38, aire(2 * B / SR), .7); pon(40, golpe(), .8); pon(40.4, piano(57, 3), .6); pon(41.9, piano(64, 3), .7); pon(41.9, piano(69, 3), .5); pon(43, aire(B / SR), .8); pon(44, golpe(), 1); pon(44, plato(2.4, 1.6), .3); pon(48, stab([45, 57, 60, 64, 71], 1.4), .5); pon(48, piano(69, 1.4), .6); cierra(sys.argv[1], .3)
 if __name__ == '__main__': globals()[sys.argv[2] if len(sys.argv) > 2 else 'edit']()
