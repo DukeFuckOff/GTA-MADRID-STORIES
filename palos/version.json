@@ -1,6 +1,6 @@
 {
- "code": 39,
- "v": "9.14",
- "n": "PalOS arranca aunque los datos guardados se estropeen",
- "sha": "7e7bd9a42116508962686b564dabee96a5de6701d8f7ac3ed92a32a9562aa713"
+ "code": 40,
+ "v": "9.15",
+ "n": "Gasta menos en reposo. Letra grande y alto contraste, repasados",
+ "sha": "32d6ede950b7c25e4f9dcf1867de2fcce254c9fc40e2754f1a4e8293db7bc66f"
 }

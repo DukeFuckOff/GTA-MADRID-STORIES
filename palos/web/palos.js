@@ -778,7 +778,7 @@ $('view').onclick = e => {
   if (D.pr === 'av') { demoN = [{ k: 'k' + Date.now(), o: 1, r: 1, q: 1, a: 'Mensajes', t: 'Lucía', x: ['Ya estoy abajo', '¿Bajas?', 'Trae pan'][demoN.length % 3] }].concat(demoN).slice(0, 6); return tick(); } if (D.pr === 'ch') { demoC = false; tick(); demoC = true; tick(); setTimeout(() => { demoC = null; tick(); }, 9000); return; }
   if (D.f) { sel = sel === +D.f ? -1 : +D.f; return draw('cloud'); } if (s && s[0] === 'c' && s !== 'calc') return cloudDo(s, b); if (s === 'pers') return editMode(true);
   if (D.n) { const x = S.notes[+D.n]; if (edit >= 0) endNote(); edit = S.notes.indexOf(x); }
-  else if (s === 'swgo') { if (S.sw.run) S.sw = { run: 0, acc: swMs() }; else S.sw.run = Date.now(); } else if (s === 'sw0') S.sw = { run: 0, acc: 0 };
+  else if (s === 'swgo') { if (S.sw.run) S.sw = { run: 0, acc: swMs() }; else S.sw.run = Date.now(); setTimeout(late, 40); } else if (s === 'sw0') S.sw = { run: 0, acc: 0 };
   else if (s === 'nnew') { if (edit >= 0) endNote(); S.notes.unshift({ t: '' }); edit = 0; } else if (s === 'nok') endNote(); else if (s === 'ndel') { if (!b._ok) { b._ok = 1; b.textContent = 'Toca otra vez'; return; } S.notes.splice(edit, 1); edit = -1; }
   else if (s === 'side') S.left = !S.left; else if (s === 'dob') { S.dob = { auto: 'una', una: 'dos', dos: 'auto' }[S.dob] || 'auto'; setTimeout(dobla, 0); } else if (s === 'y') S.y = S.y < 15 ? 22 : S.y < 40 ? 48 : 6; else if (s === 'rec0') S.rec = []; else if (s === 'giro') S.giro = !S.giro; else if (s === 'brillo') S.brillo = !S.brillo; else if (s === 'vib') { S.vib = !S.vib; vib(20); } else if (s === 'palma') S.palma = !S.palma; else if (s === 'brazo') S.brazo = !S.brazo; else if (s === 'fino') S.fino = (S.fino + 1) % 3; else if (s === 'voz') S.voz = { hablo: 'siempre', siempre: 'no', no: 'hablo' }[S.voz] || 'hablo'; else if (s === 'aod') S.aod = !S.aod; else if (s === 'wrist') { const L = ['no', 'torch', 'panel', 'web']; S.wrist = L[(L.indexOf(S.wrist) + 1) % 4]; }
   else if (s === 'dok') { S.dia = { n: $('dn').value.trim(), d: $('dd').value }; save(); toast('Guardado'); }
@@ -818,7 +818,7 @@ function calc(k) {
 const tmMs = () => S.tmp ? Math.max(0, S.tmp.end - Date.now()) : 0;
 // lo que se ve de una app sin abrirla
 const asoma = k => (propia(k) || k === 'arch' || k === 'copia' || k === 'brz' || k === 'cielo') && CASA.asoma(k) || (k === 'note' ? S.notes.length ? S.notes[0].t.slice(0, 60) : 'Sin notas' : k === 'calc' ? T.join(' ') : k === 'time' ? S.tmp ? 'Quedan ' + fmt(tmMs() + 999) : swMs() ? fmt(swMs()) : 'Parado' : k === 'cloud' ? cl.free != null ? size(cl.free) + ' libres' : 'Tus archivos' : k === 'web' ? 'Tu navegador' : k === 'ia' ? 'Habla con Pal' : k[1] === ':' && k[0] === 's' ? 'Web' : EXT.includes(k) || k[0] === 'p' && k[1] === ':' ? 'Del móvil' : 'De PalOS');
-function ponT(ms) { S.tmp = { end: Date.now() + ms, dur: ms }; save(true); if (N) N.timer(ms); tick(); }
+function ponT(ms) { S.tmp = { end: Date.now() + ms, dur: ms }; save(true); if (N) N.timer(ms); tick(); setTimeout(late, 40); }
 function quitaT() { S.tmp = null; save(true); if (N) N.timer(0); tick(); }
 let visto = null, avisoT = 0;
 function viva() {
@@ -1091,7 +1091,7 @@ window.PalUI = { vol, dobla: a => dobla(+a), casa: (op, d) => op === 'sens' ? PR
 // al enfocar un campo el navegador intenta desplazar la pantalla: aquí no se mueve
 $('os').addEventListener('scroll', () => { $('os').scrollLeft = $('os').scrollTop = 0; });
 const cop = u => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width || 1280, im.height || 720)), c = document.createElement('canvas'); c.width = (im.width || 1280) * k; c.height = (im.height || 720) * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); try { localStorage.setItem('palfoto' + S.w, c.toDataURL('image/jpeg', .72)); M().wall = 'foto'; M().ph = avg(c); save(); look(); } catch (x) { toast('La foto no cabe'); } }; im.src = u; };
-let KB = null; const VER = '9.14';
+let KB = null; const VER = '9.15';
 const CASA = PalBase.casa({ VER, N, S, $, ico, esc, two, fmt, size, toast, save, draw, pane, go, vib, row, lnk, face, loc, M, quieto, tick, look: () => look(), build, home, entra, torch, mando, ahorra, SOLO, PANEL, fondo: cop, st: () => st, cur: () => cur, rot: () => ROT, EZ: () => EZ, mov, examina, nivel, enciende: () => ENC(), reinicia, web: u => { if (N) N.site(u); else toast('En el móvil se abre en Rumbo'); }, OW: () => OW, OH: () => OH, kb: () => KB });
 const ENC = PalBase.enciende({ N, $, quieto, son: () => { if (N || navigator.userActivation && navigator.userActivation.hasBeenActive) setTimeout(() => CASA.suena('hola'), 500); }, listo: () => (!document.fonts || document.fonts.status === 'loaded') && !!document.querySelector('#trk .pg .t') && (!N || lista().length > 0) && CASA.afinado() && Array.isArray(st.nots), fin: () => { idle = Date.now(); if (!cur && !$('hola')) entra(); } });
 CIE = CASA.cielo;
@@ -1115,7 +1115,9 @@ if (N && !mov.prox && !PANEL && !SOLO) { let t = 0; $('home').addEventListener('
 if (N && !S.fill && !SOLO && !PANEL) { S.fill = 1; const L = lista().filter(k => k.indexOf('com.armpal.') < 0); S.worlds.forEach(w => { let n = 0; (w.pg[1] || []).forEach(i => { if (i.x > 5 && i.y > 1 && i.k.startsWith('a:') && i.k.slice(0, 4) !== 'a:p:' && L[n]) i.k = 'a:' + L[n++]; }); }); save(true); } // primera vez: la página 2 se llena con tus apps
 if (SOLO && location.hash.indexOf('#aod') === 0) { $('aod').hidden = false; $('aod').classList.toggle('negra', location.hash === '#aod-negra'); } look(); build(); tick(); setX(0); dim(); if (N && !SOLO) { N.edge(S.left, S.y); if (!PANEL) { N.wrist(S.wrist); N.palma(S.palma); N.screenOff(S.off); N.turn(S.giro); N.brazo(S.brazo, S.fino); if (!SOLO) N.cloud('state', ''); } }
 setInterval(() => { if (document.hidden) return; if (!PANEL || open) tick(); }, 1000);
-setInterval(() => { if ($('sw')) $('sw').textContent = fmt(swMs()); if ($('tm') && S.tmp) $('tm').textContent = fmt(tmMs() + 999); }, 200);
+// el cronómetro solo late mientras se está viendo y corre: suelto despertaba al móvil cinco veces por segundo todo el día
+let lat = 0; const dig = (e, s) => { if (e && e._d !== s) { e._d = s; e.textContent = s; } }, late = () => { const s = $('sw'), m = $('tm'), v = !document.hidden && (s || m) && (s || m).getClientRects().length; if (v) { dig(s, fmt(swMs())); if (S.tmp) dig(m, fmt(tmMs() + 999)); } const c = v && (S.sw.run || S.tmp); if (c && !lat) lat = setInterval(late, 200); else if (!c && lat) { clearInterval(lat); lat = 0; } };
+setInterval(late, 1000);
 if (location.hash === '#suena') CASA.despierta(N ? N.que() : ''); else if (location.hash === '#cam') CASA.sobre();
 try { if (sessionStorage.getItem('palsos')) { sessionStorage.removeItem('palsos'); toast('Algo estaba roto: he vuelto a los ajustes de serie'); } } catch (e) {}
 entra(); if (!PANEL && !SOLO) { const enc = N ? N.arranque && N.arranque() === true : location.hash !== '#ya'; setTimeout(() => CASA.sonidos(), enc ? 2700 : 0); CASA.trastos.templa(); if (!N) setInterval(CASA.trastos.templa, 60000); if (N) { CASA.alarmas(); CASA.pide('copia'); } let paso = 0; try { paso = +localStorage.palpaso || 0; delete localStorage.palpaso; } catch (e) {} if (paso) CASA.hola(paso); else if (!S.hola && location.hash !== '#ya' && (N || !PLEG)) CASA.hola(); if (enc) ENC(); }
