@@ -12,16 +12,18 @@ VER=$(aapt dump badging "$APK" | sed -n "s/^package:.*versionName='\([^']*\)'.*/
 # Estos están mirados uno a uno en el framework-res de Android 9, 10, 11 y 12 (android-all de Robolectric, en Maven Central): ninguno lo es.
 VALE=' SYSTEM_ALERT_WINDOW FOREGROUND_SERVICE ACCESS_NETWORK_STATE ACCESS_WIFI_STATE BLUETOOTH INTERNET VIBRATE WAKE_LOCK RECORD_AUDIO
  READ_EXTERNAL_STORAGE WRITE_EXTERNAL_STORAGE READ_CONTACTS CALL_PHONE READ_CALENDAR CAMERA RECEIVE_BOOT_COMPLETED WRITE_SETTINGS
- REQUEST_INSTALL_PACKAGES USE_FULL_SCREEN_INTENT '
+ REQUEST_INSTALL_PACKAGES ACCESS_NOTIFICATION_POLICY USE_FULL_SCREEN_INTENT '
 VALE=${VALE//$'\n'/ }
 for p in $(aapt dump badging "$APK" | sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p"); do
   [[ $VALE == *" ${p#android.permission.} "* ]] || { echo "Permiso sin revisar: $p"; exit 1; }
 done
+# lo que pide «Cambiar de OS» y lo que se le declara tienen que ser lo mismo
+diff <(aapt dump badging cambio/PalOSCambio.apk | sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p" | sort) <(sed -n 's/.*<permission name="\([^"]*\)".*/\1/p' capa/etc/privapp-permissions-palos.xml | sort) || { echo "PalOSCambio pide permisos que no están declarados: bucle de arranque"; exit 1; }
 rm -rf build; mkdir -p build
-node arranque.js build
+node arranque${ARRANQUE:+-$ARRANQUE}.js build
 haz() { # carpeta nombre
   (cd "$1" && find . -type f ! -path './META-INF/*' ! -name sumas | sort | xargs sha256sum >sumas && zip -qrX "$2" .); }
-cp -r capa build/pon; cp "$APK" build/pon/PalOS.apk; cp build/arranque-*.zip build/pon/; echo "$VER" >build/pon/version
+cp -r capa build/pon; cp "$APK" build/pon/PalOS.apk; cp cambio/PalOSCambio.apk build/pon/; cp build/arranque-*.zip build/pon/; echo "$VER" >build/pon/version
 mkdir -p build/quita; cp -r capa/META-INF build/quita/; echo "$VER" >build/quita/version; echo si >build/quita/quitar
 chmod 755 build/*/META-INF/com/google/android/update-binary
 rm -f PalOS-ROM-*.zip PalOS-quitar.zip

@@ -1,0 +1,7 @@
+# PalOS: el inicio de serie en Android 10 o más (ver etc/palos/inicio.sh)
+service palos_inicio /system/bin/sh /system/etc/palos/inicio.sh
+    class late_start
+    user shell
+    group shell
+    seclabel u:r:shell:s0
+    oneshot

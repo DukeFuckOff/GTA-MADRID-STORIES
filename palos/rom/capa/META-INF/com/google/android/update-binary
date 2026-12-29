@@ -39,7 +39,7 @@ if ! touch "$SYS/.palos" 2>/dev/null; then
 fi
 rm -f "$SYS/.palos"
 
-APP=$SYS/priv-app/PalOS; DATOS=$SYS/etc/palos
+APP=$SYS/priv-app/PalOS; CAM=$SYS/priv-app/PalOSCambio; DATOS=$SYS/etc/palos
 limpia_prop() { sed '/^# PalOS>/,/^# <PalOS/d' "$SYS/build.prop" >"$T/bp" && [ -s "$T/bp" ] && cat "$T/bp" >"$SYS/build.prop"; }
 animaciones() { for d in "$SYS/product/media" "$SYS/media"; do [ -f "$d/bootanimation.zip" ] && echo "$d"; done; }
 
@@ -50,7 +50,7 @@ if [ -f "$T/quitar" ]; then
     if [ -f "$d/bootanimation.palos-orig" ]; then mv -f "$d/bootanimation.palos-orig" "$d/bootanimation.zip"
     elif [ -f "$d/bootanimation.palos-nueva" ]; then rm -f "$d/bootanimation.zip" "$d/bootanimation.palos-nueva"; fi
   done
-  rm -rf "$APP" "$DATOS" "$SYS/etc/preferred-apps/palos.xml" "$SYS/addon.d/70-palos.sh"; limpia_prop
+  rm -rf "$APP" "$CAM" "$DATOS" "$SYS/etc/init/palos.rc" "$SYS/etc/permissions/privapp-permissions-palos.xml" "$SYS/etc/preferred-apps/palos.xml" "$SYS/addon.d/70-palos.sh"; limpia_prop
   di "Listo. Al reiniciar vuelve el inicio de tu ROM."; fin 0
 fi
 
@@ -70,6 +70,10 @@ carpeta() { chown 0:0 "$1" 2>/dev/null; chmod 755 "$1"; chcon u:object_r:system_
 di "Poniendo PalOS $VER..."
 rm -rf "$APP"; pon "$T/PalOS.apk" "$APP/PalOS.apk"; carpeta "$APP"
 pon "$T/etc/palos.xml" "$SYS/etc/preferred-apps/palos.xml"; carpeta "$SYS/etc/preferred-apps"
+# «Cambiar de OS», la app oculta. Primero sus permisos: sin ellos no puede estar
+rm -rf "$CAM"; pon "$T/etc/privapp-permissions-palos.xml" "$SYS/etc/permissions/privapp-permissions-palos.xml"; pon "$T/PalOSCambio.apk" "$CAM/PalOSCambio.apk"; carpeta "$CAM"
+mkdir -p "$DATOS"; carpeta "$DATOS"; echo "$VER" >"$T/v"; pon "$T/v" "$DATOS/version"
+if [ "$SDK" -ge 29 ]; then pon "$T/etc/inicio.sh" "$DATOS/inicio.sh"; pon "$T/etc/palos.rc" "$SYS/etc/init/palos.rc"; fi
 
 ANCHO=$PALOS_ANCHO; [ -n "$ANCHO" ] || ANCHO=$(sed 's/,.*//' /sys/class/graphics/fb0/virtual_size 2>/dev/null)
 B=720; [ "${ANCHO:-0}" -ge 1000 ] 2>/dev/null && B=1080
@@ -84,7 +88,6 @@ printf '# PalOS>\nro.palos.version=%s\n# <PalOS\n' "$VER" >>"$SYS/build.prop"
 
 # --- sobrevivir a las actualizaciones de LineageOS
 if [ -d "$SYS/addon.d" ]; then
-  mkdir -p "$DATOS"; carpeta "$DATOS"; echo "$VER" >"$T/v"; pon "$T/v" "$DATOS/version"
   pon "$T/etc/70-palos.sh" "$SYS/addon.d/70-palos.sh" 755
   # el actualizador de la base solo guarda lo de addon.d si su versión es la de LineageOS; en /e/OS no coincide y se pierde
   case "$(prop ro.lineage.version)" in 1[4-9].*|2[0-9].*) di "Aguantará las actualizaciones de tu ROM." ;; *) di "Si actualizas la ROM base, vuelve a poner"; di "este zip justo después." ;; esac

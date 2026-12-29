@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="t">Cambiar de OS</string>
+  <string name="s">Para dejar PalOS, devolver el móvil o dárselo a alguien.</string>
+  <string name="a">Usar otro inicio</string>
+  <string name="a2">Eliges otra pantalla de inicio. No se borra nada y PalOS sigue ahí por si vuelves.</string>
+  <string name="d">Borrar mis cosas</string>
+  <string name="d2">Abre los ajustes de Android: entra en «Opciones de recuperación» y borra desde ahí. PalOS se queda. Quita primero tu cuenta de Google, o el siguiente dueño no podrá entrar.</string>
+  <string name="b">Poner otro sistema</string>
+  <string name="b2">Reinicia en el recovery. Desde ahí instalas otra ROM, o quitas PalOS con PalOS-quitar.zip.</string>
+  <string name="c">Volver al Android de Samsung</string>
+  <string name="c2">Reinicia en modo descarga. Hace falta un PC con Odin y el firmware oficial de tu modelo exacto. Si aún no lo tienes, no entres.</string>
+  <string name="p">Mantén pulsado para reiniciar</string>
+  <string name="n">Antes de cambiar de sistema, copia fuera tus fotos y archivos: instalar otro lo borra todo.</string>
+  <string name="no">Este móvil no me deja hacerlo desde aquí</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="t">Switch OS</string>
+  <string name="s">To leave PalOS, return the phone or hand it over.</string>
+  <string name="a">Use another home screen</string>
+  <string name="a2">Pick a different home. Nothing is erased, and PalOS stays in case you come back.</string>
+  <string name="d">Erase my stuff</string>
+  <string name="d2">Opens Android settings: go to “Reset options” and erase from there. PalOS stays. Remove your Google account first, or the next owner won’t get in.</string>
+  <string name="b">Install another system</string>
+  <string name="b2">Restarts into recovery. From there you can flash another ROM, or remove PalOS with PalOS-quitar.zip.</string>
+  <string name="c">Go back to Samsung’s Android</string>
+  <string name="c2">Restarts into download mode. You need a PC with Odin and the official firmware for your exact model. If you don’t have it yet, stay here.</string>
+  <string name="p">Hold to restart</string>
+  <string name="n">Before switching, copy your photos and files somewhere else: installing another system erases everything.</string>
+  <string name="no">This phone won’t let me do that from here</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Cambiar de OS»: no sale en la lista de apps. Se abre marcando *#*#276725#*#* (ARMPAL en las teclas) en el Teléfono -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.armpal.cambio" android:versionCode="1" android:versionName="1.0">
+  <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="28"/>
+  <!-- los tres son «privileged»: van declarados en etc/privapp-permissions-palos.xml -->
+  <uses-permission android:name="android.permission.REBOOT"/>
+  <uses-permission android:name="android.permission.RECOVERY"/>
+  <uses-permission android:name="android.permission.START_ACTIVITIES_FROM_BACKGROUND"/>
+  <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+  <application android:label="@string/t" android:icon="@drawable/ic" android:allowBackup="false" android:hasCode="true">
+    <activity android:name=".Cambio" android:exported="true" android:launchMode="singleTask" android:excludeFromRecents="true" android:screenOrientation="sensorLandscape" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:configChanges="orientation|screenSize|keyboardHidden"/>
+    <receiver android:name=".Codigo" android:exported="true">
+      <intent-filter><action android:name="android.provider.Telephony.SECRET_CODE"/><data android:scheme="android_secret_code" android:host="276725"/></intent-filter>
+    </receiver>
+  </application>
+</manifest>

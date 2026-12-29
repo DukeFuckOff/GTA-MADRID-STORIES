@@ -5,6 +5,10 @@ lista() { cat <<F
 priv-app/PalOS/PalOS.apk
 etc/preferred-apps/palos.xml
 etc/palos/version
+etc/palos/inicio.sh
+etc/init/palos.rc
+etc/permissions/privapp-permissions-palos.xml
+priv-app/PalOSCambio/PalOSCambio.apk
 media/bootanimation.zip
 product/media/bootanimation.zip
 F

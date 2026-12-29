@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sin esto, Android 9 o más se queda en bucle de arranque. PalOS no pide ninguno de estos; «Cambiar de OS» sí -->
+<permissions>
+  <privapp-permissions package="com.armpal.cambio">
+    <permission name="android.permission.REBOOT"/>
+    <permission name="android.permission.RECOVERY"/>
+    <permission name="android.permission.START_ACTIVITIES_FROM_BACKGROUND"/>
+  </privapp-permissions>
+</permissions>
