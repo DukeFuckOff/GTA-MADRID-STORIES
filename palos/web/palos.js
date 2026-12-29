@@ -738,7 +738,7 @@ const V = {
     (N ? '' : '<h2>Pruébalo en la demo</h2><div class="two"><button class="big" data-pr="mira">Levantar el brazo</button><button class="big" data-pr="marcha">Echar a andar</button><button class="big" data-pr="av">Llega un aviso</button><button class="big" data-pr="ch">Enchufarlo</button></div>') +
     (N ? '<h2>Permisos</h2>' + row('over', 'Panel encima de otras apps', 'La pestaña sale en todas partes', st.overOk) + row('notok', 'Leer notificaciones', 'Para enseñarlas en el panel', st.notOk) + lnk('home', 'Launcher por defecto', 'Usa PalOS como pantalla de inicio', 'Elegir') + lnk('all', 'Ajustes de Android', 'Todo lo demás', 'Abrir') : '') + CASA.ajustes.ver() + (PLEG ? '' : '<p>Para el Armpal sin pantalla plegable.</p>')
 };
-const reinicia = () => setTimeout(() => { location.hash = 'ya'; if (!N) return location.reload(); if (N.recarga) N.recarga(); setTimeout(() => toast('Cierra PalOS y ábrelo para ver el idioma nuevo'), 2500); }, 350);
+const reinicia = () => setTimeout(() => { if (N || !PLEG) location.hash = 'ya'; if (!N) return location.reload(); if (N.recarga) N.recarga(); setTimeout(() => toast('Cierra PalOS y ábrelo para ver el idioma nuevo'), 2500); }, 350);
 // Ajustes en la pantalla entera: el índice a la izquierda y todo seguido a la derecha
 function indice(v) {
   const c = document.createElement('div'), n = document.createElement('div'), w = document.createElement('div'); c.className = 'ixc'; n.className = 'ixl'; w.className = 'ixs'; c.dataset.sc = n.dataset.sc = 1; n.setAttribute('role', 'navigation'); n.setAttribute('aria-label', 'Apartados');
