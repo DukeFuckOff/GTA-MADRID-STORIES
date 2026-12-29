@@ -5,7 +5,8 @@ const KN = { 0: ['Entero', 'No ha saltado nunca (0x0). Carpeta Segura y Samsung 
 const binary = b => { const m = /([0-9A-Z])[A-Z]{3}[0-9A-Z]$/.exec(b || ''); return m && b.length >= 10 ? m[1] : ''; };
 PalBase.vuelta = K => {
   const { N, S, esc, face, toast, save, lnk } = K;
-  const lee = () => { try { return JSON.parse(N && N.vuelta && N.vuelta('mira') || '{}'); } catch (e) { return {}; } };
+  // con otra ROM puesta el fusible ya ha saltado, diga lo que diga Android: ahí la propiedad puede marcar 0
+  const lee = () => { try { const v = JSON.parse(N && N.vuelta && N.vuelta('mira') || '{}'); if (v.test && !v.serie) v.knox = '1'; return v; } catch (e) { return {}; } };
   const fila = (t, d, v) => '<div class="row"><span>' + t + '<small>' + d + '</small></span>' + (v ? '<em>' + v + '</em>' : '') + '</div>', paso = (n, t, d) => fila(n + '. ' + t, d);
   const bot = (id, t, alt) => '<button class="big' + (alt ? ' alt' : '') + '" data-s="vu:' + id + '">' + t + '</button>';
   const nota = v => 'Mi J7: firmware ' + v.bl + (binary(v.bl) ? ', binary ' + binary(v.bl) : '') + (v.csc ? ', región ' + v.csc : '');
