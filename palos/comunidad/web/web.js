@@ -186,8 +186,12 @@ const todo = v => { document.body.classList.toggle('todo', v); $('ce').hidden = 
 
 const idioma = () => { document.documentElement.lang = EN ? 'en' : 'es'; document.title = tr('Haz el Armpal con nosotros'); $('len').textContent = EN ? 'Español' : 'English'; $('len').lang = EN ? 'es' : 'en'; traduce(document.body); const im = document.querySelector('#pan img'); if (im) im.src = 'img/' + (EN ? 'en/' : '') + 'armpal_inicio.webp'; botones(); urna(); };
 $('len').onclick = () => { EN = !EN; guarda('armidi', EN ? 'en' : 'es'); idioma(); viste(); if (fr) enciende(); }; idioma();
-// si el enlace trae a un apartado (/#ideas), se vuelve a él cuando los votos ya han ocupado su sitio
-let mano0 = false; for (const g of ['pointerdown', 'wheel', 'keydown', 'touchstart']) addEventListener(g, () => { mano0 = true; }, { once: true, passive: true });
-cuenta().catch(() => {}).then(() => { const a = /^#(vota|ideas|palos|va|avisos)$/.exec(location.hash); if (a && !mano0) $(a[1]).scrollIntoView({ behavior: 'instant' }); });
+// si el enlace trae a un apartado (/#ideas), se queda en él mientras los votos y la letra terminan de ocupar su sitio
+let apfin = null; const apar = /^#(vota|ideas|palos|va|avisos)$/.exec(location.hash);
+if (apar) {
+  const R = document.documentElement, ve = () => $(apar[1]).scrollIntoView(), ob = new ResizeObserver(ve), fin = () => { ob.disconnect(); R.style.scrollBehavior = ''; };
+  R.style.scrollBehavior = 'auto'; ob.observe(document.body); addEventListener('load', ve, { once: true }); apfin = () => { ve(); setTimeout(fin, 2500); }; for (const g of ['pointerdown', 'wheel', 'keydown', 'touchstart']) addEventListener(g, fin, { once: true, passive: true });
+}
+cuenta().catch(() => {}).then(() => apfin && apfin());
 monta().catch(e => { console.error(e); $('carga').hidden = false; pon($('carga'), 'Este navegador no puede enseñar el modelo en 3D.'); $('foto').disabled = true; });
 }
