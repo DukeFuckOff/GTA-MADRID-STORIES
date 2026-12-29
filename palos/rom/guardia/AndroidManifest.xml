@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Antivirus»: la app de seguridad de la ROM. Los permisos «privileged» van declarados en etc/privapp-permissions-palos.xml -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.armpal.guardia" android:versionCode="1" android:versionName="1.0">
+  <!-- 25 a propósito: con 26 o más, Android ya no avisa a una app cerrada de que se ha instalado otra, y la guardia no serviría -->
+  <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="25"/>
+  <uses-permission android:name="android.permission.CHANGE_COMPONENT_ENABLED_STATE"/><!-- parar una app; privileged -->
+  <uses-permission android:name="android.permission.GET_APP_OPS_STATS"/><!-- quién ha usado el micro; privileged -->
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+  <uses-permission android:name="android.permission.INTERNET"/><!-- solo para bajar la lista, y solo cuando se pulsa -->
+  <application android:label="@string/t" android:icon="@drawable/ic" android:allowBackup="false" android:hasCode="true">
+    <activity android:name=".Pantalla" android:exported="true" android:launchMode="singleTask" android:screenOrientation="sensorLandscape" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:configChanges="orientation|screenSize|keyboardHidden">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+    <service android:name=".Guardia" android:exported="false"/>
+    <service android:name=".Guardia$Diario" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true"/>
+    <receiver android:name=".Guardia$Oye" android:exported="true">
+      <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>
+      <intent-filter><action android:name="android.intent.action.PACKAGE_ADDED"/><action android:name="android.intent.action.PACKAGE_REPLACED"/><data android:scheme="package"/></intent-filter>
+    </receiver>
+  </application>
+</manifest>

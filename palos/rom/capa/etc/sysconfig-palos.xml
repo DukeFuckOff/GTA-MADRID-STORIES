@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El antivirus lee quién ha usado el micro, la cámara o la ubicación. Android 10 lo apunta, pero solo deja verlo a apps del sistema que estén aquí -->
+<config>
+  <hidden-api-whitelisted-app package="com.armpal.guardia"/>
+</config>

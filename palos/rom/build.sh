@@ -17,13 +17,17 @@ VALE=${VALE//$'\n'/ }
 for p in $(aapt dump badging "$APK" | sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p"); do
   [[ $VALE == *" ${p#android.permission.} "* ]] || { echo "Permiso sin revisar: $p"; exit 1; }
 done
-# lo que pide «Cambiar de OS» y lo que se le declara tienen que ser lo mismo
-diff <(aapt dump badging cambio/PalOSCambio.apk | sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p" | sort) <(sed -n 's/.*<permission name="\([^"]*\)".*/\1/p' capa/etc/privapp-permissions-palos.xml | sort) || { echo "PalOSCambio pide permisos que no están declarados: bucle de arranque"; exit 1; }
+# los permisos de sistema que piden nuestras apps y los que se les declaran tienen que ser los mismos
+NORMALES='RECEIVE_BOOT_COMPLETED|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|INTERNET'
+for a in cambio/PalOSCambio guardia/PalOSGuardia; do
+  p=$(aapt dump badging $a.apk | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+  diff <(aapt dump badging $a.apk | sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p" | grep -vE "\.($NORMALES)\$" | sort) <(sed -n "/package=\"$p\"/,/<\/privapp/s/.*<permission name=\"\([^\"]*\)\".*/\1/p" capa/etc/privapp-permissions-palos.xml | sort) || { echo "$a pide permisos que no están declarados: bucle de arranque"; exit 1; }
+done
 rm -rf build; mkdir -p build
 node arranque${ARRANQUE:+-$ARRANQUE}.js build
 haz() { # carpeta nombre
   (cd "$1" && find . -type f ! -path './META-INF/*' ! -name sumas | sort | xargs sha256sum >sumas && zip -qrX "$2" .); }
-cp -r capa build/pon; cp "$APK" build/pon/PalOS.apk; cp cambio/PalOSCambio.apk build/pon/; cp build/arranque-*.zip build/pon/; echo "$VER" >build/pon/version
+cp -r capa build/pon; cp "$APK" build/pon/PalOS.apk; cp cambio/PalOSCambio.apk guardia/PalOSGuardia.apk build/pon/; cp build/arranque-*.zip build/pon/; echo "$VER" >build/pon/version
 mkdir -p build/quita; cp -r capa/META-INF build/quita/; echo "$VER" >build/quita/version; echo si >build/quita/quitar
 cp -r copia build/copia
 chmod 755 build/*/META-INF/com/google/android/update-binary

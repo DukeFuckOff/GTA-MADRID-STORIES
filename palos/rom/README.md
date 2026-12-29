@@ -9,6 +9,7 @@ Qué hace:
 - Sin el cartel de «pantalla completa» de Android tapando a Pal al estrenar (solo se quita para PalOS).
 - Encendido propio, tumbado como va el Armpal: el logo sobre negro, «powered by PalOS» y «secured by Brazal». Antes sale unos segundos la pantalla de Samsung: es del cargador de arranque y no se toca, porque ahí un fallo deja el móvil muerto.
 - **Cambiar de OS**, una app oculta por si un día lo dejas (abajo).
+- **Antivirus**: revisa apps, archivos y el propio sistema (abajo).
 - En LineageOS aguanta las actualizaciones (`addon.d`). En /e/OS no: hay que volver a poner el zip después de actualizar la base.
 
 ## Instalar
@@ -28,6 +29,20 @@ No sale en la lista de apps. Se abre marcando **`*#*#276725#*#*`** en el Teléfo
 La marca de Knox no se lee del móvil, porque con otra ROM puesta no es de fiar: en el emulador se puso a 1 y Android leía 0. Con otro sistema puesto, el fusible ya ha saltado.
 
 La app no borra ni instala nada: te lleva al sitio donde se hace. Los pasos para volver a Samsung están en [J730F.md](J730F.md). El fuente está en `cambio/`.
+
+## Antivirus
+`guardia/` es la app «Antivirus» (`com.armpal.guardia`). Va como app del sistema y sale en la lista de apps. Brazal, dentro de PalOS, repasa ajustes; esta mira dentro.
+- **Apps:** compara firma, nombre y contenido con la lista, y busca mezclas peligrosas (de fuera de una tienda y además con accesibilidad y SMS, nombre de app del sistema, sin icono…). Mira cada app nueva al instalarse. Las de la lista y las que se hacen pasar por el sistema **las para sola**: no se borra nada y se deshace con un toque.
+- **Archivos:** apps disfrazadas de foto, `factura.pdf.apk`, nombres con letras al revés, macros, PDF que ejecutan cosas, y lo que haya dentro de los zip. EICAR incluido, para probarlo.
+- **Micro, cámara y ubicación:** quién los ha usado y cuándo. Android 10 lo apunta pero no lo enseña.
+- **El sistema:** apunta la huella de unas 1000 piezas de `/system` (apps, framework, ajustes, `hosts`) en el primer repaso; un centenar de programas internos no se los deja leer SELinux. Compara y avisa si algo cambia sin haber instalado nada. Al poner este zip se vuelve a apuntar (`etc/palos/puesta`).
+- Repaso entero una vez al día, cargando.
+
+**La base va firmada con las claves públicas de Android** (test-keys): cualquiera puede firmar una app que el sistema tome por suya. Por eso el antivirus para las que lleguen firmadas con la de plataforma. Arreglarlo del todo es volver a firmar la base entera.
+
+**La lista** (`guardia/assets/lista.txt`) la hace `guardia/lista.py` con [stalkerware-indicators](https://github.com/AssoEchap/stalkerware-indicators) de Echap (CC-BY 4.0) y [malware-ioc](https://github.com/eset/malware-ioc) de ESET (BSD). Es muy buena con apps espía y corta con virus corrientes: ahí tiran las mezclas. La app baja la de Echap solo si se pulsa «Actualizar la lista».
+
+Un virus nuevo puede pasar, y la app lo dice. `guardia/prueba/prueba.sh` prueba el motor en el ordenador; `guardia/build.sh` compila.
 
 ## La copia de seguridad
 `PalOS-copia.zip` se instala desde el recovery **antes** de cambiar nada. Guarda en la microSD la EFS (los IMEI), el módem, el arranque y la tabla de particiones, y comprueba cada fichero. Del móvil solo lee. Lleva datos privados: no la compartas.

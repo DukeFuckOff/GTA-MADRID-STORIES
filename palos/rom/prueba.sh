@@ -12,6 +12,7 @@ una() { SH=$1; W=$W/$2; mkdir -p "$W"; echo "[$SH]"
   ok "instala" '[ $R = 0 ] && unzip -p "$Z" PalOS.apk | cmp -s - "$W/s/priv-app/PalOS/PalOS.apk"'
   ok "animación de 1080" 'unzip -p "$Z" arranque-1080.zip | cmp -s - "$W/s/media/bootanimation.zip"'
   ok "botón secreto con sus permisos, e inicio de serie" '[ -f "$W/s/priv-app/PalOSCambio/PalOSCambio.apk" ] && [ -f "$W/s/etc/permissions/privapp-permissions-palos.xml" ] && [ -f "$W/s/etc/init/palos.rc" ] && [ -f "$W/s/etc/palos/inicio.sh" ]'
+  ok "antivirus con sus permisos" 'unzip -p "$Z" PalOSGuardia.apk | cmp -s - "$W/s/priv-app/PalOSGuardia/PalOSGuardia.apk" && grep -q com.armpal.guardia "$W/s/etc/permissions/privapp-permissions-palos.xml" "$W/s/etc/sysconfig/palos.xml"'
   A=720; corre "$Z"; ok "instalar dos veces no duplica ni pierde el original" '[ $R = 0 ] && [ $(grep -c ro.palos "$W/s/build.prop") = 1 ] && grep -q original "$W/s/media/bootanimation.palos-orig"'
   ok "animación de 720" 'unzip -p "$Z" arranque-720.zip | cmp -s - "$W/s/media/bootanimation.zip"'
   corre "$Q"; sed -i -e '$a\' "$W/s/build.prop"; ok "quitar lo deja como estaba" '[ $R = 0 ] && [ "$(foto | grep -v build.prop)" = "$(grep -v build.prop "$W/antes")" ] && ! grep -qi palos "$W/s/build.prop"'
@@ -28,7 +29,7 @@ backup_file() { mkdir -p "\$C/\$(dirname \$1)"; cp -p "\$1" "\$C/\$1"; }
 restore_file() { mkdir -p "\$(dirname \$1)"; cp -p "\$C/\$1" "\$1"; }
 X
   sed "s#/tmp/backuptool.functions#$W/bt#" "$W/s/addon.d/70-palos.sh" >"$W/ad"; $SH "$W/ad" backup; sis 29; $SH "$W/ad" restore; $SH "$W/ad" post-restore
-  ok "aguanta una actualización" '[ -f "$W/s/priv-app/PalOS/PalOS.apk" ] && [ -f "$W/s/etc/preferred-apps/palos.xml" ] && grep -q "ro.palos.version=$VER" "$W/s/build.prop" && [ -f "$W/s/priv-app/PalOSCambio/PalOSCambio.apk" ] && [ -f "$W/s/etc/permissions/privapp-permissions-palos.xml" ] && [ -f "$W/s/etc/init/palos.rc" ] && grep -q original "$W/s/media/bootanimation.palos-orig"'
+  ok "aguanta una actualización" '[ -f "$W/s/priv-app/PalOS/PalOS.apk" ] && [ -f "$W/s/etc/preferred-apps/palos.xml" ] && grep -q "ro.palos.version=$VER" "$W/s/build.prop" && [ -f "$W/s/priv-app/PalOSCambio/PalOSCambio.apk" ] && [ -f "$W/s/priv-app/PalOSGuardia/PalOSGuardia.apk" ] && [ -f "$W/s/etc/sysconfig/palos.xml" ] && [ -f "$W/s/etc/permissions/privapp-permissions-palos.xml" ] && [ -f "$W/s/etc/init/palos.rc" ] && grep -q original "$W/s/media/bootanimation.palos-orig"'
   # copia de seguridad: particiones de mentira y una microSD de mentira
   copia() { unzip -p PalOS-copia.zip META-INF/com/google/android/update-binary >"$W/uc"; PALOS_SD=$W/sd PALOS_BLOQUE=$W/bn PALOS_DEV=$W/dev $SH "$W/uc" 3 1 x >"$W/log" 2>&1; R=$?; }
   mkdir -p "$W/sd" "$W/bn" "$W/dev"; for p in EFS CPEFS BOOT PARAM; do head -c 3000000 /dev/urandom >"$W/bn/$p"; done; truncate -s 200M "$W/bn/SYSTEM" "$W/bn/GORDA" "$W/dev/mmcblk0"; sgdisk -n 1:0:+20M -c 1:EFS "$W/dev/mmcblk0" >/dev/null 2>&1

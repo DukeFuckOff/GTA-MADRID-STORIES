@@ -9,6 +9,8 @@ etc/palos/inicio.sh
 etc/init/palos.rc
 etc/permissions/privapp-permissions-palos.xml
 priv-app/PalOSCambio/PalOSCambio.apk
+priv-app/PalOSGuardia/PalOSGuardia.apk
+etc/sysconfig/palos.xml
 media/bootanimation.zip
 product/media/bootanimation.zip
 F
