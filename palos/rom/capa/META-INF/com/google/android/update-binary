@@ -51,7 +51,7 @@ if [ -f "$T/quitar" ]; then
     elif [ -f "$d/bootanimation.palos-nueva" ]; then rm -f "$d/bootanimation.zip" "$d/bootanimation.palos-nueva"; fi
   done
   rm -rf "$APP" "$CAM" "$DATOS" "$SYS/etc/init/palos.rc" "$SYS/etc/permissions/privapp-permissions-palos.xml" "$SYS/etc/preferred-apps/palos.xml" "$SYS/addon.d/70-palos.sh"; limpia_prop
-  di "Listo. Al reiniciar vuelve el inicio de tu ROM."; fin 0
+  di "Listo. Al reiniciar vuelve el inicio de tu ROM."; di "Si habías actualizado PalOS desde sus ajustes,"; di "queda como app normal: desinstálala."; fin 0
 fi
 
 [ "$SDK" -ge 21 ] || no "hace falta Android 5 o más"

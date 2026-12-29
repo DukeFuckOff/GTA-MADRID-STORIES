@@ -1,5 +1,5 @@
 #!/bin/bash
-# Hace los dos zips de TWRP: el que pone PalOS como parte del sistema y el que lo quita.
+# Hace los tres zips del recovery: la copia de seguridad, el que pone PalOS como parte del sistema y el que lo quita.
 # Uso: ./build.sh [PalOS.apk]     Necesita: aapt, apksigner, zip, node con playwright
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -25,7 +25,8 @@ haz() { # carpeta nombre
   (cd "$1" && find . -type f ! -path './META-INF/*' ! -name sumas | sort | xargs sha256sum >sumas && zip -qrX "$2" .); }
 cp -r capa build/pon; cp "$APK" build/pon/PalOS.apk; cp cambio/PalOSCambio.apk build/pon/; cp build/arranque-*.zip build/pon/; echo "$VER" >build/pon/version
 mkdir -p build/quita; cp -r capa/META-INF build/quita/; echo "$VER" >build/quita/version; echo si >build/quita/quitar
+cp -r copia build/copia
 chmod 755 build/*/META-INF/com/google/android/update-binary
-rm -f PalOS-ROM-*.zip PalOS-quitar.zip
-haz build/pon "$PWD/PalOS-ROM-$VER.zip"; haz build/quita "$PWD/PalOS-quitar.zip"
+rm -f PalOS-ROM-*.zip PalOS-quitar.zip PalOS-copia.zip
+haz build/pon "$PWD/PalOS-ROM-$VER.zip"; haz build/quita "$PWD/PalOS-quitar.zip"; haz build/copia "$PWD/PalOS-copia.zip"
 ls -l PalOS-*.zip

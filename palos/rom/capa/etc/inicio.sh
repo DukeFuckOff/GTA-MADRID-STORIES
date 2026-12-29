@@ -13,3 +13,5 @@ while [ $n -lt 60 ] && [ $bien -lt 6 ]; do
   else bien=0; echo "$D" | grep -q "name=$R\$" && cmd role add-role-holder $R com.armpal.palos >/dev/null 2>&1; dado=1; fi
   sleep 5; n=$((n + 1))
 done
+# leer notificaciones viene dado, pero solo la primera vez: si lo quitas en Ajustes, se queda quitado
+if [ "$(settings get global palos_avisos)" != 1 ]; then cmd notification allow_listener com.armpal.palos/com.armpal.palos.Notifs && settings put global palos_avisos 1; fi

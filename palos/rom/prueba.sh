@@ -19,7 +19,7 @@ una() { SH=$1; W=$W/$2; mkdir -p "$W"; echo "[$SH]"
   sis 28; corre "$Z"; ok "en Android 9 no hace falta el gestor de roles" '[ $R = 0 ] && [ ! -e "$W/s/etc/init/palos.rc" ]'
   sis 19; corre "$Z"; ok "Android 4 no" '[ $R = 1 ] && [ ! -d "$W/s/priv-app/PalOS" ]'
   sis 27 "ro.build.PDA=J710FXXU"; corre "$Z"; ok "Android de Samsung no" '[ $R = 1 ] && [ ! -d "$W/s/priv-app/PalOS" ]'
-  sis 29; cp "$Z" "$W/roto.zip"; printf x | dd of="$W/roto.zip" bs=1 seek=300000 conv=notrunc 2>/dev/null; unzip -p "$Z" META-INF/com/google/android/update-binary >"$W/ub"
+  sis 29; cp "$Z" "$W/roto.zip"; printf DESTROZO | dd of="$W/roto.zip" bs=1 seek=300000 conv=notrunc 2>/dev/null; unzip -p "$Z" META-INF/com/google/android/update-binary >"$W/ub"
   PALOS_TMP=$W/t PALOS_SYS=$W/s $SH "$W/ub" 3 1 "$W/roto.zip" >"$W/log" 2>&1; R=$?; ok "zip dañado no" '[ $R = 1 ] && [ ! -d "$W/s/priv-app/PalOS" ]'
   # actualización de LineageOS: copia, sistema nuevo, repone
   sis 29; corre "$Z"; C=$W/c; rm -rf "$C"; cat >"$W/bt" <<X
@@ -29,6 +29,14 @@ restore_file() { mkdir -p "\$(dirname \$1)"; cp -p "\$C/\$1" "\$1"; }
 X
   sed "s#/tmp/backuptool.functions#$W/bt#" "$W/s/addon.d/70-palos.sh" >"$W/ad"; $SH "$W/ad" backup; sis 29; $SH "$W/ad" restore; $SH "$W/ad" post-restore
   ok "aguanta una actualización" '[ -f "$W/s/priv-app/PalOS/PalOS.apk" ] && [ -f "$W/s/etc/preferred-apps/palos.xml" ] && grep -q "ro.palos.version=$VER" "$W/s/build.prop" && [ -f "$W/s/priv-app/PalOSCambio/PalOSCambio.apk" ] && [ -f "$W/s/etc/permissions/privapp-permissions-palos.xml" ] && [ -f "$W/s/etc/init/palos.rc" ] && grep -q original "$W/s/media/bootanimation.palos-orig"'
+  # copia de seguridad: particiones de mentira y una microSD de mentira
+  copia() { unzip -p PalOS-copia.zip META-INF/com/google/android/update-binary >"$W/uc"; PALOS_SD=$W/sd PALOS_BLOQUE=$W/bn PALOS_DEV=$W/dev $SH "$W/uc" 3 1 x >"$W/log" 2>&1; R=$?; }
+  mkdir -p "$W/sd" "$W/bn" "$W/dev"; for p in EFS CPEFS BOOT PARAM; do head -c 3000000 /dev/urandom >"$W/bn/$p"; done; truncate -s 200M "$W/bn/SYSTEM" "$W/bn/GORDA" "$W/dev/mmcblk0"; sgdisk -n 1:0:+20M -c 1:EFS "$W/dev/mmcblk0" >/dev/null 2>&1
+  M=$(cat "$W"/bn/[BCEP]* "$W/dev/mmcblk0" | md5sum); copia; C1=$W/sd/PalOS-copia-1
+  ok "copia: guarda lo importante y lo comprueba" '[ $R = 0 ] && cmp -s "$W/bn/EFS" "$C1/EFS.img" && (cd "$C1" && sha256sum -c sumas.txt >/dev/null 2>&1) && [ ! -e "$C1/SYSTEM.img" ] && [ ! -e "$C1/GORDA.img" ]'
+  ok "copia: la tabla de particiones se puede reponer" 'sgdisk --zap-all "$W/dev/mmcblk0" >/dev/null 2>&1; dd if="$C1/gpt-principio.bin" of="$W/dev/mmcblk0" conv=notrunc 2>/dev/null; dd if="$C1/gpt-final.bin" of="$W/dev/mmcblk0" bs=512 seek=$((409600 - 33)) conv=notrunc 2>/dev/null; sgdisk -v "$W/dev/mmcblk0" 2>&1 | grep -q "No problems" && [ "$M" = "$(cat "$W"/bn/[BCEP]* "$W/dev/mmcblk0" | md5sum)" ]'
+  copia; ok "copia: la segunda no pisa la primera" '[ $R = 0 ] && [ -s "$W/sd/PalOS-copia-2/EFS.img" ]'
+  rm "$W/bn/EFS"; copia; ok "copia: sin EFS avisa y no finge" '[ $R = 1 ] && [ ! -d "$W/sd/PalOS-copia-3" ]'
   # partición de verdad, demasiado pequeña
   if [ "$(id -u)" = 0 ] && truncate -s 9M "$W/i" && mkfs.ext4 -qF "$W/i" && rm -rf "$W/s" && mkdir "$W/s" && mount -o loop "$W/i" "$W/s" 2>/dev/null; then
     printf 'ro.build.version.sdk=29\n' >"$W/s/build.prop"; corre "$Z"; ok "sin sitio no toca nada" '[ $R = 1 ] && grep -q "no cabe" "$W/log" && [ ! -d "$W/s/priv-app" ]'; umount "$W/s"

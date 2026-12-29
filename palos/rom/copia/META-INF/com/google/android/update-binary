@@ -1,0 +1,56 @@
+#!/sbin/sh
+# Copia de seguridad antes de cambiar de sistema: IMEI, módem, arranque y tabla de particiones, a la microSD.
+# Del móvil solo lee. $2 = salida
+OUT=$2; DEV=${PALOS_DEV:-/dev/block}; TOPE=100663296 # 96 MB: lo grande (system, vendor, datos) no va
+di() { if [ -n "$OUT" ]; then printf 'ui_print %s\nui_print\n' "$1" >>/proc/self/fd/$OUT; else echo "$1"; fi; }
+no() { di " "; di "COPIA NO HECHA: $1"; shift; for l in "$@"; do di "$l"; done; [ -n "$D" ] && [ -d "$D" ] && mv "$D" "$D-INCOMPLETA" 2>/dev/null; sync; exit 1; }
+prop() { getprop "$1" 2>/dev/null; }
+talla() { blockdev --getsize64 "$1" 2>/dev/null || wc -c <"$1"; }
+suma() { sha256sum "$1" | cut -d ' ' -f 1; }
+di " "; di "  PalOS · copia de seguridad"; di "  --------------------------"
+
+SD=
+for d in ${PALOS_SD:-/external_sd /sdcard1 /usb-otg /usbotg /usb_otg}; do
+  [ -n "$PALOS_SD" ] || grep -q " $d " /proc/mounts || mount "$d" 2>/dev/null
+  if [ -n "$PALOS_SD" ] || grep -q " $d " /proc/mounts; then touch "$d/.palos" 2>/dev/null && rm -f "$d/.palos" && { SD=$d; break; }; fi
+done
+[ -n "$SD" ] || no "no veo la microSD" "Ponla, márcala en Montar y repite." "En la memoria del móvil no vale: se borra."
+
+BN=
+for b in ${PALOS_BLOQUE:-/dev/block/by-name /dev/block/bootdevice/by-name /dev/block/platform/*/by-name}; do [ -e "$b/EFS" ] || [ -e "$b/efs" ] && { BN=$b; break; }; done
+[ -n "$BN" ] || no "no encuentro la partición EFS" "Haz la copia desde el menú del recovery."
+for m in /efs /mnt/vendor/efs /cpefs; do umount "$m" 2>/dev/null; done
+
+L=; HACE=4096
+for p in "$BN"/*; do
+  n=${p##*/}; case "$n" in [Ss][Yy][Ss][Tt][Ee][Mm]|[Vv][Ee][Nn][Dd][Oo][Rr]|[Uu][Ss][Ee][Rr][Dd][Aa][Tt][Aa]|[Cc][Aa][Cc][Hh][Ee]|[Hh][Ii][Dd][Dd][Ee][Nn]|[Oo][Dd][Mm]) continue ;; esac
+  t=$(talla "$p"); [ "${t:-0}" -gt 0 ] && [ "$t" -le $TOPE ] || continue; L="$L $n"; HACE=$((HACE + t / 1024))
+done
+set -- $(df -k "$SD" | tail -n 1); LIBRE=
+while [ $# -gt 3 ]; do case "$2$3$4" in *%*) case "$3" in *%*) LIBRE=$2; break ;; esac ;; esac; shift; done
+[ -z "$LIBRE" ] || [ "$LIBRE" -ge "$HACE" ] 2>/dev/null || no "no cabe en la microSD" "Libres $LIBRE KB, hacen falta $HACE."
+
+n=1; while [ -e "$SD/PalOS-copia-$n" ] || [ -e "$SD/PalOS-copia-$n-INCOMPLETA" ]; do n=$((n + 1)); done
+D=$SD/PalOS-copia-$n; mkdir -p "$D" || no "la microSD no deja escribir"
+di "En ${D##*/}:"
+for n in $L; do
+  a=$(suma "$BN/$n"); dd if="$BN/$n" of="$D/$n.img" bs=1048576 2>/dev/null; sync; echo 3 >/proc/sys/vm/drop_caches 2>/dev/null
+  b=$(suma "$D/$n.img"); [ -n "$a" ] && [ "$a" = "$b" ] || no "$n no se ha copiado bien" "Prueba con otra microSD."
+  echo "$b  $n.img" >>"$D/sumas.txt"; di "  ok  $n"
+done
+[ -s "$D/EFS.img" ] || [ -s "$D/efs.img" ] || no "falta la EFS, que es lo que guarda los IMEI"
+
+# tabla de particiones: principio y final del disco, y con sgdisk si está
+DISCO=$DEV/mmcblk0
+if [ -e "$DISCO" ]; then
+  S=$(($(talla "$DISCO") / 512))
+  dd if="$DISCO" of="$D/gpt-principio.bin" bs=512 count=34 2>/dev/null; dd if="$DISCO" of="$D/gpt-final.bin" bs=512 skip=$((S - 33)) 2>/dev/null
+  [ "$(dd if="$D/gpt-principio.bin" bs=1 skip=512 count=8 2>/dev/null)" = "EFI PART" ] || no "la tabla de particiones no se lee bien"
+  command -v sgdisk >/dev/null 2>&1 && sgdisk --backup="$D/gpt-sgdisk.bin" "$DISCO" >/dev/null 2>&1
+  (cd "$D" && for f in gpt-*; do sha256sum "$f"; done >>sumas.txt); di "  ok  tabla de particiones"
+else di "  --  tabla de particiones: no la encuentro"; fi
+{ echo "Copia de seguridad del Armpal"; echo; echo "Modelo: $(prop ro.boot.em.model) $(prop ro.product.device)"; echo "Cargador: $(prop ro.boot.bootloader)"; echo
+  echo "Aquí están los datos de los IMEI: no la subas a ningún sitio ni se la pases a nadie."
+  echo "Solo vale para ESTE móvil. Cópiala también al PC."; echo "Para comprobarla en el PC: sha256sum -c sumas.txt"; echo
+  echo "Esto es un seguro. Para volver a Samsung, lo normal es Odin con el firmware oficial, no esta copia."; } >"$D/LEEME.txt"
+sync; di " "; di "Copia hecha y comprobada."; di "Pásala también al PC y no la compartas:"; di "lleva los datos de tus IMEI."; exit 0

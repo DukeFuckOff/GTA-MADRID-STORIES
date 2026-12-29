@@ -13,4 +13,23 @@
   <string name="p">Mantén pulsado para reiniciar</string>
   <string name="n">Antes de cambiar de sistema, copia fuera tus fotos y archivos: instalar otro lo borra todo.</string>
   <string name="no">Este móvil no me deja hacerlo desde aquí</string>
+  <string name="c1">Con los pasos para tu J7. Aquí no se reinicia nada todavía.</string>
+  <string name="v">Se borra todo y PalOS se va. Hazlo con calma y con un PC al lado.</string>
+  <string name="m">Tu móvil</string>
+  <string name="m2">Es de nivel %1$s (el quinto carácter por el final). Necesitas el firmware oficial SM-J730F de nivel %1$s o más: con uno menor, Odin da error.</string>
+  <string name="m3">No puedo leer tu versión del cargador. Mírala en la pantalla del modo descarga, donde pone «B:» o «Binary».</string>
+  <string name="k1">El Android de Samsung vuelve con su Knox, pero la marca de que se desbloqueó es un fusible y no se borra. Samsung Pay, Carpeta segura y los perfiles de trabajo no volverán a ir.</string>
+  <string name="q">Antes de reiniciar</string>
+  <string name="p1">He copiado fuera mis fotos, chats y archivos</string>
+  <string name="p2">He quitado mi cuenta de Google y las demás, y me sé la contraseña</string>
+  <string name="p3">Tengo en el PC el firmware SM-J730F de mi región, nivel %1$s o más, con su .pit</string>
+  <string name="p4">Tengo Odin, los controladores de Samsung y un cable que pasa datos</string>
+  <string name="b5">Batería al %1$d %%: vale</string>
+  <string name="b6">Batería al %1$d %%: cárgalo hasta el 50 %% por lo menos</string>
+  <string name="e">Pasar los pasos al PC</string>
+  <string name="e2">Mándatelos ahora: en modo descarga la pantalla ya no te puede ayudar.</string>
+  <string name="r">Reiniciar en modo descarga</string>
+  <string name="r2">Para salir sin tocar nada: Volumen abajo y Encendido unos 10 segundos.</string>
+  <string name="falta">Te falta algo de la lista</string>
+  <string name="guia">VOLVER AL ANDROID DE SAMSUNG (SM-J730F)\n\nCargador de este móvil: %1$s\nFirmware: oficial, SM-J730F, de tu región y de nivel %2$s o más (el quinto carácter por el final).\n\n1. Descomprime el firmware. Dentro hay cinco ficheros: BL, AP, CP, CSC y HOME_CSC.\n2. Saca el .pit que va dentro del CSC (se abre con 7-Zip). Tiene que ser el de ese mismo firmware, nunca el de otro modelo.\n3. Móvil en modo descarga y conectado. En Odin tiene que salir «Added».\n4. Pon cada fichero en su sitio: BL, AP, CP y CSC. En CSC va el que empieza por CSC_, no el HOME_CSC_.\n5. Pestaña Pit: elige el .pit. En Options, marca «Re-Partition». Hace falta porque al poner PalOS se cambiaron las particiones.\n6. Comprueba otra vez que el .pit es de tu J730F. Start, y no toques el cable hasta que ponga PASS.\n7. El primer arranque tarda varios minutos. Si se queda en el logo, entra en el recovery y haz «Wipe data/factory reset».\n8. Mira que salen los dos IMEI marcando *#06#.\n\nSi falla: no lo desenchufes a medias. Vuelve al modo descarga y repite con los mismos ficheros. «SW REV CHECK FAIL» es que el firmware es de un nivel menor que el tuyo.\n\nKnox: el fusible se queda en 0x1. Samsung Pay, Carpeta segura y perfiles de trabajo no vuelven.</string>
 </resources>

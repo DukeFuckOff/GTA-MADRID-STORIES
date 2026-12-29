@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"; RES=/usr/lib/android-sdk/platforms/android-23/android.jar; J=/usr/lib/jvm/java-8-openjdk-amd64/bin
 rm -rf build; mkdir -p build/gen build/cls build/assets
-pyftsubset ../../web/gabarito.woff2 --unicodes=U+0020-007E,U+00A0-00FF,U+2019 --output-file=build/assets/g.ttf --layout-features='*'
+pyftsubset ../../web/gabarito.woff2 --unicodes=U+0020-007E,U+00A0-00FF,U+2019,U+201C,U+201D --output-file=build/assets/g.ttf --layout-features='*'
 aapt package -f -m -J build/gen -M AndroidManifest.xml -S res -A build/assets -I "$RES" -F build/u.apk
 "$J/javac" -nowarn -encoding UTF-8 -source 7 -target 7 -bootclasspath "$RES" -d build/cls $(find src build/gen -name '*.java') 2>&1 | grep -v '^Note\|^warning\|^1 warning' || true
 dalvik-exchange --dex --min-sdk-version=21 --output=build/classes.dex build/cls

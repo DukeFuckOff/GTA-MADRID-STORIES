@@ -5,6 +5,7 @@ No es un Android entero: es la capa que convierte una ROM libre (LineageOS) en P
 Qué hace:
 - PalOS pasa a ser app del sistema: no se puede desinstalar por error y se sigue actualizando con el APK normal.
 - Sale como inicio desde el primer arranque (si los datos están limpios). El inicio de la base se queda de reserva, y si eliges otro en Ajustes se respeta.
+- Leer notificaciones viene dado la primera vez. Si lo quitas, no vuelve.
 - Encendido propio, tumbado como va el Armpal: el logo sobre negro, «powered by PalOS» y «secured by Brazal». Antes sale unos segundos la pantalla de Samsung: es del cargador de arranque y no se toca, porque ahí un fallo deja el móvil muerto.
 - **Cambiar de OS**, una app oculta por si un día lo dejas (abajo).
 - En LineageOS aguanta las actualizaciones (`addon.d`). En /e/OS no: hay que volver a poner el zip después de actualizar la base.
@@ -12,7 +13,7 @@ Qué hace:
 ## Instalar
 Los pasos y la base recomendada para el Galaxy J7 2017 (SM-J730F/DS) están en [J730F.md](J730F.md). Todavía no se ha puesto en ningún móvil.
 
-`PalOS-quitar.zip` desde el recovery deja la base como estaba. El instalador se niega si el Android es el de Samsung, si es anterior a Android 5, si no cabe o si el zip ha llegado mal. No comprueba el modelo: de eso se encarga el zip de la base.
+`PalOS-quitar.zip` desde el recovery deja la base como estaba. Si habías actualizado PalOS desde sus ajustes, esa versión se queda como app normal y se desinstala a mano. El instalador se niega si el Android es el de Samsung, si es anterior a Android 5, si no cabe o si el zip ha llegado mal. No comprueba el modelo: de eso se encarga el zip de la base.
 
 ## Actualizar PalOS
 Desde Ajustes, como siempre: Android 10 deja actualizar una app del sistema si la firma es la misma y la versión es mayor (`preparePackageLI` en `PackageManagerService`). La nueva va a `/data` y la de la ROM se queda debajo; al restablecer el móvil se vuelve a la de la ROM. La primera vez hay que permitir a PalOS instalar apps.
@@ -20,9 +21,15 @@ Desde Ajustes, como siempre: Android 10 deja actualizar una app del sistema si l
 ## Cambiar de OS (el botón secreto)
 No sale en la lista de apps. Se abre marcando **`*#*#276725#*#*`** en el Teléfono (276725 es ARMPAL en las teclas), sin darle a llamar. También se llega desde la calculadora de PalOS, con `×276725` y `cos`. Desde ahí:
 - **Usar otro inicio** y **Borrar mis cosas** abren los ajustes de Android.
-- **Poner otro sistema** reinicia en el recovery y **Volver al Android de Samsung**, en modo descarga. Hay que mantenerlos pulsados, para que no salten solos.
+- **Poner otro sistema** reinicia en el recovery. Hay que mantenerlo pulsado, para que no salte solo.
+- **Volver al Android de Samsung** sale solo en un Samsung. En el J7 2017 (lo reconoce por el cargador, `J730F…`) abre una pantalla con el nivel de firmware que necesita, lo que pasa con Knox, una lista de comprobación y los pasos para mandárselos al PC. Hasta que no está todo marcado y la batería al 50 %, no deja entrar en modo descarga.
+
+La marca de Knox no se lee del móvil, porque con otra ROM puesta no es de fiar: en el emulador se puso a 1 y Android leía 0. Con otro sistema puesto, el fusible ya ha saltado.
 
 La app no borra ni instala nada: te lleva al sitio donde se hace. Los pasos para volver a Samsung están en [J730F.md](J730F.md). El fuente está en `cambio/`.
+
+## La copia de seguridad
+`PalOS-copia.zip` se instala desde el recovery **antes** de cambiar nada. Guarda en la microSD la EFS (los IMEI), el módem, el arranque y la tabla de particiones, y comprueba cada fichero. Del móvil solo lee. Lleva datos privados: no la compartas.
 
 ## Hacerlo
 `./build.sh [PalOS.apk]` y luego `./prueba.sh`. El APK tiene que llevar la firma de siempre. El encendido se dibuja en `arranque.js` con `web/logo.webp`. El de antes, con Pal saltando, sale con `ARRANQUE=pal ./build.sh`.

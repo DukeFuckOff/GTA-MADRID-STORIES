@@ -13,4 +13,23 @@
   <string name="p">Hold to restart</string>
   <string name="n">Before switching, copy your photos and files somewhere else: installing another system erases everything.</string>
   <string name="no">This phone won’t let me do that from here</string>
+  <string name="c1">With the steps for your J7. Nothing restarts yet.</string>
+  <string name="v">Everything is erased and PalOS goes away. Take your time and have a PC next to you.</string>
+  <string name="m">Your phone</string>
+  <string name="m2">It’s level %1$s (fifth character from the end). You need the official SM-J730F firmware, level %1$s or higher: with a lower one, Odin fails.</string>
+  <string name="m3">I can’t read your bootloader version. Check the download mode screen, where it says “B:” or “Binary”.</string>
+  <string name="k1">Samsung’s Android comes back with its Knox, but the mark that says it was unlocked is a fuse and can’t be cleared. Samsung Pay, Secure Folder and work profiles won’t work again.</string>
+  <string name="q">Before you restart</string>
+  <string name="p1">I’ve copied my photos, chats and files somewhere else</string>
+  <string name="p2">I’ve removed my Google account and the others, and I know the password</string>
+  <string name="p3">I have the SM-J730F firmware for my region on the PC, level %1$s or higher, with its .pit</string>
+  <string name="p4">I have Odin, Samsung’s drivers and a cable that carries data</string>
+  <string name="b5">Battery at %1$d%%: good</string>
+  <string name="b6">Battery at %1$d%%: charge it to at least 50%%</string>
+  <string name="e">Send the steps to my PC</string>
+  <string name="e2">Send them now: in download mode the screen can’t help you.</string>
+  <string name="r">Restart in download mode</string>
+  <string name="r2">To leave without touching anything: Volume down and Power for about 10 seconds.</string>
+  <string name="falta">Something on the list is missing</string>
+  <string name="guia">BACK TO SAMSUNG’S ANDROID (SM-J730F)\n\nThis phone’s bootloader: %1$s\nFirmware: official, SM-J730F, your region, level %2$s or higher (fifth character from the end).\n\n1. Unzip the firmware. It has five files: BL, AP, CP, CSC and HOME_CSC.\n2. Extract the .pit from inside the CSC (7-Zip opens it). It must come from that same firmware, never from another model.\n3. Phone in download mode and plugged in. Odin must say “Added”.\n4. Put each file in its place: BL, AP, CP and CSC. In CSC use the one starting with CSC_, not HOME_CSC_.\n5. Pit tab: pick the .pit. In Options, tick “Re-Partition”. It’s needed because installing PalOS changed the partitions.\n6. Check once more that the .pit is for your J730F. Start, and don’t touch the cable until it says PASS.\n7. The first start takes several minutes. If it stays on the logo, enter recovery and do “Wipe data/factory reset”.\n8. Check both IMEIs show up by dialling *#06#.\n\nIf it fails: don’t unplug it halfway. Go back to download mode and repeat with the same files. “SW REV CHECK FAIL” means the firmware is a lower level than yours.\n\nKnox: the fuse stays at 0x1. Samsung Pay, Secure Folder and work profiles don’t come back.</string>
 </resources>

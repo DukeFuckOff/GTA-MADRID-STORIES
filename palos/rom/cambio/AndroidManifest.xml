@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- «Cambiar de OS»: no sale en la lista de apps. Se abre marcando *#*#276725#*#* (ARMPAL en las teclas) en el Teléfono -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.armpal.cambio" android:versionCode="1" android:versionName="1.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.armpal.cambio" android:versionCode="2" android:versionName="2.0">
   <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="28"/>
   <!-- los tres son «privileged»: van declarados en etc/privapp-permissions-palos.xml -->
   <uses-permission android:name="android.permission.REBOOT"/>
