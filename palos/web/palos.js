@@ -267,7 +267,7 @@ function paintPanel() {
   $('vol').style.display = S.pan.vol ? '' : 'none';
   put($('wsw'), S.pan.mundos ? S.worlds.map((w, i) => '<button data-mw="' + i + '" aria-pressed="' + (i === S.w) + '">' + esc(w.n) + '</button>').join('') : '');
   put($('info'), S.pan.info ? [['Red', sig()], ['Memoria en uso', st.ram], ['Espacio usado', st.disk], ['Pulso', 'Sin sensor'], ['Modelo', st.model]].map(r => '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>').join('') : '');
-  if (!come && (document.activeElement || 0).id !== 'nre') put($('nots'), !S.pan.nots ? '' : '<h2>Notificaciones</h2>' + (!st.notOk ? '<p>PalOS necesita permiso para leerlas.</p><button class="big" data-q="notok">Dar permiso</button>' : (st.nots.length ? st.nots.map(tira).join('') : '<p>Todo al día.</p>') + (st.nots.length ? '<button class="zam" data-q="zam">' + face('bien', null, 'zm') + '<span>Que se los coma Pal</span></button>' : '') + (st.notOk && comidos().length ? '<button class="ntl" data-q="comi">' + (verC ? 'Esconder' : 'Ver') + ' lo que se ha comido</button>' + (verC ? comidos().map(n => '<div class="nt co"><small>' + esc(n.a) + ' · ' + new Date(n.h).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + '</small><b>' + esc(n.t) + '</b>' + esc(n.x) + '</div>').join('') + '<p><small>Se olvida al cerrar PalOS.</small></p>' : '') : '') + (st.demo ? '<p><small>Demo: notificaciones, memoria y modelo son de ejemplo.</small></p>' : '')));
+  if (!come && (document.activeElement || 0).id !== 'nre') put($('nots'), !S.pan.nots ? '' : '<h2>Notificaciones</h2>' + (!st.notOk ? '<p>PalOS necesita permiso para leerlas.</p><button class="big" data-q="notok">Dar permiso</button>' : (st.nots.length ? st.nots.map(tira).join('') : '<p>Todo al día.</p>') + (st.nots.length ? '<button class="zam" data-q="zam">' + face('bien', null, 'zm') + '<span>Que se los coma Pal</span></button>' : '') + (st.notOk && comidos().length ? '<button class="nli" data-q="comi">' + (verC ? 'Esconder' : 'Ver') + ' lo que se ha comido</button>' + (verC ? comidos().map(n => '<div class="nt co"><small>' + esc(n.a) + ' · ' + new Date(n.h).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + '</small><b>' + esc(n.t) + '</b>' + esc(n.x) + '</div>').join('') + '<p><small>Se olvida al cerrar PalOS.</small></p>' : '') : '') + (st.demo ? '<p><small>Demo: notificaciones, memoria y modelo son de ejemplo.</small></p>' : '')));
 }
 // piezas de cristal del tema Líquido (y de los iconos «Cristal», que se pueden poner en cualquiera)
 function cristal() {
@@ -377,7 +377,7 @@ function dim() { if (N && !PANEL && !SOLO) N.dim(!$('aod').hidden && !open, S.ao
 function rest(on) { if (PANEL) return; if (!on && !$('aod').hidden && !N && S.bloq && rest.toque) CASA.bloquea(); if (on && $('aod').hidden) CASA.suena('cierra', .7); idle = Date.now(); const a = !$('aod').hidden; $('aod').hidden = !on; look(); dim(); tick(); if (a && !on) amanece(); }
 $('aod').onclick = () => { if (SOLO) { if (N) { if (S.bloq) N.aBloqueo(); else N.aodClose(); } return; } rest.toque = 1; rest(false); rest.toque = 0; };
 for (const t of ['pointerdown', 'keydown', 'pointermove']) document.addEventListener(t, () => idle = Date.now(), true);
-setInterval(() => { if (S.aod && !aho && !PRU.ocupa() && !CASA.ocupa() && !PANEL && !SOLO && !open && !lamp && !editing && $('navf').hidden && edit < 0 && $('aod').hidden && !BZ && !vozOn && !cmdOn && !menuL && $('cartel').hidden && cur !== 'gym' && Date.now() - idle > 30000 && !document.hidden) rest(true); }, 1000);
+setInterval(() => { if (S.aod && !aho && !PRU.ocupa() && !CASA.ocupa() && !PANEL && !SOLO && !open && !lamp && !editing && $('navf').hidden && (edit < 0 || ancha() && document.activeElement !== $('ta')) && $('aod').hidden && !BZ && !vozOn && !cmdOn && !menuL && $('cartel').hidden && cur !== 'gym' && Date.now() - idle > 30000 && !document.hidden) rest(true); }, 1000);
 
 // ------------------------------------------------------------ apps
 const APPS = { time: 'Tiempo', calc: 'Calculadora', note: 'Notas', torch: 'Linterna', web: 'Rumbo', cloud: 'Nube', apps: 'Apps', moon: 'Reposo', set: 'Ajustes', phone: 'Teléfono', msg: 'Mensajes', cam: 'Cámara', music: 'Música', dia: 'Cuenta atrás', gal: 'Galería', mail: 'Correo', cont: 'Contactos', maps: 'Mapas', caln: 'Calendario', alarm: 'Alarmas', store: 'Tienda', down: 'Descargas', sys: 'Móvil', wifi: 'WiFi', bt: 'Bluetooth', panel: 'Panel', edit: 'Personalizar', agua: 'Agua', gym: 'Series', cartel: 'Cartel', rec: 'Recientes', ia: 'Pal', arch: 'Archivos', copia: 'Copiado', brz: 'Brazal', cielo: 'Cielo', graba: 'Grabadora', tonos: 'Tonos y volumen', cap: 'Captura', elige: '¿Con cuál?', movil: 'Tu Armpal', idis: 'Idioma', test: 'Modo TEST' };
@@ -397,13 +397,16 @@ function reparte() { const o = $('view'), d = cur2 && !SEP(); o.classList.toggle
 const MESA = ['calc', 'music', 'phone', 'caln', 'cam']; // arriba se mira y abajo se toca, dentro de la misma app
 const dosM = el => grande() || el === $('view') && (!!cur2 || SEP() && MESA.includes(cur));
 function alta() { // lo que ocupa cada una: una pantalla o las dos
-  [$('view'), $('navf')].forEach(e => { e._al = ABI ? dosM(e) ? AY + ABJ - 46 : ARR : 0; e.style.height = ABI ? e._al + 'px' : ''; }); $('view').classList.toggle('mesa', !cur2 && (SEP() ? MESA.includes(cur) : UNA && grande() && cur === 'calc')); botGran();
+  [$('view'), $('navf')].forEach(e => { e._al = ABI ? dosM(e) ? AY + ABJ - 46 : ARR : 0; e.style.height = ABI ? e._al + 'px' : ''; }); $('view').classList.toggle('anc', ancha()); $('view').classList.toggle('mesa', !cur2 && (SEP() ? MESA.includes(cur) : UNA && grande() && cur === 'calc')); botGran();
 }
+// a 180 grados, una app sola tiene sitio para enseñar la lista y lo abierto a la vez
+const ancha = () => UNA && grande() && !cur2;
 const RA = el => ({ x: 0, y: ABI ? -AY : 0, w: OW, h: ABI && el._al || OH - 46 }); // dónde descansa una app abierta
 function botGran() { const nv = !$('navf').hidden, s = ABI && (nv || !$('view').hidden && cur && !cur2 && !(SEP() && MESA.includes(cur))), g = grande(); $('gra').hidden = !s; if (s) { put($('gra'), ico(g ? 'uno' : 'dosm')); $('gra').setAttribute('aria-label', g ? UNA ? 'Solo en la mitad de arriba' : 'Solo en la de arriba' : UNA ? 'Usar la pantalla entera' : 'Usar las dos pantallas'); } raton(s && SEP() && !g); }
-$('gra').onclick = () => { gran = !grande(); alta(); };
+$('gra').onclick = () => { gran = !grande(); alta(); renota(); };
+function renota() { if (pane('set')) draw('set'); if (pane('dia')) draw('dia'); if (!pane('note')) return; if (!ancha() && edit >= 0 && document.activeElement !== $('ta')) endNote(); const a = document.activeElement === $('ta') && $('ta'), p = a && a.selectionStart; draw('note'); if (a && $('ta')) { $('ta').focus(); $('ta').setSelectionRange(p, p); } }
 // la bisagra: al llegar a plano las dos mitades se juntan, y al doblarlo se separan. No se redibuja nada, así que lo que estés escribiendo sigue ahí
-function dobla(a) { if (a != null) { if (!isFinite(a)) return; ANG = Math.max(0, Math.min(180, +a)); } const v = esUna(); if (v === UNA) return; F.slice().forEach(f => { baja(f); asienta(f); }); gran = null; fit(); reparte(); cierraMenu(); tick(); }
+function dobla(a) { if (a != null) { if (!isFinite(a)) return; ANG = Math.max(0, Math.min(180, +a)); } const v = esUna(); if (v === UNA) return; F.slice().forEach(f => { baja(f); asienta(f); }); gran = null; fit(); reparte(); renota(); if (!document.hidden && (!$('hola') || $('hola').hidden)) CASA.suena(v ? 'despliega' : 'pliega', .7); vib(12); cierraMenu(); tick(); }
 // doblado, la mitad de abajo puede ser el ratón de la app de arriba: arrastrar mueve la flecha, tocar pulsa, y el borde (o dos dedos) sube y baja
 let RX = 420, RY = 180;
 function raton(v) { if ($('rat').hidden && v) put($('rat'), ico('raton')); $('rat').hidden = !v; const on = v && S.rat; $('rat').setAttribute('aria-pressed', !!on); $('pad').hidden = $('fle').hidden = !on; if (on) flecha(0, 0); }
@@ -537,7 +540,7 @@ function deVuelta() {
   cur = v.a; cur2 = v.b; S.div = v.d; abre(null);
 }
 function home() { PRU.fuera(); if (edit >= 0) endNote(); cur = cur2 = vengo = null; S.div = 50; cierra(); tick(); }
-function back() { if (PRU.atras() || CASA.back()) return; if (BZ) dejaBrz(); else if (!$('cartel').hidden) $('cartel').hidden = true; else if (menuL) cierraMenu(); else if (open) setOpen(false); else if (islaK) isla(); else if (!$('fold').hidden) cierraDir(); else if (editing && !$('edit').hidden) sheet(null); else if (!$('aod').hidden) rest(false); else if (cmdOn) cmd(false); else if (edit >= 0) { endNote(); draw('note'); } else if (cur2) suelta(1); else if (cur === 'rec') deVuelta(); else if (cur === 'tonos') { CASA.trastos.sale(); go('set'); } else if (cur) home(); else if (editing) editMode(false); else if (!$('navf').hidden && !(enVuelo($('navf')) && !enVuelo($('navf')).abre)) { cierra($('navf')); tick(); } else toPage(0); }
+function back() { if (PRU.atras() || CASA.back()) return; if (BZ) dejaBrz(); else if (!$('cartel').hidden) $('cartel').hidden = true; else if (menuL) cierraMenu(); else if (open) setOpen(false); else if (islaK) isla(); else if (!$('fold').hidden) cierraDir(); else if (editing && !$('edit').hidden) sheet(null); else if (!$('aod').hidden) rest(false); else if (cmdOn) cmd(false); else if (edit >= 0 && !ancha()) { endNote(); draw('note'); } else if (cur2) suelta(1); else if (cur === 'rec') deVuelta(); else if (cur === 'tonos') { CASA.trastos.sale(); go('set'); } else if (cur) home(); else if (editing) editMode(false); else if (!$('navf').hidden && !(enVuelo($('navf')) && !enVuelo($('navf')).abre)) { cierra($('navf')); tick(); } else toPage(0); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
 $('home').onclick = e => {
   if (Date.now() - swiped < 350 || editing) return; const T = s => e.target.closest(s); let b;
@@ -659,6 +662,7 @@ function cloudIn(j) { // respuestas de Android
   if (j.restore) try { const o = JSON.parse(j.restore); if (!Array.isArray(o.worlds) || !o.worlds.length) throw 0; delete S.v4; Object.assign(S, o); save(true); load(); look(); build(); toast('Copia recuperada'); } catch (e) { toast('Esa copia no vale'); }
   if (j.state || j.busy === undefined) sel = -1; if (pane('cloud') && !(document.activeElement && document.activeElement.className === 'in' && !j.state)) draw('cloud'); tick();
 }
+const nfila = t => { const L = t.trim().split('\n').filter(x => x.trim()), d = L.slice(1).join(' ').slice(0, 90); return '<span>' + (esc((L[0] || '').slice(0, 90)) || 'Nota nueva') + (d ? '<small>' + esc(d) + '</small>' : '') + '</span>'; };
 function endNote() { if (S.notes[edit] && !S.notes[edit].t.trim()) S.notes.splice(edit, 1); edit = -1; save(); if ($('ta')) $('ta').blur(); }
 const row = (id, t, d, on) => '<button class="row' + (on ? ' on' : '') + '" role="switch" aria-checked="' + !!on + '" data-s="' + id + '"><span>' + t + '<small>' + d + '</small></span><i class="sw"></i></button>';
 const lnk = (id, t, d, v) => '<button class="row" data-s="' + id + '"><span>' + t + '<small>' + d + '</small></span><em>' + v + '</em></button>';
@@ -682,6 +686,11 @@ function iaIn(j) {
   if (!iaBusy || j.id !== iaBusy) return; iaBusy = null; CH.push(j.err ? { r: 'pal', t: j.err, mal: 1 } : { r: 'pal', t: j.text }); if (CH.length > 60) CH = CH.slice(-60); vib(8); gem = !j.err; responde(j.err || j.text); gem = false; if (pane('ia')) pintaCh(); else if (BZ) return; else if (!callado()) toast(j.err || 'Pal ya te ha contestado');
 }
 let iaPrueba = false;
+const vacia = t => '<div class="vacio">' + face('sueño', 'pro', 'va') + '<p>' + t + '</p></div>';
+function notaA() {
+  if (edit < 0 && S.notes.length) edit = 0; const n = S.notes[edit];
+  return '<div class="nts"><div class="nli" data-sc="1"><button class="big" data-s="nnew">Nueva nota</button>' + S.notes.map((x, i) => '<button class="row' + (i === edit ? ' sl' : '') + '" data-n="' + i + '">' + nfila(x.t) + '</button>').join('') + '</div><div class="nte">' + (n ? '<textarea id="ta" aria-label="Nota" placeholder="Escribe aquí">' + esc(n.t) + '</textarea><div class="ntp"><small>Se guarda sola</small><button class="pil" data-s="ndel">Borrar nota</button></div>' : vacia('Lo que apuntes se queda aquí.')) + '</div></div>';
+}
 const V = {
   ia: () => iaCfg ? '<h2>Su cerebro</h2>' + (iaOn ? '<p>Conectado a Gemini con tu clave.</p><button class="big alt" data-ia="off">Quitar la clave</button>' : '<p>Usa Gemini, la IA de Google, con una clave gratis tuya. En el plan gratis hay un tope de preguntas al día.</p><ol class="pas"><li>Abre Google AI Studio y entra con tu cuenta.</li><li>Toca «Create API key» y copia la clave.</li><li>Pégala aquí.</li></ol><button class="big alt" data-ia="studio">Abrir Google AI Studio</button><input class="in" id="ik" type="password" autocomplete="off" aria-label="Clave de Google" placeholder="Clave de Google"><button class="big" data-ia="key"' + (iaPrueba ? ' disabled' : '') + '>' + (iaPrueba ? 'Probándola…' : 'Probar y guardar') + '</button>') +
     '<h2>Qué sale del móvil</h2><p>Lo que escribes aquí, los apuntes de abajo y la hora. Tus notas, avisos y archivos no. En el plan gratis Google puede leer y usar lo que mandes para mejorar sus productos, así que no le cuentes nada privado.</p><p>La clave se guarda ' + (N ? 'cifrada en este móvil' : 'cifrada en el móvil') + ' y no va en la copia de la nube. Google pide ser mayor de edad para usarla, y en Europa no deja repartir a otra gente una app con el plan gratis: es para ti.</p>' +
@@ -692,9 +701,9 @@ const V = {
   cartel: () => '<p>Letras enormes giradas hacia quien tienes delante, para enseñar el brazo sin hablar.</p><input class="in" id="ctx" maxlength="80" aria-label="Qué pone" placeholder="Qué pone"><button class="big" data-s="mens">Enseñar</button><div class="ej">' + ['Un momento', 'Gracias', '¿Me ayudas?', 'No te oigo', 'La cuenta, por favor'].map(x => '<button data-car="' + x + '">' + x + '</button>').join('') + '</div>',
   elige: () => '<div class="drawer own">' + DOS.filter(k => k !== cur).map(k => app(k).replace('data-go', 'data-par')).join('') + '</div>',
   time: () => '<div class="mitad"><div><h2>Temporizador</h2>' + (S.tmp ? '<div id="tm">' + fmt(tmMs() + 999) + '</div><button class="big alt" data-s="tm0">Quitar</button>' : '<div class="tms">' + [1, 3, 5, 10, 15, 30].map(n => '<button data-tm="' + n + '"><b>' + n + '</b> min</button>').join('') + '</div>') + '</div><div><h2>Cronómetro</h2><div id="sw">' + fmt(swMs()) + '</div><button class="big" data-s="swgo">' + (S.sw.run ? 'Pausar' : swMs() ? 'Seguir' : 'Empezar') + '</button>' + (swMs() ? '<button class="big alt" data-s="sw0">Poner a cero</button>' : '') + '</div></div>' + CASA.trastos.mundo(),
-  note: () => edit >= 0 ? '<textarea id="ta" aria-label="Nota" placeholder="Escribe aquí">' + esc(S.notes[edit].t) + '</textarea><button class="big" data-s="nok">Listo</button><button class="big alt" data-s="ndel">Borrar nota</button>'
-    : '<button class="big" data-s="nnew">Nueva nota</button>' + S.notes.map((n, i) => '<button class="row" data-n="' + i + '"><span>' + esc(n.t.slice(0, 90)) + '</span></button>').join(''),
-  dia: () => '<input class="in" id="dn" maxlength="24" aria-label="Qué esperas" placeholder="Qué esperas" value="' + esc(S.dia.n) + '"><input class="in" id="dd" type="date" aria-label="Fecha" value="' + esc(S.dia.d) + '"><button class="big" data-s="dok">Guardar</button>',
+  note: () => ancha() ? notaA() : edit >= 0 ? '<textarea id="ta" aria-label="Nota" placeholder="Escribe aquí">' + esc(S.notes[edit].t) + '</textarea><button class="big" data-s="nok">Listo</button><button class="big alt" data-s="ndel">Borrar nota</button>'
+    : '<button class="big" data-s="nnew">Nueva nota</button>' + S.notes.map((n, i) => '<button class="row" data-n="' + i + '">' + nfila(n.t) + '</button>').join('') + (S.notes.length ? '' : vacia('Lo que apuntes se queda aquí.')),
+  dia: () => { const n = daysTo(); return (n == null ? '' : '<div class="dic">' + face(n > 0 ? n < 8 ? 'feliz' : 'bien' : n ? 'sueño' : 'guiño', 'pro', 'di') + '<div><b>' + (n > 0 ? n : n ? 'Ya pasó' : 'Es hoy') + '</b><span>' + (n > 0 ? n === 1 ? 'día' : 'días' : '') + '</span></div></div>') + '<input class="in" id="dn" maxlength="24" aria-label="Qué esperas" placeholder="Qué esperas" value="' + esc(S.dia.n) + '"><input class="in" id="dd" type="date" aria-label="Fecha" value="' + esc(S.dia.d) + '"><button class="big" data-s="dok">Guardar</button>'; },
   calc: () => '<div id="calc"><div id="cd"><small></small><b></b></div><div id="ck">' + ['√', 'C', '⌫', '%', '÷', 'sin', '7', '8', '9', '×', 'cos', '4', '5', '6', '−', 'tan', '1', '2', '3', '+', 'π', '±', '0', ',', '='].map(k => '<button data-k="' + k + '"' + (k === '=' ? ' class="e"' : '÷×−+'.includes(k) ? ' class="o"' : FUN[k] || k === 'π' ? ' class="f"' : '') + '>' + k + '</button>').join('') + '</div></div>',
   cloud: () => {
     const B = busy ? '<p><strong>' + esc(busy) + '</strong></p>' : '';
@@ -729,16 +738,24 @@ const V = {
     (N ? '<h2>Permisos</h2>' + row('over', 'Panel encima de otras apps', 'La pestaña sale en todas partes', st.overOk) + row('notok', 'Leer notificaciones', 'Para enseñarlas en el panel', st.notOk) + lnk('home', 'Launcher por defecto', 'Usa PalOS como pantalla de inicio', 'Elegir') + lnk('all', 'Ajustes de Android', 'Todo lo demás', 'Abrir') : '') + CASA.ajustes.ver() + (PLEG ? '' : '<p>Para el Armpal sin pantalla plegable.</p>')
 };
 const reinicia = () => setTimeout(() => { location.hash = 'ya'; if (!N) return location.reload(); if (N.recarga) N.recarga(); setTimeout(() => toast('Cierra PalOS y ábrelo para ver el idioma nuevo'), 2500); }, 350);
+// Ajustes en la pantalla entera: el índice a la izquierda y todo seguido a la derecha
+function indice(v) {
+  const c = document.createElement('div'), n = document.createElement('div'), w = document.createElement('div'); c.className = 'ixc'; n.className = 'ixl'; w.className = 'ixs'; c.dataset.sc = n.dataset.sc = 1; n.setAttribute('role', 'navigation'); n.setAttribute('aria-label', 'Apartados');
+  const g = document.createElement('h2'); g.textContent = 'General'; c.appendChild(g); while (v.firstChild) c.appendChild(v.firstChild); w.appendChild(n); w.appendChild(c); v.appendChild(w);
+  const H = [].slice.call(c.querySelectorAll('h2')), B = H.map(h => { const b = document.createElement('button'); b.textContent = h.textContent; b.onclick = e => { e.stopPropagation(); vib(8); c.scrollTop = h.offsetTop - 4; marca(H.indexOf(h)); }; n.appendChild(b); return b; });
+  const marca = i => B.forEach((b, j) => { if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }), mira = () => { let i = 0; H.forEach((h, j) => { if (h.offsetTop <= c.scrollTop + 60) i = j; }); if (c.scrollTop + c.clientHeight >= c.scrollHeight - 2) { const a = n.querySelector('[aria-current]'); if (a && B.indexOf(a) >= i) return; } marca(i); };
+  c.onscroll = mira; marca(0);
+}
 function draw(k) {
   [[cur, 'p0'], [cur2, 'p1']].forEach(([a, id]) => {
     if (!a || k && a !== k) return; if (a === 'cloud' && N && !draw.c) { draw.c = 1; N.cloud('list', ''); } const P = $(id), v = P.querySelector('.vb');
-    P.querySelector('h1').textContent = APPS[a === 'fuera' ? fueraK : a]; v.onscroll = null; v.innerHTML = (CASA.V[a] || V[a])(); v.className = 'vb v-' + a; icoPaint(v); CASA.tras(a, v); if (a === 'calc') calc(); if (a === 'ia') { if (N && !draw.ia) { draw.ia = 1; N.ia('state', ''); } pintaCh(); v.classList.toggle('cfg', iaCfg); }
+    P.querySelector('h1').textContent = APPS[a === 'fuera' ? fueraK : a]; v.onscroll = null; const sc = [].map.call(v.className === 'vb v-' + a ? v.querySelectorAll('[data-sc]') : [], e => e.scrollTop); v.innerHTML = (CASA.V[a] || V[a])(); v.className = 'vb v-' + a; if (a === 'set' && ancha()) indice(v); [].forEach.call(v.querySelectorAll('[data-sc]'), (e, i) => { if (sc[i]) e.scrollTop = sc[i]; }); icoPaint(v); CASA.tras(a, v); if (a === 'calc') calc(); if (a === 'ia') { if (N && !draw.ia) { draw.ia = 1; N.ia('state', ''); } pintaCh(); v.classList.toggle('cfg', iaCfg); }
     P.querySelector('.hb').innerHTML = cur2 ? '<button data-h="x" aria-label="Cerrar ' + esc(APPS[a]) + '">' + ico('x') + '</button>' : a === 'ia' ? '<button data-h="ia" aria-label="' + (iaCfg ? 'Volver a la conversación' : 'Ajustes de Pal') + '">' + ico(iaCfg ? 'x' : 'set') + '</button>' : DOS.includes(a) ? '<button data-h="dos">' + ico('dos') + '<span>Dos a la vez</span></button>' : a === 'rec' && S.rec.length ? '<button data-h="rec0"><span>Vaciar</span></button>' : '';
   });
 }
 let icoRun = 0;
 function icons() { const L = [].slice.call(document.querySelectorAll('.drawer [data-p]')), run = ++icoRun; (function next() { const b = L.shift(); if (!b || run !== icoRun || !pane('apps')) return; icoApp(b.firstChild, b.dataset.p); setTimeout(next, 0); })(); }
-$('view').oninput = e => { if (e.target.id === 'ta') { if (S.notes[edit]) { S.notes[edit].t = e.target.value; save(); } } else if (e.target.id === 'is') { S.sabe = e.target.value; save(); } };
+$('view').oninput = e => { if (e.target.id === 'ta') { if (S.notes[edit]) { S.notes[edit].t = e.target.value; save(); const f = q('.nli .row.sl'); if (f) put(f, nfila(e.target.value)); } } else if (e.target.id === 'is') { S.sabe = e.target.value; save(); } };
 $('view').addEventListener('keydown', e => { if (e.target.id === 'iq' && e.key === 'Enter') { e.preventDefault(); const t = e.target.value; if (!iaBusy) { e.target.value = ''; preg(t); } } else if (e.target.id === 'ik' && e.key === 'Enter') iaDo('key'); });
 function iaDo(a) {
   if (a === 'env') { const t = $('iq').value; if (!iaBusy) { $('iq').value = ''; preg(t); } } else if (a === 'mic') escucha('dicho'); else if (a === 'cfg') { iaCfg = true; draw('ia'); }
@@ -757,11 +774,11 @@ $('view').onclick = e => {
   if (D.pr === 'mira' || D.pr === 'marcha') { home(); return brazo(D.pr); }
   if (D.pr === 'av') { demoN = [{ k: 'k' + Date.now(), o: 1, r: 1, q: 1, a: 'Mensajes', t: 'Lucía', x: ['Ya estoy abajo', '¿Bajas?', 'Trae pan'][demoN.length % 3] }].concat(demoN).slice(0, 6); return tick(); } if (D.pr === 'ch') { demoC = false; tick(); demoC = true; tick(); setTimeout(() => { demoC = null; tick(); }, 9000); return; }
   if (D.f) { sel = sel === +D.f ? -1 : +D.f; return draw('cloud'); } if (s && s[0] === 'c' && s !== 'calc') return cloudDo(s, b); if (s === 'pers') return editMode(true);
-  if (D.n) edit = +D.n;
+  if (D.n) { const x = S.notes[+D.n]; if (edit >= 0) endNote(); edit = S.notes.indexOf(x); }
   else if (s === 'swgo') { if (S.sw.run) S.sw = { run: 0, acc: swMs() }; else S.sw.run = Date.now(); } else if (s === 'sw0') S.sw = { run: 0, acc: 0 };
-  else if (s === 'nnew') { S.notes.unshift({ t: '' }); edit = 0; } else if (s === 'nok') endNote(); else if (s === 'ndel') { S.notes.splice(edit, 1); edit = -1; }
+  else if (s === 'nnew') { if (edit >= 0) endNote(); S.notes.unshift({ t: '' }); edit = 0; } else if (s === 'nok') endNote(); else if (s === 'ndel') { if (!b._ok) { b._ok = 1; b.textContent = 'Toca otra vez'; return; } S.notes.splice(edit, 1); edit = -1; }
   else if (s === 'side') S.left = !S.left; else if (s === 'dob') { S.dob = { auto: 'una', una: 'dos', dos: 'auto' }[S.dob] || 'auto'; setTimeout(dobla, 0); } else if (s === 'y') S.y = S.y < 15 ? 22 : S.y < 40 ? 48 : 6; else if (s === 'rec0') S.rec = []; else if (s === 'giro') S.giro = !S.giro; else if (s === 'brillo') S.brillo = !S.brillo; else if (s === 'vib') { S.vib = !S.vib; vib(20); } else if (s === 'palma') S.palma = !S.palma; else if (s === 'brazo') S.brazo = !S.brazo; else if (s === 'fino') S.fino = (S.fino + 1) % 3; else if (s === 'voz') S.voz = { hablo: 'siempre', siempre: 'no', no: 'hablo' }[S.voz] || 'hablo'; else if (s === 'aod') S.aod = !S.aod; else if (s === 'wrist') { const L = ['no', 'torch', 'panel', 'web']; S.wrist = L[(L.indexOf(S.wrist) + 1) % 4]; }
-  else if (s === 'dok') { S.dia = { n: $('dn').value.trim(), d: $('dd').value }; save(); if (cur2) return toast('Guardado'); return home(); }
+  else if (s === 'dok') { S.dia = { n: $('dn').value.trim(), d: $('dd').value }; save(); toast('Guardado'); }
   else if (s) return N.settings(s);
   save(); look(); build(); setX(0); dim(); draw(yo); if (s === 'nnew') $('ta').focus();
 };
@@ -1070,7 +1087,7 @@ window.PalUI = { vol, dobla: a => dobla(+a), casa: (op, d) => op === 'sens' ? PR
 // al enfocar un campo el navegador intenta desplazar la pantalla: aquí no se mueve
 $('os').addEventListener('scroll', () => { $('os').scrollLeft = $('os').scrollTop = 0; });
 const cop = u => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width || 1280, im.height || 720)), c = document.createElement('canvas'); c.width = (im.width || 1280) * k; c.height = (im.height || 720) * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); try { localStorage.setItem('palfoto' + S.w, c.toDataURL('image/jpeg', .72)); M().wall = 'foto'; M().ph = avg(c); save(); look(); } catch (x) { toast('La foto no cabe'); } }; im.src = u; };
-let KB = null; const VER = '9.10.1';
+let KB = null; const VER = '9.11';
 const CASA = PalBase.casa({ VER, N, S, $, ico, esc, two, fmt, size, toast, save, draw, pane, go, vib, row, lnk, face, loc, M, quieto, tick, look: () => look(), build, home, entra, torch, mando, ahorra, SOLO, PANEL, fondo: cop, st: () => st, cur: () => cur, rot: () => ROT, EZ: () => EZ, mov, examina, nivel, enciende: () => ENC(), reinicia, web: u => { if (N) N.site(u); else toast('En el móvil se abre en Rumbo'); }, OW: () => OW, OH: () => OH, kb: () => KB });
 const ENC = PalBase.enciende({ N, $, quieto, son: () => { if (N || navigator.userActivation && navigator.userActivation.hasBeenActive) setTimeout(() => CASA.suena('hola'), 500); }, listo: () => (!document.fonts || document.fonts.status === 'loaded') && !!document.querySelector('#trk .pg .t') && (!N || lista().length > 0) && CASA.afinado() && Array.isArray(st.nots), fin: () => { idle = Date.now(); if (!cur && !$('hola')) entra(); } });
 CIE = CASA.cielo;

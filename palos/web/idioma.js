@@ -1,7 +1,29 @@
 // PalOS en otros idiomas. Se traduce lo ya escrito en pantalla: la interfaz sigue en español por dentro y esto cambia cada texto antes de pintarse.
 // Cada línea: español=inglés. Con ~ delante vale también como trozo de una frase más larga.
 {
-const TX = `Mañana a las 10:30=Tomorrow at 10:30
+const TX = `no viene de una tienda=it isn’t from a store
+puede leer y tocar tu pantalla=it can read and touch your screen
+puede administrar el móvil=it can manage the phone
+lee tus notificaciones=it reads your notifications
+es tu teclado, así que ve lo que escribes=it’s your keyboard, so it sees what you type
+no enseña ningún icono=it doesn’t show an icon
+ y = and 
+. Tiene permiso para =. It has permission for 
+micrófono=microphone
+cámara=camera
+ubicación=location
+mensajes=messages
+llamadas=calls
+contactos=contacts
+Nota nueva=New note
+Apartados=Sections
+General=General
+días=days
+día=day
+Se guarda sola=Saves itself
+Lo que apuntes se queda aquí.=What you write down stays here.
+Duerme tranquilo. Aún no hay nada que te despierte.=Sleep tight. Nothing will wake you up yet.
+Mañana a las 10:30=Tomorrow at 10:30
 ~Cargando=Charging
 Teléfono=Phone
 Mensajes=Messages

@@ -1,6 +1,6 @@
 {
- "code": 35,
- "v": "9.10.1",
- "n": "En el plegable, el efecto del toque sale justo donde pones el dedo",
- "sha": "0cc6797a6cd6d97fb0f7805e1079c74653b0053e4aa8f1cb2030108e874aacba"
+ "code": 36,
+ "v": "9.11",
+ "n": "A 180 grados las apps aprovechan la pantalla entera: Notas con la lista al lado, Cielo con la semana, Ajustes con índice y fotos grandes. Cuenta atrás en grande y un clac al abrir y cerrar.",
+ "sha": "71a2df21fd7ff3ffbd8fb6308558f1b6b48c602f95fcfb2c620576bf6263b137"
 }
