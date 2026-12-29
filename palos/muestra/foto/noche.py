@@ -1,0 +1,161 @@
+# Más tomas, con el mismo uso que tomas.py: evolución (e_*), dominó (d_domino), ciudad (c_ciudad), Pal en 3D (w_pal), boceto a real (x_*) y temas (y_*).
+from tomas import *; import tomas, random
+def fuera_armpal():
+    for o in list(O['raiz'].children_recursive): bpy.data.objects.remove(o)
+def emi(n, img=None, col=(1, 1, 1), f=1.):  # pantalla o luz que no molesta al muestreo
+    m = mat(n, (.004, .004, .005), .12, emi=img, fuerza=f); P = m.node_tree.nodes['Principled BSDF']; P.inputs['Emission Strength'].default_value = f
+    if not img: P.inputs['Emission Color'].default_value = (*col, 1)
+    m.cycles.emission_sampling = 'NONE' if f < 3 else 'AUTO'; return m
+def dibuja(n, w, h, fn):
+    f = D + '_' + n + '.png'
+    if not os.path.exists(f): from PIL import ImageDraw; im = Image.new('RGB', (w, h)); fn(ImageDraw.Draw(im), im); im.save(f)
+    return f
+def letra_(t): from PIL import ImageFont; pant_g(); return ImageFont.truetype(D + '_letra.ttf', t)
+def plano(n, w, h, y, m, pa=None, cx=0, cz=0): return malla(n, [(cx - w / 2, y, cz - h / 2), (cx + w / 2, y, cz - h / 2), (cx + w / 2, y, cz + h / 2), (cx - w / 2, y, cz + h / 2)], [(0, 1, 2, 3)], m, pa, 0, uv=lambda p: ((p[0] - cx) / w + .5, (p[2] - cz) / h + .5))
+# ---- evolución: móviles inventados, de pie y mirando a -y. e_1995 … e_2020: 30 posturas de una vuelta
+LCD = ((96, 112, 60), (24, 30, 14))
+def lcd(n, w, h, L, c=LCD):
+    def f(d, im):
+        d.rectangle((0, 0, w, h), fill=c[0])
+        for t, s, x, y in L: d.text((x * w, y * h), t, font=letra_(s), fill=c[1], anchor='mm')
+    return dibuja(n, w, h, f)
+def teclas(r, m, mt, x0, dx, z0, dz, nx, nz, w, h, y, rad, alto=1.6):
+    for i in range(nx):
+        for j in range(nz): losa('tc', w, h, rad, y, y - alto, m, r, b1=.6, cx=x0 + i * dx, cy=z0 - j * dz, eje='y'); mt and losa('tn', w * .22, h * .3, .2, y - alto, y - alto - .06, mt, r, cx=x0 + i * dx, cy=z0 - j * dz, eje='y')
+def m1995(r):
+    c = mat('gris', (.055, .056, .06), .55, grano=.4, escala=90, bisel=.6); k = mat('tec', (.55, .55, .53), .5); t = mat('ti', (.03, .03, .03), .5)
+    losa('cu', 58, 150, 7, 17, -17, c, r, b0=3, b1=4, cy=-8, eje='y'); disco('ant', 9, 66, 120, c, r, -19, 4, b1=3); losa('mb', 46, 30, 3, -16, -17.6, mat('mb', (.012, .012, .014), .2), r, cy=44, eje='y'); plano('pa', 38, 19, -17.75, emi('lcd', lcd('l95', 380, 190, [('10:42', 110, .5, .55)]), f=.55), r, cz=44)
+    teclas(r, k, t, -15, 15, 14, 12, 3, 4, 11, 7.5, -16.6, 2); teclas(r, mat('ver', (.05, .32, .10), .5), None, -15, 30, 25, 0, 1, 1, 11, 6, -16.6, 2); teclas(r, mat('roj', (.5, .03, .03), .5), None, 15, 30, 25, 0, 1, 1, 11, 6, -16.6, 2)
+    [losa('rj', 14, 1.4, .6, -16.8, -17.3, t, r, cy=59 + 2.6 * i, eje='y') for i in range(3)]; [disco('mi', 1.4, -16.8, -17.3, t, r, -4 + 4 * i, -72, 'y') for i in range(3)]
+def m2000(r):
+    a = mat('az', (.02, .07, .22), .32, capa=.6, bisel=.5); p = mat('pl', (.52, .54, .57), .35, .7); k = mat('tec', (.75, .77, .78), .4); t = mat('ti', (.05, .06, .1), .5)
+    losa('cu', 48, 116, 19, 10, -10, a, r, b0=5, b1=6, eje='y'); losa('ma', 38, 38, 9, -8.8, -10.6, p, r, b1=.6, cy=27, eje='y'); plano('pa', 29, 23, -10.7, emi('lcd', lcd('l00', 348, 276, [('10:42', 104, .5, .42), ('Menu', 52, .5, .82)]), f=.6), r, cz=26)
+    losa('ok', 13, 6, 3, -9, -11.4, k, r, b1=.8, cy=1, eje='y'); teclas(r, k, t, -13, 13, -10, 10, 3, 4, 10, 6.4, -9.2, 3)
+def m2004(r):
+    s = mat('pla', (.62, .64, .67), .25, .9, bisel=.4); k = mat('tec', (.80, .82, .85), .3, .5); t = mat('ti', (.05, .15, .4), .5); n = mat('ne', (.012, .012, .015), .12)
+    losa('ba', 50, 84, 8, 6, -4, s, r, b0=2, b1=1.4, cy=-44, eje='y'); teclas(r, k, t, -14.5, 14.5, -38, 11, 3, 4, 12.5, 8, -3.6, 1.6, 1.); losa('nav', 17, 17, 8.4, -3.6, -5, k, r, b1=.5, cy=-19, eje='y'); disco('nav2', 7, -4.6, -5.4, s, r, 0, -19, 'y')
+    q = bpy.data.objects.new('ta', None); bpy.context.collection.objects.link(q); q.parent = r; q.rotation_euler = (-.28, 0, 0); disco('bi', 9, -24, 24, s, r, 1, 0, 'x', b0=.6, b1=.6)
+    losa('tp', 50, 84, 8, 6, -3, s, q, b0=2, b1=1, cy=46, eje='y'); losa('tn', 43, 62, 3, -2.8, -3.3, n, q, cy=46, eje='y')
+    def f(d, im):
+        for y in range(480): d.line((0, y, 360, y), fill=(20 + y // 6, 90 + y // 8, 190 - y // 9))
+        d.ellipse((230, 40, 320, 130), fill=(255, 226, 120)); d.polygon([(0, 480), (0, 330), (120, 250), (250, 350), (360, 290), (360, 480)], fill=(30, 120, 60)); d.text((180, 200), '10:42', font=letra_(100), fill='white', anchor='mm')
+    plano('pa', 35, 47, -3.4, emi('pc', dibuja('l04', 360, 480, f), f=1.1), q, cz=46); [losa('au', 9, .9, .4, -3, -3.5, n, q, cy=81 + 1.7 * i, eje='y') for i in range(2)]
+def m2007(r):
+    c = mat('ng', (.014, .014, .016), .25, capa=.5, bisel=.4); p = mat('cr', (.6, .6, .63), .16, 1); k = mat('tec', (.05, .052, .058), .3, capa=.4); t = mat('ti', (.7, .7, .72), .5)
+    losa('cu', 64, 114, 12, 7, -7, c, r, b0=3, b1=3, eje='y'); losa('ar', 66, 116, 13, 1.6, -1.6, p, r, b0=.6, b1=.6, eje='y'); teclas(r, k, t, -26.1, 5.8, -13, 9.5, 10, 4, 5.3, 7.4, -6.6, 1.2, 1.1); disco('bo', 8, -6.8, -9, mat('bola', (.7, .72, .76), .1, 1), r, 0, -1, 'y', b1=1.5); [losa('tx', 11, 5, 1.6, -6.7, -7.8, k, r, b1=.3, cx=x, cy=-1, eje='y') for x in (-23, -11, 11, 23)]
+    def f(d, im):
+        for y in range(380): d.line((0, y, 500, y), fill=(16, 26 + y // 12, 60 + y // 6))
+        d.text((250, 110), '10:42', font=letra_(110), fill='white', anchor='mm'); [d.rounded_rectangle((30 + 92 * i, 250, 102 + 92 * i, 322), 14, fill=q) for i, q in enumerate(((235, 180, 60), (90, 190, 240), (240, 100, 90), (120, 210, 120), (200, 200, 220)))]
+    plano('pa', 53, 40, -7.15, emi('pc', dibuja('l07', 500, 380, f), f=1.1), r, cz=30)
+def m2012(r):
+    c = mat('bl', (.80, .80, .80), .22, capa=.6, bisel=.3); losa('cu', 68, 132, 9, 4.5, -4.5, c, r, b0=1.8, b1=1, eje='y'); losa('ar', 69, 133, 9.4, 1.8, -1.8, mat('cr', (.6, .6, .63), .16, 1), r, b0=.4, b1=.4, eje='y'); [losa('bt', w, 2, .9, -4.4, -4.62, mat('bt%d' % x, (.35, .35, .37), .5), r, cx=x, cy=-59, eje='y') for x, w in ((-20, 7), (0, 9), (20, 7))]; losa('au', 13, 1.6, .7, -4.4, -4.6, mat('ne', (.03, .03, .03), .5), r, cy=59, eje='y')
+    def f(d, im):
+        for y in range(1060): d.line((0, y, 600, y), fill=(30 + y // 14, 120 - y // 16, 150 + y // 16))
+        d.text((300, 190), '10:42', font=letra_(170), fill='white', anchor='mm')
+        for i in range(16): x, y = 40 + i % 4 * 136, 430 + i // 4 * 150; d.rounded_rectangle((x, y, x + 108, y + 108), 20, fill=[(240, 90, 80), (250, 190, 70), (90, 200, 130), (80, 160, 240), (230, 230, 235), (170, 110, 230)][(i * 5 + i // 4) % 6])
+    plano('pa', 60, 106, -4.62, emi('pc', dibuja('l12', 600, 1060, f), f=1.1), r)
+def evo(fn):
+    def lz(): fuera_armpal(); fn(O['raiz']); oscuro(1.25)
+    return lz
+def e2020(r): armpal.GEN[0] = pant_g(); armpal.generico(); q = [o for o in r.children]; e = bpy.data.objects.new('e', None); bpy.context.collection.objects.link(e); [setattr(o, 'parent', e) for o in q]; e.rotation_euler = (PI / 2, 0, 0); e.parent = r
+def t_evo(u, i): O['raiz'].rotation_euler = (-.10, 0, 2 * PI * i / 30); return (0, -470, 60), (0, 0, 0), None
+for a, f in (('1995', m1995), ('2000', m2000), ('2004', m2004), ('2007', m2007), ('2012', m2012), ('2020', e2020)): TOMAS['e_' + a] = (30, evo(f), 'cosmos', 62, 14, t_evo)
+# ---- dominó: 22 móviles en fila contra el Armpal. Cada uno se apoya en el siguiente; el ángulo sale de la geometría, no hay simulación
+DN, DS, DH, DW = 22, 42., 146., 8.; DT = 4.6; D0 = 14  # fotogramas entre fichas, y en qué fotograma cae la primera
+XA = -78 - 40.  # base de la última ficha
+def tope(phi): return phi + math.asin(max(-1, min(1, (DS * math.cos(phi) - DW) / DH)))
+def angulos(i):
+    t = (i - D0) / DT; A = [0.] * DN; ul = math.atan2(40. - 0, 100.)
+    if t <= 0: return A
+    n = min(DN - 1, int(t)); v = t - n; mx = tope(0) if n < DN - 1 else ul; A[n] = mx * (min(1, v) ** 1.7)
+    if n == DN - 1 and v > 1: A[n] = ul - .10 * abs(math.sin((v - 1) * 1.7)) * math.exp(-(v - 1) * .8)
+    for k in range(n - 1, -1, -1): A[k] = tope(A[k + 1])
+    return A
+def domino():
+    mundo(.35, color=(.8, .85, 1)); luz('techo', (-500, 60, 700), (-400, 0, 0), 1600, 300, 200000); luz('frente', (-300, -700, 260), (-350, 0, 0), 1300, 160, 60000, (.9, .92, 1)); luz('fondo', (-300, 700, 200), (-350, 0, 0), 1400, 200, 90000, (.7, .6, 1))
+    m = mat('suelo', (.045, .03, .10), .36); pf = [(-1500, -83), (900, -83)] + [(900 + 500 * math.sin(a * PI / 32), -83 + 500 * (1 - math.cos(a * PI / 32))) for a in range(1, 17)] + [(1400, 3000)]; malla('ciclo', [(x, y, z) for y, z in pf for x in (-4000, 4000)], [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(len(pf) - 1)], m, None, 60)
+    C = [(.55, .56, .6), (.03, .03, .035), (.45, .02, .03), (.03, .12, .42), (.62, .45, .26), (.05, .30, .24)]; M = [mat('d%d' % k, c, .28, .85, bisel=.2) for k, c in enumerate(C)]; ne = mat('dn', (.006, .006, .008), .06); pa = emi('dp', pant_g(), f=1.2); ba = mat('db', (.02, .02, .024), .2); O['do'] = []
+    for k in range(DN):
+        e = bpy.data.objects.new('dom', None); bpy.context.collection.objects.link(e); e.location = Vector((XA - (DN - 1 - k) * DS, 0, -83)) * K; O['do'].append(e)
+        losa('dc', 70, DH, 9, -DW, 0, M[k % 6], e, b0=1, b1=1, cy=DH / 2, eje='x'); losa('dg', 66, DH - 4, 7.4, -.1, .12, ne, e, cy=DH / 2, eje='x')
+        malla('ds', [(.16, -31.5, 4), (.16, 31.5, 4), (.16, 31.5, DH - 4), (.16, -31.5, DH - 4)], [(0, 1, 2, 3)], pa, e, 0, uv=lambda p: ((p[1] + 31.5) / 63, (p[2] - 4) / (DH - 8))); losa('dk', 22, 24, 6, -DW, -DW - 1.6, ba, e, b1=.4, cx=16, cy=DH - 20, eje='x')
+        [disco('dl', 8, -DW - 1.4, -DW - 2.2, ne, e, 21 - 10 * j, DH - 14 - 10 * j, 'x') for j in (0, 1)]
+def t_domino(u, i):
+    for e, a in zip(O['do'], angulos(i)): e.rotation_euler = (0, a, 0)
+    gol = D0 + DT * (DN - .02); q = (i - gol) / 30; O['raiz'].rotation_euler = (0, .035 * math.sin(q * 26) * math.exp(-q * 5) if q > 0 else 0, 0); o = sal((q - .7) / .9); brillo(1.35 * ent((q - .8) * 3), 1.1); x = XA - (DN - 1) * DS + DS * max(0, (i - D0) / DT); x = min(x, -40)
+    s = ent((i - gol + 26) / 60); x = mez(x, 6, s); d = mez((250, -520, 190), (60, -560, 130), s); return (x + d[0], d[1], -83 + d[2] + 20), (x + 30 * (1 - s), 0, -83 + mez(52, 74, s)), 142 * o
+TOMAS['d_domino'] = (240, domino, 'cosmos', 48, 26, t_domino)
+# ---- el Armpal, del tamaño de un barrio: 1 mm son unos 2 metros
+def ventanas(d, im):
+    R = random.Random(3)
+    for y in range(64):
+        for x in range(32):
+            c = R.random(); v = R.uniform(.35, 1); q = (0, 0, 0) if c < .52 else tuple(int(k * v) for k in ((255, 205, 130) if c < .86 else (190, 215, 255) if c < .97 else (255, 120, 190))); d.rectangle((x * 16 + 3, y * 16 + 3, x * 16 + 12, y * 16 + 11), fill=q)
+def ciudad():
+    R = random.Random(11); mundo(.10, color=(.20, .24, .62)); luz('luna', (-700, 500, 900), (0, 0, 0), 500, 500, 120000, (.45, .55, 1)); luz('fre', (-300, -900, 300), (0, 0, 0), 700, 200, 50000, (.8, .7, 1)); w = dibuja('vent', 512, 1024, ventanas)
+    M = [];
+    for k, c in enumerate(((.05, .05, .065), (.07, .06, .06), (.035, .045, .07))): m = mat('edi%d' % k, c, .45, emi=w, fuerza=1.5); m.cycles.emission_sampling = 'NONE'; M.append(m)
+    te = mat('azotea', (.03, .03, .036), .8); ne = [emi('ne%d' % k, None, c, 6) for k, c in enumerate(((1, .08, .4), (.1, .6, 1), (.6, .15, 1), (1, .5, .1)))]
+    s = mat('calle', (.012, .012, .016), .13, manchas=.25); bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, -8.32)); p = bpy.context.object; p.scale = (700, 700, 1); p.data.materials.append(s)
+    v, f, U, mi = [], [], [], []
+    def caja(x, y, a, b, h, m):
+        n = len(v); z = -83.2; v.extend([(x - a / 2, y - b / 2, z), (x + a / 2, y - b / 2, z), (x + a / 2, y + b / 2, z), (x - a / 2, y + b / 2, z), (x - a / 2, y - b / 2, z + h), (x + a / 2, y - b / 2, z + h), (x + a / 2, y + b / 2, z + h), (x - a / 2, y + b / 2, z + h)]); u0, v0 = R.randrange(32) / 32, R.randrange(64) / 64
+        for (i, j), l in zip(((0, 1), (1, 2), (2, 3), (3, 0)), (a, b, a, b)): q = max(1, round(l / 1.35)) / 32; g = max(1, round(h / 1.35)) / 64; f.append((n + i, n + j, n + 4 + j, n + 4 + i)); U.extend([(u0, v0), (u0 + q, v0), (u0 + q, v0 + g), (u0, v0 + g)]); mi.append(m)
+        f.append((n + 4, n + 5, n + 6, n + 7)); U.extend([(0, 0)] * 4); mi.append(3)
+    P = 25
+    for ix in range(-20, 21):
+        for iy in range(-24, 26):
+            x, y = ix * P, iy * P
+            if abs(x) < 95 and -62 < y < 66: continue
+            if ix == 0 and y < 0: continue  # la avenida por la que se llega
+            fr = y < 0; h0 = 26 if fr else 44; n = R.choice((1, 1, 2, 4))
+            for (ox, oy, t) in {1: [(0, 0, 19)], 2: [(-5, 0, 9), (5, 0, 9)], 4: [(-5, -5, 9), (5, -5, 9), (-5, 5, 9), (5, 5, 9)]}[n]:
+                h = R.uniform(.35, 1.25) ** 1.4 * h0 + 5; h = min(h, 34 if fr and abs(x) < 130 else 90); b = 19 if n == 2 else t; k = R.randrange(3); caja(x + ox, y + oy, t, b, h, k); h > 20 and R.random() < .5 and caja(x + ox, y + oy, t * .6, b * .6, h + R.uniform(3, 9), k)
+                if R.random() < .10: q = losa('neo', t * .5, 1.2, .5, 0, .5, R.choice(ne), None, eje='y'); q.location = Vector((x + ox, y + oy - b / 2 - .6, -83 + h * R.uniform(.5, .95))) * K
+    me = bpy.data.meshes.new('ciudad'); me.from_pydata([Vector(p) * K for p in v], [], f); l = me.uv_layers.new(name='UVMap'); [setattr(l.data[i], 'uv', q) for i, q in enumerate(U)]; [me.materials.append(m) for m in (*M, te)]; [setattr(p, 'material_index', m) for p, m in zip(me.polygons, mi)]; o = bpy.data.objects.new('ciudad', me); bpy.context.collection.objects.link(o)
+    O['co'] = []  # coches: dos hileras en la avenida y en las calles que cruzan
+    lb, lr = emi('faro', None, (1, .93, .8), 14), emi('piloto', None, (1, .03, .02), 9)
+    def coche(eje, c, s, m): q = losa('co', 1.5, .55, .2, 0, .5, m, None); O['co'].append((q, eje, c, s, R.uniform(0, 600))); return q
+    for k in range(46): coche('y', 1.5 if k % 2 else -1.5, 1 if k % 2 else -1, lr if k % 2 else lb)
+    for iy in (-12, -9, -6, -4, -3, 3, 5): [coche('x', (iy + .5) * P + (1.5 if k % 2 else -1.5), 1 if k % 2 else -1, lr if k % 2 else lb) for k in range(16)]
+def t_ciudad(u, i):
+    for q, e, c, s, o in O['co']: p = (o + s * i * 1.1) % 600 - 520; q.location = Vector((c, p if p < -66 and p > O.get('cy', -999) + 14 else -900, -82.6) if e == 'y' else (p + 220, c, -82.6)) * K
+    v = ent(u * 1.05); y = -520 + 215 * v; O['cy'] = y - 30; z = -77 + 6 * u + 118 * ent((u - .22) / .6); brillo(1.7, 1); return (14 * math.sin(u * 2.4) * ent(u * 2), y - 30, z), (0, mez(-200, 0, ent(u / .6)), mez(-66, -26, ent((u - .1) / .6))), mez(0, 122, ent((u - .30) / .28))
+TOMAS['c_ciudad'] = (240, ciudad, 'cosmos', 34, 200, t_ciudad)
+# ---- Pal, fuera de la pantalla: una bola algo cuadrada con dos ojos. 15 fotogramas por golpe
+def pal3():
+    oscuro(1.15); r = O['pal'] = bpy.data.objects.new('pal', None); bpy.context.collection.objects.link(r); r.rotation_mode = 'XYZ'; e_ = .82; v, f = [], []; n, m = 36, 72; sp = lambda c, k: math.copysign(abs(c) ** k, c); A, B_, C_ = 15.5, 13.5, 13.6
+    for i in range(1, n):
+        for j in range(m): a, b = -PI / 2 + PI * i / n, 2 * PI * j / m; v.append((A * sp(math.cos(a), e_) * sp(math.cos(b), e_), B_ * sp(math.cos(a), e_) * sp(math.sin(b), e_), C_ * sp(math.sin(a), e_) + C_))
+    v += [(0, 0, 0), (0, 0, 2 * C_)]; q = lambda i, j: i * m + j % m
+    for i in range(n - 2): f += [(q(i, j), q(i, j + 1), q(i + 1, j + 1), q(i + 1, j)) for j in range(m)]
+    f += [(len(v) - 2, q(0, j + 1), q(0, j)) for j in range(m)] + [(len(v) - 1, q(n - 2, j), q(n - 2, j + 1)) for j in range(m)]
+    pi_ = mat('piel', (.42, .13, .84), .3, capa=.5); P = pi_.node_tree.nodes['Principled BSDF']; P.inputs['Subsurface Weight'].default_value = .35; P.inputs['Subsurface Radius'].default_value = (.6, .3, .8); P.inputs['Subsurface Scale'].default_value = .4; P.inputs['Emission Color'].default_value = (.62, .30, 1, 1); P.inputs['Emission Strength'].default_value = .16
+    malla('pal_c', v, f, pi_, r, 80); ng = mat('pupila', (.004, .003, .008), .05, capa=1); bl = emi('brillo_o', None, (1, 1, 1), 1.6); ir = emi('iris', None, (.55, .25, 1), .55); O['ojos'] = []
+    for s in (-1, 1):
+        o = bpy.data.objects.new('ojo', None); bpy.context.collection.objects.link(o); o.parent = r; o.location = Vector((s * 5.6, -12.6, 14.6)) * K; o.rotation_euler = (-.06, 0, s * .20); O['ojos'].append(o)
+        for d, w, h, x, z, y, g in ((ng, 5.6, 10.4, 0, 0, 0, 1.5), (ir, 4.0, 3.6, 0, -2.9, -.85, .55), (bl, 2.5, 3.5, -.3, 2.5, -1.05, .6)):
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=40, ring_count=20); k = bpy.context.object; k.scale = Vector((w / 2, g, h / 2)) * K; k.location = Vector((x, y, z)) * K; k.parent = o; k.data.materials.append(d); k.data.shade_smooth()
+def t_pal(u, i):
+    b = i / 15; r = O['pal']; ap = 128; brillo(1.35, 1.1); W_ = lambda a, c: ent((b - a) / (c - a)); pos = Vector((40, 40, 30)); esc = 0.; sq = 1.; gi = 0.; ca = 0.; CE = (-35, -286, 121 + 2.2 * math.sin(b * 2.1))
+    S = [(1., 1.9, (44, 47, 24), (22, 2, .4), 34), (3.6, 4.2, (22, 2, .4), (-6, -6, .4), 22), (4.6, 5.2, (-6, -6, .4), (-34, -19, .4), 22), (8.6, 9.5, (-34, -19, .4), CE, 40), (12.6, 13.5, CE, (10, 0, .4), 40), (14.2, 15., (10, 0, .4), (44, 47, 24), 30)]
+    if b >= 1.: esc = min(1, .25 + (b - 1) / .45)
+    for a, c, p, q, h in S:
+        if b >= a: v = min(1, (b - a) / (c - a)); pos = Vector(p).lerp(Vector(q), v) + Vector((0, 0, h * 4 * v * (1 - v))); t = (b - c) / .5; sq = 1 + .22 * math.sin(PI * v) if v < 1 else 1 - .30 * math.exp(-t * 3.2) * math.cos(t * 9)
+        elif 0 < a - b < .22 and b > 1: sq = 1 - .26 * (1 - (a - b) / .22)
+    if b > 14.75: esc = max(0, 1 - (b - 14.75) / .3)
+    cerca = W_(8.7, 9.4) * (1 - W_(12.6, 13.2)); gi = .55 * (W_(2.4, 2.7) - W_(2.9, 3.2)) - .6 * (W_(2.9, 3.2) - W_(3.4, 3.7)) + .15; gi *= 1 - cerca; ca = .5 * (W_(5.7, 6.) - W_(7., 7.4)) + (.16 * math.sin((b - 10) * 2.4) if 10 < b < 12.4 else 0); z = 1 / math.sqrt(sq); r.location = pos * K; r.scale = (esc * z, esc * z, esc * sq); r.rotation_euler = (ca if b < 9 else -.44 * cerca, ca if b > 9 else 0, gi)
+    bl = min([abs(b - q) for q in (2.2, 3.45, 6.4, 7.7, 7.95, 10.2, 11.4, 11.65, 13.9)]); pa = max(.08, min(1, bl / .09)); su = 1 + .22 * (W_(5.8, 6.0) - W_(7, 7.3))
+    for o in O['ojos']: o.scale = (su, 1, pa * su)
+    a = -.30 + .02 * b; d = mez(430, 400, W_(4, 6)); q = mez((6, 8, -8), (-12, -4, 2), W_(4, 6)); O['foco'] = tuple(Vector(q).lerp(pos + Vector((0, -12, 14)), W_(8.6, 9.3) * (1 - W_(12.7, 13.4)))); return (q[0] + d * math.sin(a), q[1] - d * math.cos(a), 190), q, ap
+TOMAS['w_pal'] = (270, pal3, 'cosmos', 52, 11, t_pal)
+# ---- del boceto a lo real: la misma cámara en las dos; las líneas del plano las saca el montaje de aquí
+def t_x(u, i): a = -.75 + 1.25 * u; brillo(1.35 * ent((u - .74) * 14), 1.1); return (510 * math.sin(a), -510 * math.cos(a), 235 - 60 * u), (0, 8, -17), 138
+def barro(): claro(); bpy.context.view_layer.material_override = mat('barro', (.60, .57, .54), .75)
+for n, lz in (('x_barro', barro), ('x_real', claro)): TOMAS[n] = (150, lz, 'cosmos', 50, 14, t_x)
+# ---- temas
+TEMAS = 'cosmos solar aurora neon abismo onix bunker orbita clasico alba nubes liquido cristal armpal'.split(); LUCES = {'alba', 'nubes', 'liquido', 'armpal', 'cristal', 'clasico'}
+for t in TEMAS: TOMAS['y_' + t] = (1, claro_k if t in LUCES else oscuro, t, 50, 12, lambda u, i: ((-130, -430, 235), (0, 10, -16), 112))
+if __name__ == '__main__':
+    A = sys.argv[3:] + [None] * 5
+    for n in sys.argv[2].split(','): rueda(n, int(A[0] or 720), int(A[1] or 20), int(A[2] or 0), int(A[3] or 999), int(A[4] or 1))

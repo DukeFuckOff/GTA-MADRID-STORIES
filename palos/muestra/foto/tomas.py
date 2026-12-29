@@ -238,7 +238,7 @@ def rueda(n, w, spp, f0, f1, paso):
         if os.path.exists(F): continue
         de, a, ab = fn(i / max(1, N - 1), i); ab is None or n == 'm_monta' or pliega(ab)
         if n == 'piezas': fn(i / (N - 1), i)
-        mira(c, de, a); O.get('fin') and O['fin'](n); s.cycles.seed = i; s.render.filepath = F; t = time.time(); bpy.ops.render.render(write_still=True); print(n, i, round(time.time() - t, 1), flush=True)
+        mira(c, de, a, O.get('foco')); O.get('fin') and O['fin'](n); s.cycles.seed = i; s.render.filepath = F; t = time.time(); bpy.ops.render.render(write_still=True); print(n, i, round(time.time() - t, 1), flush=True)
 if __name__ == '__main__':
     A = sys.argv[3:] + [None] * 5; w = int(A[0] or 720); spp = int(A[1] or 20)
     for n in sys.argv[2].split(','): rueda(n, w, spp, int(A[2] or 0), int(A[3] or 999), int(A[4] or 1))
