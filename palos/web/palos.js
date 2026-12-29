@@ -22,7 +22,7 @@ function sana() {
 }
 function load() { Object.assign(S, PalBase.read()); sana(); if (N && MV.poda(mov, S.worlds)) try { localStorage.setItem('palos1', JSON.stringify(S)); } catch (e) {} }
 let syncT;
-function save(quiet) { try { localStorage.setItem('palos1', JSON.stringify(S)); } catch (e) { toast('No queda sitio para guardar'); } if (N) { N.keep(JSON.stringify(S)); N.edge(S.left, S.y); N.wrist(S.wrist); N.palma(S.palma); N.screenOff(S.off); N.turn(S.giro); N.brazo(S.brazo, S.fino); N.bloqueo(S.bloq); if (!quiet && !PANEL && cl.on) { clearTimeout(syncT); syncT = setTimeout(() => N.cloud('backup', backup()), 4000); } } }
+function save(quiet) { if (editing) HIS.anota(); try { localStorage.setItem('palos1', JSON.stringify(S)); } catch (e) { toast('No queda sitio para guardar'); } if (N) { N.keep(JSON.stringify(S)); N.edge(S.left, S.y); N.wrist(S.wrist); N.palma(S.palma); N.screenOff(S.off); N.turn(S.giro); N.brazo(S.brazo, S.fino); N.bloqueo(S.bloq); if (!quiet && !PANEL && cl.on) { clearTimeout(syncT); syncT = setTimeout(() => N.cloud('backup', backup()), 4000); } } }
 const backup = () => JSON.stringify(Object.assign({}, S, { sw: { run: 0, acc: 0 }, tmp: null, lla: [], fx: 'auto', niv: null })); // lo medido es de este móvil, no viaja a otro
 let demoN = [{ k: 'a', o: 1, r: 1, q: 1, a: 'Mensajes', t: 'Lucía', x: '¿Quedamos a las ocho?' }, { k: 'b', o: 1, q: 1, a: 'Calendario', t: 'Dentista', x: 'Mañana a las 10:30' }], demoE = [], demoC = null; let webBat = null, demoVol = 60, lamp = false;
 if (!N && navigator.getBattery) navigator.getBattery().then(b => { webBat = b; viva.g = null; b.onlevelchange = b.onchargingchange = tick; tick(); }).catch(() => {});
@@ -53,7 +53,10 @@ function pliega(o, w, h) {
 }
 // coordenadas del dedo dentro de la pantalla, esté girada o no
 function loc(e) { if (ROT) return { x: e.clientY / EZ, y: OH - e.clientX / EZ }; const r = $('os').getBoundingClientRect(); return { x: (e.clientX - r.left) / EZ, y: (e.clientY - r.top) / EZ }; }
-function toast(t) { q('#toast span').textContent = t; $('toast').style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => $('toast').style.opacity = 0, 2200); }
+function fueraToast() { $('toast').style.opacity = 0; $('toast').classList.remove('con'); }
+function toast(t, b, f) { // con `b`, un botón al lado que hace `f`
+  const e = q('#toast span'), z = $('toast'); e.textContent = t; z.classList.toggle('con', !!b); if (b) { const x = document.createElement('button'); x.textContent = b; x.onclick = () => { fueraToast(); f(); }; e.appendChild(x); }
+  z.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(fueraToast, b ? 5000 : 2200); }
 
 // ------------------------------------------------------------ pintar
 const sig = () => st.net + (st.sig != null && st.net !== 'Sin red' ? ' · ' + ['muy floja', 'floja', 'normal', 'buena', 'a tope'][Math.max(0, Math.min(4, st.sig))] : '');
@@ -581,6 +584,7 @@ let swiped = 0;
   H.addEventListener('pointermove', e => {
     if (!D || e.pointerId !== D.id) return; const c = loc(e), dx = c.x - D.x0, dy = c.y - D.y0; D.x = c.x; D.y = c.y;
     if (D.mode === 'menu') { if (Math.abs(dx) + Math.abs(dy) > 12) { cierraMenu(); coloca(); pick(); } return; }
+    if (D.mode === 'rm' && D.it && Math.abs(dx) + Math.abs(dy) > 10) { H.setPointerCapture(D.id); return pick(); } // arrastrar desde la equis es mover, no quitar
     if (D.mode === 'drag') return move();
     if (D.mode === 'size') { const q2 = cel(), it = D.it, w = Math.max(minW(it), Math.min(18 - it.x, D.w + Math.round(dx / q2[0]))), h = Math.max(1, Math.min(4 - it.y, D.h + Math.round(dy / q2[1]))); D.nw = w; D.nh = h; D.el.style.width = w / .18 + '%'; D.el.style.height = h * 25 + '%'; return; }
     if (!D.mode && Math.abs(dx) + Math.abs(dy) > 10) { stop(); H.setPointerCapture(D.id); if (editing && D.it) pick(); else if (Math.abs(dx) > Math.abs(dy)) D.mode = D.it && D.it.k === 'dir' && D.it.h > 1 && D.it.a.length > cap(D.it) ? 'fold' : 'swipe'; else D.mode = 'x'; }
@@ -591,7 +595,7 @@ let swiped = 0;
     if (m === 'drag') { swiped = Date.now(); end(ok); } else if (m === 'size') { swiped = Date.now(); if (ok && D.nw && !place(D.el.dataset.p, D.it, D.it.x, D.it.y, D.nw, D.nh)) toast('No hay sitio para hacerlo más grande'); save(); build(); eje(); tools(); if (tab === 'dir') paintEdit(); }
     else if (m === 'swipe') { swiped = Date.now(); toPage(page + (ok && (Math.abs(dx) > OW * .22 || Math.abs(v) > .45) ? dx < 0 ? 1 : -1 : 0)); }
     else if (m === 'fold') { swiped = Date.now(); const n = Math.ceil(D.it.a.length / cap(D.it)); foldP.set(D.it, Math.max(0, Math.min(n - 1, (foldP.get(D.it) || 0) + (dx < 0 ? 1 : -1)))); tick(); }
-    else if (m === 'rm') { if (ok) { puf(caja(D.el)); quitar(D.it); save(); build(); tools(); } } else if (m === 'x' || m === 'menu') swiped = Date.now();
+    else if (m === 'rm') { if (ok) { puf(caja(D.el)); quitar(D.it); save(); build(); tools(); quitado(); } } else if (m === 'x' || m === 'menu') swiped = Date.now();
     else if (editing && ok) { sel2 = D.it === sel2 ? null : D.it; build(); tools(); if (tab === 'dir' && !(sel2 && sel2.a)) sheet(null); else if (tab === 'dir') paintEdit(); }
     D = null; };
   H.addEventListener('pointerup', e => up(e, true)); H.addEventListener('pointercancel', e => up(e, false)); H.addEventListener('contextmenu', e => e.preventDefault());
@@ -599,11 +603,22 @@ let swiped = 0;
 // ------------------------------------------------------------ personalizar
 let editing = false, tab = null, inst = null;
 const TABS = { add: 'Añadir', tema: 'Tema', color: 'Color', wall: 'Fondo', clock: 'Reloj', apps: 'Iconos', pal: 'Pal', aod: 'Apagado', pan: 'Panel', mundo: 'Mundo' };
-function editMode(o) { vuelve(true); cierraMenu(); cmd(false); if (o) { if (cur) home(); cierra($('navf')); editing = true; } else { editing = false; sel2 = null; limpia(); save(); } tab = null; $('edit').hidden = true; look(); build(); tools(); }
+// deshacer: antes de cada cambio se guarda cómo estaba. Las fotos de fondo van aparte y solo cuando se tocan
+const HIS = { L: [], R: [], ya: null, fo: null, g: null, ug: null,
+  mira: () => JSON.stringify({ worlds: S.worlds, w: S.w, pal: S.pal, aodw: S.aodw, pan: S.pan, nom: !!S.nom, tin: !!S.tin, off: !!S.off }, (k, v) => { if (k !== 'pg') return v; const p = v.filter(x => x.length); return p.length ? p : [[]]; }),
+  sinw: s => s && s.replace(/"w":\d+,"pal"/, '"pal"'),
+  fotos: () => { const o = []; for (let i = 0; i < 7; i++) o.push(localStorage.getItem('palfoto' + i)); return o; },
+  abre() { const n = HIS.mira(); if (HIS.sinw(n) !== HIS.sinw(HIS.ya)) { HIS.L = []; HIS.R = []; } HIS.ya = n; HIS.ug = null; },
+  anota() { const n = HIS.mira(); if (n === HIS.ya && !HIS.fo) return; if (!(HIS.g && HIS.g === HIS.ug && HIS.L.length)) { HIS.L.push({ s: HIS.ya, p: page, f: HIS.fo }); if (HIS.L.length > 40) HIS.L.shift(); } HIS.R = []; HIS.ya = n; HIS.fo = null; HIS.ug = HIS.g; },
+  va(de, a) { const x = de.pop(); if (!x) return; $('toast').classList.contains('con') && fueraToast(); a.push({ s: HIS.ya, p: page, f: x.f && HIS.fotos() }); if (x.f) try { x.f.forEach((v, i) => localStorage.removeItem('palfoto' + i)); x.f.forEach((v, i) => { if (v) localStorage.setItem('palfoto' + i, v); }); } catch (e) {}
+    Object.assign(S, JSON.parse(x.s)); HIS.ya = x.s; HIS.ug = null; sel2 = null; page = Math.max(0, Math.min(x.p, pgs().length - 1)); if (tab === 'dir') { tab = null; $('edit').hidden = true; }
+    save(); look(); build(); eje(); tools(); if (tab) { const y = $('ec').scrollTop; paintEdit(); $('ec').scrollTop = y; } } };
+const deshaz = () => HIS.va(HIS.L, HIS.R), rehaz = () => HIS.va(HIS.R, HIS.L), quitado = () => toast('Quitado del inicio', 'Deshacer', deshaz);
+function editMode(o) { if (o && !editing) HIS.abre(); vuelve(true); cierraMenu(); cmd(false); if (o) { if (cur) home(); cierra($('navf')); editing = true; } else { editing = false; sel2 = null; limpia(); save(); HIS.ya = HIS.mira(); } tab = null; $('edit').hidden = true; look(); build(); tools(); }
 // barra de edición (en el sitio de la de navegación) y tiradores de lo que esté elegido
 function tools() {
-  $('tb').hidden = !editing; $('nb').hidden = editing; if (!editing) return; const x = $('tb').firstChild ? $('tb').firstChild.scrollLeft : 0;
-  $('tb').innerHTML = '<div role="tablist">' + (sel2 && sel2.a ? '<button data-tab="dir" aria-selected="' + (tab === 'dir') + '">Apps de dentro</button>' : '') + Object.keys(TABS).map(k => '<button role="tab" data-tab="' + k + '" aria-selected="' + (k === tab) + '">' + TABS[k] + '</button>').join('') + '</div><button class="ok" data-tab="ok">Listo</button>'; $('tb').firstChild.scrollLeft = x;
+  $('tb').hidden = !editing; $('nb').hidden = editing; if (!editing) return; const x = q('#tb > div') ? q('#tb > div').scrollLeft : 0;
+  $('tb').innerHTML = '<button class="hz" data-hz="L" aria-label="Deshacer"' + (HIS.L.length ? '' : ' disabled') + '>' + ico('undo') + '</button>' + (HIS.R.length ? '<button class="hz" data-hz="R" aria-label="Rehacer">' + ico('redo') + '</button>' : '') + '<div role="tablist">' + (sel2 && sel2.a ? '<button data-tab="dir" aria-selected="' + (tab === 'dir') + '">Apps de dentro</button>' : '') + Object.keys(TABS).map(k => '<button role="tab" data-tab="' + k + '" aria-selected="' + (k === tab) + '">' + TABS[k] + '</button>').join('') + '</div><button class="ok" data-tab="ok">Listo</button>'; q('#tb > div').scrollLeft = x;
   [].forEach.call($('home').querySelectorAll('.pg .rm,.pg .hs'), b => b.parentNode.removeChild(b)); [].forEach.call(fichas(), t => { const it = find(t), s = it === sel2; t.classList.toggle('sel', s); if (s) t.insertAdjacentHTML('beforeend', '<button class="rm" aria-label="Quitar">' + ico('x') + '</button>' + (it.k.startsWith('a:') ? '' : '<span class="hs" role="button" aria-label="Cambiar tamaño"></span>')); });
 }
 function sheet(k) { tab = k; $('edit').hidden = !k; if (k) { paintEdit(); $('ec').scrollTop = 0; } tools(); }
@@ -627,13 +642,14 @@ const E = {
   mundo: () => '<label>Nombre de este mundo<input type="text" id="wn" maxlength="14" value="' + esc(M().n) + '"></label>' + (S.worlds.length < 6 ? '<button class="big" data-wm="add">Crear otro mundo como este</button>' : '') + (S.worlds.length > 1 ? '<button class="big" data-wm="del">Borrar este mundo</button>' : '') + '<button class="big" data-wm="tpl">Volver a la plantilla</button><button class="big" data-wm="set">Ajustes de PalOS</button>'
 };
 function paintEdit() { if (!tab || !editing) return; $('ec').innerHTML = E[tab](); icoPaint($('ec')); }
-$('tb').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; const k = b.dataset.tab; if (k === 'ok') return editMode(false); sheet(k === tab ? null : k); };
-$('ec').oninput = e => { const t = e.target; if (t.dataset.ch) { M().c[+t.dataset.ch] = +t.value; PalBase.paint(M()); tick(); } else if (t.id === 'wn') M().n = t.value.trim() || 'Mundo'; else if (t.id === 'dnm' && sel2) { sel2.n = t.value.trim(); tick(); } save(); };
-$('ec').onchange = e => { if (e.target.dataset.ch) { icoPaint(); const y = $('ec').scrollTop; paintEdit(); $('ec').scrollTop = y; } };
+$('tb').onclick = e => { const z = e.target.closest('[data-hz]'); if (z) return z.dataset.hz === 'L' ? deshaz() : rehaz(); const b = e.target.closest('[data-tab]'); if (!b) return; const k = b.dataset.tab; if (k === 'ok') return editMode(false); sheet(k === tab ? null : k); };
+$('ec').oninput = e => { const t = e.target; HIS.g = t.id; if (t.dataset.ch) { M().c[+t.dataset.ch] = +t.value; PalBase.paint(M()); tick(); } else if (t.id === 'wn') M().n = t.value.trim() || 'Mundo'; else if (t.id === 'dnm' && sel2) { sel2.n = t.value.trim(); tick(); } save(); HIS.g = null; hz(); };
+const hz = () => { const b = q('#tb [data-hz=L]'), r = q('#tb [data-hz=R]'); if (b) b.disabled = !HIS.L.length; if (r && !HIS.R.length) r.parentNode.removeChild(r); };
+$('ec').onchange = e => { HIS.ug = null; if (e.target.dataset.ch) { icoPaint(); const y = $('ec').scrollTop; paintEdit(); $('ec').scrollTop = y; } };
 $('ec').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const D = b.dataset, m = M(), y = $('ec').scrollTop, flip = (L, k) => { const i = L.indexOf(k); if (i < 0) L.push(k); else L.splice(i, 1); };
   if (D.ad || D.go) { const k = D.ad || 'a:' + D.go, W = WID[k.slice(2)], it = D.go ? { k, w: 2, h: 1 } : k.startsWith('w:') ? { k, w: W.w, h: W.z } : { clock: { k, w: 7, h: 2 }, pal: { k, w: 2, h: 1 }, hot: { k, w: 5, h: 1, a: ['phone', 'msg', 'cam'] }, dir: { k, n: 'Carpeta', w: 6, h: 3, a: ['cam', 'gal', 'music'] } }[k]; if (add(it)) { save(); build(); eje(); tools(); toast((D.go ? nom(D.go) : W && k[1] === ':' ? W.n : b.textContent.trim().split(/(?=[A-ZÁ])/)[0]) + ': puesto en la página ' + (page + 1)); } return; }
-  if (D.in) { if (!sel2 || !sel2.a) return; if (sel2.a.length >= 24 && !sel2.a.includes(D.in)) return toast('Caben 24'); flip(sel2.a, D.in); save(); tick(); paintEdit(); $('ec').scrollTop = y; return; }
+  if (D.in) { if (!sel2 || !sel2.a) return; if (sel2.a.length >= 24 && !sel2.a.includes(D.in)) return toast('Caben 24'); flip(sel2.a, D.in); save(); tick(); tools(); paintEdit(); $('ec').scrollTop = y; return; }
   if (D.nom) S.nom = !S.nom; if (D.tin) S.tin = !S.tin;
   if (D.ver) { editMode(false); return rest(true); }
   if (D.tema) { const T = TEMA[D.tema]; if (m.t !== D.tema) { if (m.n === TEMA[m.t].n) m.n = T.n; m.t = D.tema; m.c = T.cols[Object.keys(T.cols)[0]].slice(); if (m.wall !== 'foto') m.wall = T.wall; m.clock = T.clock; m.shape = T.shape; save(); look(); build(); tools(); paintEdit(); $('ec').scrollTop = y; } return; }
@@ -645,7 +661,7 @@ $('ec').onclick = e => {
   else if (D.wm === 'set') { editMode(false); return go('set'); }
   save(); look(); build(); tools(); paintEdit(); $('ec').scrollTop = y;
 };
-function delWorld() { try { for (let i = S.w; i < S.worlds.length; i++) { const n = localStorage.getItem('palfoto' + (i + 1)); if (n) localStorage.setItem('palfoto' + i, n); else localStorage.removeItem('palfoto' + i); } } catch (e) {} S.worlds.splice(S.w, 1); S.w = Math.max(0, S.w - 1); }
+function delWorld() { HIS.fo = HIS.fotos(); try { for (let i = S.w; i < S.worlds.length; i++) { const n = localStorage.getItem('palfoto' + (i + 1)); if (n) localStorage.setItem('palfoto' + i, n); else localStorage.removeItem('palfoto' + i); } } catch (e) {} S.worlds.splice(S.w, 1); S.w = Math.max(0, S.w - 1); }
 // tono dominante de la foto: con él Pal elige sus colores
 function avg(c) {
   const k = document.createElement('canvas'); k.width = k.height = 24; const x = k.getContext('2d'); x.drawImage(c, 0, 0, 24, 24); const d = x.getImageData(0, 0, 24, 24).data; let r = 0, g = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
@@ -653,7 +669,7 @@ function avg(c) {
 }
 $('pick').onchange = e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return; const u = URL.createObjectURL(f), im = new Image();
-  im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); try { localStorage.setItem('palfoto' + S.w, c.toDataURL('image/jpeg', .72)); M().wall = 'foto'; M().ph = avg(c); save(); look(); if (editing) paintEdit(); } catch (x) { toast('La foto no cabe'); } };
+  im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); try { if (editing) HIS.fo = HIS.fotos(); localStorage.setItem('palfoto' + S.w, c.toDataURL('image/jpeg', .72)); M().wall = 'foto'; M().ph = avg(c); save(); look(); if (editing) { tools(); paintEdit(); } } catch (x) { HIS.fo = null; toast('La foto no cabe'); } };
   im.onerror = () => toast('No puedo abrir esa foto'); im.src = u;
 };
 // ------------------------------------------------------------ nube (WebDAV por debajo)
@@ -957,7 +973,7 @@ const ATAJO = {
 let menuL = null;
 function menu(it, tile) {
   const k = it.k.slice(2), i0 = tile.querySelector('.ap i') || tile, r = caja(i0), L = (ATAJO[k] || []).slice(); if (DOS.includes(k)) L.push(['Abrir con otra al lado', () => juntas(k, 'elige')]); if (!L.length) L.push(['Abrir', () => go(k, i0)]); if (k[1] === ':' && k[0] === 'p' && S.tin) { const p = k.slice(2).split('|')[0], o = S.ori.includes(p); L.push([o ? 'Vestirla como el tema' : 'Dejarle su icono', () => { S.ori = o ? S.ori.filter(x => x !== p) : S.ori.concat(p); save(); icoPaint(); }]); }
-  L.push(['Mover', () => { sel2 = it; editMode(true); }], ['Quitar del inicio', () => { puf(r); quitar(it); save(); build(); }]); menuL = L;
+  L.push(['Mover', () => { sel2 = it; editMode(true); }], ['Quitar del inicio', () => { HIS.abre(); puf(r); quitar(it); HIS.anota(); save(); build(); quitado(); }]); menuL = L;
   const M2 = $('menu'); M2.innerHTML = '<div class="lift ap"></div><div class="lm" role="menu">' + L.map((x, i) => '<button role="menuitem" data-m="' + i + '"' + (i === L.length - 1 ? ' class="fin"' : '') + '>' + esc(x[0]) + '</button>').join('') + '</div>'; M2.hidden = false; $('home').classList.toggle('men', !lento && PalBase.tema(M().t) !== 'liquido'); cristal();
   const f = M2.firstChild, l = f.nextSibling, c = i0.cloneNode(true); f.appendChild(c); f.style.left = r.x + 'px'; f.style.top = r.y + 'px'; f.style.width = r.w + 'px'; f.style.height = r.h + 'px';
   const lh = l.offsetHeight, lw = l.offsetWidth, x = r.x + r.w + 14 + lw < OW - 8 ? r.x + r.w + 14 : r.x - lw - 14; l.style.left = x + 'px'; l.style.top = Math.max(8, Math.min(OH - 46 - lh - 8, r.y + r.h / 2 - lh / 2)) + 'px'; crece(l, { x: r.x + r.w / 2 - 20, y: r.y + r.h / 2 - 20, w: 40, h: 40 }); vib(20);
@@ -1098,7 +1114,7 @@ window.PalUI = { vol, dobla: a => dobla(+a), casa: (op, d) => op === 'sens' ? PR
 // al enfocar un campo el navegador intenta desplazar la pantalla: aquí no se mueve
 $('os').addEventListener('scroll', () => { $('os').scrollLeft = $('os').scrollTop = 0; });
 const cop = u => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width || 1280, im.height || 720)), c = document.createElement('canvas'); c.width = (im.width || 1280) * k; c.height = (im.height || 720) * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); try { localStorage.setItem('palfoto' + S.w, c.toDataURL('image/jpeg', .72)); M().wall = 'foto'; M().ph = avg(c); save(); look(); } catch (x) { toast('La foto no cabe'); } }; im.src = u; };
-let KB = null; const VER = '9.16';
+let KB = null; const VER = '9.17';
 const CASA = PalBase.casa({ VER, N, S, $, ico, esc, two, fmt, size, toast, save, draw, pane, go, vib, row, lnk, face, loc, M, quieto, tick, look: () => look(), build, home, entra, torch, mando, ahorra, SOLO, PANEL, fondo: cop, st: () => st, cur: () => cur, rot: () => ROT, EZ: () => EZ, mov, examina, nivel, enciende: () => ENC(), reinicia, web: u => { if (N) N.site(u); else toast('En el móvil se abre en Rumbo'); }, OW: () => OW, OH: () => OH, kb: () => KB });
 const ENC = PalBase.enciende({ N, $, quieto, son: () => { if (N || navigator.userActivation && navigator.userActivation.hasBeenActive) setTimeout(() => CASA.suena('hola'), 500); }, listo: () => (!document.fonts || document.fonts.status === 'loaded') && !!document.querySelector('#trk .pg .t') && (!N || lista().length > 0) && CASA.afinado() && Array.isArray(st.nots), fin: () => { idle = Date.now(); if (!cur && !$('hola')) entra(); } });
 CIE = CASA.cielo;

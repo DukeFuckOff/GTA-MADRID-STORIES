@@ -1,7 +1,9 @@
 // PalOS en otros idiomas. Se traduce lo ya escrito en pantalla: la interfaz sigue en español por dentro y esto cambia cada texto antes de pintarse.
 // Cada línea: español=inglés. Con ~ delante vale también como trozo de una frase más larga.
 {
-const TX = `Cosmos=Cosmos
+const TX = `Rehacer=Redo
+Quitado del inicio=Removed from home
+Cosmos=Cosmos
 Abisal=Abyss
 Alba=Dawn
 Amanece en órbita=Sunrise from orbit
