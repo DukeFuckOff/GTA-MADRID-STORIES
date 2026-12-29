@@ -14,7 +14,7 @@ def cuadro(f):
         if n == 'o_abre': tinte(im, '#b9a6ff', b - 12, .6, .8)
     im = im * 1.25; im = np.clip(im, 0, 4); im = im / (1 + .18 * im) * 1.12  # un punto más de luz: TikTok se come los negros
     im += .012
-    for t0, d, l, y in ((.25, 2.3, (('It was never meant', 96, 600),), 330), (3, 2.3, (('for your pocket.', 104, 700),), 330), (5.8, 2.2, (('Look closer.', 110, 700),), 330)): rotulo(im, l, B2, b - t0, y, d)
+    for t0, d, l, y in ((.25, 2.3, (('It was never meant', 96, 600),), 330), (3, 2.3, (('for your pocket.', 104, 700),), 330), (5.8, 2.2, (('Look closer.', 120, 700),), 1400)): rotulo(im, l, B2, b - t0, y, d)
     if b >= 16: rotulo(im, (('Armpal', 230, 800),), B2, b - 16, 280); rotulo(im, (('Would you wear it?', 84, 700),), B2, b - 18, 450)
     if b >= 12: rotulo(im, (('3D design. The foldable isn’t built yet.', 46, 700),), '#d5d5e2', b - 12.4, 1520)
     if b > 21.6: im *= 1 - .8 * (b - 21.6) / .4
