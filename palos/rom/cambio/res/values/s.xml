@@ -5,7 +5,7 @@
   <string name="a">Use another home screen</string>
   <string name="a2">Pick a different home. Nothing is erased, and PalOS stays in case you come back.</string>
   <string name="d">Erase my stuff</string>
-  <string name="d2">Opens Android settings: go to “Reset options” and erase from there. PalOS stays. Remove your Google account first, or the next owner won’t get in.</string>
+  <string name="d2">Opens Android settings: go to Advanced, “Reset options”, and erase from there. PalOS stays. Remove your Google account first, or the next owner won’t get in.</string>
   <string name="b">Install another system</string>
   <string name="b2">Restarts into recovery. From there you can flash another ROM, or remove PalOS with PalOS-quitar.zip.</string>
   <string name="c">Go back to Samsung’s Android</string>

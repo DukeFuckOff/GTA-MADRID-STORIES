@@ -5,7 +5,7 @@
   <string name="a">Usar otro inicio</string>
   <string name="a2">Eliges otra pantalla de inicio. No se borra nada y PalOS sigue ahí por si vuelves.</string>
   <string name="d">Borrar mis cosas</string>
-  <string name="d2">Abre los ajustes de Android: entra en «Opciones de recuperación» y borra desde ahí. PalOS se queda. Quita primero tu cuenta de Google, o el siguiente dueño no podrá entrar.</string>
+  <string name="d2">Abre los ajustes de Android: entra en Avanzado, «Opciones de recuperación», y borra desde ahí. PalOS se queda. Quita primero tu cuenta de Google, o el siguiente dueño no podrá entrar.</string>
   <string name="b">Poner otro sistema</string>
   <string name="b2">Reinicia en el recovery. Desde ahí instalas otra ROM, o quitas PalOS con PalOS-quitar.zip.</string>
   <string name="c">Volver al Android de Samsung</string>

@@ -18,7 +18,7 @@ Los pasos y la base recomendada para el Galaxy J7 2017 (SM-J730F/DS) están en [
 Desde Ajustes, como siempre: Android 10 deja actualizar una app del sistema si la firma es la misma y la versión es mayor (`preparePackageLI` en `PackageManagerService`). La nueva va a `/data` y la de la ROM se queda debajo; al restablecer el móvil se vuelve a la de la ROM. La primera vez hay que permitir a PalOS instalar apps.
 
 ## Cambiar de OS (el botón secreto)
-No sale en la lista de apps. Se abre marcando **`*#*#276725#*#*`** en el Teléfono (276725 es ARMPAL en las teclas), sin darle a llamar. Desde ahí:
+No sale en la lista de apps. Se abre marcando **`*#*#276725#*#*`** en el Teléfono (276725 es ARMPAL en las teclas), sin darle a llamar. También se llega desde la calculadora de PalOS, con `×276725` y `cos`. Desde ahí:
 - **Usar otro inicio** y **Borrar mis cosas** abren los ajustes de Android.
 - **Poner otro sistema** reinicia en el recovery y **Volver al Android de Samsung**, en modo descarga. Hay que mantenerlos pulsados, para que no salten solos.
 

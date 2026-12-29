@@ -6,10 +6,10 @@ while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 3; done
 # Android reparte los papeles varias veces al arrancar y puede vaciarlo: hasta que no aguanta puesto un rato, no se va
 while [ $n -lt 60 ] && [ $bien -lt 6 ]; do
   D=$(dumpsys role 2>/dev/null)
-  if [ -n "$(echo "$D" | sed -n "/name=$R\$/,/}/s/.*holders=//p")" ]; then bien=$((bien + 1))
+  if [ -n "$(echo "$D" | sed -n "/name=$R\$/,/}/s/.*holders=//p")" ]; then
+    bien=$((bien + 1))
+    # si la pregunta ya había salido, se cierra y aparece PalOS
+    [ -n "$dado" ] && dumpsys activity activities 2>/dev/null | grep mResumedActivity | grep -q ResolverActivity && input keyevent BACK
   else bien=0; echo "$D" | grep -q "name=$R\$" && cmd role add-role-holder $R com.armpal.palos >/dev/null 2>&1; dado=1; fi
   sleep 5; n=$((n + 1))
 done
-# si la pregunta ya había salido, se cierra y aparece PalOS
-[ -n "$dado" ] && [ $bien -gt 0 ] && dumpsys activity activities 2>/dev/null | grep mResumedActivity | grep -q ResolverActivity && input keyevent BACK
-exit 0

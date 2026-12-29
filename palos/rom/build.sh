@@ -12,7 +12,7 @@ VER=$(aapt dump badging "$APK" | sed -n "s/^package:.*versionName='\([^']*\)'.*/
 # Estos están mirados uno a uno en el framework-res de Android 9, 10, 11 y 12 (android-all de Robolectric, en Maven Central): ninguno lo es.
 VALE=' SYSTEM_ALERT_WINDOW FOREGROUND_SERVICE ACCESS_NETWORK_STATE ACCESS_WIFI_STATE BLUETOOTH INTERNET VIBRATE WAKE_LOCK RECORD_AUDIO
  READ_EXTERNAL_STORAGE WRITE_EXTERNAL_STORAGE READ_CONTACTS CALL_PHONE READ_CALENDAR CAMERA RECEIVE_BOOT_COMPLETED WRITE_SETTINGS
- REQUEST_INSTALL_PACKAGES ACCESS_NOTIFICATION_POLICY USE_FULL_SCREEN_INTENT '
+ REQUEST_INSTALL_PACKAGES REQUEST_DELETE_PACKAGES ACCESS_NOTIFICATION_POLICY USE_FULL_SCREEN_INTENT '
 VALE=${VALE//$'\n'/ }
 for p in $(aapt dump badging "$APK" | sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p"); do
   [[ $VALE == *" ${p#android.permission.} "* ]] || { echo "Permiso sin revisar: $p"; exit 1; }
