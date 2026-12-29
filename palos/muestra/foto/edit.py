@@ -137,5 +137,5 @@ def monta(fn, golpes, g=G):  # hoja de prueba (en golpes) o vídeo entero, segú
     else:
         N = int(golpes * g); Q = 8; T = [(k, N * k // Q, N * (k + 1) // Q) for k in range(Q)]
         with Pool(4) as p: L = p.map(trozo, T, 1)
-        open(D + '_l.txt', 'w').write(''.join("file '%s'\n" % os.path.abspath(s) for s in L)); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', D + '_l.txt', '-i', sys.argv[3], '-t', '%.4f' % (N / FPS), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'loudnorm=I=-13:TP=-2:LRA=11,lowpass=f=15500,alimiter=limit=0.7:level=false', '-ar', '48000', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', sys.argv[2]], check=True); print(N / FPS)
+        open(D + '_l.txt', 'w').write(''.join("file '%s'\n" % os.path.abspath(s) for s in L)); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', D + '_l.txt', '-i', sys.argv[3], '-t', '%.4f' % (N / FPS), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'loudnorm=I=-13:TP=-2:LRA=11,lowpass=f=15500,alimiter=limit=0.7:level=false,alimiter=limit=0.7:level=disabled', '-ar', '48000', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', sys.argv[2]], check=True); print(N / FPS)
 if __name__ == '__main__': monta(cuadro, NG)
