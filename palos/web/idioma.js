@@ -219,6 +219,7 @@ días=days
 día=day
 Se guarda sola=Saves itself
 Lo que apuntes se queda aquí.=What you write down stays here.
+No tienes contactos guardados.=You have no saved contacts.
 Duerme tranquilo. Aún no hay nada que te despierte.=Sleep tight. Nothing will wake you up yet.
 Mañana a las 10:30=Tomorrow at 10:30
 ~Cargando=Charging
