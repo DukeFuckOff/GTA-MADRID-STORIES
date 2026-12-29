@@ -156,6 +156,10 @@ Página aparte con el modelo del plegable (Roblox Studio > `modelo.py` > `modelo
 ## Deshacer al personalizar (9.17)
 `HIS` en `web/palos.js`: `save()` apunta cómo estaba todo antes de cada cambio mientras se edita (hasta 40 pasos; los últimos se guardan en `palhis`, que no va en la copia de la nube). `faltan()` saca lo que venía en la plantilla y ya no está. Lo que cambie el inicio desde fuera del editor tiene que llamar a `HIS.abre()` antes y `HIS.anota()` después. Las fotos de fondo se guardan solo cuando se cambian.
 
+## Ahorro en dos pasos, avisos con cara (9.29)
+
+En automático, al 20 % `aho` quita efectos, reposo y modo brazo, pero el fondo y el tema siguen; al 10 % entra `negro` (fondo negro, clase `aho`). «Siempre» es negro desde el principio. Los avisos del panel llevan cara y como mucho tres líneas (doce si se abren). Las pantallas vacías y de permiso usan `nadie()` y `permiso()`.
+
 ## Teclado con volumen y parejas (9.28)
 
 Las teclas llevan luz y sombra y se hunden al pulsar. `juntas(a, b)` pide los datos de las dos apps (`CASA.entra`), si no la que se abría desde una pareja guardada se quedaba en «Un momento…», y `llega('dos:…')` solo acepta apps que caben a medias (`DOS`).

@@ -1,6 +1,6 @@
 {
- "code": 53,
- "v": "9.28",
- "n": "Teclado con volumen, parejas de apps que cargan bien y repaso a media pantalla",
- "sha": "1b84e139393c13ceb6ab471aede7977c9ad3d857830051e222a1d4afeca0885f"
+ "code": 54,
+ "v": "9.29",
+ "n": "Tu fondo se queda aunque baje la batería, avisos con cara y nombres largos que caben",
+ "sha": "a9cfb79defe95aceece51492de1e8c47eafc3ddb607bfeaef7129b3864a02e99"
 }
