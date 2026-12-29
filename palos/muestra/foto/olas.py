@@ -1,7 +1,7 @@
 # Qué Armpal se abre o se cierra, y cuándo: lo usan ola.py (imagen) y musica.py (cada chasquido es una nota). (golpe, cuál 0-5, abre)
 EV = []
 def _v(b, q, a): EV.append((b, q, a))
-for i in range(6): _v(1 + i * .5, i, 1)
+for i in range(6): _v(i * .5, i, 1)
 for i in range(6): _v(4 + i * .25, 5 - i, 0)
 for c in range(2):  # por filas, y vuelta
     for r in range(3): [_v(6 + c * 2 + r * .25, 2 * r + k, 1 - c) for k in (0, 1)]
