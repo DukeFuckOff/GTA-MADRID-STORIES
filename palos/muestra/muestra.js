@@ -9,6 +9,10 @@ Apertura=Opening
 Cargando el modelo=Loading the model
 Modelo original=Original model
 Versión anuncio=Ad version
+Último diseño=Latest design
+Correa=Strap
+USB=USB
+USB-C=USB-C
 Inicio=Home
 Escribir=Write
 Dos apps=Two apps
@@ -75,7 +79,7 @@ Veintiocho sonidos propios, hechos con el material de cada tema.=Twenty-eight so
 Tiempo=Clock
 Temporizador, cronómetro y la hora en otras ciudades.=Timer, stopwatch and the time in other cities.
 Por dónde vamos=Where we are
-PalOS 9.24, hecho=PalOS 9.24, done
+PalOS 9.25, hecho=PalOS 9.25, done
 Catorce temas, navegador, buscador, teclado, bloqueo, seguridad y apps propias. En español y en inglés.=Fourteen themes, browser, search, keyboard, lock screen, security and our own apps. In Spanish and English.
 En un móvil de verdad, probado=On a real phone, tested
 La 9.2.2 va en un Samsung Galaxy J7 de 2017 a 59 imágenes por segundo.=Version 9.2.2 runs on a 2017 Samsung Galaxy J7 at 59 frames per second.
@@ -125,7 +129,7 @@ $('gr').onclick = () => todo(true); $('ce').onclick = () => todo(false); addEven
 
 // ---- el modelo
 async function monta() {
-  const cv = $('c3'), A = await ArmpalEscena(cv, {}), T = A.T, V = A.V, cam = A.cam, D = { ab: 140, yaw: -.42, pit: .42, co: 0, pz: 0 };
+  const cv = $('c3'), A = await ArmpalEscena(cv, { foto3: 1 }), T = A.T, V = A.V, cam = A.cam, D = { ab: 140, yaw: -.42, pit: .42, co: 0, pz: 0 };
   if (!quieto) { V.ab = 0; V.yaw = -.95; } let te = 0, es = 0, sucio = true, piezas = false, dado = false, ve = true, vez = 0;
   const viste = async () => { const n = ++vez, t = TEMA[te][0], L = await Promise.all([ESCENA[es][1], ESCENA[es][2], 'fuera'].map(k => A.tex(foto(t + '_' + k)))); if (n === vez) { A.viste(L); sucio = true; } };
   let PZ, li, pu, et; const rotula = () => { PZ = piezas ? A.modelo().pd : A.modelo().pz; $('pz').innerHTML = '<svg>' + PZ.map(() => '<line/>').join('') + '</svg>' + PZ.map(p => '<i></i><span>' + tr(p[0]) + '</span>').join(''); li = $('pz').querySelectorAll('line'); pu = $('pz').querySelectorAll('i'); et = $('pz').querySelectorAll('span'); sucio = true; };
@@ -157,7 +161,7 @@ async function monta() {
   const alt = (b, f) => { b.onclick = () => { const v = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', v); f(v); sucio = true; }; };
   alt($('bbr'), v => { arm = v; if (piezas) separa(false); A.brazo(v); }); alt($('bco'), v => { D.co = +v; }); // separa el móvil en capas: tumbado del todo, para que las dos mitades no se tapen
   let arm = true; const separa = v => { if (piezas === v) return; piezas = v; $('bpz').setAttribute('aria-pressed', v); $('nop').hidden = !v; D.pz = +v; D.ab = v ? 180 : 140; $('ab').value = 140; $('abo').textContent = '140°'; if (v) { arm = $('bbr').getAttribute('aria-pressed') === 'true'; D.yaw = -.3; D.pit = .98; fuera(); } else { D.yaw = -.42; D.pit = .42; } A.brazo(!v && arm); A.sombra(!v); rotula(); }; $('bpz').onclick = () => separa(!piezas); alt($('bfu'), v => { D.yaw = v ? Math.PI + .42 : -.42; D.pit = v ? .3 : .42; });
-  A.elige('anuncio'); rotula(); idioma.va = () => { rotula(); viste(); }; await viste(); $('carga').hidden = true; requestAnimationFrame(pinta);
+  A.elige('foto'); rotula(); idioma.va = () => { rotula(); viste(); }; await viste(); $('carga').hidden = true; requestAnimationFrame(pinta);
 }
 const falla = e => { console.error(e); $('carga').hidden = false; $('carga').textContent = tr('Este navegador no puede enseñar el modelo en 3D.'); };
 try { monta().catch(falla); } catch (e) { falla(e); }

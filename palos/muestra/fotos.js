@@ -11,7 +11,7 @@ const HORA = () => { const R = Date, d = new R(2026, 11, 27, 10, 42, 20).getTime
     await p.goto('about:blank'); await p.goto(U + 'index.html#ya'); await p.waitForTimeout(2600); await guarda('inicio', 1431, 612); if (SOLO) return c.close();
     for (const [n, a] of [['apps', 'apps'], ['musica', 'music'], ['pal', 'ia'], ['nota', 'note']]) {
       await p.evaluate(a => PalUI.abre(a), a); await p.waitForTimeout(800);
-      if (n === 'nota') { await p.evaluate(() => [...document.querySelectorAll('#view .big')][0].click()); await p.waitForTimeout(500); await p.evaluate(x => { const e = document.querySelector('#view textarea'); e.value = x; }, l === 'en' ? 'Ideas for the foldable: what you look at on top, what you touch below. And the outside one for the time and alerts.' : 'Ideas para el plegable: arriba lo que miras, abajo lo que tocas. Y la de fuera, para la hora y los avisos.'); await p.waitForTimeout(200); }
+      if (n === 'nota') { await p.evaluate(() => document.querySelector('#view [data-s=nnew]').click()); await p.waitForTimeout(500); await p.evaluate(x => { const e = document.querySelector('#view textarea'); e.value = x; }, l === 'en' ? 'Ideas for the foldable: what you look at on top, what you touch below. And the outside one for the time and alerts.' : 'Ideas para el plegable: arriba lo que miras, abajo lo que tocas. Y la de fuera, para la hora y los avisos.'); await p.waitForTimeout(200); }
       await guarda(n, 1431, 612);
     }
     await p.addInitScript(([t, c]) => { window.Tec = { datos: () => JSON.stringify({ t }), clips: () => '[]', lista() {}, son() {} }; }, [t]); await p.goto(U + 'teclado.html'); await p.waitForTimeout(700); await guarda('teclado', 1431, 612);
