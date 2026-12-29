@@ -1,6 +1,6 @@
 {
- "code": 23,
- "v": "9.2.1",
- "n": "Pal nuevo: solo él y sus ojos",
- "sha": "4dddc4d1bd8e4a49fafa83160fa117d5b1b0efc1fa6dc0579ac180e282b6d050"
+ "code": 39,
+ "v": "9.14",
+ "n": "PalOS arranca aunque los datos guardados se estropeen",
+ "sha": "7e7bd9a42116508962686b564dabee96a5de6701d8f7ac3ed92a32a9562aa713"
 }

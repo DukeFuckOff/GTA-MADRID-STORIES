@@ -24,10 +24,10 @@ const PalBase = (() => {
     moon: '<path d="M20 14A8.500 8.500 0 0 1 10 4a8.500 8.500 0 1 0 10 10z"/>', wifi: '<path d="M2 9a15 15 0 0 1 20 0M5.500 13a10 10 0 0 1 13 0M9 16.500a5 5 0 0 1 6 0M12 20h.01"/>', bt: '<path d="M7 7l10 10-5 4V3l5 4L7 17"/>',
     vol: '<path d="M4 9h4l5-4v14l-5-4H4zM17 9a5 5 0 0 1 0 6"/>', back: '<path d="M15 5l-7 7 7 7"/>', fwd: '<path d="M9 5l7 7-7 7"/>', cloud: '<path d="M7 19a4.500 4.500 0 0 1-.5-9 6 6 0 0 1 11.500 1.500A3.800 3.800 0 0 1 17.500 19z"/>',
     gym: '<path d="M4 9v6M7 6.500v11M17 6.500v11M20 9v6M7 12h10"/>', cartel: '<rect x="3" y="5" width="18" height="12" rx="2.500"/><path d="M8 20h8M7.500 11h9"/>',
-    ant: '<path d="M18 5v14L8 12zM6 5v14"/>', sig: '<path d="M6 5v14l10-7zM18 5v14"/>', play: '<path d="M7 4.500v15L19.500 12z"/>', pau: '<path d="M8 5v14M16 5v14"/>', memo: '<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4M12 8v4.500l3 2"/>', env: '<path d="M4 12h15M13 6l6 6-6 6"/>', lupa: '<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>', bat: '<path d="M13 3L6 13h5l-1 8 8-11h-5z"/>', dos: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/>',
+    ant: '<path d="M18 5v14L8 12zM6 5v14"/>', sig: '<path d="M6 5v14l10-7zM18 5v14"/>', play: '<path d="M7 4.500v15L19.500 12z"/>', pau: '<path d="M8 5v14M16 5v14"/>', memo: '<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4M12 8v4.500l3 2"/>', env: '<path d="M4 12h15M13 6l6 6-6 6"/>', lupa: '<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>', bat: '<path d="M13 3L6 13h5l-1 8 8-11h-5z"/>', dos: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/>', raton: '<path d="M12 3a6 6 0 0 1 6 6v6a6 6 0 0 1-12 0V9a6 6 0 0 1 6-6zM12 7v4"/>', dosm: '<path d="M5 10V4h14v6M5 14v6h14v-6M3 12h18"/>', uno: '<path d="M5 10V4h14v6zM3 14h18"/>',
     x: '<path d="M6 6l12 12M18 6L6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', star: '<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>', re: '<path d="M19 12a7 7 0 1 1-2-5l2 2M19 4v5h-5"/>',
     read: '<path d="M4 6h16M4 11h16M4 16h10"/>', pc: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/>', bin: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', more: '<path d="M5 15l7-7 7 7"/>', home: '<path d="M4 11l8-7 8 7v9H4z"/>',
-    arch: '<path d="M3 7a2 2 0 0 1 2-2h4.500l2 2.500H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 11h18"/>', copia: '<rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2M9 11h6M9 15h4"/>', cap: '<path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="12" r="2.500"/>',
+    arch: '<path d="M3 7a2 2 0 0 1 2-2h4.500l2 2.500H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 11h18"/>', vibra: '<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.500 9v6M19.500 9v6M1.500 10.500v3M22.500 10.500v3"/>', graba: '<path d="M4 9.500v5M8 6.500v11M12 3.500v17M16 7.500v9M20 10v4"/>', cielo: '<path d="M10 20a4.200 4.200 0 0 1-.4-8.400 5.600 5.600 0 0 1 10.700-.8A4.700 4.700 0 0 1 20 20zM7 12.500a4.500 4.500 0 1 1 6.200-5M9 1.500V3M3.500 4l1 1M1.500 9H3"/>', bri: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.500 1.500M16.900 16.900l1.500 1.500M18.400 5.600l-1.500 1.500M7.100 16.900l-1.500 1.500"/>', brz: '<path d="M4.500 5.500Q9 5 12 2.500 15 5 19.500 5.500L17.500 17.500Q16 20 12 22 8 20 6.500 17.500zM5.700 10l6.300 3 6.300-3M6.800 14.500l5.200 2.500 5.200-2.500"/>', copia: '<rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2M9 11h6M9 15h4"/>', cap: '<path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="12" r="2.500"/>',
     comp: '<circle cx="6" cy="12" r="2.500"/><circle cx="17.500" cy="5.500" r="2.500"/><circle cx="17.500" cy="18.500" r="2.500"/><path d="M8.200 10.800l7.100-4.100M8.200 13.200l7.100 4.100"/>', tapa: '<rect x="4" y="8" width="16" height="8" rx="1.500" style="fill:currentColor"/>', corta: '<path d="M7 2v15h15M2 7h15v15"/>', ok: '<path d="M4 12.500l5.500 5.500L20 6.500"/>', rayo: '<path d="M13 3L6 13h5l-1 8 8-11h-5z"/>', rayo0: '<path d="M13 3L6 13h5l-1 8 8-11h-5zM3 3l18 18"/>'
   };
   const ico = k => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + P[k] + '</svg>';
@@ -120,6 +120,11 @@ const PalBase = (() => {
   const all = '<rect x="-60" y="-60" width="760" height="480"', u = (id, k) => ' fill="url(#' + id + k + ')"', us = (id, k, w, o) => ' fill="none" stroke="url(#' + id + k + ')" stroke-width="' + w + '"' + (o ? ' opacity="' + o + '"' : '');
   const bl = (i, s) => '<defs><filter id="' + i + 'd" filterUnits="userSpaceOnUse" x="-160" y="-160" width="960" height="680"><feGaussianBlur stdDeviation="' + s + '"/></filter></defs>', bg = (i, x) => '<g filter="url(#' + i + 'd)">' + x + '</g>';
   const WALL = {
+    // los del vídeo de los comentarios: con las tintas del tema, para que se lea lo de encima
+    lava: i => bl(i, 7) + all + f('bg') + '/>' + bg(i, seq(7, k => '<path d="M-160 ' + (20 + k * 56) + seq(5, j => 'q100 ' + ((j + k) % 2 ? -1 : 1) * (46 + rnd(k * 7 + j) * 60).toFixed(0) + ' 200 0') + '" class="' + (k % 2 ? 'sv' : '') + '"' + st(k % 2 ? 'ag' : 'hi', 10 + k % 3 * 12) + '/>')),
+    flores: () => all + f('bg') + '/>' + seq(5, y => seq(8, x => '<g transform="translate(' + (x * 96 + y % 2 * 48 - 16) + ' ' + (y * 88 + 6) + ')">' + seq(6, k => '<circle cx="' + (17 * Math.cos(k * 1.0472)).toFixed(1) + '" cy="' + (17 * Math.sin(k * 1.0472)).toFixed(1) + '" r="11.500" class="' + ((x + y) % 3 ? '' : 'sv') + '"' + f((x + y) % 3 ? 'hi' : 'ag') + '/>') + '<circle r="8" class="sv"' + f((x + y) % 3 ? 'ag' : 'bg') + '/></g>')),
+    espacio: i => bl(i, 40) + all + f('bg') + '/>' + bg(i, '<ellipse cx="150" cy="110" rx="190" ry="90" transform="rotate(-24 150 110)" class="sv"' + f('ag') + '/><ellipse cx="520" cy="300" rx="180" ry="80" transform="rotate(-24 520 300)"' + f('hi') + '/>') + seq(130, k => '<circle cx="' + (rnd(k) * 640).toFixed(0) + '" cy="' + (rnd(k + 400) * 360).toFixed(0) + '" r="' + (.5 + Math.pow(rnd(k + 900), 5) * 2.6).toFixed(1) + '"' + f('acc', (.35 + rnd(k + 60) * .6).toFixed(2)) + '/>'),
+    fresa: () => all + f('hi') + '/>' + seq(7, y => seq(12, x => '<ellipse cx="' + (x * 60 + y % 2 * 30) + '" cy="' + (y * 56 + 14) + '" rx="5" ry="9.500" transform="rotate(' + (12 - rnd(x * 9 + y) * 24).toFixed(0) + ' ' + (x * 60 + y % 2 * 30) + ' ' + (y * 56 + 14) + ')" class="sv"' + f('ag') + '/>')),
     // Armpal: la correa celeste cruzando el blanco, desenfocada
     bruma: i => bl(i, 32) + all + f('bg') + '/>' + bg(i, '<path d="M-160 420C120 300 260 330 420 190S640 20 820-20"' + st('ag', 150) + '/><path d="M-160 540C160 430 330 440 520 300S700 170 820 150"' + st('hi', 90) + '/>'),
     // Ónix: metal al rojo muy lejos, en la oscuridad
@@ -153,7 +158,7 @@ const PalBase = (() => {
     lunares: () => seq(4, y => seq(6, x => '<circle cx="' + (x * 122 + (y % 2) * 61 - 10) + '" cy="' + (y * 112 + 20) + '" r="' + (12 + ((x * 3 + y * 5) % 4) * 10) + '"' + f((x + y) % 3 ? 'hi' : 'lo', .8) + '/>')),
     liso: () => ''
   };
-  const WN = { bruma: 'Bruma', brasa: 'Brasa', horizonte: 'Horizonte', nata: 'Nata', tubo: 'Tubo', capas: 'Capas', cauce: 'Cauce', burbujas: 'Burbujas', anillo: 'Anillo', correa: 'Correa', soleil: 'Soleil', guilloche: 'Guilloché', ginebra: 'Ginebra', cepillado: 'Cepillado', relieve: 'Relieve', olas: 'Olas', sierra: 'Sierra', arcos: 'Arcos', placas: 'Placas', lunares: 'Lunares', liso: 'Liso' };
+  const WN = { bruma: 'Bruma', brasa: 'Brasa', horizonte: 'Horizonte', nata: 'Nata', tubo: 'Tubo', capas: 'Capas', cauce: 'Cauce', burbujas: 'Burbujas', anillo: 'Anillo', correa: 'Correa', soleil: 'Soleil', guilloche: 'Guilloché', ginebra: 'Ginebra', cepillado: 'Cepillado', relieve: 'Relieve', olas: 'Olas', sierra: 'Sierra', arcos: 'Arcos', placas: 'Placas', lunares: 'Lunares', liso: 'Liso', lava: 'Lava', flores: 'El de la abuela', espacio: 'Nebulosa', fresa: 'Fresa' };
   // La plantilla del Armpal: 18 medias columnas por 4 filas. k dice qué es: clock, pal, hot, dir, w:widget o a:app
   function plantilla(mias) {
     const fila = (L, x, y) => L.map((k, i) => ({ k: 'a:' + k, x: x + i * 2, y, w: 2, h: 1 })), m = (mias || []).slice(0, 12);
@@ -169,10 +174,24 @@ const PalBase = (() => {
   const W0 = () => ['armpal', 'orbita', 'neon', 'cristal', 'bunker'].map(nuevo);
   // los tres mundos con los que venía la v2, por si nadie los ha tocado
   const V2 = '8,75,40,olas|192,80,24,sierra|268,45,18,arcos';
+  // PalOS es la pantalla de inicio: con lo guardado a medias tiene que arrancar igual. Lo que no se entiende se aparta en `palrota`
   function read() {
-    let o = {}, t = null; try { t = localStorage.getItem('palos1'); } catch (e) {}
-    if (!t && window.Pal) t = window.Pal.kept(); // copia de Android por si el almacén web se pierde
-    try { o = JSON.parse(t || '{}') || {}; } catch (e) {}
+    let t = null; try { t = localStorage.getItem('palos1'); } catch (e) {}
+    const K = () => { try { return window.Pal && window.Pal.kept() || ''; } catch (e) { return ''; } }; // copia de Android por si el almacén web se pierde
+    if (!t) t = K(); else try { const x = JSON.parse(t); if (!x || typeof x !== 'object' || Array.isArray(x)) throw 0; } catch (e) { aparta(t); t = K(); }
+    try { return pon(t); } catch (e) { aparta(t); return pon('{}'); }
+  }
+  const aparta = t => { try { localStorage.setItem('palrota', t); } catch (e) {} };
+  // quita de los mundos lo que no se puede dibujar
+  function cura(o) {
+    if (!o.worlds) return; const n = x => typeof x === 'number' && isFinite(x), obj = x => x && typeof x === 'object' && !Array.isArray(x);
+    let L = (Array.isArray(o.worlds) ? o.worlds : []).filter(obj); if (!L.length) { delete o.worlds; return; }
+    if (o.v31) L.forEach(w => { const T = TEMA[tema(w.t)] || TEMA.armpal; if (!TEMA[tema(w.t)]) w.t = 'armpal'; if (!Array.isArray(w.c) || w.c.length < 3 || !w.c.every(n)) w.c = T.cols[Object.keys(T.cols)[0]].slice(); if (typeof w.n !== 'string') w.n = T.n; });
+    L.forEach(w => { if (w.pg == null) return; const pasa = P => P.filter(i => obj(i) && typeof i.k === 'string' && n(i.x) && n(i.y) && n(i.w) && n(i.h)).map(i => { if (i.a || i.k === 'hot' || i.k === 'dir') i.a = (Array.isArray(i.a) ? i.a : []).filter(k => k && typeof k === 'string'); return i; }); w.pg = (Array.isArray(w.pg) ? w.pg : []).filter(Array.isArray).map(pasa); if (Array.isArray(w.up)) w.up = pasa(w.up); else delete w.up; });
+    o.worlds = L;
+  }
+  function pon(t) {
+    let o = {}; try { o = JSON.parse(t || '{}') || {}; } catch (e) {} if (typeof o !== 'object' || Array.isArray(o)) o = {}; cura(o);
     if (!o.worlds) { o.worlds = W0(); o.w = 0; if (OLD[o.c]) { const v = nuevo('clasico'); v.c = COL[OLD[o.c]].slice(); o.worlds.push(v); } } // quien venga de la v1 conserva su color
     else if (!o.v3) { // de la v2 a la 3: los mundos tuyos se quedan y se suman los temas nuevos
       if (o.worlds.map(w => w.c + ',' + w.wall).join('|') === V2) o.worlds = W0(); else { const n = o.worlds.length; o.worlds = o.worlds.concat(W0()).slice(0, 6); o.w = Math.min(n, 5); }
@@ -190,8 +209,10 @@ const PalBase = (() => {
       if (i >= 0) { Object.assign(o.worlds[i], { n: T.n, t: T.t, c: T.c, wall: T.wall }); o.w = i; } else if (o.worlds.length < 6) { o.worlds.push(T); o.w = o.worlds.length - 1; }
     }
     o.v41 = 1;
-    // 8: el mundo de cristal líquido se añade al final (las fotos van por número de mundo) y se queda puesto
-    if (!o.v8) { if (!o.worlds.some(w => w.t === 'liquido')) { o.worlds.push(nuevo('liquido')); o.w = o.worlds.length - 1; } o.v8 = 1; }
+    // 8: el mundo de cristal líquido se añade al final (las fotos van por número de mundo)
+    if (!o.v8) { if (!o.worlds.some(w => w.t === 'liquido')) o.worlds.push(nuevo('liquido')); o.v8 = 1; }
+    // 9.5: el de serie es Armpal. La 8 dejaba puesto Líquido sin preguntar: a quien siga con él se le devuelve, una sola vez
+    if (!o.v95) { const i = o.worlds.findIndex(w => w.t === 'armpal'), a = o.worlds[o.w]; if (i >= 0 && a && a.t === 'liquido') o.w = i; o.v95 = 1; }
     // 8.2: cada tema estrena fondo; solo cambia quien llevaba el que venía puesto
     if (!o.v82) { const A = { armpal: 'correa', onix: 'cepillado', orbita: 'liso', cristal: 'liso', bunker: 'liso', clasico: 'olas' }; o.worlds.forEach(w => { if (A[w.t] && w.wall === A[w.t]) w.wall = TEMA[w.t].wall; }); o.v82 = 1; }
     if (!o.worlds[o.w]) o.w = 0;

@@ -31,10 +31,20 @@ public class Main extends Activity implements android.hardware.SensorEventListen
                 return true;
             }
         });
-        setContentView(web);
+        setContentView(web); fondo();
         me = this;
         Cloud.clean(this); Copias.abre(this);
     }
+    /** Sin esto la WebView nace blanca y da un fogonazo al volver. */
+    void fondo() { int f = 0xff000000; try { f = android.graphics.Color.parseColor(getSharedPreferences("edge", 0).getString("fondo", "#000000")); } catch (RuntimeException e) { } web.setBackgroundColor(f); getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(f)); }
+    /** Los botones de volumen con nuestra barra. En llamada o sonando el móvil, los de Android. */
+    static boolean vol(int k) { return k == android.view.KeyEvent.KEYCODE_VOLUME_UP || k == android.view.KeyEvent.KEYCODE_VOLUME_DOWN; }
+    @Override public boolean onKeyDown(int k, android.view.KeyEvent e) {
+        android.media.AudioManager a = (android.media.AudioManager) getSystemService(AUDIO_SERVICE); if (!vol(k) || a.getMode() != android.media.AudioManager.MODE_NORMAL) return super.onKeyDown(k, e);
+        int s = android.media.AudioManager.STREAM_MUSIC; try { a.adjustStreamVolume(s, k == android.view.KeyEvent.KEYCODE_VOLUME_UP ? android.media.AudioManager.ADJUST_RAISE : android.media.AudioManager.ADJUST_LOWER, 0); } catch (SecurityException x) { return super.onKeyDown(k, e); }
+        js("vol(" + Math.round(100f * a.getStreamVolume(s) / a.getStreamMaxVolume(s)) + ")"); return true;
+    }
+    @Override public boolean onKeyUp(int k, android.view.KeyEvent e) { return vol(k) && ((android.media.AudioManager) getSystemService(AUDIO_SERVICE)).getMode() == android.media.AudioManager.MODE_NORMAL || super.onKeyUp(k, e); }
     // tapar la pantalla con la palma o la manga la duerme
     boolean palma, oye;
     final android.os.Handler reloj = new android.os.Handler();
@@ -54,9 +64,17 @@ public class Main extends Activity implements android.hardware.SensorEventListen
         reloj.removeCallbacks(tapada);
         if (e.values[0] < Math.min(4f, e.sensor.getMaximumRange())) reloj.postDelayed(tapada, 700);
     }
+    // la bisagra de un plegable: abierto del todo es una pantalla, doblado son dos. En los demás móviles no existe y no se escucha nada
+    static android.hardware.Sensor bisagra(android.content.Context c) { return ((android.hardware.SensorManager) c.getSystemService(SENSOR_SERVICE)).getDefaultSensor(36); }
+    int ang = -9;
+    final android.hardware.SensorEventListener dobla = new android.hardware.SensorEventListener() {
+        @Override public void onAccuracyChanged(android.hardware.Sensor s, int a) { }
+        @Override public void onSensorChanged(android.hardware.SensorEvent e) { int a = Math.round(e.values[0]); if (Math.abs(a - ang) < 3) return; ang = a; js("dobla(" + a + ")"); }
+    };
+    void pliegue(boolean on) { android.hardware.SensorManager m = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE); m.unregisterListener(dobla); android.hardware.Sensor s = on ? bisagra(this) : null; ang = -9; if (s != null) m.registerListener(dobla, s, android.hardware.SensorManager.SENSOR_DELAY_UI); }
     @Override protected void onResume() {
         super.onResume();
-        front = true;
+        front = true; pliegue(true);
         siente();
         web.onResume();
         js("resume()");
@@ -64,14 +82,14 @@ public class Main extends Activity implements android.hardware.SensorEventListen
         Edge.refresh();
         if (getIntent().getBooleanExtra("pal", false)) { getIntent().removeExtra("pal"); js("brazoPal()"); }
         else if (Edge.me != null && Edge.me.brazo.marcha) js("brazo('marcha')");
-        String app = getIntent().getStringExtra("app"); if (app != null) { getIntent().removeExtra("app"); if (app.equals("gal")) js("abre('gal')"); }
+        String app = getIntent().getStringExtra("app"); if (app != null) { getIntent().removeExtra("app"); if (app.equals("gal") || app.equals("brz")) js("abre('" + app + "')"); }
         Captura.entrega(); Nueva.cadaDia(this);
         if (getIntent().getBooleanExtra("rest", false)) { getIntent().removeExtra("rest"); js("rest()"); }
     }
     @Override protected void onPause() {
         super.onPause();
-        front = false;
-        siente();
+        front = false; pliegue(false);
+        siente(); Prueba.cierra();
         oido.cierra();
         if (Voz.me != null) Voz.me.calla();
         web.onPause();
@@ -92,9 +110,10 @@ public class Main extends Activity implements android.hardware.SensorEventListen
     // los botones de Android de la pantalla sobran: la línea ya trae los suyos. Arrastrando desde el borde vuelven a salir
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) entera(getWindow().getDecorView()); }
     static void entera(android.view.View v) { v.setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY); }
+    static volatile String lengua = "es-ES";
     static Intent dictado() {
         return new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "es-ES").putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, lengua).putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
     }
     @Override protected void onActivityResult(int q, int r, Intent d) {
         if (q == 1) { if (photo != null) photo.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(r, d)); photo = null; return; }
@@ -114,23 +133,26 @@ public class Main extends Activity implements android.hardware.SensorEventListen
     /** 1 escucha, 0 pide permiso, -1 este móvil no sabe. */
     int oye(final boolean on) {
         if (!android.speech.SpeechRecognizer.isRecognitionAvailable(this)) return -1;
-        if (on && Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) { requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 7); return 0; }
+        if (on && Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) { vela(true); requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 7); return 0; }
         runOnUiThread(new Runnable() { @Override public void run() { oido.oye(on); } });
         return 1;
     }
-    @Override public void onRequestPermissionsResult(int q, String[] p, int[] g) { if (q == 7) js("micro(" + (g.length > 0 && g[0] == 0) + ")"); else if (q == 8) { boolean ok = g.length > 0 && g[0] == 0; js("casa('perm',{no:" + !ok + "})");
+    /** Con un velo delante, Android no deja tocar el diálogo de permisos. */
+    static void vela(boolean q) { if (Edge.me != null && Edge.me.calor != null) Edge.me.calor.aparta(q); }
+    @Override public void onRequestPermissionsResult(int q, String[] p, int[] g) { vela(false); if (q == 9) { if (g.length > 0 && g[0] == 0) Graba.cmd(this, "empieza", ""); else Casa.dice("nada", "Sin micrófono no puedo grabar"); return; } if (q == 7) js("micro(" + (g.length > 0 && g[0] == 0) + ")"); else if (q == 8) { boolean ok = g.length > 0 && g[0] == 0; js("casa('perm',{no:" + !ok + "})");
         if (!ok && g.length > 0 && Build.VERSION.SDK_INT >= 23 && !shouldShowRequestPermissionRationale(p[0])) startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } } // si dijo «no volver a preguntar», solo se puede ahí
-    void pidePerm(String k) { if (Casa.puede(this, k) || Build.VERSION.SDK_INT < 23) js("casa('perm',{})"); else requestPermissions(Casa.permisos(k), 8); }
+    void pidePerm(String k) { if (Casa.puede(this, k) || Build.VERSION.SDK_INT < 23) js("casa('perm',{})"); else { vela(true); requestPermissions(Casa.permisos(k), 8); } }
     static void manda(final String s) { final Main m = me; if (m != null) m.runOnUiThread(new Runnable() { @Override public void run() { if (me == m) m.js(s); } }); }
 
     void js(String c) { web.evaluateJavascript("window.PalUI&&PalUI." + c, null); }
 
     static boolean overOk(android.content.Context c) { return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(c); }
 
-    void startEdge() {
-        if (!overOk(this)) return;
-        Intent i = new Intent(this, Edge.class);
-        if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
+    void startEdge() { edge(this); }
+    static void edge(android.content.Context c) {
+        if (!overOk(c)) return;
+        Intent i = new Intent(c, Edge.class);
+        if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
     }
     void dim(boolean dim, boolean keep) {
         if (keep || dim) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);

@@ -8,7 +8,7 @@ API=${1:?falta la ruta a android.jar (API 28+)}
 RES=${RES:-/usr/lib/android-sdk/platforms/android-23/android.jar}
 JAVAC=${JAVAC:-/usr/lib/jvm/java-8-openjdk-amd64/bin/javac}
 rm -rf build && mkdir -p build/gen build/cls build/assets
-cp ../web/*.html ../web/*.js ../web/*.css ../web/*.txt ../web/*.woff2 build/assets/
+cp ../web/*.html ../web/*.js ../web/*.css ../web/*.txt ../web/*.woff2 ../web/*.webp build/assets/
 aapt package -f -m -J build/gen -M AndroidManifest.xml -S res -A build/assets -I "$RES" -F build/u.apk
 "$JAVAC" -nowarn -encoding UTF-8 -source 7 -target 7 -bootclasspath "$API:${JAVAC%/bin/javac}/jre/lib/rt.jar:${JAVAC%/bin/javac}/jre/lib/jce.jar" -d build/cls $(find src build/gen -name '*.java')
 dalvik-exchange --dex --min-sdk-version=21 --output=build/classes.dex build/cls

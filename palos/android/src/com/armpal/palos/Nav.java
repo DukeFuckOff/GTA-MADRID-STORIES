@@ -62,9 +62,16 @@ public class Nav extends Activity {
 
     /** Desde la portada siempre en pestaña nueva. */
     void go(String u, boolean fresh) {
-        if (!web(u)) return;
+        if (!web(u) || frena(null, u)) return;
         if (fresh || cur < 0) { if (tabs.size() >= MAX) close(0); tabs.add(page()); cur = tabs.size() - 1; tabs.get(cur).setTag(u); tabs.get(cur).loadUrl(u); show(cur); }
         else tabs.get(cur).loadUrl(u);
+    }
+    /** Brazal huele la dirección antes de entrar. Si decides entrar, no vuelve a preguntar por esa web hasta que cierres Rumbo. */
+    final java.util.Set<String> fiadas = new java.util.HashSet<String>(); android.app.AlertDialog aviso;
+    boolean frena(final WebView v, final String u) {
+        String q = Brazal.raro(u); final String h = String.valueOf(Uri.parse(u).getEncodedAuthority()); if (q == null || fiadas.contains(h)) return false; if (aviso != null && aviso.isShowing()) return true;
+        aviso = new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle("Brazal no se fía de este enlace").setMessage(q).setPositiveButton("No entrar", null)
+            .setNegativeButton("Entrar igual", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { fiadas.add(h); if (v == null) go(u, true); else v.loadUrl(u); } }).create(); aviso.setOnDismissListener(new android.content.DialogInterface.OnDismissListener() { @Override public void onDismiss(android.content.DialogInterface d) { if (cur < 0) js("expand(true)"); } }); aviso.show(); return true;
     }
     void ua(WebView w) { String d = WebSettings.getDefaultUserAgent(this); w.getSettings().setUserAgentString(pc ? d.replaceFirst("\\([^)]*\\)", "(X11; Linux x86_64)").replace(" Mobile", "").replace("Version/4.0 ", "") : d.replace("; wv", "").replace("Version/4.0 ", "")); w.getSettings().setUseWideViewPort(true); w.getSettings().setLoadWithOverviewMode(true); }
 
@@ -73,7 +80,7 @@ public class Nav extends Activity {
         s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setBuiltInZoomControls(true); s.setDisplayZoomControls(false); ua(w);
         w.setWebViewClient(new WebViewClient() {
             @Override @SuppressWarnings("deprecation") public boolean shouldOverrideUrlLoading(WebView v, String u) {
-                if (web(u)) return false;
+                if (web(u)) return frena(v, u);
                 if (u.startsWith("tel:") || u.startsWith("mailto:") || u.startsWith("market:") || u.startsWith("geo:") || u.startsWith("whatsapp:")) try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (RuntimeException e) { }
                 return true;
             }

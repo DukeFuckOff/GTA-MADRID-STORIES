@@ -102,6 +102,7 @@ public class Bridge {
             o.put("disk", gb(f.getTotalBytes() - f.getAvailableBytes()) + " de " + gb(f.getTotalBytes()) + " GB");
             AudioManager a = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
             o.put("vol", Math.round(100f * a.getStreamVolume(AudioManager.STREAM_MUSIC) / a.getStreamMaxVolume(AudioManager.STREAM_MUSIC)));
+            Cielo.estado(c, o); o.put("toff", Settings.System.getInt(c.getContentResolver(), Settings.System.SCREEN_OFF_TIMEOUT, 30000) / 1000).putOpt("gra", Graba.json());
             o.put("model", Build.MODEL).put("torch", torch).put("overOk", Main.overOk(c));
             String on = Settings.Secure.getString(c.getContentResolver(), "enabled_notification_listeners");
             o.put("notOk", on != null && on.contains(c.getPackageName() + "/")).put("nots", Notifs.list()).putOpt("mus", Notifs.musica());
@@ -125,6 +126,11 @@ public class Bridge {
             o.put("oido", android.speech.SpeechRecognizer.isRecognitionAvailable(c) || Main.dictado().resolveActivity(p) != null).put("sis", (c.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0);
         } catch (Exception e) { android.util.Log.e("PalOS", "movil", e); }
         return o.toString();
+    }
+    /** Modo TEST: "info" devuelve los datos técnicos; "on" y "off" encienden y apagan los sensores en directo. */
+    @JavascriptInterface public String prueba(final String op) {
+        if (op.equals("info")) return Prueba.info(c);
+        ui.post(new Runnable() { @Override public void run() { if (op.equals("on") && main != null && Main.front) Prueba.abre(c); else Prueba.cierra(); } }); return "{}";
     }
     /** El motor web es demasiado viejo para PalOS: lleva a su ficha en la tienda. */
     @JavascriptInterface public void visor() {
@@ -185,7 +191,42 @@ public class Bridge {
         android.os.Vibrator v = (android.os.Vibrator) c.getSystemService(Context.VIBRATOR_SERVICE);
         if (v != null && ms > 0) v.vibrate(Math.min(80, ms));
     }
+    /** Cambiar de idioma: `shouldOverrideUrlLoading` corta que la página se recargue sola, así que se pide desde aquí. */
+    @JavascriptInterface public void recarga() { if (main == null) return; ui.post(new Runnable() { @Override public void run() { if (main.web != null) main.web.reload(); if (Edge.me != null && Edge.me.web != null) Edge.me.web.reload(); } }); }
     @JavascriptInterface public void clearNots() { Notifs.clear(); }
+    /** Un aviso concreto: quitarlo, abrirlo o contestarlo. Sobre el bloqueo, nada. */
+    @JavascriptInterface public boolean aviso(String op, String k, String t) { return aod == null && !Aod.locked(c) && Notifs.cmd(c, op, k, t); }
+    @JavascriptInterface public String comidos() { return aod != null || Aod.locked(c) ? "[]" : Notifs.comidos(); }
+    /** Brazal, la seguridad. Contesta por PalUI.casa('brazal'). */
+    @JavascriptInterface public void brazal(String op, String a) { if (main != null) Brazal.cmd(c, op, a); }
+    /** Grabadora. "mira" contesta al momento; lo demás, por PalUI.casa('graba'). Bloqueado no graba ni enseña nada. */
+    @JavascriptInterface public String graba(String op, String a) { if (op.equals("mira")) return Graba.mira(); if (main != null && !Aod.locked(c)) Graba.cmd(main, op, a); return ""; }
+    @JavascriptInterface public String volumenes() { return Trastos.volumenes(c); }
+    @JavascriptInterface public void volumen(String k, int v) { Trastos.volumen(c, k, v); }
+    /** 0 silencio, 1 vibrar, 2 sonar. false si falta el permiso de «no molestar» y se ha abierto su pantalla. */
+    @JavascriptInterface public boolean modoSon(int m) { return Trastos.modo(c, m); }
+    /** Segundos hasta que la pantalla se apaga sola. */
+    @JavascriptInterface public boolean apaga(int s) { return Trastos.apaga(c, s); }
+    @JavascriptInterface public void calida(String k, int f) { c.getSharedPreferences("edge", 0).edit().putString("calida", k).putInt("calidaf", f).apply(); ui.post(new Runnable() { @Override public void run() { if (Edge.me != null && Edge.me.calor != null) Edge.me.calor.mira(); } }); }
+    /** Cielo, el tiempo. Contesta por PalUI.casa('cielo'). */
+    @JavascriptInterface public void cielo(String op, String a) { if (main != null) Cielo.cmd(op, a); }
+    /** Brillo de 0 a 100; -1 cambia entre automático y a mano. Si falta el permiso, false, y al soltar abre su pantalla. */
+    @JavascriptInterface public boolean brillo(int v, boolean fin) { return Cielo.brillo(c, v, fin); }
+    /** true si el móvil es plegable: Android 11 o más dice el ángulo de la bisagra (sensor 36). */
+    @JavascriptInterface public boolean bisagra() { return main != null && Main.bisagra(c) != null; }
+    /** true una sola vez por cada encendido del móvil. */
+    @JavascriptInterface public boolean arranque() { return main != null && arranque(c, android.os.SystemClock.elapsedRealtime()); }
+    static synchronized boolean arranque(Context c, long up) {
+        android.content.SharedPreferences p = c.getSharedPreferences("edge", 0); int n = Build.VERSION.SDK_INT >= 24 ? Settings.Global.getInt(c.getContentResolver(), "boot_count", 0) : 0; long t = (System.currentTimeMillis() - up) / 60000;
+        boolean q = n > 0 ? n != p.getInt("bn", -1) : Math.abs(t - p.getLong("bt", 0)) > 3; p.edit().putInt("bn", n).putLong("bt", t).apply(); return q && up < 900000;
+    }
+    /** El color de detrás, para que Android no enseñe blanco mientras la interfaz se pinta. */
+    @JavascriptInterface public void fondo(final String h) {
+        if (main == null || !h.matches("#[0-9a-fA-F]{6}")) return; c.getSharedPreferences("edge", 0).edit().putString("fondo", h).apply();
+        ui.post(new Runnable() { @Override public void run() { main.fondo(); } });
+    }
+    /** La pantalla de reposo o de bloqueo ya está dibujada. */
+    @JavascriptInterface public void listo() { if (aod != null) ui.post(new Runnable() { @Override public void run() { aod.lista(); } }); }
     @JavascriptInterface public void palma(final boolean on) {
         if (main != null) ui.post(new Runnable() { @Override public void run() { main.palma(on); } });
     }
@@ -288,7 +329,9 @@ public class Bridge {
     }
     /** Desde la pantalla de mirar: abre PalOS (Android pide antes el bloqueo) y Pal se pone a escuchar. */
     @JavascriptInterface public void pal() { start(new Intent(c, Main.class).putExtra("pal", true)); aodClose(); }
-    @JavascriptInterface public void di(final String t) { if (main != null) ui.post(new Runnable() { @Override public void run() { Voz.get(c).di(t, main); } }); }
+    @JavascriptInterface public void di(final String t, final String l) { if (main != null) ui.post(new Runnable() { @Override public void run() { Voz.get(c).di(t, l, main); } }); }
+    /** En qué idioma escucha el micrófono. */
+    @JavascriptInterface public void oido(String l) { if (main != null && l != null && l.matches("[a-z]{2,3}(-[A-Z]{2})?")) Main.lengua = l; }
     @JavascriptInterface public void calla() { ui.post(new Runnable() { @Override public void run() { if (Voz.me != null) Voz.me.calla(); } }); }
     @JavascriptInterface public int oye(boolean on) { return main == null ? -1 : main.oye(on); }
     @JavascriptInterface public void turn(boolean on) {

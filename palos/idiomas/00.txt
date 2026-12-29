@@ -1,0 +1,11 @@
+Teléfono|Mensajes|Cámara|Nube|Notas|Calculadora|Tiempo|Linterna|Música|Ajustes|Galería|Correo|Contactos|Mapas|Calendario|Alarmas
+Tienda|Descargas|Cielo|Grabadora|Archivos|Captura|Personalizar|Recientes|El tiempo|Noticias|Pantalla|Batería|Agua|Fotos|Carpeta nueva|Panel lateral
+Pídeme algo|Busca, calcula, apunta…|Buscar|Buscar en la web|Preguntar a Pal|Te escucho|Pensando|Enviar|Todo al día|Avisos|Notificaciones|Cargando|Hoy|Mañana|Ayer|Ahora
+Inicio|Atrás|Abrir|Cerrar|Guardar|Guardado|Borrar|Añadir|Editar|Compartir|Cambiar nombre|Deshacer|Listo|Vale|Toca otra vez|Ver|Dar permiso
+Idioma|Automático|Sonidos|Tonos y volumen|Volumen|Brillo|Brillo automático|Luz cálida|Teclado|Pantalla de bloqueo|Bloquear|Desbloquear|Vibrar|Silencio|Sonar|Ahorro
+Accesibilidad|Tamaño de la letra|Normal|Grande|Enorme|Más contraste|Modo daltónico|Derecha|Izquierda|Arriba|Centro|Abajo|Siempre|Nunca|Nada|Efectos|Actualizaciones|Ajustes de Android
+Temporizador|Cronómetro|Cuenta atrás|Hora en el mundo|Empezar|Parar|Pausar|Seguir|Poner a cero|Alarma nueva|Hora|Minutos|Una vez|Todos los días|De lunes a viernes|El finde
+Llamar|Llamada|Llamadas|Alarma|Música y vídeos|Elige una canción|Todo mezclado|Anterior|Siguiente|Nueva nota|Sin notas|Cita nueva|Foto|Todo el día
+Tema|Color|Fondo|Iconos|Forma|Esmalte|Porcelana|Búnker|Líquido|Ónix|Clásico|Estudio|Dormir|Modo brazo|Dos a la vez
+Despejado|Nubes y claros|Nublado|Niebla|Llovizna|Lluvia|Nieve|Tormenta|Los próximos días|Ciudad o pueblo|Sin red|Red|Memoria|Espacio|Temperatura
+Buenos días|Buenas tardes|Buenas noches|Gracias|Hola, soy Pal|¿De qué está hecho el tuyo?|¿En qué brazo lo llevas?|En el izquierdo|En el derecho|El Armpal se enciende|Va en tu brazo|Pestañas|Recargar|¿A dónde vamos?|Busca o escribe una web|Salir

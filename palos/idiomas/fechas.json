@@ -1,0 +1,14 @@
+{
+"kk": "жексенбі дүйсенбі сейсенбі сәрсенбі бейсенбі жұма сенбі|қаңтар ақпан наурыз сәуір мамыр маусым шілде тамыз қыркүйек қазан қараша желтоқсан|d M, E|M Y",
+"hy": "կիրակի երկուշաբթի երեքշաբթի չորեքշաբթի հինգշաբթի ուրբաթ շաբաթ|հունվարի փետրվարի մարտի ապրիլի մայիսի հունիսի հուլիսի օգոստոսի սեպտեմբերի հոկտեմբերի նոյեմբերի դեկտեմբերի|M d, E|M Y",
+"ka": "კვირა ორშაბათი სამშაბათი ოთხშაბათი ხუთშაბათი პარასკევი შაბათი|იანვარი თებერვალი მარტი აპრილი მაისი ივნისი ივლისი აგვისტო სექტემბერი ოქტომბერი ნოემბერი დეკემბერი|E, d M|M Y",
+"az": "Bazar Bazar_ertəsi Çərşənbə_axşamı Çərşənbə Cümə_axşamı Cümə Şənbə|yanvar fevral mart aprel may iyun iyul avqust sentyabr oktyabr noyabr dekabr|E, d M|M Y",
+"uz": "yakshanba dushanba seshanba chorshanba payshanba juma shanba|yanvar fevral mart aprel may iyun iyul avgust sentabr oktabr noyabr dekabr|E, d-M|M, Y",
+"sq": "e_diel e_hënë e_martë e_mërkurë e_enjte e_premte e_shtunë|janar shkurt mars prill maj qershor korrik gusht shtator tetor nëntor dhjetor|E, d M|M Y",
+"mk": "недела понеделник вторник среда четврток петок сабота|јануари февруари март април мај јуни јули август септември октомври ноември декември|E, d M|M Y",
+"gl": "domingo luns martes mércores xoves venres sábado|xaneiro febreiro marzo abril maio xuño xullo agosto setembro outubro novembro decembro|E, d 'de' M|M 'de' Y",
+"eu": "igandea astelehena asteartea asteazkena osteguna ostirala larunbata|urtarrila otsaila martxoa apirila maiatza ekaina uztaila abuztua iraila urria azaroa abendua|M'ren' d'a', E|Y'ko' M",
+"cy": "Dydd_Sul Dydd_Llun Dydd_Mawrth Dydd_Mercher Dydd_Iau Dydd_Gwener Dydd_Sadwrn|Ionawr Chwefror Mawrth Ebrill Mai Mehefin Gorffennaf Awst Medi Hydref Tachwedd Rhagfyr|E, d M|M Y",
+"ga": "Dé_Domhnaigh Dé_Luain Dé_Máirt Dé_Céadaoin Déardaoin Dé_hAoine Dé_Sathairn|Eanáir Feabhra Márta Aibreán Bealtaine Meitheamh Iúil Lúnasa Meán_Fómhair Deireadh_Fómhair Samhain Nollaig|E d M|M Y",
+"is": "sunnudagur mánudagur þriðjudagur miðvikudagur fimmtudagur föstudagur laugardagur|janúar febrúar mars apríl maí júní júlí ágúst september október nóvember desember|E, d. M|M Y"
+}

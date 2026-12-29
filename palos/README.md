@@ -1,6 +1,6 @@
 # PalOS 9
 
-El sistema del **Armpal** sin pantalla plegable. No tiene nada que ver con el juego, solo comparte repo.
+El sistema del **Armpal**, para el de pantalla normal y para el plegable. No tiene nada que ver con el juego, solo comparte repo.
 
 - **La línea**: la barra de abajo es la correa y su borde negro, la línea. Enseña lo que está en marcha (temporizador, crono, avisos) y, si tiras de ella, sube el buscador: abre apps, calcula, convierte, apunta, pone temporizadores o busca en la web (`pide()` en `web/palos.js`). Todo se entiende en el propio móvil; el dictado lo pone Android.
 - **Modo brazo**: levantas el antebrazo y la pantalla se enciende con lo justo (hora, música, crono, batería y cuántos avisos, nunca su texto); lo bajas y se queda en negro hasta que Android la apaga. Al andar o correr salen la hora enorme y cuatro botones: música, crono, linterna y Pal. Deslizar de lado cambia de canción. La detección está en `Brazo.java` (solo acelerómetro) y la pantalla en `brazo()` de `web/palos.js`. No quita el bloqueo. Va apagado de serie porque mantiene el sensor despierto y gasta más; se para con menos del 15 %.
@@ -54,6 +54,50 @@ Fuentes con licencia SIL OFL, detalle en `web/licencias.txt`.
 
 En pantallas con agujero, Android deja una franja negra a ese lado: no se dibuja debajo.
 
+## Modo TEST (9.2.2)
+En la calculadora: `×5727` y `cos`. Está en `web/prueba.js` y no sale en Recientes ni en la lista de apps.
+- **Solo**: 22 comprobaciones automáticas (`AUTO`). Una nueva es una línea que devuelve `bien`, `ojo` o `mal`.
+- **A mano** (`MANO`): lo que hay que mirar o tocar, con su visto o su equis.
+- **Simular** (`SIM`): datos de mentira un minuto; no se guardan.
+- **Informe**: texto para copiar, sin avisos, contactos, notas ni apps. Los fallos de la interfaz se apuntan siempre, con lo que va entre comillas tachado. Nada sale del móvil ni entra en la copia de la nube.
+
+`Prueba.java` da los sensores en directo y los datos técnicos; se apagan al salir.
+
+## Encendido, Brazal y avisos (9.3)
+- **Encendido**: rehecho en la 9.5. Una vez por arranque (`Bridge.arranque`), siempre con los colores de la marca. Un toque lo salta. Se repite en Ajustes > PalOS.
+- **Brazal** (`web/brazal.js`, `Brazal.java`): la seguridad. Seis piezas: cerradura, parches, cifrado, puertas, apps y llaves. Repasa ajustes y permisos; **no es un antivirus** y la interfaz lo dice. Java da los hechos y la nota de cada app (`nota()`); PalOS no cambia nada, solo lleva al ajuste de Android. De guardia mira cada app nueva mientras `Edge` está vivo. En Rumbo, `Brazal.raro()` huele la dirección antes de entrar. Las apps de las que te fías se guardan con su firma en `localStorage.palbrz`, fuera de la copia de la nube. No pide ningún permiso nuevo.
+- **Avisos**: tocar uno en el panel saca abrir, quitar y contestar (`Notifs.cmd`). La respuesta la manda la app que avisó, con el mismo botón que ya trae el aviso; si no lo trae, no sale. Con el móvil bloqueado, nada. Lo que se come Pal se puede releer hasta cerrar PalOS (solo en memoria).
+- **Volumen**: con PalOS delante, los botones sacan nuestra barra. En llamada, los de Android.
+- **Bloqueo**: se dibuja con la pantalla apagada (`Aod.prepara`), y el reposo no enciende la pantalla hasta estar pintado (`Aod.lista`), para que no se cuele el de Android. La interfaz le dice a Android su color de fondo (`Bridge.fondo`) y así no hay fogonazo blanco. Falta verlo en el móvil. El PIN o el patrón los sigue pidiendo Android, en vertical si el móvil es así.
+
+## Cielo y brillo (9.4)
+- **Cielo** (`web/cielo.js`, `Cielo.java`): el tiempo. Escribes el sitio, no se pide la ubicación; al servicio le llega ese nombre al buscar y luego el punto redondeado a dos decimales. Hay widget, línea en la pantalla de reposo, «¿va a llover?» en la línea y Pal avisa si va a mojar. Lo último se guarda en `localStorage.palcie`, fuera de la copia de la nube: sin red sigue valiendo hasta que se acaban las horas. Se refresca cada 45 minutos con la pantalla encendida.
+- Los datos son de [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, hay que citarlos). **El servicio gratis es solo para uso no comercial**: si el Armpal se vende, hay que pagar su plan o montar el servidor propio, que es de código abierto.
+- **Brillo**: en el panel, debajo del volumen. El sol lo pone en automático si el móvil tiene sensor de luz. Pide «modificar ajustes del sistema» la primera vez.
+
+## Arranca siempre (9.4.1)
+PalOS es la pantalla de inicio: si no arranca, no hay móvil. Tres redes: `cura()` en `web/base.js` quita de los mundos lo que no se puede dibujar; `sana()` en `web/palos.js` devuelve al valor de serie cada dato que no sea de su clase (también en las copias de la nube); y si aun así peta, `index.html` prueba una vez con los ajustes de serie. Lo roto queda en `localStorage.palrota`. Un dato nuevo en `S` ya va protegido por el valor con el que nace.
+
+## Lo que trae cualquier móvil (9.5)
+- **Encendido** (`web/enciende.js`): pantalla negra y el logo (`logo.webp`), sin frases ni barra de carga. Por detrás espera a que PalOS esté listo (`K.listo()`), con un tope de 9 segundos. Antes sale el arranque de Android, que solo se puede cambiar desde la ROM.
+- **Tonos** (`TONO`, `AVISO` y `ALARMA` en `web/sonido.js`): 14 de llamada, 9 de aviso y 5 de alarma, además del de cada tema. Todos calculados, sin grabaciones de nadie. Se eligen en Ajustes > Tonos y volumen, y si los pones en Android se cambian allí solos.
+- **Volumen de cada cosa y sonar, vibrar o silencio** (`Trastos.java`). La alarma nunca baja a cero. El silencio pide el permiso de «no molestar» la primera vez (`ACCESS_NOTIFICATION_POLICY`, nuevo).
+- **Grabadora** (`Graba.java`): el micro solo se abre al tocar el botón rojo y mientras tanto hay un aviso fijo con «Parar». Guarda en la carpeta Grabaciones. Nada sale del móvil si no lo compartes.
+- **Luz cálida**: un velo sobre la pantalla, siempre o de 22 a 7. Se quita solo cuando PalOS pide un permiso. En los permisos que abre otra app, Android puede no dejar tocar: hay que quitarla un momento.
+- **Hora en el mundo** en Tiempo y **cuánto tarda en apagarse** la pantalla en Ajustes.
+- El tema de serie es **Armpal**. La 8 dejaba puesto Líquido sin preguntar; a quien siga con él se le devuelve una vez (`v95`).
+
+## El plegable (9.8)
+El mismo PalOS, con otra forma. Se activa con `#plegable` y se fía de la forma de su ventana: alargada (1012 x 360) es la pantalla de fuera; casi cuadrada (856 x 733) son las dos de dentro. Cada mitad mide como la del no plegable, así que nada se rehace.
+- **Arriba se mira, abajo se toca**: abierto, `#os` es la mitad de abajo (inicio, panel, buscador, teclado y personalizar) y las apps suben a la de arriba, que tiene las `y` negativas (`RA()` en `palos.js`, `pliega.css`). Entre las dos hay 19 px de bisagra donde nunca se pinta nada útil.
+- **Apps en las dos** (`MESA`): Calculadora, Música, Teléfono, Calendario y Cámara se reparten. El resto se agranda con el botón de la barra. «Dos a la vez» pone una en cada pantalla, y el teclado se queda la de abajo entera.
+- **La de arriba se edita como el inicio** (9.9): es otra página, guardada en `up` dentro de cada mundo (`ups()`, `lst()`, `todas()`). Mantén pulsado, arrastra, estira, quita o pasa cosas de una pantalla a otra. Nace con dos widgets nuevos, Hoy y Lo que viene, que también están en el PalOS normal.
+- **Junta o separada** (9.10): `ANG` es el ángulo de la bisagra. Desde 165 grados `#os` lleva `una` (una sola pantalla, sin franja, apps enteras y dos apps lado a lado); por debajo de 155 lleva `sep` (portátil). `S.dob` en Ajustes, Pantalla plegable, lo fija en `una` o `dos`. Lo cambia `dobla()` sin redibujar, para no perder lo que se escribe.
+- **Ratón** (`#pad`, `#fle`): separada, con una app arriba, la mitad de abajo mueve una flecha, pulsa y desplaza. Solo manda sobre PalOS, no sobre otras apps ni webs de Android.
+- **En Android**: `Pal.bisagra()` es true si hay sensor de ángulo (tipo 36, Android 11), y entonces PalOS arranca como plegable sin `#plegable`. `Main` manda cada cambio con `PalUI.dobla()`. Sin probar en un plegable real.
+- Al abrir o cerrar, lo que tengas delante cambia de pantalla contigo (`cambia()`).
+- `plegable/` es la página para probarlo, con el móvil dibujado que se abre y se cierra. En local usa el enlace `plegable/palos` a `web/`; publicada, los archivos van en `palos/`. No hay plegable fabricado.
+
 ## Un juego de iconos por tema (8.3)
 `web/juegos.js`. Cada tema construye los suyos con otra pieza: Armpal con línea gruesa de cantos redondos, Líquido con una pieza de color bajo otra de vidrio, Ónix con hilo de oro sin caja, Vector con módulos en una rejilla de 4x4, Esmalte con insignias de silueta distinta, Porcelana con objetos en relieve, Clásico con pegatinas y Búnker con píxeles (`iconos.js`). Esmalte y Clásico parten del mismo dibujo base. Se pueden mezclar en Personalizar > Iconos.
 
@@ -72,3 +116,16 @@ En pantallas con agujero, Android deja una franja negra a ese lado: no se dibuja
 - **Actualizaciones** (`Nueva.java`): mira `version.json` una vez al día. Antes de instalar comprueba la suma, la firma y que sea más nueva; Android pide permiso siempre.
 
 Para sacar versión: subir `versionCode` y `versionName` en el manifiesto y `VER` en `web/palos.js`, compilar, `python3 version.py "novedades"` y subir juntos el APK y `version.json`.
+
+## Idiomas (9.7)
+
+60: español e inglés enteros, y 58 más con lo que más se ve (175 frases por idioma). Lo que falte sale en inglés, o en español en catalán, gallego y euskera. Las frases están en `idiomas/`, en el orden de `00.txt`, y `python3 idiomas/hacer.py` las junta en `web/lenguas.js`. `web/idioma.js` elige (el puesto o el del móvil), traduce lo que se pinta y pone las fechas; a los que algunos navegadores no traen, con los nombres de `fechas.json`.
+
+Árabe, hebreo, persa y urdu giran las apps de derecha a izquierda; inicio, línea y panel no, porque dependen del brazo. Las letras europeas de más van en los `*-ext.woff2`; vietnamita y azerí usan la letra del móvil. El micro escucha en el idioma puesto y Gemini contesta en él. El teclado de PalOS sigue siendo solo latino.
+
+La bienvenida empieza por el saludo en varios idiomas, elegir idioma y los ajustes básicos. En el móvil la página no puede recargarse sola: lo hace `Pal.recarga()`, y la bienvenida sigue donde estaba.
+
+## Presentación en 3D (`muestra/`)
+Página aparte con el modelo del plegable (Roblox Studio > `modelo.py` > `modelo.json`), que se abre por su bisagra, y PalOS funcionando dentro. `img/` son capturas reales de PalOS con la forma de cada pantalla. Para verla en local hace falta un enlace `muestra/palos` a `web/`; en la página publicada van los archivos de `web/` en `palos/`. Colores según su autor: piezas de los lados blancas, metal arriba y cuero sintético negro abajo; no cambian con el tema.
+«Ver las piezas» separa el móvil en capas (`dentro()` en `escena.js`): placa con procesador, memoria y almacenamiento, cámara de vapor, dos ventiladores y cámaras en la tapa; dos baterías, altavoces, vibración y placa de carga en la base. El calor va en la tapa porque es la parte que no toca el brazo. Es una propuesta de diseño: no hay placa hecha ni medidas reales de componentes.
+`escena.js` tiene los dos modelos (el original y la versión anuncio, hecha por código con sus medidas) y lo usan la página y el vídeo. `Armpal-anuncio.zip` es esa versión en OBJ para Roblox. `video/` hace el vídeo: `video.html` coloca cada fotograma con `cuadro(segundo)` y `musica.js` compone la banda con el sintetizador de PalOS. La voz es de una IA (Supertonic 3). `roblox/` saca el modelo actual en GLB con las piezas sueltas (`exp.js` y luego `glb.py`, con los servidores 8768 y 8769 puestos y una carpeta `sal/`) y trae el script que lo abre y lo cierra.

@@ -40,6 +40,7 @@ public class Citas extends BroadcastReceiver {
 
     @Override public void onReceive(Context c, Intent i) {
         try {
+            if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) try { Main.edge(c); } catch (RuntimeException e) { } // el panel, el bloqueo y Brazal, sin esperar a que abras PalOS
             if (!"toca".equals(i.getAction())) { programa(c, System.currentTimeMillis()); return; } // móvil recién encendido o cambio de hora
             long s = p(c).getLong("sig", 0); if (s == 0 || System.currentTimeMillis() < s - 60000) { programa(c, System.currentTimeMillis()); return; }
             JSONObject j = new JSONObject(p(c).getString("j", "{\"a\":[],\"e\":[]}")); JSONArray a = j.getJSONArray("a"), e = j.getJSONArray("e"), h = hechas(c); String t = null;

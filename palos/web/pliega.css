@@ -1,0 +1,62 @@
+/* El plegable. Abierto, #os es la pantalla de abajo (354 de alto) y la de arriba (360) queda 379 por encima, con la bisagra en medio */
+#alto, #tira { display: none; } #gra, #rat { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; } #gra[hidden], #rat[hidden] { display: none; } #gra svg.i, #rat svg.i { width: 22px; height: 22px; }
+.pleg, .pleg body { background: #000; } .pleg #strap { display: none; } .pleg.pleg .web #os, .pleg.pleg #os { max-width: none; border-radius: 0; box-shadow: none; }
+.abi#os { overflow: visible; background: none; } .abi #sky, .abi #veil { top: -379px; }
+.abi #sky { background: var(--bg); overflow: hidden; }
+.abi #tira { display: block; position: absolute; left: 0; right: 0; top: -19px; height: 19px; background: #000; z-index: 8; pointer-events: none; }
+.abi #view, .abi #navf, .abi .fant { top: -379px; bottom: auto; height: 360px; transition: height .32s cubic-bezier(.22,1,.36,1); }
+.abi #enc { top: -379px; } .abi #enc::before { content: ''; } .abi #enc img { position: absolute; left: 50%; top: 180px; transform: translate(-50%, -50%); }
+.abi #cartel { top: -379px; bottom: auto; height: 360px; } .abi #velo { display: none; }
+
+/* la página de arriba */
+.abi #home { overflow: visible; } .abi #alto { display: block; position: absolute; left: 0; right: 0; top: -379px; height: 360px; } #alto .gr { bottom: 10px; }
+.abi.rest #alto, .abi.rest #view, .abi.rest #navf, .abi.rest #sky { visibility: hidden; } .abi.rest::before { content: ''; position: absolute; left: 0; right: 0; top: -379px; height: 360px; background: #000; }
+
+/* abierto del todo es una sola pantalla: sin franja, y lo de arriba y lo de abajo se tocan */
+.una #tira { display: none; } .una.conkb #view, .una.conkb #navf { bottom: auto; height: 379px !important; } .una.conkb.pide #cmd { height: 379px; }
+.una #panel, .una #scrim, .una #aod { top: -379px; }
+.una .dvi { width: 250px; height: 250px; } .una .dosp .dvi { width: 170px; height: 170px; } .una .dt2 b { font-size: 24px; } .una .mg7 button { height: 74px; font-size: 20px; } .una .dosp .mg7 button { height: 48px; } .una .dosp #ck { grid-auto-rows: 1fr; } .una .dosp #ck button { height: auto; }
+/* bloqueado se tapa todo: arriba no puede quedar nada tuyo a la vista */
+.abi #bloq, .abi #suena, .abi #hola { top: -379px; } .sep .bre { top: 48px; }
+
+/* doblado, la mitad de abajo puede ser el ratón de la de arriba */
+#pad { position: absolute; left: 0; right: 0; top: 0; height: 308px; z-index: 6; background: var(--bg); touch-action: none; cursor: none; } #pad[hidden], #fle[hidden] { display: none; }
+#pad::before { content: ''; position: absolute; left: 14px; right: 74px; top: 12px; bottom: 10px; border-radius: 24px; background: var(--hi); } #pad i { position: absolute; right: 14px; width: 48px; top: 12px; bottom: 10px; border-radius: 24px; background: var(--hi); } #pad i::before { content: ''; position: absolute; left: 21px; top: 50%; width: 4px; height: 76px; margin-top: -38px; border-radius: 2px; background: currentColor; opacity: .45; }
+#fle { position: absolute; left: 0; top: 0; width: 30px; height: 30px; margin: -3px 0 0 -5px; z-index: 40; pointer-events: none; } #fle svg { display: block; width: 100%; height: 100%; fill: #0d1b26; stroke: #fff; stroke-width: 1.600; stroke-linejoin: round; } #fle.toc svg { animation: toca .22s; } @keyframes toca { 40% { transform: scale(.8); } }
+#rat[aria-pressed=true] { border-radius: 14px; background: var(--acc); color: var(--on); }
+
+/* dos apps: una en cada pantalla */
+.abi .dosv { display: block; } .abi .dosv .pane { position: absolute; left: 0; right: 0; width: auto !important; } .abi .dosv #p0 { top: 0; height: 360px; } .abi .dosv #p1 { top: 379px; height: 308px; }
+
+/* una app en las dos: lo que se mira arriba, lo que se toca abajo */
+.mesa .pane { position: relative; } .mesa header { position: relative; z-index: 2; } .mesa .vb { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 0 !important; overflow: hidden !important; zoom: 1 !important; }
+.mesa #calc { display: block; } .mesa #cd { position: absolute; left: 24px; right: 28px; top: 48px; height: 312px; padding: 0 0 22px !important; } .mesa #cd b { font-size: 104px; letter-spacing: -.03em; } .mesa #cd small { font-size: 28px; min-height: 40px; }
+.mesa #ck { position: absolute; left: 14px; right: 14px; top: 391px; height: 286px; grid-gap: 8px; } .mesa #ck button { height: auto; border-radius: 26px; font-size: 27px; } .lux .mesa #ck button { border-radius: var(--rad); }
+.mesa .dos2 { display: block; height: auto; } .mesa .dos2 > :first-child { position: absolute; left: 24px; right: 24px; top: 48px; height: 306px; margin: 0; } .mesa .dos2 > .lis { position: absolute; left: 0; right: 0; top: 379px; height: 308px; padding: 6px 24px 14px; overflow-y: auto; }
+.mesa .tel > :first-child { top: 385px; height: 296px; left: 18%; right: 18%; } .mesa .tel > .lis { top: 48px; height: 312px; }
+.mesa .dsc { height: 282px !important; justify-content: flex-start !important; } .mesa .dsc .dbo { position: absolute; left: 0; right: 0; top: 350px; margin: 0; z-index: 2; } .mesa .dbo .rd { width: 62px; height: 62px; margin: 0 12px; } .mesa .dos2 > .dsc + .lis { top: 474px; height: 213px; } .mesa .dvi { width: 172px; height: 172px; } .mesa .mg7 button { height: 36px; font-size: 17px; }
+.mesa .v-cam .cmr { height: 100%; } .mesa .cde { height: 360px; } .mesa .cno { bottom: auto; top: 322px; } .mesa .cta { top: 180px; } .mesa .cba, .mesa .cba.izq { left: 0; right: 0; top: 379px; bottom: 0; flex-direction: row; background: #0b0d0f; } .mesa .cba .rd { width: 58px; height: 58px; margin: 0 16px; } .mesa .obt { width: 112px; height: 112px; margin: 0 26px; padding: 8px; }
+
+/* el teclado se queda con la pantalla de abajo entera y lo que escribes sube a la de arriba */
+.abi #kb { height: 354px; } .sep.conkb #view { bottom: auto; height: 360px !important; } .sep.conkb.kb1 #p0 { display: none; } .sep.conkb.kb1 #p1 { top: 0; height: 360px; } .abi.conkb.pide #cmd { top: -379px; bottom: auto; height: 360px; } .abi.conkb #cr { padding-bottom: 14px; }
+@media (prefers-reduced-motion: reduce) { .abi #view, .abi #navf { transition: none; } }
+
+/* los widgets Hoy y Lo que viene, sin tarjeta: solo la letra sobre el fondo */
+#home#home#home .k-w .c > button.lim { background: none; box-shadow: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; } #home#home .k-w .c > button.lim::before, #home#home .k-w .c > button.lim::after { display: none; }
+.hoy { display: flex; flex-direction: column; height: 100%; justify-content: center; padding-left: 14px; } .hoy b { display: block; font-family: var(--disp); font-weight: var(--dw); line-height: .82; letter-spacing: -.05em; margin: 0 0 .13em -.03em; font-variant-numeric: tabular-nums; } .hoy > span { font-size: 21px; line-height: 1.25; font-weight: 500; } .hoy b + span { font-size: 27px; } .mini .hoy b + span, .bajo .hoy > span { font-size: 16px; } .hoy > span::first-letter { text-transform: uppercase; }
+.w-plan .c > button { display: flex !important; flex-direction: column; justify-content: center; } .pln { flex: 0 1 72px; min-height: 0; display: flex; align-items: center; border-bottom: 1px solid var(--ed); } .pln:last-child { border: 0; }
+.pln i { flex: none; width: 34px; height: 34px; margin-right: 16px; display: flex; align-items: center; justify-content: center; } .pln i svg { width: 30px; height: 30px; } .pln > span { min-width: 0; } .pln b, .pln small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pln b { font-size: 18px; line-height: 1.25; font-weight: 600; } #home .pln small { font-size: 15px; opacity: .78; }
+
+/* a 180 grados, una app sola: la lista a un lado y lo abierto al otro, y todo con más aire */
+.nts { display: flex; height: 100%; } .nli { flex: none; width: 292px; padding-right: 18px; overflow-y: auto; } .nte { flex: 1; min-width: 0; display: flex; flex-direction: column; padding-left: 18px; border-left: 1px solid var(--ed); } .nte #ta { flex: 1; height: auto; min-height: 0; margin: 0; font-size: 21px; line-height: 1.5; resize: none; } .ntp { flex: none; display: flex; align-items: center; justify-content: space-between; padding-top: 10px; } .ntp .pil { margin: 0; } .nte .vacio { height: 100%; }
+.nli .row { border-radius: 14px; padding-left: 12px; padding-right: 12px; } .nli .row.sl { background: var(--hi); border-color: transparent; } .v-note .row small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .v-note .row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vacio .face { width: 150px; height: 120px; margin-bottom: 6px; } .anc .vacio .face { width: 220px; height: 176px; }
+.anc .fotos { grid-template-columns: repeat(4, 1fr); grid-gap: 8px; } .anc .fotos button { height: 148px; border-radius: 18px; } .t-bunker .anc .fotos button, .t-orbita .anc .fotos button { border-radius: 0; }
+.anc .alr b { font-size: 60px; } .anc .alr { padding: 10px 0; } .anc .v-arch .row, .anc .v-cloud .row, .anc .v-graba .row { min-height: 68px; font-size: 19px; } .anc .v-alarm .vacio { height: 70%; }
+.anc .ciA { display: flex; height: 100%; } .anc .ci1, .anc .ci2 { width: 50%; min-width: 0; box-sizing: border-box; overflow-y: auto; } .anc .ci1 { padding-right: 22px; display: flex; flex-direction: column; justify-content: space-between; } .anc .ci2 { padding-left: 22px; border-left: 1px solid var(--ed); } .anc .ci2 h2 { margin-top: 0; }
+.anc .cit { flex-wrap: wrap; } .anc .cit > .cie { width: 150px; height: 150px; } .anc .cig { font-size: 112px; } .anc .cid { flex: 1 0 100%; order: 3; margin-top: 8px; } .anc .cid strong { font-size: 27px; } .anc .cid span { font-size: 18px; } .anc .cit .pil { order: 4; margin-top: 12px; } .anc .cip .face { width: 74px; height: 59px; } .anc .cip p { font-size: 19px; } .anc .cix { min-height: 62px; }
+/* Ajustes con índice, y la cuenta atrás en grande */
+.ixs { display: flex; height: 100%; } .ixl { flex: none; width: 216px; padding-right: 14px; overflow-y: auto; box-sizing: border-box; } .ixl button { display: block; width: 100%; min-height: 46px; padding: 8px 14px; border-radius: 14px; text-align: left; font-size: 17px; font-weight: 500; line-height: 1.2; } .ixl [aria-current] { background: var(--acc); color: var(--on); } .ixc { position: relative; flex: 1; min-width: 0; overflow-y: auto; padding: 0 4px 60px 22px; border-left: 1px solid var(--ed); -webkit-overflow-scrolling: touch; } .ixc > h2:first-child { margin-top: 0; } .ixc > .big { max-width: 320px; }
+.dic { display: flex; align-items: center; margin: 2px 0 12px; } .dic .face { flex: none; width: 96px; height: 77px; margin-right: 16px; } .dic b { font: var(--dw) 60px/1 var(--disp); letter-spacing: -.02em; margin-right: 10px; } .dic span { font-size: 20px; } .anc .dic { justify-content: center; margin: 24px 0 34px; } .anc .dic .face { width: 220px; height: 176px; margin-right: 30px; } .anc .dic b { font-size: 150px; } .anc .dic span { font-size: 34px; }
+.cii { display: none; } .anc .cii { display: flex; height: 58%; }
+.t-bunker .ixl button, .t-bunker .nli .row { border-radius: 0; }

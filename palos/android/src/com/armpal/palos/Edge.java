@@ -35,7 +35,7 @@ public class Edge extends Service implements SensorEventListener {
     WebView web;
     boolean gripOn, panelOn, left;
     float dens;
-    Aod.Off off;
+    Trastos.Calor calor; Aod.Off off; final Brazal.Guardia guardia = new Brazal.Guardia();
 
     static void refresh() { if (me != null) me.layout(); }
 
@@ -67,11 +67,13 @@ public class Edge extends Service implements SensorEventListener {
         grip.addView(line);
         grip.setOnTouchListener(new Pull());
         layout();
+        calor = new Trastos.Calor(this); calor.mira();
         off = new Aod.Off();
         IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
         f.addAction(Intent.ACTION_SCREEN_ON);
         f.addAction(Intent.ACTION_USER_PRESENT);
         registerReceiver(off, f);
+        IntentFilter g = new IntentFilter(Intent.ACTION_PACKAGE_ADDED); g.addDataScheme("package"); registerReceiver(guardia, g);
     }
 
     void foreground() {
@@ -207,7 +209,8 @@ public class Edge extends Service implements SensorEventListener {
 
     @Override public void onDestroy() {
         me = null;
-        if (off != null) unregisterReceiver(off);
+        if (off != null) { unregisterReceiver(off); unregisterReceiver(guardia); }
+        if (calor != null) calor.quita();
         sense(false);
         vela(false);
         if (gripOn) wm.removeView(grip);
