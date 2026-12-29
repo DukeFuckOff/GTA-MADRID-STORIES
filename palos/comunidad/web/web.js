@@ -123,7 +123,7 @@ deHash();
 const botones = () => { $('ele').innerHTML = OPC.map(([n, L], i) => `<fieldset><legend>${tr(n)}: <span>${tr(L[M[i]][0])}</span></legend><div class="col">${L.map((c, k) => `<button type="button" data-g="${i}" data-k="${k}" aria-pressed="${k === M[i]}" aria-label="${tr(c[0])}"><i style="background:${c[1]}"></i></button>`).join('')}</div></fieldset>`).join(''); };
 let A = null, pinta = () => {}, vez = 0;
 const viste = async () => {
-  if (!A) return; const mats = {}; A.MO.anuncio.todo.traverse(o => { if (o.material && o.material.name) (mats[o.material.name] = mats[o.material.name] || new Set()).add(o.material); });
+  if (!A) return; const mats = {}; A.MO.foto.todo.traverse(o => { if (o.material && o.material.name) (mats[o.material.name] = mats[o.material.name] || new Set()).add(o.material); });
   NOM.forEach((L, i) => L.forEach(n => (mats[n] || []).forEach(m => m.color.set(OPC[i][1][M[i]][1]).convertSRGBToLinear()))); pinta();
   const n = ++vez, t = OPC[3][1][M[3]][2], T = await Promise.all(['inicio', 'apps', 'fuera'].map(p => A.tex(`img/${EN ? 'en/' : ''}${t}_${p}.webp`))); if (n === vez) { A.viste(T); pinta(); }
 };
@@ -133,7 +133,7 @@ $('azar').onclick = () => { OPC.forEach((o, i) => { let k; do k = Math.floor(Mat
 const enlace = () => location.href.split('#')[0] + '#a-' + M.join('-');
 
 async function monta() {
-  const cv = $('c3'), S = await ArmpalEscena(cv, {}), V = S.V, D = { ab: 140, yaw: -.42, pit: .42 }; S.elige('anuncio'); S.brazo(true); A = S;
+  const cv = $('c3'), S = await ArmpalEscena(cv, { solo: 1 }), V = S.V, D = { ab: 140, yaw: -.42, pit: .42 }; S.elige('foto'); S.brazo(true); A = S;
   let sucio = true, ve = true, antes = 0, dado = false; if (!quieto) { V.ab = 0; V.yaw = -.95; } pinta = () => { sucio = true; };
   const mide = () => { const w = cv.clientWidth, h = cv.clientHeight; if (w && h) { S.mide(w, h, w); sucio = true; } }; const rt = new ResizeObserver(mide); rt.observe(cv); mide();
   const bucle = t => { requestAnimationFrame(bucle); const dt = Math.min(.05, (t - antes) / 1000 || 0); antes = t; for (const a in D) if (V[a] !== D[a]) { const k = quieto || dado && a !== 'ab' ? 1 : 1 - Math.exp(-dt * 5.5); V[a] = Math.abs(D[a] - V[a]) < .001 ? D[a] : V[a] + (D[a] - V[a]) * k; sucio = true; } if (sucio && ve) { sucio = false; S.pinta(); } };
