@@ -28,3 +28,5 @@ La app no borra ni instala nada: te lleva al sitio donde se hace. Los pasos para
 `./build.sh [PalOS.apk]` y luego `./prueba.sh`. El APK tiene que llevar la firma de siempre. El encendido se dibuja en `arranque.js` con `web/logo.webp`. El de antes, con Pal saltando, sale con `ARRANQUE=pal ./build.sh`.
 
 `prueba.sh` usa sistemas de mentira con las shells de un recovery. Con `./prueba.sh system.img` lo prueba además sobre una copia de una ROM real. **Sin probar en un móvil de verdad.**
+
+Probado además en un Android 11 completo, emulado, con los permisos en modo estricto: arranca, PalOS sale solo como inicio en el primer encendido, si eliges otro se respeta al reiniciar, se actualiza por encima (9.16 a 9.17), el encendido se reproduce, y `*#*#276725#*#*` abre «Cambiar de OS», cuyo botón pide de verdad el reinicio en recovery. Lo que solo se sabrá en el J7: Android 10 con sus controladores, el reinicio en modo descarga y la velocidad.
