@@ -170,7 +170,8 @@ def ola():  # 120 BPM: cada pliegue suena
         g = (36, 36, 39, 34)[b // 4 % 4]; [pon(b + k, bajo(g + (12 if k == .75 else 0), .3 * B / SR), .4, bus=sec) for k in (0, .75)]
     for j, (g, q) in enumerate(SOLO): pon(g, encaje(1.), .8); pon(g, bombo(), .9); agacha(g, .35); pon(g, stab([N_[q] - 12, N_[q], N_[(q + 2) % 6] + 12], .5), .6, bus=sec); pon(g, lata(N_[q] + 12, .4), .5, bus=sec); pon(g + .55, encaje(.7), .6); pon(g + .55, lata(N_[(q + 3) % 6], .3), .35, bus=sec); pon(g + .55, palma(), .35)
     pon(21.5, aire(B / SR * .5), .5); pon(FIN - 1, aire(B / SR), .5); pon(FIN, golpe(), .9); pon(FIN + .75, stab([48, 55, 60, 63, 67, 70], 1.6), .7); pon(FIN + .75, bajo(36, 1.2), .5); cierra(sys.argv[1], .22)
-def que():  # 120 BPM: intriga con reloj, y respuesta
+def que():  # 120 BPM: intriga con reloj, y respuesta; el primer golpe se quita, como en la imagen
+    global mix, sec, duck
     pista(120, 23); gr = [33, 33, 29, 32]
     for b in range(13):
         pon(b, clic(2400, 120), .5, pan=-.2); pon(b + .5, clic(1700, 140), .4, pan=.2); b >= 2 and pon(b, bajo(gr[b // 4 % 4], .7 * B / SR), .4 + .02 * b, bus=sec); b >= 6 and (pon(b, bombo(), .5 + .03 * b), agacha(b, .4))
@@ -180,7 +181,7 @@ def que():  # 120 BPM: intriga con reloj, y respuesta
     for c in range(3):
         b = 14 + 3 * c; pon(b, stab([n for n in AC[c]] + [AC[c][0] - 12], 1.4), .7, bus=sec); pon(b, capa_(AC[c], 3 * B / SR, 2200, 1, .05), .5, bus=sec)
         for q in range(3): pon(b + q, bombo(), .8); agacha(b + q, .3); pon(b + q + .5, palma(), .36); [pon(b + q + k, bajo((33, 29, 36)[c], .3 * B / SR), .42, bus=sec) for k in (0, .5)]; [pon(b + q + k / 4, lata(AC[c][(q + k) % 4] + 12, .2), .22, pan=.4 * (-1) ** k, bus=sec) for k in range(4)]
-    cierra(sys.argv[1], .2)
+    mix, sec, duck = mix[B:], sec[B:], duck[B:]; cierra(sys.argv[1], .2)
 def platano():  # 120 BPM: xilófono tonto, y un golpe por cada cosa que cae
     pista(120, 19); me_ = (72, 76, 79, 76, 77, 74, 71, 74); g = (48, 48, 43, 43)
     for b in range(19):

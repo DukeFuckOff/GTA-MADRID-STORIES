@@ -190,7 +190,7 @@ TOMAS['b_brillo'] = (1, claro, 'cosmos', 46, 16, t_bucle)
 for c in COLS: TOMAS['f_' + c] = (16, claro_k, TC[c], 46, 9, lambda u, i: ((-190, -470, 200), (0, 8, -18), 142 * u))
 # ---- ¿qué es esto?: de la lente a todo el Armpal, alejándose siempre al mismo ritmo
 def t_que(u, i):
-    k = ent(u * .5) * 2 if u < .06 else u; d = 46 * (860 / 46) ** (1 - (1 - k) ** 1.15); v = ent((u - .25) / .7); a, h = mez(-1.35, -.32, v), mez(1.05, .42, v); q = mez((-68.3, -4, 9), (0, 6, -18), ent((u - .12) / .75)); brillo(1.35 * ent((u - .86) * 12), 1.1 * ent((u - .55) * 12))
+    k = u; d = 46 * (860 / 46) ** (1 - (1 - k) ** 1.15); v = ent((u - .25) / .7); a, h = mez(-1.35, -.32, v), mez(1.05, .42, v); q = mez((-68.3, -4, 9), (0, 6, -18), ent((u - .12) / .75)); brillo(1.35 * ent((u - .86) * 12), 1.1 * ent((u - .55) * 12))
     return (q[0] + d * math.sin(a) * math.cos(h), q[1] - d * math.cos(a) * math.cos(h), q[2] + d * math.sin(h)), q, 142 * sal((u - .84) / .15)
 TOMAS['q_que'] = (240, oscuro, 'cosmos', 75, 60, t_que)
 # ---- plátano para la escala: 15 fotogramas por golpe; cada cosa cae en su golpe
