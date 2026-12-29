@@ -251,7 +251,7 @@ const rej = (L, c, r) => { let s = ''; for (let y = 0; y < r; y++) { s += '<div>
 const capasDe = p => N ? { i: appIcon(p), f: N.capa ? N.capa(p, 'f') : '', m: N.capa ? N.capa(p, 'm') : '' } : { i: appIcon(p) };
 function icoApp(i, p) {
   const tin = S.tin && !S.ori.includes(p), v = p + '|' + (tin ? pack() + document.body.className.split(' ')[0] + M().c : ''); if (i._v === v && i.firstChild) return; i._v = v;
-  const suyo = () => { const u = appIcon(p); i.innerHTML = u ? '<img alt="" src="' + u + '">' : ''; i.classList.add('im'); };
+  const suyo = () => { const u = appIcon(p); const nm = String((i.parentNode && i.parentNode.dataset.pn) || (i.dataset.ic || '').split('|')[1] || '?').trim(); /* sin icono: su letra */ i.innerHTML = u ? '<img alt="" src="' + u + '">' : '<b class="vv-let" style="--fh:' + PalBase.fichas.tinta(nm) + '">' + esc(nm.charAt(0).toUpperCase()) + '</b>'; i.classList.add('im'); };
   if (!tin) return suyo(); PalBase.tinte(p, pack(), () => capasDe(p), h => { if (i._v !== v) return; if (!h) return suyo(); i.classList.remove('im'); i.innerHTML = h; });
 }
 function icoPaint(el) { [].forEach.call((el || $('home')).querySelectorAll('[data-ic^="p:"]'), i => icoApp(i, i.dataset.ic.slice(2).split('|')[0])); }
@@ -716,8 +716,9 @@ const desesc = x => x.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot
 function pintaCh() {
   { const m = CH[CH.length - 1]; if (MIN && MIN.on() && m && m.r === 'pal' && !iaBusy) MIN.llega({ t: PalBase.idioma.t(m.t), mal: m.mal, corto: m.corto }, m.mal ? [] : ordenes(m.t)); }
   const L = q('.chl'); if (!L) return; const u = CH[CH.length - 1];
+  { const c = L.closest('.chat'); if (c) c.classList.toggle('vv-nuevo', !CH.length); }
   L.innerHTML = CH.length ? CH.map(burb).join('') + (iaBusy ? '<div class="bu pa pen"><i></i><i></i><i></i></div>' : '') : '<p>Pregúntame lo que quieras' + (iaOn ? '' : ' del Armpal') + '.</p><div class="ej">' + (iaOn ? ['¿Qué es el Armpal?', 'Cuéntame algo raro', 'Avísame en 10 minutos', '¿Qué viene después?'] : ['¿Qué es el Armpal?', '¿En qué cambia de un móvil?', '¿Qué viene después?', '¿Qué sabe hacer PalOS?']).map(x => '<button data-pq="' + x + '">' + x + '</button>').join('') + '</div>' + (iaOn ? '' : '<button class="big" data-ia="cfg">Ponerme el cerebro de Google</button>');
-  L.scrollTop = 1e6; put(q('.chp'), face(iaBusy ? 'serio' : u && u.mal ? 'triste' : u ? 'feliz' : 'bien', 'pro', 'ch') + (iaBusy ? '<span>Pensando</span>' : ''));
+  L.scrollTop = CH.length ? 1e6 : 0; put(q('.chp'), face(iaBusy ? 'serio' : u && u.mal ? 'triste' : u ? 'feliz' : 'bien', 'pro', 'ch') + (iaBusy ? '<span>Pensando</span>' : ''));
 }
 const ordenes = t => { const o = []; String(t).replace(/\[\[orden:\s*([^\]]{1,120})\]\]/gi, (_, x) => { const R = pide(x.trim())[0]; if (R && R[3] && R[0] !== 'web' && R[0] !== 'ia') o.push([R[1], R[3]]); return ''; }); return o.slice(0, 2); };
 function preg(t) {
@@ -740,7 +741,7 @@ const V = {
   fuera: () => '<div class="fuera"><span class="ap"><i>' + glyph(fueraK) + '</i></span><p>En el móvil, aquí se abre tu app de verdad.</p></div>',
   elige: () => '<div class="drawer own">' + DOS.filter(k => k !== cur).map(k => app(k).replace('data-go', 'data-par')).join('') + '</div>',
   apps: () => { let L = []; if (N) { try { L = JSON.parse(N.apps()); } catch (e) {} } else L = PalBase.FALSAS.map(f => ({ p: f[0], n: f[1] })); setTimeout(icons, 30);
-    return '<h2>De PalOS</h2><div class="drawer own">' + OWN.filter(k => k !== 'apps').map(btn).join('') + '</div><h2>Del móvil</h2><div class="drawer own">' + EXT.map(btn).join('') + '</div>' + (N ? '' : '<p>Estas ocho son inventadas, para probar: PalOS no las conoce y las viste él solo.</p>') + (L.length ? '<div class="drawer">' + L.map(a => '<button class="ap" data-p="' + esc(a.p) + '" data-pn="' + esc(a.n) + '"><i></i><span>' + esc(a.n) + '</span></button>').join('') + '</div>' : ''); },
+    return (L.length > 40 ? tiraAz(L) : '') + '<h2>De PalOS</h2><div class="drawer own">' + OWN.filter(k => k !== 'apps').map(btn).join('') + '</div><h2>Del móvil</h2><div class="drawer own">' + EXT.map(btn).join('') + '</div>' + (N ? '' : '<p>Estas ocho son inventadas, para probar: PalOS no las conoce y las viste él solo.</p>') + (L.length ? '<h2 class="vv-inst">Instaladas <small>' + L.length + '</small></h2><div class="drawer" id="ins">' + L.map(a => '<button class="ap" data-p="' + esc(a.p) + '" data-pn="' + esc(a.n) + '"><i></i><span>' + esc(a.n) + '</span></button>').join('') + '</div>' : ''); },
   movil: () => {
     const n = nivel(), L = MV.LISTA(mov), si = L.filter(x => x[1]), no = L.filter(x => !x[1]), F = [['auto', 'Automático'], [0, 'Ligero'], [1, 'Normal'], [2, 'A tope']];
     const por = aho ? 'Ahora va ligero para que dure la batería' : S.fx !== 'auto' ? 'Lo has fijado tú' : calor ? 'Ha bajado un punto porque está caliente' : medido ? 'Con mucho cristal encima: ' + Math.round(1000 / medido) + ' imágenes por segundo. Sin él va más suelto' : S.niv && S.niv.m === firma ? 'Según lo que midió Pal' : 'Todavía sin medir';
@@ -788,7 +789,13 @@ function draw(k) {
   });
 }
 let icoRun = 0;
-function icons() { const L = [].slice.call(document.querySelectorAll('.drawer [data-p]')), run = ++icoRun; (function next() { const b = L.shift(); if (!b || run !== icoRun || !pane('apps')) return; icoApp(b.firstChild, b.dataset.p); setTimeout(next, 0); })(); }
+/* con muchas apps, las letras a un lado: se tocan o se recorren con el dedo */
+const letraDe = n => { let c = String(n).trim().charAt(0).toUpperCase(); if (c !== 'Ñ' && c.normalize) c = c.normalize('NFD').charAt(0); return /[A-ZÑ]/.test(c) ? c : '#'; };
+const tiraAz = L => { const v = {}, F = []; L.forEach(a => { const c = letraDe(a.n); if (!v[c]) { v[c] = 1; F.push(c); } }); return '<div class="vv-azc"><div class="vv-az" role="group" aria-label="Ir a una letra">' + F.map(c => '<button data-az="' + c + '">' + c + '</button>').join('') + '</div></div>'; };
+function vaLetra(c, z) { const v = z.closest('.vb'), b = [].filter.call(v.querySelectorAll('#ins [data-pn]'), x => letraDe(x.dataset.pn) === c)[0]; if (!b) return; if (vaLetra.c !== c) vib(4); vaLetra.c = c; [].forEach.call(z.children, x => x.classList.toggle('on', x.dataset.az === c)); let y = 0, o = b; while (o && o !== v && v.contains(o)) { y += o.offsetTop; o = o.offsetParent; } if (o && o !== v) y -= v.offsetTop; v.scrollTop = y - 12; const f = v.querySelectorAll('.vv-ya'); [].forEach.call(f, x => x.classList.remove('vv-ya')); [].forEach.call(v.querySelectorAll('#ins [data-pn]'), x => { if (letraDe(x.dataset.pn) === c) x.classList.add('vv-ya'); }); }
+{ let z = null; const en = e => { const L = z.children; let m = null, d = 1e9; for (let i = 0; i < L.length; i++) { const r = L[i].getBoundingClientRect(), q = Math.abs(r.top + r.height / 2 - e.clientY) + Math.abs(r.left + r.width / 2 - e.clientX); if (q < d) { d = q; m = L[i]; } } if (m && m.dataset.az !== vaLetra.c) vaLetra(m.dataset.az, z); };
+  $('view').addEventListener('pointerdown', e => { const a = e.target.closest('.vv-az'); if (!a) return; z = a; vaLetra.c = ''; try { a.setPointerCapture(e.pointerId); } catch (x) {} en(e); }); $('view').addEventListener('pointermove', e => { if (z) en(e); }); ['pointerup', 'pointercancel'].forEach(t => $('view').addEventListener(t, () => { z = null; })); $('view').addEventListener('click', e => { const b = e.target.closest('[data-az]'); if (b && !e.detail) vaLetra(b.dataset.az, b.parentNode); }); }
+function icons() { const az = document.querySelector('.vv-az'); if (az) az.style.height = az.closest('.vb').clientHeight - 18 + 'px'; const L = [].slice.call(document.querySelectorAll('.drawer [data-p]')), run = ++icoRun; (function next() { const b = L.shift(); if (!b || run !== icoRun || !pane('apps')) return; icoApp(b.firstChild, b.dataset.p); setTimeout(next, 0); })(); }
 $('view').oninput = e => { if (e.target.id === 'ta') { if (S.notes[edit]) { S.notes[edit].t = e.target.value; S.notes[edit].f = Date.now(); save(); VIV.papel(edit); } } else if (e.target.id === 'is') { S.sabe = e.target.value; save(); } };
 $('view').addEventListener('keydown', e => { if (e.target.id === 'iq' && e.key === 'Enter') { e.preventDefault(); const t = e.target.value; if (!iaBusy) { e.target.value = ''; preg(t); } } else if (e.target.id === 'ik' && e.key === 'Enter') iaDo('key'); });
 function iaDo(a) {
@@ -1158,7 +1165,7 @@ CIE = CASA.cielo;
 ARC = PalBase.archivo({ VER, N, S, esc, toast, lnk, backup, cuantos: (n, q) => n + ' ' + q + (n === 1 ? '' : 's'), pinta: ve => { if (ve && !pane('set')) go('set'); if (pane('set')) draw('set'); if (ve) setTimeout(() => { const b = document.querySelector('[data-s="ar:si"]'); if (b) b.scrollIntoView({ block: 'center' }); }, 450); },
   mete: recupera });
 VUE = PalBase.vuelta({ N, S, esc, face, toast, save, lnk, mov, st: () => st });
-PRU = PalBase.prueba({ VER, N, S, $, esc, ico, toast, vib, loc, M, tick, draw, pane, go, home, entra, torch, nivel, mov, luz, carga, rest, brazo, ensena, escucha, di, ponT, cmd, real, vol, enciende: ENC, brazal: () => CASA.brazal, cielo: () => CASA.cielo, panel: () => setOpen(true), panel: setOpen, casa: () => CASA, st: () => st, OW: () => OW, OH: () => OH, EZ: () => EZ,
+PRU = PalBase.prueba({ VER, N, S, $, esc, ico, toast, vib, loc, M, tick, draw, pane, go, home, entra, torch, nivel, mov, luz, carga, rest, brazo, face, ensena, escucha, di, ponT, cmd, real, vol, enciende: ENC, brazal: () => CASA.brazal, cielo: () => CASA.cielo, panel: () => setOpen(true), panel: setOpen, casa: () => CASA, st: () => st, OW: () => OW, OH: () => OH, EZ: () => EZ,
   apps: () => OWN.concat(EXT), ponte: t => { const w = S.worlds[S.w]; puesta = t ? Object.assign({}, w, { t, c: Object.keys(TEMA[t].cols).map(k => TEMA[t].cols[k])[0].slice(), wall: TEMA[t].wall, pack: null }) : null; look(); build(); tick(); },
   vistas: () => { const f = []; let n = 0; [CASA.V, V].forEach(L => Object.keys(L).forEach(k => { if (k === 'test' || k === 'fuera') return; try { const h = L[k](); if (typeof h !== 'string' || /NaN|undefined|\[object/.test(h)) f.push(k); else n++; } catch (e) { f.push(k); } })); return { n, f }; },
   cuentas: () => [[['12', '×', '3', '+', '4'], '40'], [['10', '÷', '4'], '2,5'], [['0,1', '+', '0,2'], '0,3'], [['7', '−', '9'], '-2']].filter(x => show(solve(x[0])) !== x[1]).map(x => x[0].join(' ')).concat(show(FUN.cos(60)) === '0,5' && show(FUN.sin(180)) === '0' && show(FUN.tan(90)) === 'Error' && show(FUN['√'](81)) === '9' ? [] : ['las funciones']) });
