@@ -300,4 +300,18 @@ def materiales():  # 120 BPM: golpe cada dos tiempos con un sonido por material
     for k, r in enumerate(RA): b = 2 * k; pon(b, stab([r - 12, r, r + 3 + (k in (1, 2, 3, 6)), r + 7, r + 12], .6), .65, bus=sec); k and pon(b - .3, aire(.15), .45)
     pon(.05, lata(93, .8), .4); pon(2.05, clic(420, 40), .7); pon(2.3, clic(520, 40), .5); pon(4.05, clic(2600, 30), .5); pon(6., golpe(), .6); pon(6.05, rasga(.6) * .6, .4); [pon(8 + .12 * j, chip((84, 88, 91, 96)[j], .1, .5), .2) for j in range(4)]; pon(10.05, piano(88, 2), .5); pon(12.05, encaje(1.), .8)
     pon(14, golpe(), .9); pon(14, plato(2, 2), .3); [pon(14 + .12 * k, clic(1300 + 160 * k, 100), .4) for k in range(7)]; pon(19, stab([45, 57, 60, 64, 69], .7), .8); cierra(sys.argv[1], .16)
+def nochevieja():  # 120 BPM: tensión, cinco campanadas y fiesta
+    pista(120, 21); r = np.random.default_rng(27)
+    def campana(s=2.6): t = T(s); return sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * d) for f, a, d in ((220, .5, 1.2), (440, 1, 1.6), (523, .5, 2), (660, .45, 2.4), (882, .35, 3), (1320, .2, 4.5)))
+    pon(0, capa_((45, 52, 57, 60), 5 * B / SR, 500, 1, .4), .4); pon(5, capa_((45, 52, 57, 64), 5 * B / SR, 900, 1, .4), .5)
+    for b in range(5): pon(b, clic(1500, 60), .35); pon(b + .5, clic(1100, 60), .22); pon(b, bombo(), .3)
+    for k in range(5): pon(5 + k, campana(), .42); pon(5 + k, bombo(), .5)
+    [pon(8 + j / 4, palma(), .10 + .05 * j) for j in range(8)]; pon(7.5, aire(2.5 * B / SR), .8)
+    tt = [10 + (k * .16 if k < 6 else .96 + (k - 6) * .27) for k in range(42)]
+    for h in tt:
+        if h < 20.4: x = filtro(r.normal(size=int(SR * .9)), 50, 900 + 500 * r.random()) * np.exp(-np.arange(int(SR * .9)) / SR * 6); pon(h, x, .55 * r.uniform(.4, 1), pan=r.uniform(-.7, .7)); n = int(SR * .5); y = filtro(r.normal(size=n) * (r.random(n) < .012) * 6, 2500, 9000) * np.exp(-np.arange(n) / SR * 4); pon(h + .4, y, .22, pan=r.uniform(-.7, .7))
+    pon(10, golpe(), 1); pon(10, plato(2.4, 1.6), .35); AC = [(57, 60, 64, 69), (53, 57, 60, 65), (48, 55, 60, 64), (55, 59, 62, 67)]
+    for b in range(10, 20):
+        ac = AC[(b - 10) // 2 % 4]; pon(b, bombo(), .85); agacha(b, .3); b % 2 and pon(b, palma(), .5); [pon(b + k, bajo(ac[0] - 24, .25 * B / SR), .42, bus=sec) for k in (0, .5, .75)]; [pon(b + k / 4, lata(ac[(b + k) % 4] + 12, .22), .28, pan=.4 * (-1) ** k, bus=sec) for k in range(4)]; not b % 2 and pon(b, stab(ac, .9), .6, bus=sec)
+    pon(20, stab([45, 57, 60, 64, 69], .9), .9); cierra(sys.argv[1], .25)
 if __name__ == '__main__': globals()[sys.argv[2] if len(sys.argv) > 2 else 'edit']()

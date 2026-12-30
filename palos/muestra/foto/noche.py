@@ -235,6 +235,15 @@ def t_mat(u, i):
     for s, q in O['sl']: s.material = O['ms'][k][q]
     a = (-1) ** k * (-.62 + .95 * sal(v * 1.3) + .12 * v); brillo(1.3, 1); return (470 * math.sin(a), -470 * math.cos(a), 235), (0, 8, -17), 112
 TOMAS['n_mat'] = (210, materiales_, 'cosmos', 50, 14, t_mat)
-if __name__ == '__main__':
+def pantalla(n, f0, f1):  # dónde cae la mitad de arriba de la pantalla en cada fotograma, sin renderizar: (fotograma, 4 esquinas, xy de 0 a 1)
+    from bpy_extras.object_utils import world_to_camera_view as wv
+    N, _, tema, mm, f, fn = TOMAS[n]; limpia(); hace(*tex(tema)); O['co'] = []; ajusta(810, 1440, 1); c = camara_foto((0, -400, 100), (0, 0, 0), mm=mm, f=f); L = []
+    for i in range(f0, f1):
+        de, a, ab = fn(i / (N - 1), i); pliega(ab); mira(c, de, a); bpy.context.view_layer.update(); h = bpy.data.objects['hoja']; m = h.data; uv = m.uv_layers[0].data; U = {l.vertex_index: tuple(uv[k].uv) for k, l in enumerate(m.loops)}; e = []
+        for q in ((.05, .97), (.95, .97), (.95, .56), (.05, .56)): v = min(U, key=lambda j: math.dist(U[j], q)); p = wv(bpy.context.scene, c, h.matrix_world @ m.vertices[v].co); e.append((*U[v], p.x, 1 - p.y))
+        L.append(e)
+    np.savez(D + '_pantalla_' + n + '.npz', p=np.array(L), f0=f0)
+if __name__ == '__main__' and sys.argv[2] == 'pantalla': pantalla(sys.argv[3], int(sys.argv[4]), int(sys.argv[5]))
+elif __name__ == '__main__':
     A = sys.argv[3:] + [None] * 5
     for n in sys.argv[2].split(','): rueda(n, int(A[0] or 720), int(A[1] or 20), int(A[2] or 0), int(A[3] or 999), int(A[4] or 1))
