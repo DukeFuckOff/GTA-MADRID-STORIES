@@ -323,9 +323,26 @@ def t_marte2(u, i):
     for o in O['ojos']: o.scale = (su, 1, pa * su)
     a = -.02 + .012 * b; m = W_(4.8, 5.8) - W_(9.7, 10.5); d = 350; return (d * math.sin(a), -d * math.cos(a), 112 - 26 * m), (0, 0, 22 + 34 * m), 108
 TOMAS['c_marte2'] = (240, marte2, 'cosmos', 38, 18, t_marte2)
+# ---- un día entero: cámara quieta y el sol dando la vuelta detrás de una ventana. Hora = hora_(fotograma)
+def hora_(i): return 7 + 17 * min(1, i / 205)
+def dia():
+    mundo(.3); fo = [(-2600, -83.1), (150, -83.1)] + [(150 + 90 * math.sin(a * PI / 32), -83.1 + 90 * (1 - math.cos(a * PI / 32))) for a in range(1, 17)] + [(240, 2600)]
+    malla('pared', [(x, y, z) for y, z in fo for x in (-3000, 3000)], [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(len(fo) - 1)], mat('pared', (.62, .57, .52), .8, grano=.2, escala=30), None, 60)
+    l = bpy.data.lights.new('sol', 'SUN'); l.angle = .012; o = bpy.data.objects.new('sol', l); bpy.context.collection.objects.link(o); O['sol'] = o
+    v, c = [], []; r = lambda x0, x1, z0, z1: (c.append(tuple(range(len(v), len(v) + 4))), v.extend([(x0, z0, 0), (x1, z0, 0), (x1, z1, 0), (x0, z1, 0)])); A, B_ = 165, 240  # hueco de la ventana, con sus palillos
+    r(-4000, -A, -4000, 4000); r(A, 4000, -4000, 4000); r(-A, A, B_, 4000); r(-A, A, -4000, -B_); r(-8, 8, -B_, B_); r(-A, A, 72, 86); r(-A, A, -86, -72)
+    g = malla('ventana', v, c, mat('negro_', (0, 0, 0), 1), None, 0); O['ven'] = g
+    for q in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission'): setattr(g, q, False)
+    O['lam'] = luz('lampara', (330, -120, 330), (0, 60, -40), 90, 90, 1, (1, .60, .30)); O['cie'] = luz('cielo', (-420, -420, 330), (0, 0, 0), 420, 420, 1); O['raiz'].rotation_euler = (0, 0, .10)
+def t_dia(u, i):
+    h = hora_(i); W_ = lambda a, c: ent((h - a) / (c - a)); s = min(1, max(0, (h - 6.4) / 13.4)); az = math.radians(-74 + 148 * s); el = math.radians(9 + 38 * math.sin(PI * s)); d = Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))); dia_ = W_(6., 7.6) * (1 - W_(19., 20.1)); al = math.sin(PI * s) ** .7
+    o = O['sol']; o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); o.data.energy = 5.2 * dia_ * (.55 + .45 * al); o.data.color = mez((1, .27, .05), (1, .88, .72), al); g = O['ven']; g.location = (Vector((0, 40, 20)) + d * 900) * K; g.rotation_euler = o.rotation_euler
+    b = bpy.context.scene.world.node_tree.nodes['Background'].inputs; no = W_(19., 21); b[1].default_value = .10 + .34 * dia_ * al + .06 * dia_; b[0].default_value = (*mez((.40, .52, 1), (.85, .92, 1), dia_ * al), 1); O['lam'].data.energy = 5200 * W_(20.2, 20.5); O['cie'].data.energy = 5000 * dia_ + 700; O['cie'].data.color = (.62, .76, 1)
+    brillo(.75 + .55 * dia_ * al, 1); return (-150, -520, 150), (0, 0, -12), 108
+TOMAS['c_dia'] = (240, dia, 'cosmos', 53, 26, t_dia)
 def pantalla(n, f0, f1, W4=((.05, .97), (.95, .97), (.95, .56), (.05, .56))):  # dónde cae la mitad de arriba de la pantalla en cada fotograma, sin renderizar: (fotograma, 4 esquinas, xy de 0 a 1)
     from bpy_extras.object_utils import world_to_camera_view as wv
-    N, _, tema, mm, f, fn = TOMAS[n]; limpia(); hace(*tex(tema)); O['co'] = []; ajusta(810, 1440, 1); c = camara_foto((0, -400, 100), (0, 0, 0), mm=mm, f=f); L = []
+    N, _, tema, mm, f, fn = TOMAS[n]; limpia(); hace(*tex(tema)); O['co'] = []; n == 'c_dia' and dia(); ajusta(810, 1440, 1); c = camara_foto((0, -400, 100), (0, 0, 0), mm=mm, f=f); L = []
     for i in range(f0, f1):
         de, a, ab = fn(i / max(1, N - 1), i); pliega(ab); mira(c, de, a); bpy.context.view_layer.update(); h = bpy.data.objects['hoja']; m = h.data; uv = m.uv_layers[0].data; U = {l.vertex_index: tuple(uv[k].uv) for k, l in enumerate(m.loops)}; e = []
         for q in W4: v = min(U, key=lambda j: math.dist(U[j], q)); p = wv(bpy.context.scene, c, h.matrix_world @ m.vertices[v].co); e.append((*U[v], p.x, 1 - p.y))

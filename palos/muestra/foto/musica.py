@@ -349,4 +349,12 @@ def marte2():  # 120 BPM: vals raro de theremín, silencio mientras no vuelve, y
     pon(6.4, silba(91, 93, 1.6), .06, pan=-.5); [pon(6.4 + k, clic(1900, 200), .18) for k in range(4)]; pon(7.9, voz([88, 91], .1), .10, pan=.4)
     pon(9.6, silba(98, 50, .57), .35); pon(10.75, golpe(), 1); pon(10.75, puno(), .8); pon(10.78, boing(45, .6, 5), .6); pon(11.5, voz([69, 72, 76], .1), .5)
     pon(12.6, boing(62, 1., 4), .6); pon(14.4, bombo(), .6); pon(14.5, voz([76, 81], .13), .5); pon(17, stab([40, 52, 59, 64, 67], .8), .8); cierra(sys.argv[1], .25)
+def dia():  # 120 BPM, 19 golpes: tictac, acordes que se abren hasta mediodía y se cierran de noche
+    pista(120, 19); AC = [(57, 64, 69, 72), (53, 60, 65, 69), (48, 55, 64, 67), (55, 62, 67, 71)]
+    for b in range(16):
+        ac = AC[b // 2 % 4]; u = math.sin(math.pi * min(1, b / 14)); [pon(b + k / 4, clic(2300 if k % 2 else 1700, 220), .20) for k in range(4)]
+        [pon(b + k / 4, lata(ac[(2 * b + k) % 4] + 12, .3), .16 + .20 * u, pan=.5 * (-1) ** k, bus=sec) for k in range(4)]; pon(b, bajo(ac[0] - 24, .8 * B / SR), .42, bus=sec)
+        if 2 <= b < 13: pon(b, bombo(), .7); agacha(b, .3); b % 2 and pon(b, palma(), .42); pon(b + .5, plato(.05, 80), .26)
+        if b % 2 == 0: pon(b, stab(ac, .9), .35 + .25 * u, bus=sec)
+    pon(11.1, aire(.4), .3); pon(12.45, clic(900, 90), .6); pon(16, stab([45, 57, 64, 69, 72], 1.4), .85); pon(16, bombo(), .7); cierra(sys.argv[1], .3)
 if __name__ == '__main__': globals()[sys.argv[2] if len(sys.argv) > 2 else 'edit']()
