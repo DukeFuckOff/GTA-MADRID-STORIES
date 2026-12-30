@@ -10,3 +10,4 @@
 /* abierto: Pal arriba y las uvas abajo */
 .abi #uvas { top: -379px; flex-direction: column; } .abi .uva { flex: 0 0 360px; padding-bottom: 18px; } .abi #uvp { width: 300px; } .abi .uvb { margin-top: 19px; align-items: center; text-align: center; padding: 6px 22px; } .abi .uvs { justify-content: center; } .abi .uvs .uv { flex-basis: 46px; height: 48px; } .abi .uvt b { font-size: 132px; } .abi .uvs { height: 50px; }
 .sep #uvas::after { content: ''; position: absolute; left: 0; right: 0; top: 360px; height: 19px; background: #000; }
+.vv-noc { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: .62; pointer-events: none; -webkit-mask-image: linear-gradient(#000 70%, rgba(0,0,0,.45)); mask-image: linear-gradient(#000 70%, rgba(0,0,0,.45)); } .uva, .uvb { z-index: 1; } #uvp { filter: drop-shadow(0 0 26px rgba(98,201,246,.35)); } .lento #uvp, .aho #uvp { filter: none; } .uvt { text-shadow: 0 2px 14px rgba(6,18,36,.65); }

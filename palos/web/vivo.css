@@ -169,3 +169,5 @@ input[type=date], input[type=time] { position: relative; } input[type=date]::-we
 .t-clasico .gbo { background: rgba(255,255,255,.94); }
 .anc .vv-cta { width: 520px !important; } .anc .vv-mi { height: 408px; } .anc .vv-cts { padding-top: 26px; }
 .t-onix .vv-fi { background: linear-gradient(155deg, rgba(255,255,255,.09), rgba(255,255,255,.02)); color: var(--acc); }
+/* abierto, la grabadora va en grande: el tiempo arriba, la onda y el botón debajo */
+.anc .grb { flex-direction: column; justify-content: flex-start; height: 344px; padding: 28px 26px 24px; margin: 6px 0 18px; position: relative; } .anc .gti { order: -2; font-size: 68px; line-height: 1; text-align: center; } .anc .gon { order: -1; flex: none; width: 100%; height: 96px; margin: 16px 0; } .anc .gon i { margin: 0 5px; border-radius: 5px; } .anc .gbo { width: 96px; height: 96px; } .anc .gbo i { width: 70px; height: 70px; border-radius: 35px; } .anc .va .gbo i { border-radius: 16px; } .anc .grb .pil { position: absolute; margin: 0; left: 50%; bottom: 48px; transform: translateX(76px); }
