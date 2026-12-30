@@ -3,7 +3,7 @@ from edit import *
 Q = [('Gold', '#120c02', '#7a5312'), ('Wood', '#1c130a', '#8a6a45'), ('Marble', '#4b4f58', '#c9ccd3'), ('Lava', '#080302', '#4d1406'), ('Candy', '#a83560', '#ffc4d8'), ('Jade', '#04201a', '#3f8f74'), ('Chocolate', '#2a160d', '#a5795a')]
 def cuadro(f):
     b = f / 30
-    if b < 14: k = int(b / 2); t = b - 2 * k; n, c0, c1 = Q[k]; im = fondo(c0, c1).copy(); pega(im, capa('n_mat', 30 * k + min(29, int(t * 15))), 1.22 + .10 * (1 - sal(t / .5)), W / 2, 975, 0, 1, .35); rotulo(im, (('%d. %s' % (k + 1, n), 170 if len(n) < 8 else 150, 800),), NG_, t + .1, 270, hal=.55); tinte(im, c1, t, .35, .55); rotulo(im, (('What should it be made of?', 78, 700),), NG_, b + .4, 1460, 5.6, hal=.6)
+    if b < 14: k = int(b / 2); t = b - 2 * k; n, c0, c1 = Q[k]; im = fondo(c0, c1).copy(); pega(im, capa('n_mat', 30 * k + min(29, int(t * 15))), 1.12 + .10 * (1 - sal(t / .5)), W / 2, 975, 0, 1, .35); rotulo(im, (('%d. %s' % (k + 1, n), 170 if len(n) < 8 else 150, 800),), NG_, t + .1, 270, hal=.55); tinte(im, c1, t, .35, .55); rotulo(im, (('What should it be made of?', 78, 700),), NG_, b + .4, 1460, 5.6, hal=.6)
     else:
         t = b - 14; im = fondo('#07060f', '#2a2350').copy()
         for k, (n, c0, c1) in enumerate(Q):
