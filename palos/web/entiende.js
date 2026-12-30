@@ -26,14 +26,14 @@ const hora = s => {
 const alarma = z => {
   let m = /^(?:(?:pon|ponme|crea|programa|quiero)(?: una| la| el)? (?:alarma|despertador)|alarma|despertador|despiertame|despierta|despiertes|levantame)\b ?(.*)$/.exec(z); if (!m) return null; let r = ' ' + m[1] + ' ', di = [], man = false;
   r = r.replace(/ (?:todos los dias|cada dia|a diario) /, () => { di = [0, 1, 2, 3, 4, 5, 6]; return ' '; }).replace(/ (?:entre semana|de lunes a viernes|los dias de (?:diario|clase)) /, () => { di = [0, 1, 2, 3, 4]; return ' '; }).replace(/ (?:el|los) (?:finde|fines? de semana|sabados? y (?:los )?domingos?) /, () => { di = [5, 6]; return ' '; });
-  if (!di.length) { r = r.replace(/ (?:todos )?los ((?:lunes|martes|miercoles|jueves|viernes|sabados|domingos)(?:(?:,| y| ,) ?(?:los )?(?:lunes|martes|miercoles|jueves|viernes|sabados|domingos))*) /, (_, l) => { l.split(/[^a-z]+/).forEach(d => { if (DIAS[d] != null && !di.includes(DIAS[d])) di.push(DIAS[d]); }); di.sort(); return ' '; }); }
+  if (!di.length) { r = r.replace(/ (?:todos )?los ((?:lunes|martes|miercoles|jueves|viernes|sabados|domingos)(?:[ ,]+(?:y )?(?:los )?(?:lunes|martes|miercoles|jueves|viernes|sabados|domingos))*) /, (_, l) => { l.split(/[^a-z]+/).forEach(d => { if (DIAS[d] != null && !di.includes(DIAS[d])) di.push(DIAS[d]); }); di.sort(); return ' '; }); }
   r = r.replace(/ (?:para )?manana(?= )/, (x, i, s) => /(?:de|por) la$/.test(s.slice(0, i)) ? x : (man = true, '')).replace(/ hoy(?= )/, '').replace(/\s+/g, ' ').trim(); const h = hora(r.replace(/^por la (manana|tarde|noche) (.+)$/, '$2 de la $1')); return h ? { h: h.h, m: h.m, di, man } : null;
 };
 const num = '(\\d+(?:[.,]\\d+)?)';
 const calculo = z => {
   let s = z.replace(/^(?:(?:cuanto|que|cuantos) (?:es|son|da|hace|suma|seria) |calcula(?:me)? |el resultado de )/, ''); const pre = s !== z;
   s = s.replace(new RegExp('^(?:el |la )?mitad de ' + num + '$'), '$1/2').replace(new RegExp('^(?:el )?doble de ' + num + '$'), '$1*2').replace(new RegExp('^(?:el )?triple de ' + num + '$'), '$1*3').replace(new RegExp('^(?:la )?raiz(?: cuadrada)? de ' + num + '$'), '($1)^0.5')
-    .replace(new RegExp('^(?:el )?' + num + ' ?(?:%|por ciento) de ' + num + '$'), '$1%*$2').replace(/ (?:al cuadrado|a la 2)\b/g, '^2').replace(/ al cubo\b/g, '^3').replace(/ elevado a(?: la)? /g, '^').replace(/ (?:dividido (?:entre|por)|entre) /g, '/').replace(/ (?:multiplicado por|por) /g, '*').replace(/ mas /g, '+').replace(/ menos /g, '-').replace(/ ?por ciento\b/g, '%');
+    .replace(new RegExp('^(?:el )?' + num + ' ?(?:%|por ciento) de ' + num + '(?= |$)'), '($1%*$2)').replace(/ (?:al cuadrado|a la 2)\b/g, '^2').replace(/ al cubo\b/g, '^3').replace(/ elevado a(?: la)? /g, '^').replace(/ (?:dividido (?:entre|por)|entre) /g, '/').replace(/ (?:multiplicado por|por) /g, '*').replace(/ mas /g, '+').replace(/ menos /g, '-').replace(/ ?por ciento\b/g, '%');
   return /^[\d.,+\-*x×÷\/()%^ ]+$/.test(s) && /\d/.test(s) && (pre || /[+\-*x×÷\/^%]/.test(s.slice(1))) ? s : null;
 };
 PalBase.entiende = {
