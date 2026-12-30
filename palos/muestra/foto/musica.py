@@ -357,4 +357,12 @@ def dia():  # 120 BPM, 19 golpes: tictac, acordes que se abren hasta mediodía y
         if 2 <= b < 13: pon(b, bombo(), .7); agacha(b, .3); b % 2 and pon(b, palma(), .42); pon(b + .5, plato(.05, 80), .26)
         if b % 2 == 0: pon(b, stab(ac, .9), .35 + .25 * u, bus=sec)
     pon(11.1, aire(.4), .3); pon(12.45, clic(900, 90), .6); pon(16, stab([45, 57, 64, 69, 72], 1.4), .85); pon(16, bombo(), .7); cierra(sys.argv[1], .3)
+def busca():  # 120 BPM, 20 golpes: tictac cada vez más tenso, pillado, y despierta
+    pista(120, 20)
+    for b in range(12):
+        u = b / 12; pon(b, clic(1500, 160), .5); pon(b + .5, clic(1100, 160), .35); b > 7 and [pon(b + k, clic(1900, 220), .25) for k in (.25, .75)]; pon(b, bajo((33, 33, 36, 35)[b // 3], .45 * B / SR), .45, bus=sec); b % 2 == 0 and pon(b, bombo(), .5); [pon(b + k / 2, lata((69, 72, 76, 75)[(b + k) % 4] + (b > 7) * 12, .15), .22 + .16 * u, pan=.4 * (-1) ** k, bus=sec) for k in (0, 1)]
+        b >= 2 and b % 2 == 0 and pon(b, lata(81 + b // 2, .4), .5)
+    pon(11.2, aire(.4), .4); pon(12, golpe(), .9); pon(12, stab([45, 57, 60, 64], .5), .7); pon(12.3, rasga(.3) * .6, .35); pon(14.6, voz([72, 79, 84], .09), .6); pon(14.6, boing(66, .6, 5), .7); pon(15.6, bombo(), .5)
+    for b in range(16, 20): pon(b, bombo(), .7); pon(b + .5, palma(), .4); pon(b, stab([[57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67], [57, 60, 64, 69]][b - 16], .5), .55, bus=sec)
+    cierra(sys.argv[1], .2)
 if __name__ == '__main__': globals()[sys.argv[2] if len(sys.argv) > 2 else 'edit']()

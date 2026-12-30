@@ -340,6 +340,33 @@ def t_dia(u, i):
     b = bpy.context.scene.world.node_tree.nodes['Background'].inputs; no = W_(19., 21); b[1].default_value = .10 + .34 * dia_ * al + .06 * dia_; b[0].default_value = (*mez((.40, .52, 1), (.85, .92, 1), dia_ * al), 1); O['lam'].data.energy = 5200 * W_(20.2, 20.5); O['cie'].data.energy = 5000 * dia_ + 700; O['cie'].data.color = (.62, .76, 1)
     brillo(.75 + .55 * dia_ * al, 1); return (-150, -520, 150), (0, 0, -12), 108
 TOMAS['c_dia'] = (240, dia, 'cosmos', 53, 26, t_dia)
+# ---- encuentra al que duerme. 0: todos mirando a cámara; 1-12: se giran hacia él; 13-23: se despierta y salta
+DUE = (118, -150)  # dónde duerme, más o menos: es el de la fila que cae más cerca
+def busca():
+    pal3(); r = O['pal']; oj = O['ojos']; bpy.context.view_layer.update(); L = [o for o in r.children_recursive if o.type == 'MESH']; me = []
+    for ab in (1, .1):
+        for o in oj: o.scale = (1, 1, ab)
+        bpy.context.view_layer.update(); C = []
+        for o in L: c = o.copy(); c.data = o.data.copy(); bpy.context.collection.objects.link(c); c.parent = None; c.matrix_world = Matrix.Translation(Vector((0, 0, -13.6)) * K) @ o.matrix_world; C.append(c)
+        bpy.ops.object.select_all(action='DESELECT'); [c.select_set(True) for c in C]; bpy.context.view_layer.objects.active = C[0]; bpy.ops.object.join(); b = bpy.context.object; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); me.append(b.data); bpy.data.objects.remove(b)
+    [bpy.data.objects.remove(o) for o in L]; R = random.Random(8); O['me'] = me; O['gente'] = []; P = []
+    for f in range(26):
+        for c in range(-9, 10):
+            x, y = (c + .5 * (f % 2)) * 35 + R.uniform(-4, 4), -400 + f * 31 + R.uniform(-4, 4)
+            if (abs(x) < 104 and -72 < y < 112): continue
+            P.append((x, y))
+    P.sort(key=lambda p: math.dist(p, DUE)); O['due'] = P[0]
+    for k, (x, y) in enumerate(P): o = bpy.data.objects.new('p', me[k == 0]); bpy.context.collection.objects.link(o); o['x'], o['y'], o['e'], o['g'] = x, y, R.uniform(.78, .92), R.uniform(-.16, .16); O['gente'].append(o)
+    m = mat('suelo', (.05, .03, .12), .3); pf = [(-1500, -83.1), (520, -83.1)] + [(520 + 400 * math.sin(a * PI / 32), -83.1 + 400 * (1 - math.cos(a * PI / 32))) for a in range(1, 17)] + [(920, 3000)]; malla('ciclo', [(x, y, z) for y, z in pf for x in (-4000, 4000)], [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(len(pf) - 1)], m, None, 60); luz('gen', (-100, -500, 700), (0, 0, -40), 900, 500, 110000, (.92, .88, 1)); luz('tras', (300, 500, 500), (0, 0, 0), 700, 400, 60000, (.7, .6, 1))
+CB = (0, -760, 520)
+def t_busca(u, i):
+    for k, o in enumerate(O['gente']):
+        x, y, e = o['x'], o['y'], o['e']; D_ = O['due']; a = math.atan2(CB[0] - x, y - CB[1]) + o['g']; z = -83.1 + 13.4 * e; pi_ = -.42; sx = sz = 1
+        if k: g = math.atan2(D_[0] - x, y - D_[1]); v = ent((i - (k * 7 % 5)) / 8); d = (g - a + PI) % (2 * PI) - PI; a += d * v; pi_ *= 1 - .75 * v; z += 26 * v * (1 - v)
+        else: j = (i - 13) / 10; o.data = O['me'][0 if i >= 13 else 1]; h = min(1, max(0, j)); z += 44 * 4 * h * (1 - h); sz = 1 + .22 * math.sin(PI * h) if j >= 0 else .94; sx = 1 / math.sqrt(sz)
+        o.location = Vector((x, y, z)) * K; o.rotation_euler = (pi_, 0, a); o.scale = (e * sx, e * sx, e * sz)
+    brillo(1.4, 1.1); return CB, (0, -70, -60), 104
+TOMAS['q_busca'] = (24, busca, 'cosmos', 48, 40, t_busca)
 def pantalla(n, f0, f1, W4=((.05, .97), (.95, .97), (.95, .56), (.05, .56))):  # dónde cae la mitad de arriba de la pantalla en cada fotograma, sin renderizar: (fotograma, 4 esquinas, xy de 0 a 1)
     from bpy_extras.object_utils import world_to_camera_view as wv
     N, _, tema, mm, f, fn = TOMAS[n]; limpia(); hace(*tex(tema)); O['co'] = []; n == 'c_dia' and dia(); ajusta(810, 1440, 1); c = camara_foto((0, -400, 100), (0, 0, 0), mm=mm, f=f); L = []

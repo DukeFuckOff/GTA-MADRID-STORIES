@@ -35,6 +35,7 @@ Otros edits, con el mismo modelo y `edit.py` como motor (`python X.py SAL salida
 | `pales.py` · `marte.py` · `marte2.py` | las de `noche.py`: `r_pales`, `c_marte`, `c_marte2` | la del mismo nombre |
 | `infinito.py` | `i_*` de `noche.py` (una foto por color) | `infinito` |
 | `dia.py` | `c_dia` de `noche.py` | `dia` |
+| `busca.py` | `q_busca` de `noche.py` | `busca` |
 | `nochevieja.py` | `c_ciudad` (los fuegos los pinta el montaje) | `nochevieja` |
 
 `BISEL=0` casi dobla la velocidad; para fotos, sin él.
