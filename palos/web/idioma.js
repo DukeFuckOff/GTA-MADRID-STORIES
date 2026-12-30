@@ -338,6 +338,7 @@ Para oírte me falta el micrófono.=I need the microphone to hear you.
 Cuando me des permiso te escucho.=Give me permission and I'll listen.
 Escribir=Type
 Toca tú y lo hago=Tap it and I'll do it
+Dime tu ciudad en Cielo y te lo cuento.=Tell me your city in Sky and I'll let you know.
 ¿Esto?=This one?
 Buscarlo=Look it up
 Seguir la charla=Keep chatting
@@ -1361,6 +1362,7 @@ const PAT = [
   [/^Llamar a (.+)$/, (m, x) => 'Call ' + x], [/^Mensaje a (.+)$/, (m, x) => 'Message ' + x], [/^WhatsApp a (.+)$/, (m, x) => 'WhatsApp ' + x], [/^Toca y llamo a (.+)$/, (m, x) => 'Tap and I’ll call ' + x], [/^Toca y se lo escribes a (.+)$/, (m, x) => 'Tap to write to ' + x],
   [/^Android te pregunta qué inicio quieres: elige «(.+)»\. (PalOS quita .+)$/, (m, x, r) => 'Android asks which home you want: pick “' + x + '”. ' + t(r)],
   [/^(.+) ya está en su sitio$/, (m, x) => t(x) + ' is back'],
+  [/^En (.+) son las (\d\d:\d\d)$/, (m, x, h) => 'It’s ' + h + ' in ' + t(x)],
   [/^Llevas (\d+)$/, '$1 so far'], [/^Te has comido (\d+) y Pal doce$/, 'You ate $1, Pal ate twelve'],
   [new RegExp('^(' + RD + '),? (\\d+)(?: de (' + RM + '))?$', 'i'), (m, d, n, k) => dia(d) + ' ' + n + (k ? ' ' + mes(k) : '')], [new RegExp('^(\\d+) de (' + RM + ')$'), (m, n, k) => n + ' ' + mes(k)], [new RegExp('^(' + RM + ') de (\\d+)$'), (m, k, n) => mes(k) + ' ' + n], [new RegExp('^Foto del (\\d+) de (' + RM + ')$'), (m, n, k) => 'Photo from ' + n + ' ' + mes(k)], [new RegExp('^(' + RD + ')$', 'i'), dia],
   [/^Fondo negro para llegar: queda un (\d+) %$/, 'Black background to last longer: $1% left'], [/^Ahorro puesto: queda un (\d+) %$/, 'Battery saver on: $1% left'], [/^(\d+) avisos?$/, (m, n) => n + (n === '1' ? ' alert' : ' alerts')], [/^(\d+) de (\d+)$/, '$1 of $2'], [/^([\d.,]+) (GB|MB|KB) de ([\d.,]+) (GB|MB|KB)$/, (m, a, u, b, v) => dec(a) + ' ' + u + ' of ' + dec(b) + ' ' + v], [/^([\d.,]+) (GB|MB|KB) libres$/, (m, n, u) => dec(n) + ' ' + u + ' free'], [/^\d+,\d+ (GB|MB|KB)$/, dec], [/^(\d+), (\d+) citas?$/, (m, a, b) => a + ', ' + b + (b === '1' ? ' event' : ' events')], [/^(\d+) minutos?$/, '$1 minutes'], [/^Foto del (.+)$/, (m, x) => 'Photo from ' + t(x)], [/^(Quitar|Escuchar|Parar) (.+)$/, (m, a, x) => ({ Quitar: 'Remove ', Escuchar: 'Play ', Parar: 'Stop ' })[a] + t(x)], [/^Volumen de (.+)$/, (m, x) => 'Volume for ' + ({ avisos: 'alerts' }[x] || t(x))],

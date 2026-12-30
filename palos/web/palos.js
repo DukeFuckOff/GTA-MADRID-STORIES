@@ -721,9 +721,19 @@ function pintaCh() {
   L.scrollTop = CH.length ? 1e6 : 0; /* una respuesta larga se lee desde el principio */ if (u && u.r === 'pal' && !iaBusy) { const y = [].filter.call(L.children, x => x.classList.contains('yo')).pop(); if (y && L.scrollTop > y.offsetTop - L.offsetTop) L.scrollTop = Math.max(0, y.offsetTop - (y.offsetParent === L ? 0 : L.offsetTop) - 4); } put(q('.chp'), face(iaBusy ? 'serio' : u && u.mal ? 'triste' : u ? 'feliz' : 'bien', 'pro', 'ch') + (iaBusy ? '<span>Pensando</span>' : ''));
 }
 const ordenes = t => { const o = []; String(t).replace(/\[\[orden:\s*([^\]]{1,120})\]\]/gi, (_, x) => { const R = pide(x.trim())[0]; if (R && R[3] && R[0] !== 'web' && R[0] !== 'ia') o.push([R[1], R[3]]); return ''; }); return o.slice(0, 2); };
-function preg(t) {
-  t = String(t).trim().slice(0, 1500); if (!t || iaBusy) return; CH.push({ r: 'yo', t }); const yo = PalBase.sabe.local(PalBase.idioma.duda(t));
-  if (iaOn && N) { const id = 'p' + (++iaN), L = CH.filter(m => !m.mal).slice(-12); while (L.length && L[0].r !== 'yo') L.shift(); iaBusy = id; const d = new Date(); N.ia('ask', JSON.stringify({ id, sys: PalBase.sabe.sistema(S.sabe, d.getHours() + ':' + two(d.getMinutes())) + (PalBase.idioma.L !== 'es' ? '\n\nLa persona usa PalOS en ' + PalBase.idioma.nombre + ': contesta siempre en ese idioma, natural y cercano. Las [[orden: …]] siguen en español.' : ''), turns: L.map(m => ({ r: m.r, t: m.t })) })); setTimeout(() => { if (iaBusy === id) iaIn({ id, err: 'He tardado demasiado. Prueba otra vez' }); }, 90000); }
+const espera = (t, f) => { let y = false; const g = () => { if (!y) { y = true; f(); } }; if (mov.tel && PalBase.gente.orden(t)) { CASA.contactos(g); setTimeout(g, 1800); return true; } if (/\b(?:tengo|hay|hago|toca|agenda|mi) .*(?:hoy|manana|dia)\W*$/.test(llano(t)) && sabida(llano(t))) { setTimeout(g, 700); return true; } return false; };
+// lo que PalOS ya sabe o sabe hacer lo contesta el móvil al momento, sin gastar preguntas ni mandar nada a Google. Las órdenes salen como botón
+const aMano = R => R && R[3] && !/^(?:web|ia|size)$/.test(R[0]);
+function alMomento(t) {
+  const en = PalBase.idioma.entra(t.replace(/[.!]+$/, '')).replace(/[\[\]]/g, ''), R = pide(en)[0]; if (!R) return ''; if (R[6]) return R[6].replace(/\[\[|\]\]/g, ''); if (R[0] === 'calc' || R[0] === 'size') return 'Son ' + R[1]; const b = '[[orden: ' + en + ']]'; if (en.length > 118) return '';
+  if (R[0] === 'cielo') { const v = CIE && CIE.mira(); return (v ? 'En ' + v.n + ', ' + v.a[1] + '°. ' + CIE.frase(v) : 'Dime tu ciudad en Cielo y te lo cuento.') + b; }
+  return aMano(R) && (R[0] === 'phone' || R[0] === 'msg' || R[0] === 'cartel' || clara(R, en) || /^Tema /.test(R[1])) ? 'Toca tú y lo hago' + b : '';
+}
+function preg(t, ya) {
+  t = String(t).trim().slice(0, 1500); if (!t || iaBusy) return; if (!ya && espera(PalBase.idioma.entra(t), () => preg(t, 1))) return;
+  const sab = alMomento(t); if (sab) { CH.push({ r: 'yo', t, loc: 1 }, { r: 'pal', t: sab, loc: 1 }); if (CH.length > 60) CH = CH.slice(-60); pintaCh(); return responde(PalBase.idioma.t(sab.replace(/\[\[.*$/, ''))); }
+  CH.push({ r: 'yo', t }); const yo = PalBase.sabe.local(PalBase.idioma.duda(t));
+  if (iaOn && N) { const id = 'p' + (++iaN), L = CH.filter(m => !m.mal && !m.loc).slice(-12); while (L.length && L[0].r !== 'yo') L.shift(); iaBusy = id; const d = new Date(); N.ia('ask', JSON.stringify({ id, sys: PalBase.sabe.sistema(S.sabe, d.getHours() + ':' + two(d.getMinutes())) + (PalBase.idioma.L !== 'es' ? '\n\nLa persona usa PalOS en ' + PalBase.idioma.nombre + ': contesta siempre en ese idioma, natural y cercano. Las [[orden: …]] siguen en español.' : ''), turns: L.map(m => ({ r: m.r, t: m.t })) })); setTimeout(() => { if (iaBusy === id) iaIn({ id, err: 'He tardado demasiado. Prueba otra vez' }); }, 90000); }
   else CH.push({ r: 'pal', corto: !yo, t: yo || (N ? 'Eso no me lo sé de memoria. Con una clave gratis de Google puedo pensar de verdad: está en los ajustes de arriba a la derecha.' : 'En la demo solo contesto lo del Armpal. En el móvil, con tu clave de Google, pienso de verdad.') });
   pintaCh(); if (!iaBusy) responde(PalBase.idioma.t(CH[CH.length - 1].t));
 }
@@ -1146,7 +1156,7 @@ function dicho(t) {
   const z = PalBase.idioma.entra(t.replace(/[.!]+$/, '')); if (/\b(?:tengo|hay|hago|toca|agenda|mi) .*(?:hoy|manana|dia)\W*$/.test(llano(z)) && sabida(llano(z)) && !dicho.cal) { dicho.cal = 1; setTimeout(() => { dicho(t); dicho.cal = 0; }, 700); return; } // el calendario del móvil tarda un momento en llegar
   const R = pide(z)[0]; let f; if (R && R[6]) { vozPide = true; if (!BZ) toast(R[6]); return responde(R[6]); }
   if ((f = clara(R, z))) { if (R[0] !== 'calc' && R[3]) R[3](); vozPide = true; toast(f === 'Hecho' ? R[1] : f); responde(f); return; }
-  vozPide = true; if (!BZ && !pane('ia')) go('ia'); iaCfg = false; preg(t);
+  vozPide = true; if (!BZ && !pane('ia')) go('ia'); iaCfg = false; preg(t, 1);
 }
 function responde(t) { const v = vozPide; vozPide = false; if (S.voz === 'no' || S.voz !== 'siempre' && !v) { if (BZ) toast(t); return; } di(t); if (BZ) toast(t.slice(0, 120)); }
 let gem = false; function di(t) { // Gemini contesta en el idioma puesto; lo que Pal ya trae escrito, en español o en inglés
@@ -1196,10 +1206,10 @@ if (!N && !PANEL && !SOLO) {
 MIN = PalBase.isleta({ N, S, $, esc, ico, face, vib, quieto, save, loc, PANEL, OW: () => OW, OH: () => OH, pide, clara, no: () => SOLO || editing || !!BZ || !$('aod').hidden || CASA.ocupa() || PRU.ocupa(), son: k => CASA.suena(k, .6), web: t => web(t),
   suger: () => ['¿Qué tengo hoy?', 'Avísame en 5 minutos'], calla: () => { calla(); if (vozOn && vozA === 'mini') { vozOn = false; if (N) N.oye(false); clearTimeout(escucha.t); } }, para: () => { vozOn = false; if (N) N.oye(false); clearTimeout(escucha.t); },
   escucha: () => { calla(); if (vozOn) { if (N) N.oye(false); clearTimeout(escucha.t); vozOn = false; } vozA = 'mini'; if (!N) { setTimeout(() => { if (MIN.on()) escucha('mini'); }, 60); let n = 0; const f = () => { if (!MIN.on() || n++ > 14) return; MIN.fuerza(Math.random()); setTimeout(f, 110); }; f(); return 1; } if (!mov.oido) return -1; if (N.oido) N.oido(PalBase.idioma.tag); const r = N.oye(true); vozOn = r === 1; return r; },
-  dice: (t, v) => { vozPide = v; responde(t); }, preg: (t, v) => { vozPide = v; iaCfg = false; if (pane('ia')) { const n = CH.length; preg(t); if (!iaBusy && n === CH.length) MIN.cierra(); } else preg(t); }, ultima: () => { for (let i = CH.length - 1; i >= 0; i--) if (CH[i].r === 'yo') return CH[i].t; return ''; },
+  dice: (t, v) => { vozPide = v; responde(t); }, preg: (t, v) => { vozPide = v; iaCfg = false; if (pane('ia')) { const n = CH.length; preg(t, 1); if (!iaBusy && n === CH.length) MIN.cierra(); } else preg(t, 1); }, ultima: () => { for (let i = CH.length - 1; i >= 0; i--) if (CH[i].r === 'yo') return CH[i].t; return ''; },
   charla: () => { if (PANEL && N && N.va) return N.va('ch:' + JSON.stringify(CH.slice(-12))); go('ia'); }, fuera: k => { if (N && N.va) N.va(k); },
   // contactos y calendario tardan un momento la primera vez: true si hay que esperar
-  espera: (t, f) => { let y = false; const g = () => { if (!y) { y = true; f(); } }; if (mov.tel && PalBase.gente.orden(t)) { CASA.contactos(g); setTimeout(g, 1800); return true; } if (/\b(?:tengo|hay|hago|toca|agenda|mi) .*(?:hoy|manana|dia)\W*$/.test(llano(t)) && sabida(llano(t))) { setTimeout(g, 700); return true; } return false; } });
+  espera });
 // lo que pide la isla desde encima de otra app, ya con PalOS delante
 function llega(k) { rest(false); let m; if (k === 'micro') { if (N) N.oye(true); } else if ((m = /^dos:(\w+):(\w+)$/.exec(k))) { if (DOS.includes(m[1]) && DOS.includes(m[2])) juntas(m[1], m[2]); } else if (k.slice(0, 4) === 'car:') ensena(k.slice(4)); else if (k.slice(0, 3) === 'ch:') { try { CH = JSON.parse(k.slice(3)).filter(x => x && typeof x.t === 'string').map(x => ({ r: x.r === 'yo' ? 'yo' : 'pal', t: x.t })); } catch (e) {} go('ia'); } else go(k); }
 load(); fit(); aplica();

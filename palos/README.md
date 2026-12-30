@@ -182,3 +182,4 @@ Los widgets llevan fondo propio en `.wfo` (batería que llena la tarjeta, agua c
 
 `web/entiende.js` pasa lo dicho a la forma corta que ya sabía hacer `pide()`: números con letra, «las nueve menos cuarto de la noche», días de una alarma, cuentas («la mitad de 9», «raíz de 81»), y quita «oye Pal» y «por favor». Solo cambia texto dentro del móvil. «Enciende la linterna» ya no la apaga si estaba encendida.
 Los iconos teñidos se guardan en el móvil (`despensa` en `tinte.js`, IndexedDB `palico`, dos semanas): tras reiniciar no se vuelven a calcular. En Apps solo se pinta lo que se ve (`icoVe`).
+En el chat, `alMomento()` contesta lo que PalOS ya sabe (cuentas, horas, agenda, órdenes) sin llamar a Gemini. Esos mensajes llevan `loc` y no se incluyen en lo que se manda después: así la agenda no sale del móvil.
