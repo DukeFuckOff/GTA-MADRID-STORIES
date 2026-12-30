@@ -7,7 +7,7 @@ AP-1 mini is the first chip of Armpal, a folding phone worn on the forearm. It d
 - It breathes, blinks, looks around, jumps when something happens, and closes its eyes when the arm goes down.
 - After about four seconds with the arm down, the picture goes black and "display on" goes low.
 - There are four backgrounds: Armpal, Cosmos, Abyss and Onyx.
-- An alert gives one vibration pulse and three notes, and the light blinks until you touch. The alarm repeats about once a
+- An alert gives two short vibration pulses and three notes, and the light blinks until you touch. The alarm repeats about once a
   second until you touch, or until the alarm input goes low. Vibration always ends by itself.
 
 ## How to test

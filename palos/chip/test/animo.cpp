@@ -17,7 +17,7 @@ int main(){t.ena=1;t.uio_in=0;t.ui_in=0;t.rst_n=0;for(int i=0;i<9;i++)ck();t.rst
  cero();cuadro(1,30);ok("sin avisos no vibra, ni suena, ni luce",!vib&&!son&&!luces);
  cero();cuadro(0x21,3);cuadro(1,70);ok("un aviso vibra, suena y luce",vib&&son&&luces);
  cuadro(0x21,70);cero();cuadro(0x21,30);ok("aviso pegado: no se queda vibrando",!vib&&!son);
- cuadro(0x81,2);cero();cuadro(1,70);ok("al tocar se apaga la luz",!luces);
+ cuadro(0x81,3);cero();cuadro(1,70);ok("al tocar se apaga la luz",!luces);
  cero();cuadro(0x41,130);ok("la alarma insiste",vib>420000L*20&&son);
  ok("y nunca vibra mas de la mitad del tiempo",vib<420000L*65);
  cuadro(0xc1,3);cero();cuadro(0x41,130);ok("un toque la para aunque la alarma siga puesta",!vib&&!son&&!luces);
