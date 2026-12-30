@@ -7,10 +7,10 @@ NO, BL = ('#040408', '#1a1830'), ('#a3a8ba', '#f1f3f9')
 P = [  # golpe, dura, fondo, dibujo(im, v, b), texto (golpe relativo, líneas, y), color
  (0, 5, NO, lambda im, v, b: pega(im, capa('s_calle', 0), 1.06 + .1 * v), [(.2, (('What if you never', 112, 700), ('had to hold it?', 112, 700)), 230)], NG_),
  (5, 5, NO, lambda im, v, b: toma(im, 'l_h_gana', min(1, v * 1.15), 1.22, 1.3), [(1.4, (('This is Armpal.', 134, 800),), 260)], NG_),
- (10, 4, BL, lambda im, v, b: toma(im, 'l_correa', v), [(.4, (('It straps to', 118, 700), ('your forearm.', 118, 700)), 1390)], TI),
+ (10, 4, BL, lambda im, v, b: toma(im, 'l_correa', v), [(.4, (('Straps to your arm.', 104, 700),), 1455)], TI),
  (14, 4, NO, lambda im, v, b: toma(im, 'l_bisagra', v), [(.4, (('It folds.', 134, 700),), 260)], NG_),
  (18, 3, NO, lambda im, v, b: toma(im, 'l_cams', v), [(.3, (('Three cameras.', 128, 700),), 1440)], NG_),
- (21, 3, NO, lambda im, v, b: toma(im, 'l_puertos', v), [(.3, (('Real ports.', 128, 700),), 1400)], NG_),
+ (21, 3, NO, lambda im, v, b: toma(im, 'l_puertos', v), [(.3, (('USB-A and USB-C.', 112, 700),), 1400)], NG_),
  (24, 4, ('#5d6b92', '#dbe4fb'), lambda im, v, b: toma(im, 'm_monta', .02 + .36 * v, 1, 1), [], NG_),
  (28, 6, None, None, [], NG_),
  (34, 6, None, None, [(.2, (('Morning to night.', 124, 700),), 250)], NG_),
@@ -24,7 +24,7 @@ def cuadro(f):
     else: im = fondo(*fo).copy(); fn and fn(im, v, b)
     if g == 0: im *= 1 - .5 * np.clip((620 - np.arange(H, dtype=np.float32)) / 620, 0, 1)[:, None, None]; im *= sal((b + .5) / 1.2)
     if g == 40: im *= .25
-    for t0, l, y in tx: rotulo(im, l, co, t - t0, y, du - t0 + .02 if g < 44 else 99, hal=.5 if co == NG_ else 0)
+    for t0, l, y in tx: rotulo(im, l, co, t - t0, y, du - t0 + .02 if g < 44 else 99, hal=.95 if co == NG_ else 0)
     a = du - t
     if g in (0, 5, 10, 14, 24, 40) and a < .22: im *= max(0, a / .22)  # fundido corto a negro entre planos lentos
     if g in (5, 10, 14, 18, 44) and t < .2: im *= t / .2
