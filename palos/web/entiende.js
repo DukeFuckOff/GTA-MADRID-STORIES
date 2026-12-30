@@ -77,7 +77,7 @@ const AJ = [
   ['Pal', 'pal ropa disfraz gorro material vestir outfit clothes', 'edit', 'pal'],
   ['Panel', 'panel botones del panel quick settings', 'edit', 'pan']
 ];
-const VER = /^(?:(?:cambia(?:r|me)?|pon(?:er|me)?|quita(?:r|me)?|activa(?:r)?|desactiva(?:r)?|configura(?:r)?|ajusta(?:r)?|elegir|elige|abre|abrir|ve a|ajustes?(?: de)?|donde (?:esta|se cambia)|como (?:cambio|pongo|quito|activo)|change|set|turn (?:on|off)|open|where is|how do i change) )+(?:(?:el|la|los|las|un|una|mi|de|del|the|my) )*/;
+const VER = /^(?:(?:quiero|necesito|i want to|cambia(?:r|me)?|pon(?:er|me)?|quita(?:r|me)?|activa(?:r)?|desactiva(?:r)?|configura(?:r)?|ajusta(?:r)?|elegir|elige|abre|abrir|ve a|ajustes?(?: de)?|donde (?:esta|se cambia)|como (?:cambio|pongo|quito|activo)|change|set|turn (?:on|off)|open|where is|how do i change) )+(?:(?:el|la|los|las|un|una|otro|otra|mi|de|del|the|my) )*/;
 const ajustes = zs => {
   const o = []; zs.forEach(z0 => { const z = z0.replace(/[¿?¡!.]/g, '').trim().replace(VER, ''), W = z.split(/\s+/).filter(w => !/^(?:de|del|la|el|los|las|en|mi|the|my|of|a)$/.test(w)); if (!W.some(w => w.length > 2)) return;
     AJ.forEach((a, i) => { const H = (llano(a[0]) + ' ' + a[1]).split(' '), k = W.every(w => H.some(h => h === w || w.length > 3 && h.indexOf(w) === 0)); if (!k) return; const n = (llano(a[0]) === z ? 0 : a[1].indexOf(z) === 0 ? 1 : (a[1].split(' ').indexOf(W[0]) + 1 || 8) + 1) + i / 100; const y = o.filter(x => x.a === a)[0]; if (y) y.n = Math.min(y.n, n); else o.push({ a, n }); }); });
