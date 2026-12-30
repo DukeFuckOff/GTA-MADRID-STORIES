@@ -14,7 +14,7 @@
 
 /* abierto del todo es una sola pantalla: sin franja, y lo de arriba y lo de abajo se tocan */
 .una #tira { display: none; } .una.conkb #view, .una.conkb #navf { bottom: auto; height: 379px !important; } .una.conkb.pide #cmd { height: 379px; }
-.una #panel, .una #scrim, .una #aod { top: -379px; }
+.una #panel, .una #scrim, .una #aod, .una #visor, .una #edi { top: -379px; }
 .una .dvi { width: 250px; height: 250px; } .una .dosp .dvi { width: 170px; height: 170px; } .una .dt2 b { font-size: 24px; } .una .mg7 button { height: 74px; font-size: 20px; } .una .dosp .mg7 button { height: 48px; } .una .dosp #ck { grid-auto-rows: 1fr; } .una .dosp #ck button { height: auto; }
 /* bloqueado se tapa todo: arriba no puede quedar nada tuyo a la vista */
 .abi #bloq, .abi #suena, .abi #hola { top: -379px; } .sep .bre { top: 48px; }

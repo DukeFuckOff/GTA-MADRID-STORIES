@@ -179,3 +179,12 @@ input[type=date], input[type=time] { position: relative; } input[type=date]::-we
 /* el ajuste al que te ha llevado el buscador */
 .vv-aqui { animation: vvaq 1.1s ease-in-out 2; border-radius: 16px; } @keyframes vvaq { 0%, 100% { box-shadow: inset 0 0 0 0 transparent; } 40% { box-shadow: inset 0 0 0 3px var(--acc); } } 
 .quie .vv-aqui { animation: none; box-shadow: inset 0 0 0 3px var(--acc); }
+/* foto y editor con el plegable en una pieza: la imagen entera y los botones más grandes */
+.una #visor .rd { width: 56px; height: 56px; } .una #visor .rd + .rd { margin-left: 10px; } .una #visor .vba { padding: 18px 20px 0 12px; }
+.una #edi .eba { width: 96px; } .una #edi .eca { right: 104px; left: 16px; } .una #edi .eba .rd { width: 58px; height: 58px; margin: 7px 0; } .una #edi .tin { width: 84px; padding: 8px 0; } .una #edi .tin button { width: 32px; height: 32px; margin: 4px; }
+/* con «Deshacer» puesto, la barra del editor tiene que caber entera en 354 px */
+body:not(.una) .eba .rd { height: 41px; width: 41px; margin: 2px 0; } body:not(.una) .tin { padding: 0; } body:not(.una) .tin button { width: 23px; height: 23px; margin: 2px 3px; }
+.una #edi .rd svg, .una #visor .rd svg { width: 30px; height: 30px; }
+/* plegable en una pieza: la sombra del menú cubre las dos mitades, y la cámara lleva botones de su tamaño */
+.una #menu { background: none; overflow: visible; } .una #menu::before { content: ''; position: absolute; left: 0; right: 0; top: -379px; bottom: 0; background: rgba(0,0,0,.22); }
+.una .anc .cba .rd, .una #camu .cba .rd { width: 62px; height: 62px; margin-top: 10px; margin-bottom: 10px; } .una .anc .cba .rd svg, .una #camu .cba .rd svg { width: 30px; height: 30px; } .una .anc .obt, .una #camu .obt { width: 96px; height: 96px; margin: 14px 0; } .una .anc .cba, .una #camu .cba { width: 124px; }
