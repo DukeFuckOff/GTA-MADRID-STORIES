@@ -160,3 +160,4 @@ input[type=date], input[type=time] { position: relative; } input[type=date]::-we
 #view.anc:not(.dosp) .vv-ser { max-height: 596px; } #view.anc:not(.dosp) .vv-ser .vv-sn b { font-size: 132px; } #view.anc:not(.dosp) .v-gym .big, #view.anc:not(.dosp) .v-gym .tms button { min-height: 78px; font-size: 19px; }
 #view.anc:not(.dosp) .vv-pla { height: 424px; } .t-bunker #view.anc:not(.dosp) .mg7 button, .t-bunker #view.anc:not(.dosp) .tk button { border-radius: 0; }
 .abi:not(.sep) #lamp { top: -379px; height: auto; }
+.l2 #mod button { font-size: 14.5px; padding: 0 3px; } .l2 #mod svg.i { width: 17px; height: 17px; margin-right: 4px; }

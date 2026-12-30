@@ -61,5 +61,5 @@ function click(x, b) {
 }
 document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.tv; if (!k) return; const v = +e.target.value; if (k === 'calf') { S.calf = v; save(true); templa(); } else if (N) N.volumen(k, v); else demoV[k] = v; });
 document.addEventListener('keydown', e => { if (e.target.id === 'grn' && e.key === 'Enter') { e.preventDefault(); click('nok'); } });
-return { V: { tonos, graba }, click, llega, mundo, pantalla, templa, nomT, entra: k => { if (k === 'graba') { sel = -1; renom = false; lista(); if (gra().on) vigila(); } if (k === 'tonos') callaT(); }, sale: callaT, grabando: () => { const g = N ? st().gra : dG && gra(); return g && (N || g.on) ? g : null; } };
+return { V: { tonos, graba }, enSitio: q => { const l = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), s = Object.keys(SITIO).filter(k => l(k) === q)[0]; return s && hora(s) ? [s, hora(s), diaH(s)] : null; }, click, llega, mundo, pantalla, templa, nomT, entra: k => { if (k === 'graba') { sel = -1; renom = false; lista(); if (gra().on) vigila(); } if (k === 'tonos') callaT(); }, sale: callaT, grabando: () => { const g = N ? st().gra : dG && gra(); return g && (N || g.on) ? g : null; } };
 };

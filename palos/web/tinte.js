@@ -74,14 +74,21 @@ const FAB = {
 let sonda = null; const color = n => { if (!sonda) { sonda = document.createElement('i'); sonda.style.display = 'none'; document.body.appendChild(sonda); } sonda.style.color = 'rgb(1,2,3)'; sonda.style.color = 'var(--' + n + ')'; const m = getComputedStyle(sonda).color.match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : [128, 128, 128]; };
 const hechos = {}, cola = []; let va = false;
 const carga = (u, f) => { if (!u) return f(null); const i = new Image(); i.onload = () => f(i); i.onerror = () => f(null); i.src = u; };
+// los ya pintados se guardan en el móvil (IndexedDB) y no salen de él. Se tiran a las dos semanas, por si una app cambia de icono
+const despensa = (() => {
+  let db = null, listo = false; const L = [], ya = () => { if (listo) return; listo = true; L.splice(0).forEach(f => f()); }, CAD = 12096e5;
+  try { const q = indexedDB.open('palico', 1); q.onupgradeneeded = () => { q.result.createObjectStore('i'); }; q.onerror = ya; q.onblocked = ya; q.onsuccess = () => { db = q.result; let t = 0; try { t = +localStorage.getItem('palicot') || 0; if (!t || Date.now() - t > CAD || t > Date.now()) { localStorage.setItem('palicot', Date.now()); db.transaction('i', 'readwrite').objectStore('i').clear(); } } catch (e) {} ya(); }; } catch (e) { ya(); }
+  setTimeout(ya, 400);
+  return { lee: (k, f) => { const g = () => { if (!db) return f(null); let u = false; const z = v => { if (!u) { u = true; f(typeof v === 'string' && v ? v : null); } }; try { const q = db.transaction('i').objectStore('i').get(k); q.onsuccess = () => z(q.result); q.onerror = () => z(null); } catch (e) { z(null); } setTimeout(() => z(null), 500); }; listo ? g() : L.push(g); }, pon: (k, h) => { if (db && h) try { db.transaction('i', 'readwrite').objectStore('i').put(h, k); } catch (e) {} } };
+})();
 function sigue() {
   const T = cola[0]; if (!T) { va = false; return; } va = true;
-  const fin = h => { hechos[T.k] = h; cola.shift(); T.f.forEach(f => f(h)); setTimeout(sigue, 0); };
-  if (hechos[T.k] != null) return fin(hechos[T.k]);
-  const O = T.lee(), haz = s => { try { return s ? FAB[T.p](s, T.v, T.n) : ''; } catch (e) { return ''; } };
+  const fin = (h, de) => { hechos[T.k] = h; if (!de) despensa.pon(T.k, h); cola.shift(); T.f.forEach(f => f(h)); setTimeout(sigue, 0); };
+  if (hechos[T.k] != null) return fin(hechos[T.k], 1);
+  despensa.lee(T.k, c => { if (c) return fin(c, 1); const O = T.lee(), haz = s => { try { return s ? FAB[T.p](s, T.v, T.n) : ''; } catch (e) { return ''; } };
   // primero la capa del dibujo (Android 8 o más), luego el icono entero y, si no hay quien lo separe, la silueta de un color (Android 13)
   carga(O.f, f => { let s = null; if (f) { const D = lee(f); let a = 0; for (let i = 3; i < D.length; i += 4) a += D[i]; a /= 255 * Z * Z; if (a > .02 && a < .62) s = separa(D, true); } if (s && s.limpio) return fin(haz(s));
-    carga(O.i, g => { const e = g ? separa(lee(g)) : null; if (e && e.limpio) return fin(haz(e)); carga(O.m, h => { const w = h ? separa(lee(h), true) : null; if (w) { w.a = e ? e.a : [73, 88, 101]; w.b = null; } fin(haz(w || e || s)); }); }); });
+    carga(O.i, g => { const e = g ? separa(lee(g)) : null; if (e && e.limpio) return fin(haz(e)); carga(O.m, h => { const w = h ? separa(lee(h), true) : null; if (w) { w.a = e ? e.a : [73, 88, 101]; w.b = null; } fin(haz(w || e || s)); }); }); }); });
 }
 /** f(html) con el icono de `n` en el material `p`; html vacío si no se puede. Si ya está hecho, responde al momento. */
 PalBase.tinte = (n, p, lee, f) => {

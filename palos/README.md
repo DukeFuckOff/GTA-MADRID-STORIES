@@ -177,3 +177,8 @@ Los widgets llevan fondo propio en `.wfo` (batería que llena la tarjeta, agua c
 ## Interfaz y la mini isla (9.24)
 `web/interfaz.js` es el apartado Interfaz (`S.ui`): listas, esquinas, separación, animaciones, botones de abajo, panel lateral y accesibilidad. `web/ui.css` pone las filas en tarjetas (`tarjetas()` en `palos.js`) y los controles nuevos.
 `web/isleta.js` es la isla de Pal (`S.isl`): sale al mantener el botón elegido. Dentro de PalOS la pinta la página; encima de otras apps, la ventana del panel (`Edge.isla()`), con la pestaña, con el asistente de Android (`Asiste.java`) o con las teclas de volumen (`Teclas.java`, accesibilidad opcional que solo mira esas teclas y no puede leer la pantalla). No sale con el móvil bloqueado ni en llamada. Llamar y escribir a alguien siempre piden un toque. Lo que la isla manda a PalOS va por `Main.orden`, nunca en un Intent.
+
+## Pídeme algo entiende cómo se habla, y Rumbo y Apps más finos (9.30)
+
+`web/entiende.js` pasa lo dicho a la forma corta que ya sabía hacer `pide()`: números con letra, «las nueve menos cuarto de la noche», días de una alarma, cuentas («la mitad de 9», «raíz de 81»), y quita «oye Pal» y «por favor». Solo cambia texto dentro del móvil. «Enciende la linterna» ya no la apaga si estaba encendida.
+Los iconos teñidos se guardan en el móvil (`despensa` en `tinte.js`, IndexedDB `palico`, dos semanas): tras reiniciar no se vuelven a calcular. En Apps solo se pinta lo que se ve (`icoVe`).
