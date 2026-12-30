@@ -120,7 +120,7 @@
   <string name="s_yo">That was me</string>
   <string name="s_yo2">Take it as good the way it is now.</string>
   <string name="s_int">Untouched</string>
-  <string name="s_int0">Nothing to compare with yet. It’s noted on the first check.</string>
+  <string name="s_int0">Nothing to compare with yet. It’s noted by itself a few minutes after installing the ROM, or when you check.</string>
   <string name="s_int1">%1$d pieces, same as on %2$s</string>
   <string name="s_se">SELinux is off</string>
   <string name="s_se2">It’s the wall between apps and the system. Without it, a bad app gets much further.</string>
@@ -134,4 +134,6 @@
   <string name="s_boot2">Whoever holds it can change its system. That’s the price of running another ROM. Don’t hand it to just anyone, and set a PIN.</string>
   <string name="s_par">Android patches</string>
   <string name="s_par2">Up to %1$s. Anything found later is still open.</string>
+  <string name="s_aun">Not checked yet</string>
+  <string name="tapado">Another app is drawing over the screen. Close it, or turn off the light filter, and tap again.</string>
 </resources>

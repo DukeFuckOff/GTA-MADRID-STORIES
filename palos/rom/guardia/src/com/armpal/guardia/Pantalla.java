@@ -35,6 +35,9 @@ public class Pantalla extends Activity {
     }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); String p = i.getStringExtra("p"); va(p == null ? "" : "app:" + p); }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putString("en", en); }
+    /** Una app que se pinta encima puede esconder a qué le estás dando. Solo frena lo que da confianza; un filtro de luz también cuenta y por eso se explica. */
+    boolean tapado; boolean robado() { if (tapado) { sub.setText(R.string.tapado); sub.setTextColor(OJO); } return tapado; }
+    @Override public boolean dispatchTouchEvent(MotionEvent e) { if (e.getActionMasked() == MotionEvent.ACTION_DOWN) tapado = (e.getFlags() & MotionEvent.FLAG_WINDOW_IS_OBSCURED) != 0; else tapado |= (e.getFlags() & MotionEvent.FLAG_WINDOW_IS_OBSCURED) != 0; return super.dispatchTouchEvent(e); }
     static volatile boolean viva;
     @Override protected void onResume() { super.onResume(); viva = true; pinta(); }
     @Override protected void onPause() { super.onPause(); viva = false; h.removeCallbacksAndMessages(null); }
@@ -53,6 +56,7 @@ public class Pantalla extends Activity {
     void repasa() { en = ""; Escaner.empieza(getApplicationContext(), new Runnable() { @Override public void run() { h.post(new Runnable() { @Override public void run() { pinta(); } }); } }); pinta(); }
     final Runnable late = new Runnable() { @Override public void run() { if (!Escaner.va) pinta(); else estado(null, 0, 0); } };
     void estado(JSONObject o, int mal, int ojo) {
+        sub.setTextColor(GRIS);
         if (Escaner.va) { h.removeCallbacks(late); h.postDelayed(late, 250); tit.setText(R.string.mirando); sub.setText((Escaner.total < 0 ? getString(R.string.s) : Escaner.total == 0 ? "" : getString(R.string.van, Escaner.hechas, Math.max(Escaner.total, Escaner.hechas))) + "\n" + Escaner.donde); bot.setText(R.string.parar); tit.setTextColor(Color.WHITE); return; }
         bot.setText(R.string.revisar); int n = mal + ojo; if (o == null && n == 0) { tit.setText(R.string.t); tit.setTextColor(Color.WHITE); sub.setText(R.string.nunca); return; }
         tit.setText(n == 0 ? getString(R.string.bien) : getResources().getQuantityString(R.plurals.cosas, n, n)); tit.setTextColor(mal > 0 ? ROJO : n > 0 ? OJO : Color.WHITE);
@@ -109,10 +113,10 @@ public class Pantalla extends Activity {
             caja(getString(a.parada ? R.string.parada : fio ? R.string.fias : a.s.n == Motor.MAL ? R.string.v_mal : a.s.n == Motor.OJO ? R.string.v_ojo : R.string.v_bien), razones(a.s.r), a.parada || fio ? GRIS : a.s.n == 0 ? CELESTE : color(a.s.n));
             StringBuilder s = new StringBuilder(); for (int x : a.toca) s.append(s.length() > 0 ? ", " : "").append(getString(x)); caja(getString(R.string.puede), s.length() == 0 ? getString(R.string.nada) : s.toString(), 0); caja(getString(R.string.origen), de(a) + "\n" + getString(R.string.desde, DateUtils.formatDateTime(c, a.desde, DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_YEAR)), 0);
             if (a.s.r.contains("adm")) fila(null, getString(R.string.b_adm), getString(R.string.b_adm2), 0, new Runnable() { @Override public void run() { abre(new Intent().setClassName("com.android.settings", "com.android.settings.DeviceAdminSettings"), new Intent("android.settings.SECURITY_SETTINGS")); } });
-            if (!a.sis) fila(null, getString(a.parada ? R.string.b_sigue : R.string.b_para), getString(a.parada ? R.string.b_sigue2 : R.string.b_para2), 0, new Runnable() { @Override public void run() { if (!Apps.para(c, p, !a.parada)) Toast.makeText(c, R.string.no, Toast.LENGTH_LONG).show(); pinta(); } });
+            if (!a.sis) fila(null, getString(a.parada ? R.string.b_sigue : R.string.b_para), getString(a.parada ? R.string.b_sigue2 : R.string.b_para2), 0, new Runnable() { @Override public void run() { if (a.parada && robado()) return; if (!Apps.para(c, p, !a.parada)) Toast.makeText(c, R.string.no, Toast.LENGTH_LONG).show(); pinta(); } });
             fila(null, getString(a.sis ? R.string.b_quita0 : R.string.b_quita), getString(a.sis ? R.string.b_quita02 : R.string.b_quita2), 0, new Runnable() { @Override public void run() { abre(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + p)), null); } });
             fila(null, getString(R.string.b_aj), getString(R.string.b_aj2), 0, new Runnable() { @Override public void run() { abre(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + p)), null); } });
-            if (fio || a.s.n > 0 && !Apps.lista(a.s)) fila(null, getString(fio ? R.string.b_nofio : R.string.b_fio), getString(fio ? R.string.b_nofio2 : R.string.b_fio2), 0, new Runnable() { @Override public void run() { SharedPreferences.Editor e = getSharedPreferences("fio", 0).edit(); if (fio) e.remove(p); else e.putString(p, a.cert); e.apply(); pinta(); } });
+            if (fio || a.s.n > 0 && !Apps.lista(a.s)) fila(null, getString(fio ? R.string.b_nofio : R.string.b_fio), getString(fio ? R.string.b_nofio2 : R.string.b_fio2), 0, new Runnable() { @Override public void run() { if (!fio && robado()) return; SharedPreferences.Editor e = getSharedPreferences("fio", 0).edit(); if (fio) e.remove(p); else e.putString(p, a.cert); e.apply(); pinta(); } });
         } };
     }
     String razones(Collection<String> r) { StringBuilder s = new StringBuilder(); for (String k : r) s.append(s.length() > 0 ? "\n" : "").append(Textos.uno(this, k)); return s.length() == 0 ? getString(R.string.nadararo) : s.toString(); }
@@ -121,7 +125,7 @@ public class Pantalla extends Activity {
         return new Hace() { @Override public void hace() {
             atras(0); der.addView(txt(visible(x.getName()), 21, Color.WHITE, true)); der.addView(txt(visible(x.getParent()) + " · " + android.text.format.Formatter.formatShortFileSize(c, x.length()), 13, GRIS, false)); hueco(); caja(getString(s.n == Motor.MAL ? R.string.f_mal : s.n == Motor.OJO ? R.string.v_ojo : R.string.v_bien), razones(s.r), s.n == 0 ? CELESTE : color(s.n));
             fija(getString(R.string.f_borra), getString(R.string.f_borra2), new Runnable() { @Override public void run() { boolean y = x.delete(); if (y) android.media.MediaScannerConnection.scanFile(c, new String[]{p}, null, null); Toast.makeText(c, y ? R.string.f_ya : R.string.f_no, Toast.LENGTH_LONG).show(); va(""); } });
-            if (s.n == Motor.OJO) fila(null, getString(R.string.b_fio), getString(R.string.f_fio2), 0, new Runnable() { @Override public void run() { Set<String> l = new HashSet<String>(sueltos(c)); l.add(p); getSharedPreferences("fio", 0).edit().putStringSet("/archivos", l).apply(); va(""); } });
+            if (s.n == Motor.OJO) fila(null, getString(R.string.b_fio), getString(R.string.f_fio2), 0, new Runnable() { @Override public void run() { if (robado()) return; Set<String> l = new HashSet<String>(sueltos(c)); l.add(p); getSharedPreferences("fio", 0).edit().putStringSet("/archivos", l).apply(); va(""); } });
         } };
     }
     Hace usos(final Context c) throws Exception {
@@ -132,8 +136,8 @@ public class Pantalla extends Activity {
         final Set<String> l = Sistema.cambios(c); final SharedPreferences p = Escaner.p(c); final long desde = p.getLong("desde", 0), visto = p.getLong("visto", 0); final int n = p.getInt("piezas", 0), se = Sistema.selinux(); final boolean pub = Motor.PUBLICAS.contains(Apps.cert(getPackageManager(), "android")); final String su = Sistema.root(), par = Build.VERSION.SDK_INT >= 23 ? Build.VERSION.SECURITY_PATCH : "";
         return new Hace() { @Override public void hace() {
             atras(R.string.s); if (!l.isEmpty()) { StringBuilder s = new StringBuilder(getString(R.string.s_mal2)); int k = 0; for (String x : l) if (k++ < 15) s.append("\n").append(x); if (l.size() > 15) s.append("\n…"); caja(getString(R.string.s_mal), s.toString(), ROJO); }
-            else caja(getString(R.string.s_int), visto == 0 ? getString(R.string.s_int0) : getString(R.string.s_int1, n, DateUtils.formatDateTime(c, desde, DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_YEAR)), visto == 0 ? 0 : CELESTE);
-            if (!l.isEmpty()) fila(null, getString(R.string.s_yo), getString(R.string.s_yo2), 0, new Runnable() { @Override public void run() { Sistema.olvida(c); pinta(); } });
+            else caja(getString(visto == 0 ? R.string.s_aun : R.string.s_int), visto == 0 ? getString(R.string.s_int0) : getString(R.string.s_int1, n, DateUtils.formatDateTime(c, desde, DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_YEAR)), visto == 0 ? 0 : CELESTE);
+            if (!l.isEmpty()) fila(null, getString(R.string.s_yo), getString(R.string.s_yo2), 0, new Runnable() { @Override public void run() { if (robado()) return; Sistema.olvida(c); pinta(); } });
             if (se == 0) caja(getString(R.string.s_se), getString(R.string.s_se2), ROJO); if (su != null) caja(getString(R.string.s_su), getString(R.string.s_su2, su), OJO);
             if (pub) caja(getString(R.string.s_pub), getString(R.string.s_pub2), OJO); caja(getString(R.string.s_boot), getString(R.string.s_boot2), OJO); if (par.length() > 0) { String d = par; try { d = DateUtils.formatDateTime(c, new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).parse(par).getTime(), DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_YEAR); } catch (java.text.ParseException e) { } caja(getString(R.string.s_par), getString(R.string.s_par2, d), 0); } if (se == 1) caja(getString(R.string.s_se1), getString(R.string.s_se12), 0);
         } };

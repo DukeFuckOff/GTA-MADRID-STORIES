@@ -35,7 +35,7 @@ La app no borra ni instala nada: te lleva al sitio donde se hace. Los pasos para
 - **Apps:** compara firma, nombre y contenido con la lista, y busca mezclas peligrosas (de fuera de una tienda y además con accesibilidad y SMS, nombre de app del sistema, sin icono…). Mira cada app nueva al instalarse. Las de la lista y las que se hacen pasar por el sistema **las para sola**: no se borra nada y se deshace con un toque.
 - **Archivos:** apps disfrazadas de foto, `factura.pdf.apk`, nombres con letras al revés, macros, PDF que ejecutan cosas, y lo que haya dentro de los zip. EICAR incluido, para probarlo.
 - **Micro, cámara y ubicación:** quién los ha usado y cuándo. Android 10 lo apunta pero no lo enseña.
-- **El sistema:** apunta la huella de unas 1000 piezas de `/system` (apps, framework, ajustes, `hosts`) en el primer repaso; un centenar de programas internos no se los deja leer SELinux. Compara y avisa si algo cambia sin haber instalado nada. Al poner este zip se vuelve a apuntar (`etc/palos/puesta`).
+- **El sistema:** apunta la huella de unas 1000 piezas de `/system` (apps, framework, ajustes, `hosts`) a los cinco minutos de poner la ROM; un centenar de programas internos no se los deja leer SELinux. Compara y avisa si algo cambia sin haber instalado nada. Al poner este zip se vuelve a apuntar (`etc/palos/puesta`).
 - Repaso entero una vez al día, cargando.
 
 **La base va firmada con las claves públicas de Android** (test-keys): cualquiera puede firmar una app que el sistema tome por suya. En el emulador, una app firmada así entra como `uid 1000`, que es el propio sistema. El antivirus la para al instalarse, pero lo que lo arregla de raíz es firmar la base (abajo).

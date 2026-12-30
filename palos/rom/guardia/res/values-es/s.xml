@@ -120,7 +120,7 @@
   <string name="s_yo">He sido yo</string>
   <string name="s_yo2">Se da por bueno como está ahora.</string>
   <string name="s_int">Sin tocar</string>
-  <string name="s_int0">Todavía no hay con qué comparar. Se apunta en el primer repaso.</string>
+  <string name="s_int0">Todavía no hay con qué comparar. Se apunta solo, unos minutos después de poner la ROM, o al revisar.</string>
   <string name="s_int1">%1$d piezas, igual que el %2$s</string>
   <string name="s_se">SELinux apagado</string>
   <string name="s_se2">Es la pared que separa a las apps del sistema. Sin ella, una app mala llega mucho más lejos.</string>
@@ -134,4 +134,6 @@
   <string name="s_boot2">Quien lo tenga en la mano puede cambiarle el sistema. Es el precio de llevar otra ROM. No lo prestes a cualquiera y ponle PIN.</string>
   <string name="s_par">Parches de Android</string>
   <string name="s_par2">Hasta el %1$s. Lo que se haya descubierto después sigue abierto.</string>
+  <string name="s_aun">Sin mirar todavía</string>
+  <string name="tapado">Otra app está pintando encima de la pantalla. Ciérrala, o quita el filtro de luz, y vuelve a pulsar.</string>
 </resources>

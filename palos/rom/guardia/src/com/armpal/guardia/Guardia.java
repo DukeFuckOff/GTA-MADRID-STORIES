@@ -13,7 +13,7 @@ public class Guardia extends IntentService {
     public Guardia() { super("guardia"); }
     public static class Oye extends BroadcastReceiver {
         @Override public void onReceive(Context c, Intent i) {
-            String a = i.getAction(); if (Intent.ACTION_BOOT_COMPLETED.equals(a) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) { cadaDia(c); return; }
+            String a = i.getAction(); if (Intent.ACTION_BOOT_COMPLETED.equals(a) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) { cadaDia(c); estreno(c); return; }
             if (i.getData() == null || Intent.ACTION_PACKAGE_ADDED.equals(a) && i.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return; // si es una actualización llega también PACKAGE_REPLACED
             c.startService(new Intent(c, Guardia.class).setData(i.getData()).putExtra("nueva", Intent.ACTION_PACKAGE_ADDED.equals(a)));
         }
@@ -22,8 +22,11 @@ public class Guardia extends IntentService {
         JobScheduler j = (JobScheduler) c.getSystemService(JOB_SCHEDULER_SERVICE); for (JobInfo x : j.getAllPendingJobs()) if (x.getId() == 1) return;
         j.schedule(new JobInfo.Builder(1, new ComponentName(c, Diario.class)).setPeriodic(86400000L).setRequiresCharging(true).setPersisted(true).build());
     }
+    /** Recién puesta la ROM: a los cinco minutos se apunta cómo está el sistema, sin esperar a que alguien pulse. */
+    static boolean nueva(Context c) { return !Sistema.puesta().equals(Escaner.p(c).getString("puesta", null)); }
+    static void estreno(Context c) { if (nueva(c)) ((JobScheduler) c.getSystemService(JOB_SCHEDULER_SERVICE)).schedule(new JobInfo.Builder(2, new ComponentName(c, Diario.class)).setMinimumLatency(300000).setOverrideDeadline(1800000).build()); }
     public static class Diario extends JobService {
-        @Override public boolean onStartJob(final JobParameters p) { final Context c = getApplicationContext(); if (Pantalla.viva) return false; /* con la app delante manda el botón */ return Escaner.empieza(c, new Runnable() { @Override public void run() { resume(c); jobFinished(p, false); } }); }
+        @Override public boolean onStartJob(final JobParameters p) { final Context c = getApplicationContext(); if (Pantalla.viva || p.getJobId() == 2 && !nueva(c)) return false; /* con la app delante manda el botón */ return Escaner.empieza(c, new Runnable() { @Override public void run() { resume(c); jobFinished(p, false); } }); }
         @Override public boolean onStopJob(JobParameters p) { Thread t = Escaner.hilo; if (t != null) t.interrupt(); return true; }
     }
     @Override protected void onHandleIntent(Intent i) {
