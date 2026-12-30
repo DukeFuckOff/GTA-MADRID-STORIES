@@ -968,14 +968,14 @@ function pide(t) {
 function busca() {
   const t = $('cq').value; res = pide(PalBase.idioma.entra(t)); $('cx').hidden = !t;
   $('cr').innerHTML = t.trim() ? res.map((r, i) => '<button data-r="' + i + '" class="' + (r[4] ? 'gran' : '') + '"><span class="ap"><i' + (r[5] ? ' data-ic="' + esc(r[5]) + '"' : '') + '>' + (r[5] ? glyph(r[5]) : PalBase.DIB[r[0]] ? PalBase.icono(r[0], pack()) : ico(r[0])) + '</i></span><span><b>' + esc(r[1]) + '</b><small>' + esc(r[2]) + '</small></span></button>').join('')
-    : '<div class="ej">' + ['5 min', '12 × 8,50', 'llama a mamá', '¿qué tengo hoy?', 'notas y calculadora', 'apunta comprar pan', 'modo estudio', 'enseña gracias', '¿qué es el Armpal?', 'linterna'].map(x => '<button data-e="' + x + '">' + x + '</button>').join('') + '</div>' + '<div class="ult">' + S.rec.concat(['web', 'note', 'calc', 'time', 'cloud', 'apps', 'set']).filter((k, i, a) => a.indexOf(k) === i).slice(0, 7).map(app).join('') + '</div>';
+    : '<div class="ej">' + ['5 min', '12 × 8,50', 'llama a mamá', '¿qué tengo hoy?', 'notas y calculadora', 'apunta comprar pan', 'modo estudio', 'enseña gracias', 'cambiar el fondo', 'alarma a las 7:30', 'cara o cruz'].map(x => '<button data-e="' + x + '">' + x + '</button>').join('') + '</div>' + '<div class="ult">' + S.rec.concat(['web', 'note', 'calc', 'time', 'cloud', 'apps', 'set']).filter((k, i, a) => a.indexOf(k) === i).slice(0, 7).map(app).join('') + '</div>';
   icoPaint($('cr')); $('cr').scrollTop = 0;
 }
 function haz(r) { if (!r) return; if (!r[3]) return; cmd(false); r[3](); }
 $('cq').oninput = busca; $('cq').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') haz(res[0]); else if (e.key === 'Escape') cmd(false); };
 $('cx').innerHTML = ico('x'); $('mic').innerHTML = ico('mic'); $('cx').onclick = () => { $('cq').value = ''; busca(); };
 $('mic').onclick = () => escucha('oido');
-$('cr').onclick = e => { const b = e.target.closest('button'); if (!b) return; const D = b.dataset; if (D.r) haz(res[+D.r]); else if (D.e) { $('cq').value = D.e; busca(); } else if (D.go) go(D.go); };
+$('cr').onclick = e => { const b = e.target.closest('button'); if (!b) return; const D = b.dataset; if (D.r) haz(res[+D.r]); else if (D.e) { $('cq').value = b.textContent; busca(); if (!res[0] || res[0][0] === 'web' || res[0][0] === 'ia') { $('cq').value = D.e; busca(); } } else if (D.go) go(D.go); };
 $('viva').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; const k = b.dataset.l; if (k === 'cmd') cmd(!cmdOn); else if (k === 'torch') torch(false); else isla(k, b); };
 // tirar de la línea: sube con el dedo
 { let D = null; const ini = (e, el) => { const c = loc(e); D = { el, id: e.pointerId, y: c.y, x: c.x, t: e.timeStamp, on: false, k: cmdOn ? 1 : 0, ly: c.y, v: 0 }; };
