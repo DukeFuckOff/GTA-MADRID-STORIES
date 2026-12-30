@@ -53,6 +53,7 @@ sudo firma/prueba.sh e-firmada.zip
 ```
 - **Antes de estrenar el móvil.** Pasar de la base normal a esta, o al revés, obliga a borrar los datos.
 - **Guarda `CLAVES` fuera del repo y en dos sitios.** Sin ellas no se puede actualizar la base sin borrar el móvil, y quien las tenga puede firmar apps que manden en él.
+- Para pasarle las claves a alguien sin que las vea nadie más: esa persona abre `firma/llavero.html`, apunta su código secreto y da el otro. `firma/entrega.py` las cierra en una página que solo se abre con el secreto.
 - Después va el zip de PalOS, como siempre. Las apps de serie que la tienda de /e/ quisiera actualizar se quedan como están: su firma ya no coincide.
 - **Probado:** el instalador original del J7 la escribe entera en discos de mentira. La misma herramienta aplicada a la base del emulador arranca, da los mismos permisos a cada app y rechaza la app disfrazada. **Sin probar:** arrancar en un J7.
 

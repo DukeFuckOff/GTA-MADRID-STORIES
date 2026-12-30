@@ -4,3 +4,4 @@ claves/
 *.img
 *.zip
 __pycache__/
+claves*.html
