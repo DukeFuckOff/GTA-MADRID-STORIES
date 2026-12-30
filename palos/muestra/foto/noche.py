@@ -235,6 +235,69 @@ def t_mat(u, i):
     for s, q in O['sl']: s.material = O['ms'][k][q]
     a = (-1) ** k * (-.62 + .95 * sal(v * 1.3) + .12 * v); brillo(1.3, 1); return (470 * math.sin(a), -470 * math.cos(a), 235), (0, 8, -17), 112
 TOMAS['n_mat'] = (210, materiales_, 'cosmos', 50, 14, t_mat)
+# ---- Pal se multiplica: el doble en cada golpe, hasta 256
+NP_ = 256
+def fisica_pal():
+    f = D + '_pales.npz'
+    if os.path.exists(f): return np.load(f)['p']
+    s = bpy.context.scene; bpy.ops.rigidbody.world_add(); w = s.rigidbody_world; s.gravity = (0, 0, -150); s.render.fps = 30; w.substeps_per_frame = 24; w.solver_iterations = 30; w.point_cache.frame_start = 1; w.point_cache.frame_end = 400; R = random.Random(5); T = []
+    def cuerpo(o, tipo, forma): bpy.context.view_layer.objects.active = o; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.ops.rigidbody.object_add(type=tipo); b = o.rigid_body; b.collision_shape = forma; b.friction = .8; b.restitution = .3; b.use_margin = True; b.collision_margin = .02; T.append(o); return b
+    def caja(c, d, rx=0): bpy.ops.mesh.primitive_cube_add(size=1, location=Vector(c) * K); o = bpy.context.object; o.scale = Vector(d) * K; bpy.ops.object.transform_apply(location=False, rotation=False, scale=True); o.rotation_euler = (rx, 0, 0); return o
+    g = math.radians(76); n = Vector((0, math.cos(g), math.sin(g))); q = Vector((0, 35.1, .25)) + n * 36 + Vector((0, math.sin(g), -math.cos(g))) * 4.7
+    for c, d, rx in (((0, 0, -123), (4000, 4000, 80), 0), ((0, 1, -4.6), (156, 70, 9.4), 0), ((0, 0, -28), (128, 60, 36), 0), ((-34, 0, -52), (44, 78, 62), 0), ((34, 0, -52), (44, 78, 62), 0), (tuple(q), (156, 72, 9.4), g), ((0, 560, 0), (4000, 80, 3000), 0)): cuerpo(caja(c, d, rx), 'PASSIVE', 'BOX')
+    B = []; k = 0
+    for t in range(9):  # tandas: 1, 1, 2, 4 … 128
+        for j in range(1 if t == 0 else 2 ** (t - 1)):
+            f0 = int(15 * (t + 1) + (13 * j / max(1, 2 ** (t - 1)) if t > 3 else 4 * (j % 3) if t else 0)); e = R.uniform(.50, .66) if t else .66; bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1); o = bpy.context.object; o.scale = Vector((15.2, 13.2, 13.4)) * K * e; bpy.ops.object.transform_apply(location=False, rotation=False, scale=True); o.rotation_mode = 'XYZ'
+            b = cuerpo(o, 'ACTIVE', 'CONVEX_HULL'); b.mass = .1; b.linear_damping = .08; b.angular_damping = .5; x = 0 if t == 0 else R.uniform(-60, 60); z = R.uniform(20, 58); a = Vector((x, 26 + z * .25 - 12, z if t else 16)); v = Vector((x * .05 + R.uniform(-4, 4), -R.uniform(2.5, 9), R.uniform(3, 11))) if t else Vector((0, -.9, 2.6))
+            for q_, p in ((1, a), (f0 + 40, a), (f0 + 42, a + v * 2)): o.location = p * K; o.keyframe_insert('location', frame=q_)
+            o.rotation_euler = (0, 0, R.uniform(-.5, .5)) if t else (0, 0, 0); o.keyframe_insert('rotation_euler', frame=1); o.rotation_euler = (o.rotation_euler[0] - (.25 if t else 0), R.uniform(-.2, .2) if t else 0, o.rotation_euler[2]); o.keyframe_insert('rotation_euler', frame=f0 + 42)
+            [setattr(p, 'interpolation', 'LINEAR') for l in o.animation_data.action.layers for st in l.strips for cb in st.channelbags for c in cb.fcurves for p in c.keyframe_points]
+            b.kinematic = True; b.keyframe_insert('kinematic', frame=f0 + 41); b.kinematic = False; b.keyframe_insert('kinematic', frame=f0 + 42); [setattr(c, 'hide', 0) for c in ()]; o['e'] = e; o['f'] = f0; B.append(o)
+    # mientras esperan, que no estorben a los que ya han salido
+    for o in B: o.rigid_body.collision_collections[0] = True
+    for o in B: f0 = o['f']; o.location = Vector((o.location.x / K, 0, -400 - 40 * (B.index(o) % 9))) * K; o.keyframe_insert('location', frame=1); o.keyframe_insert('location', frame=f0 + 39)
+    P = np.zeros((240, len(B), 8), np.float32)
+    for i in range(1, 281):
+        s.frame_set(i)
+        if i > 40:
+            dg = bpy.context.evaluated_depsgraph_get()
+            for k, o in enumerate(B): m = o.evaluated_get(dg).matrix_world; P[i - 41, k] = (*(m.translation / K), *m.to_quaternion(), o['e'] * min(1, max(0, (i - 40 - o['f']) / 4)))
+    [bpy.data.objects.remove(o) for o in T]; bpy.ops.rigidbody.world_remove(); np.savez_compressed(f, p=P); return P
+def pales():
+    P = O['bo'] = fisica_pal(); pal3(); r = O['pal']; bpy.context.view_layer.update(); L = [o for o in r.children_recursive if o.type == 'MESH']; me = []; bpy.ops.object.select_all(action='DESELECT')
+    for o in L: m = o.matrix_world.copy(); o.parent = None; o.matrix_world = Matrix.Translation(Vector((0, 0, -13.6)) * K) @ m; o.select_set(True)
+    bpy.context.view_layer.objects.active = L[0]; bpy.ops.object.join(); b = bpy.context.object; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); O['bb'] = []
+    for k in range(P.shape[1]): o = bpy.data.objects.new('p', b.data); bpy.context.collection.objects.link(o); o.rotation_mode = 'QUATERNION'; O['bb'].append(o)
+    bpy.data.objects.remove(b); m = mat('suelo', (.05, .03, .12), .3); pf = [(-1500, -83.1), (420, -83.1)] + [(420 + 400 * math.sin(a * PI / 32), -83.1 + 400 * (1 - math.cos(a * PI / 32))) for a in range(1, 17)] + [(820, 3000)]; malla('ciclo', [(x, y, z) for y, z in pf for x in (-4000, 4000)], [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(len(pf) - 1)], m, None, 60); luz('gen', (-100, -500, 700), (0, 0, -40), 900, 500, 90000, (.92, .88, 1)); luz('tras', (300, 500, 500), (0, 0, 0), 700, 400, 60000, (.7, .6, 1))
+def t_pales(u, i):
+    from mathutils import Euler, Quaternion
+    for k, (o, p) in enumerate(zip(O['bb'], O['bo'][i])):
+        o.location = Vector(p[:3]) * K; o.rotation_quaternion = p[3:7]; v = ent((i - 196 - (k * 7 % 11) * .5) / 9)
+        if v > 0: o.rotation_quaternion = Quaternion(p[3:7]).slerp(Euler((-.32, 0, math.atan2(p[0] - 118, 640 + p[1]) * -1)).to_quaternion(), v); o.location.z += .9 * K * 8 * v * (1 - v)  # todos se giran a mirar
+        o.scale = (max(1e-4, p[7]),) * 3; o.hide_render = bool(p[7] <= 0)
+    brillo(1.4, 1.1); s = ent((i - 60) / 110); d = mez(430, 660, s); a = -.22 + .4 * u; return (d * math.sin(a), -d * math.cos(a), mez(170, 230, s)), (0, 0, mez(4, -14, s)), 104
+TOMAS['r_pales'] = (240, pales, 'cosmos', 46, 22, t_pales)
+# ---- Marte: medio enterrado en una duna, al atardecer. El cielo lo pone el montaje
+def duna(x, y):
+    n = lambda a, b: sum(math.sin(a * f + 1.7 * f + 2.1 * math.sin(b * f * .7)) / f for f in (1, 2.03, 3.9)); h = 26 * n(x / 330 + y / 900, y / 260) + 60 * math.exp(-((y - 620) / 260) ** 2) * (1 + .5 * math.sin(x / 210)); r = math.hypot(x, y - 5); k = math.exp(-(r / 150) ** 2); return (h - 45) * (1 - k) + k * (-30 + .10 * y - .10 * x) + 1.5 * math.sin((y + 14 * math.sin(x / 46)) / 6.5) * (1 - .6 * k)
+def marte():
+    mundo(.35, color=(1, .55, .36)); luz('sol', (760, 900, 330), (0, 0, -20), 130, 130, 520000, (1, .62, .34)); luz('rel', (-500, -600, 420), (0, 0, 0), 700, 500, 34000, (1, .70, .55)); R = random.Random(4)
+    m = mat('arena', (.36, .115, .045), .92, grano=.5, escala=14); nx, ny = 300, 360; X = [math.copysign(abs(k / nx * 2 - 1) ** 1.7, k / nx * 2 - 1) * 1300 for k in range(nx + 1)]; Y = [-560 + 1900 * (k / ny) ** 1.25 for k in range(ny + 1)]; malla('dunas', [(x, y, duna(x, y)) for y in Y for x in X], [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i) for j in range(ny) for i in range(nx)], m, None, 80)
+    from mathutils import noise; ro = mat('roca', (.17, .06, .032), .9, grano=.6, escala=8); pi = []
+    for k in range(4):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4, radius=1); o = bpy.context.object; o.location.x = 999
+        for v in o.data.vertices: v.co *= 1 + .55 * noise.noise(v.co * 1.3 + Vector((k * 9, 0, 0))) + .18 * noise.noise(v.co * 3.6)
+        o.data.materials.append(ro); o.data.shade_smooth(); pi.append(o)
+    for k in range(150):
+        x, y = R.uniform(-700, 700), -330 + 1300 * R.random() ** 1.3
+        if abs(x) < 125 and -200 < y < 110: continue
+        if abs(x) < 60 and y < 0: continue
+        o = bpy.data.objects.new('r', pi[k % 4].data); bpy.context.collection.objects.link(o); e = R.choice((3, 4, 6, 9, 16)) * (1 + (y > 250) * 1.6); o.scale = (e * K, e * K * R.uniform(.7, 1.1), e * K * R.uniform(.5, .8)); o.rotation_euler = (0, 0, R.uniform(0, 6)); o.location = Vector((x, y, duna(x, y) + e * .15)) * K
+    O['raiz'].rotation_euler = (.05, -.10, .16)
+def t_marte(u, i):
+    v = ent(u * 1.1); brillo(1.5 * ent((i - 112) / 14) if i < 200 else 1.5, 1); a = -.50 + .62 * v; d = mez(560, 330, v); return (d * math.sin(a), -d * math.cos(a), mez(52, 128, v)), (0, 0, mez(26, 14, v)), 108 * ent((i - 88) / 34)
+TOMAS['c_marte'] = (210, marte, 'cosmos', 40, 24, t_marte)
 def pantalla(n, f0, f1):  # dónde cae la mitad de arriba de la pantalla en cada fotograma, sin renderizar: (fotograma, 4 esquinas, xy de 0 a 1)
     from bpy_extras.object_utils import world_to_camera_view as wv
     N, _, tema, mm, f, fn = TOMAS[n]; limpia(); hace(*tex(tema)); O['co'] = []; ajusta(810, 1440, 1); c = camara_foto((0, -400, 100), (0, 0, 0), mm=mm, f=f); L = []

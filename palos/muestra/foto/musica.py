@@ -314,4 +314,22 @@ def nochevieja():  # 120 BPM: tensión, cinco campanadas y fiesta
     for b in range(10, 20):
         ac = AC[(b - 10) // 2 % 4]; pon(b, bombo(), .85); agacha(b, .3); b % 2 and pon(b, palma(), .5); [pon(b + k, bajo(ac[0] - 24, .25 * B / SR), .42, bus=sec) for k in (0, .5, .75)]; [pon(b + k / 4, lata(ac[(b + k) % 4] + 12, .22), .28, pan=.4 * (-1) ** k, bus=sec) for k in range(4)]; not b % 2 and pon(b, stab(ac, .9), .6, bus=sec)
     pon(20, stab([45, 57, 60, 64, 69], .9), .9); cierra(sys.argv[1], .25)
+def pales():  # 120 BPM: cada golpe el doble de ruido; luego silencio y todos te miran
+    pista(120, 20); r = np.random.default_rng(3); es = (60, 63, 65, 67, 70, 72, 75, 77)
+    pon(1, boing(72), .8)
+    for t in range(1, 9):
+        b = t + 1; n = 2 ** (t - 1); pon(b, bombo(), .4 + .05 * t); pon(b, bajo(36 + (t % 4 == 3) * 5 - (t % 4 == 2) * 4, .4 * B / SR), .4, bus=sec)
+        for j in range(min(n, 26)): h = b + (j / min(n, 26) * .9 if t > 3 else .25 * (j % 3)); pon(h, boing(es[r.integers(8)] + 12 * r.integers(2), .16, 14), .5 / (1 + .10 * min(n, 26)), pan=r.uniform(-.7, .7)); t > 3 and j % 3 == 0 and pon(h, voz([72 + r.integers(14)], .08), .12, pan=r.uniform(-.7, .7))
+        if t > 3: [pon(b + k / 4, plato(.05, 90), .12 + .03 * t) for k in range(4)]; pon(b + .5, palma(), .3 + .03 * t)
+    pon(8, aire(1.5 * B / SR), .5); pon(10, golpe(), .7); [pon(10.4 + .13 * k * (1 + .05 * k), boing(55 - k % 5, .12, 10), .30 - .012 * k, pan=r.uniform(-.7, .7)) for k in range(18)]
+    pon(13.05, rasga(.35), .4); pon(13.1, capa_((36, 43, 47, 54), 3.2 * B / SR, 700, 1, .05), .55); pon(13.1, golpe(), .8); pon(14.6, voz([79, 84], .16), .7); [pon(14.63 + .02 * k, voz([72 + 3 * k, 77 + 3 * k], .16), .16, pan=-.8 + .4 * k) for k in range(5)]
+    for b in range(16, 19): pon(b, bombo(), .7); pon(b + .5, palma(), .4); [pon(b + k / 2, lata(es[(2 * b + k) % 8] + 12, .2), .4, bus=sec) for k in (0, 1)]; pon(b, bajo(36, .3 * B / SR), .4, bus=sec)
+    pon(19, stab([48, 60, 63, 67, 72], .7), .8); cierra(sys.argv[1], .16)
+def marte():  # 90 BPM: viento, señal lejana y acorde grande al abrirse
+    pista(90, 13); n = B * 13; v = filtro(R.normal(size=n), 120, 700) * (.55 + .3 * np.sin(np.arange(n) / SR * .9) + .15 * np.sin(np.arange(n) / SR * 2.3)); pon(0, v * np.minimum(1, np.arange(n) / SR * 5), .20); pon(0, capa_((33, 40, 45), 6 * B / SR, 400, 1, .5), .5)
+    for b in range(6): b % 2 == 0 and pon(b + .5, chip(88, .07, .5), .10 + .02 * b, pan=.4); pon(b, bombo(), .22 + .05 * b); pon(b, bajo(21 + 12, .8 * B / SR), .25)
+    pon(3.6, aire(1.6 * B / SR), .5); pon(4.4, rasga(.5) * .5, .3); h = 112 / 30 * 90 / 60; pon(h, golpe(), 1); pon(h, plato(2.6, 1.4), .3)
+    for k, ac in enumerate(((45, 52, 57, 61, 64), (42, 49, 57, 61, 66), (38, 50, 57, 62, 66), (40, 52, 56, 59, 64))):
+        b = h + 2 * k; b < 12.5 and pon(b, capa_(ac, min(2.4, 13 - b) * B / SR, 1500, 1, .12), .55, bus=sec); [b + j / 2 < 12.4 and pon(b + j / 2, piano(ac[(j * 2) % 5] + 12, 2.2), .34, pan=.3 * (-1) ** j, bus=sec) for j in range(4)]; [b + j < 12.4 and (pon(b + j, bombo(), .6), pon(b + j, bajo(ac[0] - 12, .8 * B / SR), .4, bus=sec)) for j in (0, 1)]; b + 1 < 12.4 and pon(b + 1, palma(), .25)
+    cierra(sys.argv[1], .4)
 if __name__ == '__main__': globals()[sys.argv[2] if len(sys.argv) > 2 else 'edit']()

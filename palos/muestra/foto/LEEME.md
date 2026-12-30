@@ -32,6 +32,7 @@ Otros edits, con el mismo modelo y `edit.py` como motor (`python X.py SAL salida
 | `trailer.py` | `l_*`, `s_*`, `k_*_a`, `m_monta` | `trailer` |
 | `pal.py` · `ciudad.py` · `evolucion.py` · `domino.py` · `boceto.py` · `temas.py` | las de `noche.py`: `w_pal`, `c_ciudad`, `e_*`, `d_domino`, `x_*`, `y_*` | la del mismo nombre |
 | `tapa.py` · `bolas.py` · `materiales.py` | las de `noche.py`: `w_tapa`, `r_bolas`, `n_mat` | la del mismo nombre |
+| `pales.py` · `marte.py` | las de `noche.py`: `r_pales`, `c_marte` | la del mismo nombre |
 | `nochevieja.py` | `c_ciudad` (los fuegos los pinta el montaje) | `nochevieja` |
 
 `BISEL=0` casi dobla la velocidad; para fotos, sin él.
