@@ -24,7 +24,7 @@ const hora = s => {
   let h = +m[1], n = m[2] ? +m[2] : m[3] ? m[3] === 'media' ? 30 : m[3] === 'cuarto' ? 15 : +m[3] : m[4] ? -(m[4] === 'cuarto' ? 15 : +m[4]) : 0; if ((m[5] === 'tarde' || m[5] === 'noche' || m[6] === 'p') && h < 12) h += 12; if ((m[6] === 'a' || m[5] === 'madrugada') && h === 12 || m[5] === 'noche' && +m[1] === 12) h = 0; if (n < 0) { n += 60; h = (h + 23) % 24; } return { h, m: n };
 };
 const alarma = z => {
-  let m = /^(?:(?:pon|ponme|crea|programa|quiero)(?: una| la| el)? (?:alarma|despertador)|alarma|despertador|despiertame|levantame)\b ?(.*)$/.exec(z); if (!m) return null; let r = ' ' + m[1] + ' ', di = [], man = false;
+  let m = /^(?:(?:pon|ponme|crea|programa|quiero)(?: una| la| el)? (?:alarma|despertador)|alarma|despertador|despiertame|despierta|despiertes|levantame)\b ?(.*)$/.exec(z); if (!m) return null; let r = ' ' + m[1] + ' ', di = [], man = false;
   r = r.replace(/ (?:todos los dias|cada dia|a diario) /, () => { di = [0, 1, 2, 3, 4, 5, 6]; return ' '; }).replace(/ (?:entre semana|de lunes a viernes|los dias de (?:diario|clase)) /, () => { di = [0, 1, 2, 3, 4]; return ' '; }).replace(/ (?:el|los) (?:finde|fines? de semana|sabados? y (?:los )?domingos?) /, () => { di = [5, 6]; return ' '; });
   if (!di.length) { r = r.replace(/ (?:todos )?los ((?:lunes|martes|miercoles|jueves|viernes|sabados|domingos)(?:(?:,| y| ,) ?(?:los )?(?:lunes|martes|miercoles|jueves|viernes|sabados|domingos))*) /, (_, l) => { l.split(/[^a-z]+/).forEach(d => { if (DIAS[d] != null && !di.includes(DIAS[d])) di.push(DIAS[d]); }); di.sort(); return ' '; }); }
   r = r.replace(/ (?:para )?manana(?= )/, (x, i, s) => /(?:de|por) la$/.test(s.slice(0, i)) ? x : (man = true, '')).replace(/ hoy(?= )/, '').replace(/\s+/g, ' ').trim(); const h = hora(r.replace(/^por la (manana|tarde|noche) (.+)$/, '$2 de la $1')); return h ? { h: h.h, m: h.m, di, man } : null;
@@ -39,6 +39,6 @@ const calculo = z => {
 PalBase.entiende = {
   cifras, hora, alarma: z => alarma(cifras(z)), calculo: z => calculo(cifras(z)),
   // quita el saludo y los «por favor», también en el texto tal cual, que es el que se apunta
-  corta: t => { const s = String(t).trim().replace(/^[¿¡]+/, '').replace(/^(?:(?:oye|hey|eh|ok|vale)[, ]+)?(?:pal[, ]+)?(?=\S)/i, '').replace(/^(?:por favor|porfa(?:vor)?)[, ]+/i, '').replace(/^(?:(?:me )?(?:puedes|podr[ií]as)|quiero que(?: me)?) /i, '').replace(/[, ]+(?:por favor|porfa(?:vor)?|gracias|anda|t[ií]o)[.!?]*$/i, '').trim(); return s || String(t).trim(); }
+  corta: t => { const s = String(t).trim().replace(/^[¿¡]+/, '').replace(/^(?:(?:oye|hey|eh|ok|vale)[, ]+)?(?:pal[, ]+)?(?=\S)/i, '').replace(/^(?:por favor|porfa(?:vor)?)[, ]+/i, '').replace(/^(?:(?:me )?(?:puedes|podr[ií]as)|quiero que(?: me)?) /i, '').replace(/(?:[, ]+(?:por favor|porfa(?:vor)?)|, *(?:gracias|anda|t[ií]o))[.!?]*$/i, '').trim(); return s || String(t).trim(); }
 };
 }

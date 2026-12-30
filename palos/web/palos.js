@@ -714,7 +714,7 @@ let CH = [], iaOn = false, iaCfg = false, iaBusy = null, iaN = 0;
 const burb = (m, i) => { const o = []; let t = esc(m.t).replace(/\[\[orden:\s*([^\]]{1,120})\]\]/gi, (_, x) => { o.push(x.trim()); return ''; }).trim().replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^[*-] /gm, '· ').replace(/\n+/g, '<br>'); return '<div class="bu ' + (m.r === 'yo' ? 'yo' : 'pa') + (m.mal ? ' mal' : '') + '">' + t + '</div>' + o.slice(0, 2).map(x => { const R = pide(desesc(x))[0]; return R && R[0] !== 'web' && R[0] !== 'ia' ? '<button class="ord" data-ord="' + x + '">' + esc(R[1]) + '</button>' : ''; }).join(''); };
 const desesc = x => x.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 function pintaCh() {
-  { const m = CH[CH.length - 1]; if (MIN && MIN.on() && m && m.r === 'pal' && !iaBusy) MIN.llega({ t: PalBase.idioma.t(m.t), mal: m.mal, corto: m.corto }, m.mal ? [] : ordenes(m.t)); }
+  { const m = CH[CH.length - 1]; if (MIN && MIN.on() && m && m.r === 'pal' && !iaBusy) MIN.llega({ t: PalBase.idioma.t(sinOrd(m.t)), mal: m.mal, corto: m.corto }, m.mal ? [] : ordenes(m.t)); }
   const L = q('.chl'); if (!L) return; const u = CH[CH.length - 1];
   { const c = L.closest('.chat'); if (c) c.classList.toggle('vv-nuevo', !CH.length); }
   L.innerHTML = CH.length ? CH.map(burb).join('') + (iaBusy ? '<div class="bu pa pen"><i></i><i></i><i></i></div>' : '') : '<p>Pregúntame lo que quieras' + (iaOn ? '' : ' del Armpal') + '.</p><div class="ej">' + (iaOn ? ['¿Qué es el Armpal?', 'Cuéntame algo raro', 'Avísame en 10 minutos', '¿Qué viene después?'] : ['¿Qué es el Armpal?', '¿En qué cambia de un móvil?', '¿Qué viene después?', '¿Qué sabe hacer PalOS?']).map(x => '<button data-pq="' + x + '">' + x + '</button>').join('') + '</div>' + (iaOn ? '' : '<button class="big" data-ia="cfg">Ponerme el cerebro de Google</button>');
@@ -723,19 +723,19 @@ function pintaCh() {
 const ordenes = t => { const o = []; String(t).replace(/\[\[orden:\s*([^\]]{1,120})\]\]/gi, (_, x) => { const R = pide(x.trim())[0]; if (R && R[3] && R[0] !== 'web' && R[0] !== 'ia') o.push([R[1], R[3]]); return ''; }); return o.slice(0, 2); };
 const espera = (t, f) => { let y = false; const g = () => { if (!y) { y = true; f(); } }; if (mov.tel && PalBase.gente.orden(t)) { CASA.contactos(g); setTimeout(g, 1800); return true; } if (/\b(?:tengo|hay|hago|toca|agenda|mi) .*(?:hoy|manana|dia)\W*$/.test(llano(t)) && sabida(llano(t))) { setTimeout(g, 700); return true; } return false; };
 // lo que PalOS ya sabe o sabe hacer lo contesta el móvil al momento, sin gastar preguntas ni mandar nada a Google. Las órdenes salen como botón
-const aMano = R => R && R[3] && !/^(?:web|ia|size)$/.test(R[0]);
+const sinOrd = t => String(t).replace(/\s*\[\[[^\]]*\]\]/g, '').trim();
 function alMomento(t) {
   const en = PalBase.idioma.entra(t.replace(/[.!]+$/, '')).replace(/[\[\]]/g, ''), R = pide(en)[0]; if (!R) return ''; if (R[6]) return R[6].replace(/\[\[|\]\]/g, ''); if (R[0] === 'calc' || R[0] === 'size') return 'Son ' + R[1]; const b = '[[orden: ' + en + ']]'; if (en.length > 118) return '';
   if (R[0] === 'cielo') { const v = CIE && CIE.mira(); return (v ? 'En ' + v.n + ', ' + v.a[1] + '°. ' + CIE.frase(v) : 'Dime tu ciudad en Cielo y te lo cuento.') + b; }
-  return aMano(R) && (R[0] === 'phone' || R[0] === 'msg' || R[0] === 'cartel' || clara(R, en) || /^Tema /.test(R[1])) ? 'Toca tú y lo hago' + b : '';
+  return R[3] && !/^(?:web|ia)$/.test(R[0]) && (R[0] === 'phone' || R[0] === 'msg' || R[0] === 'cartel' || clara(R, en) || /^Tema /.test(R[1])) ? 'Toca tú y lo hago' + b : '';
 }
 function preg(t, ya) {
   t = String(t).trim().slice(0, 1500); if (!t || iaBusy) return; if (!ya && espera(PalBase.idioma.entra(t), () => preg(t, 1))) return;
-  const sab = alMomento(t); if (sab) { CH.push({ r: 'yo', t, loc: 1 }, { r: 'pal', t: sab, loc: 1 }); if (CH.length > 60) CH = CH.slice(-60); pintaCh(); return responde(PalBase.idioma.t(sab.replace(/\[\[.*$/, ''))); }
+  const sab = alMomento(t); if (sab) { CH.push({ r: 'yo', t, loc: 1 }, { r: 'pal', t: sab, loc: 1 }); if (CH.length > 60) CH = CH.slice(-60); pintaCh(); return responde(PalBase.idioma.t(sinOrd(sab))); }
   CH.push({ r: 'yo', t }); const yo = PalBase.sabe.local(PalBase.idioma.duda(t));
   if (iaOn && N) { const id = 'p' + (++iaN), L = CH.filter(m => !m.mal && !m.loc).slice(-12); while (L.length && L[0].r !== 'yo') L.shift(); iaBusy = id; const d = new Date(); N.ia('ask', JSON.stringify({ id, sys: PalBase.sabe.sistema(S.sabe, d.getHours() + ':' + two(d.getMinutes())) + (PalBase.idioma.L !== 'es' ? '\n\nLa persona usa PalOS en ' + PalBase.idioma.nombre + ': contesta siempre en ese idioma, natural y cercano. Las [[orden: …]] siguen en español.' : ''), turns: L.map(m => ({ r: m.r, t: m.t })) })); setTimeout(() => { if (iaBusy === id) iaIn({ id, err: 'He tardado demasiado. Prueba otra vez' }); }, 90000); }
   else CH.push({ r: 'pal', corto: !yo, t: yo || (N ? 'Eso no me lo sé de memoria. Con una clave gratis de Google puedo pensar de verdad: está en los ajustes de arriba a la derecha.' : 'En la demo solo contesto lo del Armpal. En el móvil, con tu clave de Google, pienso de verdad.') });
-  pintaCh(); if (!iaBusy) responde(PalBase.idioma.t(CH[CH.length - 1].t));
+  pintaCh(); if (!iaBusy) responde(PalBase.idioma.t(sinOrd(CH[CH.length - 1].t)));
 }
 function iaIn(j) {
   if (j.on != null) { const a = iaOn; iaOn = j.on; if (j.msg) toast(j.msg); if (iaOn && !a && j.msg) iaCfg = false; iaPrueba = false; if (pane('ia') && (j.msg || a !== iaOn)) draw('ia'); return; }
