@@ -57,6 +57,7 @@
   <string name="b_aj2">Change them in Android settings.</string>
   <string name="b_fio">I trust it</string>
   <string name="b_nofio">I don’t trust it any more</string>
+  <string name="b_nofio2">It will warn again.</string>
   <string name="b_fio2">Stops warning unless its signature changes.</string>
   <string name="f_borra">Delete the file</string>
   <string name="f_borra2">Hold. This can’t be undone.</string>

@@ -57,6 +57,7 @@
   <string name="b_aj2">Los cambias en los ajustes de Android.</string>
   <string name="b_fio">Me fío</string>
   <string name="b_nofio">Ya no me fío</string>
+  <string name="b_nofio2">Volverá a avisar.</string>
   <string name="b_fio2">Deja de avisar mientras no cambie de firma.</string>
   <string name="f_borra">Borrar el archivo</string>
   <string name="f_borra2">Mantén pulsado. No se puede deshacer.</string>

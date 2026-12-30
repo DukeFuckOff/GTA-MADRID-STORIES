@@ -63,17 +63,23 @@ public class Pantalla extends Activity {
     void pinta() {
         h.removeCallbacksAndMessages(null); final int v = ++vez; final Context c = getApplicationContext(); if (Escaner.va) estado(null, 0, 0);
         final String e = en; new Thread() { @Override public void run() { Hace x; try { x = e.equals("apps") ? apps(c) : e.equals("usos") ? usos(c) : e.startsWith("app:") ? app(c, e.substring(4)) : e.startsWith("f:") ? archivo(c, e.substring(2)) : e.equals("como") ? como() : e.equals("sis") ? sistema(c) : inicio(c); } catch (final Throwable t) { android.util.Log.e("Guardia", e, t); x = new Hace() { @Override public void hace() { der.addView(txt(getString(R.string.no), 16, GRIS, false)); } }; }
-            final Hace y = x; h.post(new Runnable() { @Override public void run() { if (v != vez || isFinishing()) return; der.removeAllViews(); y.hace(); } }); } }.start();
+            final Hace y = x; h.post(new Runnable() { @Override public void run() { if (v != vez || isFinishing()) return; der.removeAllViews(); y.hace(); } });
+            if (e.length() > 0) try { final JSONObject o = Escaner.visto(c); final List<Cosa> l = cosas(c, o, Escaner.lista(c)); final int m = malas(l); h.post(new Runnable() { @Override public void run() { if (v == vez && !isFinishing()) estado(o, m, l.size() - m); } }); } catch (Exception t) { android.util.Log.e("Guardia", "izquierda", t); } } }.start(); // la portada ya lo hace ella
     }
     static class Cosa { String t, d, a; int n; Drawable i; }
-    Hace inicio(final Context c) throws Exception {
-        final JSONObject o = Escaner.visto(c); final List<Cosa> l = new ArrayList<Cosa>(); int m = 0, j = 0; final Lista k = Escaner.lista(c); final int cuantas = Apps.lista(c).size(); PackageManager q = getPackageManager();
+    /** Todo lo que hay que mirar, lo peor primero. */
+    List<Cosa> cosas(Context c, JSONObject o, Lista k) throws Exception {
+        List<Cosa> l = new ArrayList<Cosa>(); PackageManager q = getPackageManager();
         // las apps se miran ahora mismo, sin esperar al repaso: puede haber una recién instalada
         Apps.Manos ma = Apps.manos(c, true); for (PackageInfo pi : Apps.lista(c)) { Apps.App y = Apps.mira(c, pi, k, ma, false); if (y.s.n == 0 || y.parada || Apps.fio(c, y)) continue; Cosa z = new Cosa(); z.t = y.n; z.d = Textos.motivo(this, y.s); z.a = "app:" + y.p; z.n = y.s.n; z.i = q.getApplicationIcon(pi.applicationInfo); l.add(z); }
         if (o != null) { JSONArray g = o.getJSONArray("f");
             for (int i = 0; i < g.length(); i++) { JSONObject x = g.getJSONObject(i); Cosa z = new Cosa(); File w = new File(x.getString("f")); if (sueltos(c).contains(w.getPath())) continue; z.t = visible(w.getName()); z.d = Textos.motivo(this, claves(x)); z.a = "f:" + w.getPath(); z.n = x.getInt("n"); l.add(z); } }
         if (!Sistema.cambios(c).isEmpty()) { Cosa z = new Cosa(); z.t = getString(R.string.s); z.d = getString(R.string.s_mal); z.a = "sis"; z.n = Motor.MAL; l.add(z); }
-        Collections.sort(l, new Comparator<Cosa>() { @Override public int compare(Cosa a, Cosa b) { return b.n - a.n; } }); for (Cosa z : l) if (z.n == Motor.MAL) m++; else j++; final int mal = m, ojo = j;
+        Collections.sort(l, new Comparator<Cosa>() { @Override public int compare(Cosa a, Cosa b) { return b.n - a.n; } }); return l;
+    }
+    static int malas(List<Cosa> l) { int m = 0; for (Cosa z : l) if (z.n == Motor.MAL) m++; return m; }
+    Hace inicio(final Context c) throws Exception {
+        final JSONObject o = Escaner.visto(c); final Lista k = Escaner.lista(c); final int cuantas = Apps.lista(c).size(); final List<Cosa> l = cosas(c, o, k); final int mal = malas(l), ojo = l.size() - mal;
         return new Hace() { @Override public void hace() {
             estado(o, mal, ojo); for (final Cosa z : l) fila(z.i, z.t, z.d, color(z.n), new Runnable() { @Override public void run() { deLista = false; va(z.a); } }); if (!l.isEmpty()) hueco();
             fila(null, getString(R.string.a), getResources().getQuantityString(R.plurals.apps, cuantas, cuantas) + ". " + getString(R.string.a2), 0, new Runnable() { @Override public void run() { va("apps"); } });
@@ -106,7 +112,7 @@ public class Pantalla extends Activity {
             if (!a.sis) fila(null, getString(a.parada ? R.string.b_sigue : R.string.b_para), getString(a.parada ? R.string.b_sigue2 : R.string.b_para2), 0, new Runnable() { @Override public void run() { if (!Apps.para(c, p, !a.parada)) Toast.makeText(c, R.string.no, Toast.LENGTH_LONG).show(); pinta(); } });
             fila(null, getString(a.sis ? R.string.b_quita0 : R.string.b_quita), getString(a.sis ? R.string.b_quita02 : R.string.b_quita2), 0, new Runnable() { @Override public void run() { abre(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + p)), null); } });
             fila(null, getString(R.string.b_aj), getString(R.string.b_aj2), 0, new Runnable() { @Override public void run() { abre(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + p)), null); } });
-            if (a.s.n > 0 && !Apps.lista(a.s)) fila(null, getString(fio ? R.string.b_nofio : R.string.b_fio), getString(R.string.b_fio2), 0, new Runnable() { @Override public void run() { SharedPreferences.Editor e = getSharedPreferences("fio", 0).edit(); if (fio) e.remove(p); else e.putString(p, a.cert); e.apply(); pinta(); } });
+            if (fio || a.s.n > 0 && !Apps.lista(a.s)) fila(null, getString(fio ? R.string.b_nofio : R.string.b_fio), getString(fio ? R.string.b_nofio2 : R.string.b_fio2), 0, new Runnable() { @Override public void run() { SharedPreferences.Editor e = getSharedPreferences("fio", 0).edit(); if (fio) e.remove(p); else e.putString(p, a.cert); e.apply(); pinta(); } });
         } };
     }
     String razones(Collection<String> r) { StringBuilder s = new StringBuilder(); for (String k : r) s.append(s.length() > 0 ? "\n" : "").append(Textos.uno(this, k)); return s.length() == 0 ? getString(R.string.nadararo) : s.toString(); }

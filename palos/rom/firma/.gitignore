@@ -1,0 +1,6 @@
+claves/
+*.pk8
+*.pem
+*.img
+*.zip
+__pycache__/

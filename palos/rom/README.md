@@ -38,11 +38,23 @@ La app no borra ni instala nada: te lleva al sitio donde se hace. Los pasos para
 - **El sistema:** apunta la huella de unas 1000 piezas de `/system` (apps, framework, ajustes, `hosts`) en el primer repaso; un centenar de programas internos no se los deja leer SELinux. Compara y avisa si algo cambia sin haber instalado nada. Al poner este zip se vuelve a apuntar (`etc/palos/puesta`).
 - Repaso entero una vez al día, cargando.
 
-**La base va firmada con las claves públicas de Android** (test-keys): cualquiera puede firmar una app que el sistema tome por suya. Por eso el antivirus para las que lleguen firmadas con la de plataforma. Arreglarlo del todo es volver a firmar la base entera.
+**La base va firmada con las claves públicas de Android** (test-keys): cualquiera puede firmar una app que el sistema tome por suya. En el emulador, una app firmada así entra como `uid 1000`, que es el propio sistema. El antivirus la para al instalarse, pero lo que lo arregla de raíz es firmar la base (abajo).
 
 **La lista** (`guardia/assets/lista.txt`) la hace `guardia/lista.py` con [stalkerware-indicators](https://github.com/AssoEchap/stalkerware-indicators) de Echap (CC-BY 4.0) y [malware-ioc](https://github.com/eset/malware-ioc) de ESET (BSD). Es muy buena con apps espía y corta con virus corrientes: ahí tiran las mezclas. La app baja la de Echap solo si se pulsa «Actualizar la lista».
 
 Un virus nuevo puede pasar, y la app lo dice. `guardia/prueba/prueba.sh` prueba el motor en el ordenador; `guardia/build.sh` compila.
+
+## Firmar la base con claves propias (opcional)
+`firma/` coge el zip de la /e/OS del J7, cambia las claves públicas por unas tuyas y deja otro zip que se instala igual. No toca nada más: ni programas, ni permisos, ni etiquetas de SELinux.
+```
+firma/firma.py claves CLAVES
+sudo firma/base.py CLAVES e.zip e-firmada.zip
+sudo firma/prueba.sh e-firmada.zip
+```
+- **Antes de estrenar el móvil.** Pasar de la base normal a esta, o al revés, obliga a borrar los datos.
+- **Guarda `CLAVES` fuera del repo y en dos sitios.** Sin ellas no se puede actualizar la base sin borrar el móvil, y quien las tenga puede firmar apps que manden en él.
+- Después va el zip de PalOS, como siempre. Las apps de serie que la tienda de /e/ quisiera actualizar se quedan como están: su firma ya no coincide.
+- **Probado:** el instalador original del J7 la escribe entera en discos de mentira. La misma herramienta aplicada a la base del emulador arranca, da los mismos permisos a cada app y rechaza la app disfrazada. **Sin probar:** arrancar en un J7.
 
 ## La copia de seguridad
 `PalOS-copia.zip` se instala desde el recovery **antes** de cambiar nada. Guarda en la microSD la EFS (los IMEI), el módem, el arranque y la tabla de particiones, y comprueba cada fichero. Del móvil solo lee. Lleva datos privados: no la compartas.
