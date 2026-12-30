@@ -332,4 +332,12 @@ def marte():  # 90 BPM: viento, señal lejana y acorde grande al abrirse
     for k, ac in enumerate(((45, 52, 57, 61, 64), (42, 49, 57, 61, 66), (38, 50, 57, 62, 66), (40, 52, 56, 59, 64))):
         b = h + 2 * k; b < 12.5 and pon(b, capa_(ac, min(2.4, 13 - b) * B / SR, 1500, 1, .12), .55, bus=sec); [b + j / 2 < 12.4 and pon(b + j / 2, piano(ac[(j * 2) % 5] + 12, 2.2), .34, pan=.3 * (-1) ** j, bus=sec) for j in range(4)]; [b + j < 12.4 and (pon(b + j, bombo(), .6), pon(b + j, bajo(ac[0] - 12, .8 * B / SR), .4, bus=sec)) for j in (0, 1)]; b + 1 < 12.4 and pon(b + 1, palma(), .25)
     cierra(sys.argv[1], .4)
+def infinito():  # 120 BPM, 24 golpes y vuelta a empezar: escala que sube sin acabar nunca (tonos de Shepard)
+    pista(120, 24); n = int(24 * B); t = np.arange(n) / SR; pos = np.arange(n) / n
+    for o in range(7): h = (o + pos * 2) % 7 if False else o + pos; f = 41.2 * 2 ** h; v = np.exp(-((h - 3.2) / 1.25) ** 2); pon(0, np.sin(2 * np.pi * np.cumsum(f) / SR + o) * v, .20, pan=.5 * (-1) ** o, bus=sec)
+    AC = [(57, 60, 64, 69), (53, 57, 60, 65), (55, 59, 62, 67), (52, 55, 59, 64)]
+    for b in range(24):
+        ac = AC[b // 3 % 4]; pon(b, bombo(), .75); agacha(b, .3); b % 3 == 1 and pon(b + .5, palma(), .4); pon(b + .5, plato(.05, 80), .28); [pon(b + k, bajo(ac[0] - 24, .25 * B / SR), .4, bus=sec) for k in (0, .5, .75)]; [pon(b + k / 4, lata(ac[(b + k) % 4] + 12, .18), .26, pan=.5 * (-1) ** k, bus=sec) for k in range(4)]
+        if b % 3 == 0: pon(b, stab(ac, .8), .6, bus=sec); b and pon(b - .5, aire(.25), .35)
+    cierra(sys.argv[1], .0)
 if __name__ == '__main__': globals()[sys.argv[2] if len(sys.argv) > 2 else 'edit']()

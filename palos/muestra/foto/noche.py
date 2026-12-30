@@ -298,15 +298,23 @@ def marte():
 def t_marte(u, i):
     v = ent(u * 1.1); brillo(1.5 * ent((i - 112) / 14) if i < 200 else 1.5, 1); a = -.50 + .62 * v; d = mez(560, 330, v); return (d * math.sin(a), -d * math.cos(a), mez(52, 128, v)), (0, 0, mez(26, 14, v)), 108 * ent((i - 88) / 34)
 TOMAS['c_marte'] = (210, marte, 'cosmos', 40, 24, t_marte)
-def pantalla(n, f0, f1):  # dónde cae la mitad de arriba de la pantalla en cada fotograma, sin renderizar: (fotograma, 4 esquinas, xy de 0 a 1)
+# ---- zoom infinito: de frente a la mitad de arriba, para que dentro quepa otra foto igual
+def infinito(k):
+    def lz():
+        materiales_() if k else claro_k()
+        for s, q in (O['sl'] if k else []): s.material = O['ms'][k - 1][q]
+    return lz
+def t_inf(u, i): g = math.radians(76); n = Vector((0, -math.sin(g), math.cos(g))); c = Vector((0, 35.1 + 35.5 * math.cos(g), .25 + 35.5 * math.sin(g))); brillo(1.2, 1); return tuple(c + n * 760), tuple(c), 104
+for q, k in (('titanio', 0), ('negro', 0), ('rojo', 0), ('azul', 0), ('oro', 1), ('nogal', 2), ('caramelo', 5), ('jade', 6)): TOMAS['i_' + q] = (1, infinito(k), 'cosmos', 82, 40, t_inf)
+def pantalla(n, f0, f1, W4=((.05, .97), (.95, .97), (.95, .56), (.05, .56))):  # dónde cae la mitad de arriba de la pantalla en cada fotograma, sin renderizar: (fotograma, 4 esquinas, xy de 0 a 1)
     from bpy_extras.object_utils import world_to_camera_view as wv
     N, _, tema, mm, f, fn = TOMAS[n]; limpia(); hace(*tex(tema)); O['co'] = []; ajusta(810, 1440, 1); c = camara_foto((0, -400, 100), (0, 0, 0), mm=mm, f=f); L = []
     for i in range(f0, f1):
-        de, a, ab = fn(i / (N - 1), i); pliega(ab); mira(c, de, a); bpy.context.view_layer.update(); h = bpy.data.objects['hoja']; m = h.data; uv = m.uv_layers[0].data; U = {l.vertex_index: tuple(uv[k].uv) for k, l in enumerate(m.loops)}; e = []
-        for q in ((.05, .97), (.95, .97), (.95, .56), (.05, .56)): v = min(U, key=lambda j: math.dist(U[j], q)); p = wv(bpy.context.scene, c, h.matrix_world @ m.vertices[v].co); e.append((*U[v], p.x, 1 - p.y))
+        de, a, ab = fn(i / max(1, N - 1), i); pliega(ab); mira(c, de, a); bpy.context.view_layer.update(); h = bpy.data.objects['hoja']; m = h.data; uv = m.uv_layers[0].data; U = {l.vertex_index: tuple(uv[k].uv) for k, l in enumerate(m.loops)}; e = []
+        for q in W4: v = min(U, key=lambda j: math.dist(U[j], q)); p = wv(bpy.context.scene, c, h.matrix_world @ m.vertices[v].co); e.append((*U[v], p.x, 1 - p.y))
         L.append(e)
     np.savez(D + '_pantalla_' + n + '.npz', p=np.array(L), f0=f0)
-if __name__ == '__main__' and sys.argv[2] == 'pantalla': pantalla(sys.argv[3], int(sys.argv[4]), int(sys.argv[5]))
+if __name__ == '__main__' and sys.argv[2] == 'pantalla': pantalla(sys.argv[3], int(sys.argv[4]), int(sys.argv[5]), *([((0, .75), (1, .75), (.5, 1), (.5, .53))] if sys.argv[3][:2] == 'i_' else []))
 elif __name__ == '__main__':
     A = sys.argv[3:] + [None] * 5
     for n in sys.argv[2].split(','): rueda(n, int(A[0] or 720), int(A[1] or 20), int(A[2] or 0), int(A[3] or 999), int(A[4] or 1))
