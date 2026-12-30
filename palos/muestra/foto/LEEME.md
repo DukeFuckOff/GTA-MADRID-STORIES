@@ -31,5 +31,6 @@ Otros edits, con el mismo modelo y `edit.py` como motor (`python X.py SAL salida
 | `platano.py` | `p_platano` | `platano` |
 | `trailer.py` | `l_*`, `s_*`, `k_*_a`, `m_monta` | `trailer` |
 | `pal.py` · `ciudad.py` · `evolucion.py` · `domino.py` · `boceto.py` · `temas.py` | las de `noche.py`: `w_pal`, `c_ciudad`, `e_*`, `d_domino`, `x_*`, `y_*` | la del mismo nombre |
+| `tapa.py` · `bolas.py` · `materiales.py` | las de `noche.py`: `w_tapa`, `r_bolas`, `n_mat` | la del mismo nombre |
 
 `BISEL=0` casi dobla la velocidad; para fotos, sin él.

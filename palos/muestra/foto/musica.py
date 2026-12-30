@@ -269,4 +269,35 @@ def temas():  # 150 BPM, disco: un acorde nuevo por tema
         pon(b, bombo(), .8); agacha(b, .3); pon(b + .5, plato(.07, 60), .35); b % 2 and pon(b, palma(), .45); r = RA[min(13, int(b / 1.5))] - 24 if b < FI else (33, 33, 36, 31)[(b - FI) // 2 % 4]; [pon(b + k / 4, bajo(r + (12 if k % 2 else 0), .2 * B / SR), .34, bus=sec) for k in range(4)]
     for k, r in enumerate(RA): pon(1.5 * k, stab([r, r + (3 if k < 8 else 4), r + 7, r + 12], .5), .75, bus=sec); pon(1.5 * k, lata(r + 24, .3), .35, bus=sec); pon(1.5 * k + .75, stab([r, r + 7, r + 12], .2), .4, bus=sec); k and pon(1.5 * k - .2, aire(.08), .35); pon(1.5 * k, encaje(.6), .35)
     pon(FI - 1, aire(B / SR), .6); pon(FI, golpe(), .9); [pon(FI + .07 * k, clic(1500 + 120 * k, 120), .35) for k in range(14)]; [pon(FI + 1 + k * .5, lata((69, 72, 76, 79)[k % 4], .25), .35, pan=.3 * (-1) ** k, bus=sec) for k in range(12)]; pon(28, stab([45, 57, 60, 64, 69], .8), .9); cierra(sys.argv[1], .15)
+def tapa():  # 120 BPM: Pal contento, sospecha, silencio y el estallido
+    pista(120, 18); me_ = (60, 64, 67, 72, 69, 67, 64, 62)
+    for b in range(3): [pon(b + k / 2, lata(me_[(2 * b + k) % 8] + 12, .2), .42, pan=.2 * (-1) ** k, bus=sec) for k in (0, 1)]; pon(b, bajo((36, 41, 43)[b], .3 * B / SR), .34, bus=sec); pon(b + .02, boing(67 + 2 * b, .28), .4); pon(b + .6, bombo(), .4)
+    pon(3.2, voz([71, 69], .13), .4); pon(4.4, voz([69, 72, 74], .1), .45)
+    for h in (3.75, 4.75): pon(h, rasga(.3) * .6, .4); pon(h, chip(48, .3, .4), .12)
+    for k in range(5): pon(3.6 + k * .5, clic(700, 60), .3)
+    pon(5.45, aire(.42), .8); pon(6.3, golpe(), 1); pon(6.3, puno(), .7); pon(6.32, boing(43, .5, 5), .6); pon(6.6, clic(500, 40), .4)
+    pon(7.6, clic(2200, 200), .3); pon(8.1, clic(2200, 200), .3); pon(8.6, rasga(.45) * .5, .4); pon(9.6, clic(900, 60), .4)
+    pon(10.15, chip(84, .08, .5), .25); pon(10.45, chip(84, .08, .5), .25); pon(10.8, voz([60, 58], .18), .4)
+    pon(11.5, boing(72, .6, 6), 1); pon(11.5, golpe(), .7); pon(12.7, bombo(), .6)
+    for b in range(12, 18):
+        if b < 17: pon(b, bombo(), .65); b % 2 and pon(b, palma(), .4); [pon(b + k / 2, lata(me_[(2 * b + k) % 8] + 12, .2), .42, pan=.2 * (-1) ** k, bus=sec) for k in (0, 1)]; pon(b, bajo((36, 41, 43, 36, 43)[b - 12], .3 * B / SR), .4, bus=sec)
+    pon(12.9, voz([76, 79, 84], .1), .5); pon(17, stab([48, 60, 64, 67, 72], .7), .8); cierra(sys.argv[1], .14)
+def bolas():  # 120 BPM: gotas al azar en la misma escala, subida y golpe en 8,4
+    pista(120, 18); es = (0, 2, 4, 7, 9); AC = [(60, 64, 67, 71), (57, 60, 64, 67), (53, 57, 60, 64), (55, 59, 62, 67)]
+    for c in range(5): b = 4 * c; du = min(4, 18 - b); pon(b, capa_(AC[c % 4], du * B / SR + .3, 700 + 250 * c, 1, .2), .32, bus=sec)
+    b = 0.
+    while b < 8.1: pon(b, lata(72 + es[R.integers(5)] + 12 * R.integers(2), .3), .16 + .025 * b, pan=R.uniform(-.7, .7), bus=sec); pon(b, clic(1400 + 900 * R.random(), 160), .22, pan=R.uniform(-.7, .7)); b += .34 - .028 * b + .06 * R.random()
+    for q in range(2, 8): pon(q, bombo(), .4 + .05 * q); pon(q, bajo((36, 33, 29, 31)[q // 4], .6 * B / SR), .4, bus=sec); agacha(q, .4)
+    pon(6.4, aire(2 * B / SR), .7); [pon(7.4 + k / 8, palma(), .16 + .04 * k) for k in range(8)]; pon(8.4, golpe(), 1); pon(8.4, puno(), .7); pon(8.4, plato(2, 2), .3); pon(8.4, stab([36, 48, 60, 64, 67, 71], 1.4), .8)
+    for q in range(9, 18):
+        if q == 17: break
+        ac = AC[(q // 4) % 4]; pon(q, bombo(), .8); agacha(q, .3); q % 2 and pon(q, palma(), .45); [pon(q + k, bajo(ac[0] - 24, .25 * B / SR), .42, bus=sec) for k in (0, .5, .75)]; [pon(q + k / 4, lata(ac[(q + k) % 4] + 12, .22), .28, pan=.4 * (-1) ** k, bus=sec) for k in range(4)]; pon(q + .5, plato(.06, 70), .3)
+    pon(17, stab([48, 60, 64, 67, 72], .7), .8); cierra(sys.argv[1], .22)
+def materiales():  # 120 BPM: golpe cada dos tiempos con un sonido por material
+    pista(120, 20); RA = (57, 53, 60, 55, 57, 62, 60)
+    for b in range(19):
+        r = (RA[b // 2] if b < 14 else (57, 53, 60)[(b - 14) // 2]) - 24; pon(b, bombo(), .8); agacha(b, .3); pon(b + .5, plato(.06, 70), .3); b % 2 and pon(b, palma(), .5); [pon(b + k, bajo(r, .22 * B / SR), .42, bus=sec) for k in (0, .5, .75)]; [pon(b + k / 4, lata(r + 36 + (0, 7, 12, 3)[k], .2), .2, pan=.4 * (-1) ** k, bus=sec) for k in range(4)]
+    for k, r in enumerate(RA): b = 2 * k; pon(b, stab([r - 12, r, r + 3 + (k in (1, 2, 3, 6)), r + 7, r + 12], .6), .65, bus=sec); k and pon(b - .3, aire(.15), .45)
+    pon(.05, lata(93, .8), .4); pon(2.05, clic(420, 40), .7); pon(2.3, clic(520, 40), .5); pon(4.05, clic(2600, 30), .5); pon(6., golpe(), .6); pon(6.05, rasga(.6) * .6, .4); [pon(8 + .12 * j, chip((84, 88, 91, 96)[j], .1, .5), .2) for j in range(4)]; pon(10.05, piano(88, 2), .5); pon(12.05, encaje(1.), .8)
+    pon(14, golpe(), .9); pon(14, plato(2, 2), .3); [pon(14 + .12 * k, clic(1300 + 160 * k, 100), .4) for k in range(7)]; pon(19, stab([45, 57, 60, 64, 69], .7), .8); cierra(sys.argv[1], .16)
 if __name__ == '__main__': globals()[sys.argv[2] if len(sys.argv) > 2 else 'edit']()

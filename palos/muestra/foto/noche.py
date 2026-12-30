@@ -1,5 +1,5 @@
 # Más tomas, con el mismo uso que tomas.py: evolución (e_*), dominó (d_domino), ciudad (c_ciudad), Pal en 3D (w_pal), boceto a real (x_*) y temas (y_*).
-from tomas import *; import tomas, random
+from tomas import *; import tomas, random, numpy as np
 def fuera_armpal():
     for o in list(O['raiz'].children_recursive): bpy.data.objects.remove(o)
 def emi(n, img=None, col=(1, 1, 1), f=1.):  # pantalla o luz que no molesta al muestreo
@@ -156,6 +156,85 @@ for n, lz in (('x_barro', barro), ('x_real', claro)): TOMAS[n] = (150, lz, 'cosm
 # ---- temas
 TEMAS = 'cosmos solar aurora neon abismo onix bunker orbita clasico alba nubes liquido cristal armpal'.split(); LUCES = {'alba', 'nubes', 'liquido', 'armpal', 'cristal', 'clasico'}
 for t in TEMAS: TOMAS['y_' + t] = (1, claro_k if t in LUCES else oscuro, t, 50, 12, lambda u, i: ((-130, -430, 235), (0, 10, -16), 112))
+# ---- lluvia de bolas: física de Bullet, calculada una vez y guardada en _bolas.npz. La gravedad es de juguete para que se vea
+NB, AB = 280, 126  # cuántas, y fotograma en el que se abre
+def ab_bolas(i): t = (i - AB) / 8; return 0 if t <= 0 else 104 * (1 - (1 - min(1, t)) ** 2) + 5 * math.sin((t - 1) * 1.6) * math.exp(-(t - 1) * .9) * (t > 1)
+def fisica():
+    f = D + '_bolas.npz'
+    if os.path.exists(f): return np.load(f)['p']
+    s = bpy.context.scene; bpy.ops.rigidbody.world_add(); w = s.rigidbody_world; s.gravity = (0, 0, -150); s.render.fps = 30; w.substeps_per_frame = 24; w.solver_iterations = 30; w.point_cache.frame_start = 1; w.point_cache.frame_end = 400; R = random.Random(8); T = []
+    def cuerpo(o, tipo, forma, cin=False): bpy.context.view_layer.objects.active = o; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.ops.rigidbody.object_add(type=tipo); b = o.rigid_body; b.collision_shape = forma; b.friction = .7; b.restitution = .35; b.kinematic = cin; b.use_margin = True; b.collision_margin = .02; T.append(o); return b
+    def caja(c, d): bpy.ops.mesh.primitive_cube_add(size=1, location=Vector(c) * K); o = bpy.context.object; o.scale = Vector(d) * K; bpy.ops.object.transform_apply(location=False, rotation=False, scale=True); return o
+    for c, d in (((0, 0, -123), (4000, 4000, 80)), ((0, 1, -4.6), (156, 70, 9.4)), ((0, 0, -28), (128, 60, 36)), ((-34, 0, -52), (44, 78, 62)), ((34, 0, -52), (44, 78, 62)), ((0, 560, 0), (4000, 80, 3000))): cuerpo(caja(c, d), 'PASSIVE', 'BOX')
+    t = caja((0, 0, 0), (156, 70, 9.4)); me = t.data; [setattr(v, 'co', v.co + Vector((0, 36, -4.7)) * K) for v in me.vertices]; t.rotation_mode = 'XYZ'; t.location = Vector((0, 35.1, .25)) * K; cuerpo(t, 'PASSIVE', 'CONVEX_HULL', True)
+    for i in range(0, 260): t.rotation_euler = (PI + 0 - math.radians(ab_bolas(i)), 0, 0); t.keyframe_insert('rotation_euler', frame=i + 41)
+    B = []
+    for k in range(NB):
+        r = R.choice((6.5, 8, 9.5)); su_ = int(8 + 112 * k / NB) if k < NB - 60 else int(118 + 34 * (k - NB + 60) / 60); fin_ = k >= NB - 60; bpy.ops.mesh.primitive_uv_sphere_add(radius=r * K, segments=12, ring_count=8, location=Vector((R.uniform(-66, 66) if fin_ else R.uniform(-150, 150), R.uniform(-22, 24) if fin_ else R.uniform(-150, 90), 330 + R.uniform(0, 60))) * K); o = bpy.context.object; b = cuerpo(o, 'ACTIVE', 'SPHERE'); b.mass = .1; b.friction = .6; b.restitution = .12 if fin_ else .3; b.linear_damping = .10; b.angular_damping = .88; b.friction = .9; b.kinematic = True; b.keyframe_insert('kinematic', frame=su_); b.kinematic = False; b.keyframe_insert('kinematic', frame=su_ + 1); o['r'] = r; B.append(o)
+    P = np.zeros((240, NB, 4), np.float32); dg = None
+    for i in range(1, 281):
+        s.frame_set(i)
+        if i > 40: dg = bpy.context.evaluated_depsgraph_get(); P[i - 41] = [(*(o.evaluated_get(dg).matrix_world.translation / K), o['r']) for o in B]
+    [bpy.data.objects.remove(o) for o in (*T,)]; bpy.ops.rigidbody.world_remove(); np.savez_compressed(f, p=P); return P
+def bolas():
+    P = O['bo'] = fisica(); mundo(.55, color=(.95, .96, 1)); luz('techo', (-60, 0, 700), (0, 0, 0), 900, 600, 130000); luz('izq', (-600, -300, 260), (0, 0, 0), 200, 500, 45000, (.86, .9, 1)); luz('dcha', (600, -160, 200), (0, 0, 0), 200, 500, 42000, (1, .9, .86))
+    m = mat('suelo', (.62, .60, .72), .5); pf = [(-1500, -83.1), (420, -83.1)] + [(420 + 400 * math.sin(a * PI / 32), -83.1 + 400 * (1 - math.cos(a * PI / 32))) for a in range(1, 17)] + [(820, 3000)]; malla('ciclo', [(x, y, z) for y, z in pf for x in (-4000, 4000)], [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(len(pf) - 1)], m, None, 60)
+    M = [mat('b%d' % k, c, .22, capa=.8) for k, c in enumerate(((.42, .13, .84), (.02, .26, .85), (.95, .55, .03), (.90, .06, .20), (.03, .55, .40), (.85, .85, .88)))]; O['bb'] = []
+    for k in range(NB):
+        if k < 6: bpy.ops.mesh.primitive_uv_sphere_add(radius=K, segments=40, ring_count=24); o = bpy.context.object; o.data.materials.append(M[k]); o.data.shade_smooth()
+        else: o = bpy.data.objects.new('b', O['bb'][k % 6].data); bpy.context.collection.objects.link(o)
+        O['bb'].append(o)
+def t_bolas(u, i):
+    for o, p in zip(O['bb'], O['bo'][i]): o.location = Vector(p[:3]) * K; o.scale = (p[3],) * 3
+    brillo(1.45 * ent((i - AB - 3) / 8), 1.2); a = -.34 + .55 * u; s = ent((i - AB) / 30); d = 640 - 60 * s; return (d * math.sin(a), -d * math.cos(a), mez(200, 170, s)), (0, 0, mez(-10, 8, s)), ab_bolas(i)
+TOMAS['r_bolas'] = (240, bolas, 'cosmos', 46, 22, t_bolas)
+# ---- Pal y la tapa: 15 fotogramas por golpe
+def ab_tapa(b):
+    P = [(0, 118), (3.6, 118), (4.1, 112), (4.6, 118), (5.1, 110), (5.5, 116), (6.3, 7), (6.45, 13), (6.6, 7), (8.6, 7), (9.6, 122), (99, 122)]
+    for (a, x), (c, y) in zip(P, P[1:]):
+        if b <= c: u = (b - a) / (c - a); return mez(x, y, u ** 2 if y == 7 else ent(u))
+def t_tapa(u, i):
+    b = i / 15; ap = ab_tapa(b); r = O['pal']; brillo(1.35, 1.1); W_ = lambda a, c: ent((b - a) / (c - a)); py = -12; mx = .92 * (35.1 - py) * math.tan(math.radians(min(ap, 80))) / 27.2; e = min(1, mx); plano_ = 6.2 < b < 11.5
+    if plano_ and b > 6.4: e = min(e, .15)
+    sa = 0
+    if b >= 11.5: t = (b - 11.5) / .6; e = 1 + .5 * math.exp(-t * 1.6) * math.cos(t * 7); sa = 30 * max(0, 4 * t * (1 - t)) if t < 1 else 0
+    if b < 3: s = b % 1; sa = 11 * 4 * s * (1 - s) if s < .62 else 0; e = 1 + .10 * math.sin(s * 2 * PI)
+    z = min(2.1, 1 / math.sqrt(max(e, .05))); gi = .5 * (W_(3.2, 3.5) - W_(4.0, 4.3)) - .5 * (W_(4.3, 4.6) - W_(5.0, 5.2)); r.location = Vector((0, py, .4 + sa)) * K; r.scale = (z, z, e); r.rotation_euler = (0, .10 * math.sin(b * 6) * (b < 3), gi)
+    bl = min([abs(b - q) for q in (1.4, 3.1, 4.3, 10.2, 10.5, 13.2, 14.9)]); pa = max(.08, min(1, bl / .09)); su = 1 + .25 * (W_(5.2, 5.4) if b < 6.5 else 0); acostado = plano_ and b > 6.5
+    for s, o in zip((-1, 1), O['ojos']):
+        if acostado: o.location = Vector((s * 5.0, 1.5, 28.4)) * K; o.rotation_euler = (-PI / 2, 0, 0); o.scale = (.55, .02 / .15, .55 * pa)
+        else: o.location = Vector((s * 5.6, -12.6, 14.6)) * K; o.rotation_euler = (-.06, 0, s * .20); o.scale = (su, 1, pa * su)
+    s = W_(8.8, 9.8) * (1 - W_(11.4, 12)); a = -.28 + .035 * b; return (mez(420, 330, s) * math.sin(a), -mez(420, 330, s) * math.cos(a), mez(165, 300, s)), (0, 0, mez(4, -6, s)), ap
+TOMAS['w_tapa'] = (240, pal3, 'cosmos', 52, 11, t_tapa)
+# ---- de qué lo hacemos: siete materiales, 30 fotogramas cada uno
+def vetas(n, tipo, cols, esc, dist=0., det=4, r=.3, m=0., capa=0., emi=0., relieve=0., eje='X', pos=None, sub=0.):
+    M = mat(n, cols[0], r, m, capa=capa); N, L = M.node_tree.nodes, M.node_tree.links; P = N['Principled BSDF']; co = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); L.new(co.outputs['Object'], mp.inputs[0]); mp.inputs['Scale'].default_value = esc
+    if tipo == 'onda': t = N.new('ShaderNodeTexWave'); t.bands_direction = eje; t.inputs['Scale'].default_value = 1; t.inputs['Distortion'].default_value = dist; t.inputs['Detail'].default_value = det; t.inputs['Detail Scale'].default_value = 1.4
+    else: t = N.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = 1; t.inputs['Detail'].default_value = det; t.inputs['Distortion'].default_value = dist
+    L.new(mp.outputs[0], t.inputs['Vector']); sa = t.outputs[1] if tipo == 'onda' else t.outputs[0]; ra = N.new('ShaderNodeValToRGB'); e = ra.color_ramp.elements; pos = pos or [k / (len(cols) - 1) for k in range(len(cols))]
+    while len(e) < len(cols): e.new(.5)
+    for q, p, c in zip(e, pos, cols): q.position = p; q.color = (*c, 1)
+    L.new(sa, ra.inputs[0]); L.new(ra.outputs[0], P.inputs['Base Color'])
+    if emi: L.new(ra.outputs[0], P.inputs['Emission Color']); P.inputs['Emission Strength'].default_value = emi; M.cycles.emission_sampling = 'NONE'
+    if relieve: b = N.new('ShaderNodeBump'); b.inputs['Strength'].default_value = abs(relieve); b.inputs['Distance'].default_value = .03; b.invert = relieve < 0; L.new(sa, b.inputs['Height']); L.new(b.outputs[0], P.inputs['Normal'])
+    if sub: P.inputs['Subsurface Weight'].default_value = sub; P.inputs['Subsurface Radius'].default_value = (.4, .7, .5); P.inputs['Subsurface Scale'].default_value = .5
+    return M
+def materiales_():
+    claro_k(); G = O['G']; ne = (.012, .008, .006); cu = [vetas('cuero', 'ruido', [(.10, .045, .02), (.17, .08, .035)], (9, 9, 9), r=.55, relieve=.5)] * 2
+    O['ms'] = [  # chapa, base y correa
+        (mat('oro_', (1., .62, .20), .16, 1), mat('oro2', (.92, .52, .15), .30, 1), mat('co1', (.03, .012, .012), .5)),
+        (vetas('nogal', 'onda', [(.10, .042, .016), (.21, .10, .042), (.30, .155, .07)], (.10, .55, .55), 7, 5, r=.38, capa=.35, relieve=.15, eje='Z'), vetas('haya', 'onda', [(.42, .24, .11), (.60, .39, .21)], (.10, .5, .5), 6, 5, r=.45, relieve=.12, eje='Z'), cu[0]),
+        (vetas('marmol', 'ruido', [(.84, .84, .85), (.80, .80, .82), (.16, .17, .20), (.82, .82, .84), (.88, .88, .88)], (.32, .32, .32), 2.2, 8, r=.10, capa=.5, pos=(0, .455, .49, .53, 1)), vetas('marmol2', 'ruido', [(.012, .013, .016), (.02, .02, .025), (.75, .62, .38), (.02, .02, .025), (.012, .013, .016)], (.3, .3, .3), 2.5, 8, r=.10, capa=.5, pos=(0, .475, .495, .515, 1)), mat('co3', (.62, .60, .57), .55)),
+        (vetas('lava', 'ruido', [(.01, .006, .005), (.03, .008, .004), (.9, .07, .004), (1., .30, .03), (.03, .008, .004), (.01, .006, .005)], (.55, .55, .55), 1.6, 5, r=.7, emi=2.2, relieve=-.5, pos=(0, .44, .485, .50, .55, 1)), vetas('lava2', 'ruido', [(.01, .006, .005), (.03, .008, .004), (.9, .07, .004), (1., .30, .03), (.03, .008, .004), (.01, .006, .005)], (.4, .4, .4), 1.6, 5, r=.7, emi=2.2, relieve=-.5, pos=(0, .44, .485, .50, .55, 1)), mat('co4', ne, .8)),
+        (vetas('caramelo', 'onda', [(.92, .90, .88), (.92, .90, .88), (.80, .02, .06), (.80, .02, .06)], (.34, .34, .34), r=.12, capa=1, eje='DIAGONAL', pos=(0, .48, .52, 1)), vetas('chicle', 'onda', [(.95, .42, .60), (.95, .42, .60), (.95, .80, .86), (.95, .80, .86)], (.22, .22, .22), r=.15, capa=1, eje='DIAGONAL', pos=(0, .48, .52, 1), sub=.2), mat('co5', (.80, .02, .06), .3, capa=.6)),
+        (vetas('jade', 'ruido', [(.02, .20, .10), (.06, .36, .20), (.30, .62, .42)], (.4, .4, .4), 1.2, 6, r=.12, capa=.6, sub=.3), vetas('jade2', 'ruido', [(.25, .52, .36), (.42, .68, .50), (.70, .84, .72)], (.35, .35, .35), 1.2, 6, r=.14, capa=.6, sub=.3), mat('co6', (.65, .42, .14), .25, 1)),
+        (vetas('choco', 'onda', [(.085, .032, .014), (.10, .038, .017)], (.8, .8, .8), r=.30, capa=.3, relieve=.6, eje='X', sub=.1), vetas('choco2', 'onda', [(.80, .66, .46), (.84, .71, .52)], (.8, .8, .8), r=.32, capa=.3, relieve=.5, eje='X', sub=.1), mat('co7', (.13, .05, .022), .4))]
+    q = {G['alu'].name: 0, G['alu2'].name: 0, G['blanco'].name: 1, G['goma'].name: 2}; O['sl'] = [(s, q[s.material.name]) for o in O['raiz'].children_recursive if o.type == 'MESH' for s in o.material_slots if s.material and s.material.name in q]
+def t_mat(u, i):
+    k = min(6, i // 30); v = (i % 30) / 29
+    for s, q in O['sl']: s.material = O['ms'][k][q]
+    a = (-1) ** k * (-.62 + .95 * sal(v * 1.3) + .12 * v); brillo(1.3, 1); return (470 * math.sin(a), -470 * math.cos(a), 235), (0, 8, -17), 112
+TOMAS['n_mat'] = (210, materiales_, 'cosmos', 50, 14, t_mat)
 if __name__ == '__main__':
     A = sys.argv[3:] + [None] * 5
     for n in sys.argv[2].split(','): rueda(n, int(A[0] or 720), int(A[1] or 20), int(A[2] or 0), int(A[3] or 999), int(A[4] or 1))
