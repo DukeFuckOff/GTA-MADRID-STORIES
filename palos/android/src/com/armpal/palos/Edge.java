@@ -37,6 +37,16 @@ public class Edge extends Service implements SensorEventListener {
     float dens;
     Trastos.Calor calor; Aod.Off off; final Brazal.Guardia guardia = new Brazal.Guardia();
 
+    /** Otra pantalla nuestra delante (Rumbo, la cámara, una alarma…): llevan sus propios botones. */
+    boolean propia; Botones bot;
+    final android.app.Application.ActivityLifecycleCallbacks pantallas = new android.app.Application.ActivityLifecycleCallbacks() {
+        @Override public void onActivityResumed(android.app.Activity a) { if (a instanceof Main) return; propia = true; bot.mira(); }
+        @Override public void onActivityPaused(android.app.Activity a) { if (a instanceof Main) return; propia = false; bot.mira(); }
+        @Override public void onActivityCreated(android.app.Activity a, android.os.Bundle b) { } @Override public void onActivityStarted(android.app.Activity a) { }
+        @Override public void onActivityStopped(android.app.Activity a) { } @Override public void onActivityDestroyed(android.app.Activity a) { }
+        @Override public void onActivitySaveInstanceState(android.app.Activity a, android.os.Bundle b) { }
+    };
+
     static void refresh() { if (me != null) me.layout(); }
 
     @Override public IBinder onBind(Intent i) { return null; }
@@ -66,6 +76,7 @@ public class Edge extends Service implements SensorEventListener {
         line.setBackgroundResource(R.drawable.grip);
         grip.addView(line);
         grip.setOnTouchListener(new Pull());
+        bot = new Botones(this); getApplication().registerActivityLifecycleCallbacks(pantallas);
         layout();
         calor = new Trastos.Calor(this); calor.mira();
         off = new Aod.Off();
@@ -108,6 +119,7 @@ public class Edge extends Service implements SensorEventListener {
         if (!conBrazo) { vela(false); if (brazo.marcha) { brazo.marcha = false; marcha(); } }
         sense(conGiro || conBrazo);
         left = s.getBoolean("left", false);
+        bot.mira();
         boolean want = !Main.front && !panelOn && Aod.me == null;
         if (!want) { if (gripOn) { wm.removeView(grip); gripOn = false; } return; }
         WindowManager.LayoutParams p = params(dp(22), dp(150), WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL);
@@ -158,14 +170,14 @@ public class Edge extends Service implements SensorEventListener {
     }
 
     /** Al irte a Inicio o apagar la pantalla, la isla se quita sola. */
-    final android.content.BroadcastReceiver aparta = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, Intent i) { String r = i.getStringExtra("reason"); if (islaOn && (Intent.ACTION_SCREEN_OFF.equals(i.getAction()) || "homekey".equals(r) || "recentapps".equals(r))) hidePanel(); } };
+    final android.content.BroadcastReceiver aparta = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, Intent i) { String r = i.getStringExtra("reason"); if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) bot.quita(); if (islaOn && (Intent.ACTION_SCREEN_OFF.equals(i.getAction()) || "homekey".equals(r) || "recentapps".equals(r))) hidePanel(); } };
     /** La mini isla de Pal, encima de la app que haya. Nunca con el móvil bloqueado ni en una llamada. */
     boolean isla() {
         if (((android.media.AudioManager) getSystemService(AUDIO_SERVICE)).getMode() != android.media.AudioManager.MODE_NORMAL) return false;
         if (islaOn) { js("mini()"); return true; } if (panelOn || Main.front || Aod.me != null || Aod.locked(this)) return false;
         WindowManager.LayoutParams p = params(-1, -1, 0); p.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
         try { wm.addView(panel, p); } catch (RuntimeException e) { stopSelf(); return false; }
-        panelOn = islaOn = true; web.onResume(); web.requestFocus(); js("mini()"); return true;
+        panelOn = islaOn = true; bot.quita(); web.onResume(); web.requestFocus(); js("mini()"); return true;
     }
     int oye(final boolean on) {
         if (!android.speech.SpeechRecognizer.isRecognitionAvailable(this)) return -1; if (on && !Casa.tiene(this, android.Manifest.permission.RECORD_AUDIO)) return -2;
@@ -177,7 +189,7 @@ public class Edge extends Service implements SensorEventListener {
         WindowManager.LayoutParams p = params(-1, -1, 0);
         p.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN;
         try { wm.addView(panel, p); } catch (RuntimeException e) { stopSelf(); return; }
-        panelOn = true;
+        panelOn = true; bot.quita();
         web.onResume();
         js("start()");
     }
@@ -227,7 +239,7 @@ public class Edge extends Service implements SensorEventListener {
     @Override public void onConfigurationChanged(android.content.res.Configuration c) { super.onConfigurationChanged(c); if (wm != null) layout(); }
 
     @Override public void onDestroy() {
-        me = null;
+        me = null; if (bot != null) { bot.quita(); getApplication().unregisterActivityLifecycleCallbacks(pantallas); }
         if (off != null) { unregisterReceiver(off); unregisterReceiver(guardia); unregisterReceiver(aparta); } if (oido != null) oido.cierra();
         if (calor != null) calor.quita();
         sense(false);

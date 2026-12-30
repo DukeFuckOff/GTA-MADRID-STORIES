@@ -88,3 +88,8 @@
 
 .cols.idt button { height: 50px; padding: 0 8px; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sal { animation: hen .35s cubic-bezier(.2,.9,.25,1); }
+
+/* teclado a todo lo ancho: los botones del lateral suben a la barra de sugerencias */
+.kz { height: 36px; display: flex; align-items: center; } .kz .ks { flex: 1; min-width: 0; } .kx { display: none; } .kx button { width: 44px; height: 36px; display: flex; align-items: center; justify-content: center; opacity: .8; } .kx svg.i { width: 21px; height: 21px; }
+.kb.ancho .klado { display: none; } .kb.ancho .kt, #kb.ancho .kt { width: 100%; max-width: none; } .ancho .kx { display: flex; }
+.ks .kp { display: flex; align-items: center; padding: 0 10px; text-align: left; opacity: .85; } .kp svg.i { width: 18px; height: 18px; flex: none; margin-right: 8px; } .kp em { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .kq { margin: 0; padding: 0 10px; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

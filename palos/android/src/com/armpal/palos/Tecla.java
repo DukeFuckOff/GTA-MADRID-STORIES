@@ -48,8 +48,9 @@ public class Tecla extends InputMethodService {
         /** Del estado de PalOS solo salen el aspecto y los gustos del teclado; ni notas ni nada más. */
         @JavascriptInterface public String datos() {
             JSONObject o = new JSONObject();
-            try { JSONObject s = new JSONObject(getSharedPreferences("copia", 0).getString("s", "{}")); JSONObject w = s.getJSONArray("worlds").getJSONObject(s.optInt("w")); o.put("t", w.getString("t")).put("c", w.getJSONArray("c")); for (String k : new String[]{"son", "vs", "vib", "kl", "contra", "dal"}) if (s.has(k)) o.put(k, s.get(k)); } catch (Exception e) { }
-            try { String k = getSharedPreferences("edge", 0).getString("kl", null); if (k != null) o.put("kl", k); o.put("sil", ((android.media.AudioManager) getSystemService(AUDIO_SERVICE)).getRingerMode() != android.media.AudioManager.RINGER_MODE_NORMAL); } catch (Exception e) { }
+            try { JSONObject s = new JSONObject(getSharedPreferences("copia", 0).getString("s", "{}")); JSONObject w = s.getJSONArray("worlds").getJSONObject(s.optInt("w")); o.put("t", w.getString("t")).put("c", w.getJSONArray("c")); for (String k : new String[]{"son", "vs", "vib", "ka", "contra", "dal"}) if (s.has(k)) o.put(k, s.get(k)); } catch (Exception e) { }
+            try { android.content.SharedPreferences g = getSharedPreferences("edge", 0); String k = g.getString("ka", null); if (k != null && g.getString("kab", "A").equals(o.optString("ka", "A"))) o.put("ka", k); // si luego se cambia en Ajustes, manda Ajustes
+                o.put("sil", ((android.media.AudioManager) getSystemService(AUDIO_SERVICE)).getRingerMode() != android.media.AudioManager.RINGER_MODE_NORMAL); } catch (Exception e) { }
             return o.toString();
         }
         @JavascriptInterface public void txt(final String s) { h.post(new Con() { @Override void haz(InputConnection c) { c.commitText(s, 1); } }); }
@@ -58,7 +59,7 @@ public class Tecla extends InputMethodService {
         @JavascriptInterface public void mueve(final int n) { h.post(new Con() { @Override void haz(InputConnection c) { for (int i = 0; i < Math.min(40, Math.abs(n)); i++) sendDownUpKeyEvents(n < 0 ? KeyEvent.KEYCODE_DPAD_LEFT : KeyEvent.KEYCODE_DPAD_RIGHT); } }); }
         @JavascriptInterface public String clips() { return ((KeyguardManager) getSystemService(KEYGUARD_SERVICE)).isKeyguardLocked() ? "[]" : Copias.lista().toString(); }
         @JavascriptInterface public void vib(int ms) { ((android.os.Vibrator) getSystemService(VIBRATOR_SERVICE)).vibrate(Math.max(1, Math.min(40, ms))); }
-        @JavascriptInterface public void lado(String l) { getSharedPreferences("edge", 0).edit().putString("kl", l.equals("L") ? "L" : "R").apply(); }
+        @JavascriptInterface public void lado(String l) { String b = "A"; try { b = new JSONObject(getSharedPreferences("copia", 0).getString("s", "{}")).optString("ka", "A"); } catch (Exception e) { } getSharedPreferences("edge", 0).edit().putString("kab", b).putString("ka", l.equals("L") ? "L" : l.equals("R") ? "R" : "A").apply(); }
         @JavascriptInterface public void cierra() { h.post(new Runnable() { @Override public void run() { requestHideSelf(0); } }); }
     }
 }

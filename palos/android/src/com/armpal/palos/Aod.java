@@ -32,10 +32,10 @@ public class Aod extends Activity implements SensorEventListener, Runnable {
     /** Escucha el botón de apagar mientras el panel lateral está activo. */
     static class Off extends BroadcastReceiver {
         @Override public void onReceive(Context c, Intent i) {
-            if (Intent.ACTION_USER_PRESENT.equals(i.getAction())) { if (me != null) me.finish(); Tonos.toca(c, "abre"); return; }
+            if (Intent.ACTION_USER_PRESENT.equals(i.getAction())) { if (me != null) me.finish(); Edge.refresh(); Tonos.toca(c, "abre"); return; }
             boolean brazo = brazo(c) && !low(c);
             if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) {
-                if (Edge.me != null) Edge.me.vela(false);
+                if (Edge.me != null) { Edge.me.vela(false); Edge.refresh(); }
                 if (me != null && me.espera) { me.espera = false; if (candado(c)) me.bloqueo(); else me.finish(); } // la has encendido antes de que saliera el reposo
                 else if (me != null && me.negra && SystemClock.elapsedRealtime() - mia > 2500) { if (candado(c)) me.bloqueo(); else me.finish(); } // la has encendido tú con el botón
                 return;

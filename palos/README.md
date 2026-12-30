@@ -130,7 +130,7 @@ El mismo PalOS, con otra forma. Se activa con `#plegable` y se fía de la forma 
 ## Un sistema entero (9.0)
 - **Bienvenida**: tema, brazo, permisos y tres gestos. Se repite desde Ajustes.
 - **Sonidos** (`web/sonido.js`): la misma melodía calculada con el material de cada tema, sin grabaciones. `Tonos.java` los guarda para la alarma y puede ponerlos como tonos del móvil.
-- **Teclado** (`web/teclado.js`, `web/teclado.html`, `Tecla.java`): letras a un lado para una mano, escritura arrastrando, tildes y lo copiado al otro lado. Funciona en todas las apps. No tiene red, no aprende ni guarda lo que escribes, y en las contraseñas no hay sugerencias ni copias. El diccionario es `web/palabras.js` (licencia en `licencias.txt`).
+- **Teclado** (`web/teclado.js`, `web/teclado.html`, `Tecla.java`): a todo el ancho o con las letras a un lado (`S.ka`: `A`, `R`, `L`), escritura sin levantar el dedo, tildes y lo copiado. Funciona en todas las apps. No tiene red, no aprende ni guarda lo que escribes, y en las contraseñas no hay sugerencias ni copias. El diccionario es `web/palabras.js` (licencia en `licencias.txt`).
 - **Bloqueo**: es `Aod.java`, delante del bloqueo de Android. Enseña qué app avisa, nunca el texto. El PIN lo sigue pidiendo Android.
 - **Apps de la casa** (`web/casa.js`, `Casa.java`, `Disco.java`, `Citas.java`, `Camara.java`): música, galería, archivos, calendario, alarmas, teléfono y cámara. La cámara hace fotos, no vídeo. El calendario del móvil solo se lee; las citas nuevas se quedan en PalOS. Se puede volver a las apps del móvil en Ajustes.
 - **Copiado** (`Copias.java`): en memoria y una hora; solo lo fijado se guarda. No sube a la nube ni lo ve Gemini. Desde Android 10 solo se puede leer con PalOS delante o con su teclado puesto.
@@ -177,6 +177,14 @@ Los widgets llevan fondo propio en `.wfo` (batería que llena la tarjeta, agua c
 ## Interfaz y la mini isla (9.24)
 `web/interfaz.js` es el apartado Interfaz (`S.ui`): listas, esquinas, separación, animaciones, botones de abajo, panel lateral y accesibilidad. `web/ui.css` pone las filas en tarjetas (`tarjetas()` en `palos.js`) y los controles nuevos.
 `web/isleta.js` es la isla de Pal (`S.isl`): sale al mantener el botón elegido. Dentro de PalOS la pinta la página; encima de otras apps, la ventana del panel (`Edge.isla()`), con la pestaña, con el asistente de Android (`Asiste.java`) o con las teclas de volumen (`Teclas.java`, accesibilidad opcional que solo mira esas teclas y no puede leer la pantalla). No sale con el móvil bloqueado ni en llamada. Llamar y escribir a alguien siempre piden un toque. Lo que la isla manda a PalOS va por `Main.orden`, nunca en un Intent.
+
+## Teclado a todo el ancho y mejor lazo (9.31)
+
+Primera prueba real en el brazo, en un J7: las letras a un lado cansaban. Ahora el teclado ocupa todo el ancho y el botón de las flechas lo junta a un lado. `desliza()` casa cada letra con el punto del trazo que mejor le va (`encaja`), con la posición real de las teclas (`coloca`). En la prueba simulada acierta a la primera un 91 % con dedo normal (antes 84) y un 65 % con dedo torpe (antes 36). Las tres primeras veces se enseña solo (`palkv`).
+
+## Los botones en las demás apps (9.31)
+
+`Botones.java` pone Recientes, Inicio y Atrás encima de las apps que no son de PalOS (`Edge` decide cuándo). Salen tres segundos y se encogen en una raya abajo; al tocarla vuelven. El primer toque solo los saca. No salen en reposo, con el móvil bloqueado, con el panel abierto ni sobre Rumbo, la cámara y las demás pantallas propias. Necesitan el permiso de «Panel encima de otras apps». Atrás lo hace Android con `performGlobalAction` desde `Teclas.java`, que hay que activar en accesibilidad: sigue sin pedir ni poder leer la pantalla. Se quitan en Ajustes, Interfaz (`S.ui.x`).
 
 ## Pídeme algo entiende cómo se habla, y Rumbo y Apps más finos (9.30)
 

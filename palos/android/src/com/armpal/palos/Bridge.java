@@ -356,6 +356,8 @@ public class Bridge implements Ia.Sale {
     @JavascriptInterface public void oido(String l) { if (alguien() && l != null && l.matches("[a-z]{2,3}(-[A-Z]{2})?")) Main.lengua = l; }
     @JavascriptInterface public void calla() { ui.post(new Runnable() { @Override public void run() { if (Voz.me != null) Voz.me.calla(); } }); }
     @JavascriptInterface public int oye(boolean on) { return main != null ? main.oye(on) : edge != null && edge.islaOn ? edge.oye(on) : -1; }
+    /** Los botones encima de las demás apps. */
+    @JavascriptInterface public void botones(boolean on, boolean izda, boolean gra) { android.content.SharedPreferences s = c.getSharedPreferences("edge", 0); if (s.getBoolean("bot", true) == on && s.getBoolean("botizda", false) == izda && s.getBoolean("botgra", false) == gra) return; s.edit().putBoolean("bot", on).putBoolean("botizda", izda).putBoolean("botgra", gra).apply(); ui.post(new Runnable() { @Override public void run() { Edge.refresh(); } }); }
     /** El botón que se mantiene para sacar la isla. */
     @JavascriptInterface public void isla(String k) { if (k != null && k.matches("home|back|rec|lupa|tab|up|down|no")) c.getSharedPreferences("edge", 0).edit().putString("isla", k).apply(); }
     /** Desde la isla, encima de otra app: lo que necesita PalOS entero se abre allí. */

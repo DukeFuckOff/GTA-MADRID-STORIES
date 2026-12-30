@@ -1,2 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><string name="teclas">It does one thing: holding a volume key brings up Pal\'s island over any app. It only looks at the volume keys. It doesn\'t read the screen or what you type, and it stores nothing.</string></resources>
+<resources>
+<string name="teclas">It does two things in other apps: PalOS\'s Back button goes back, and holding a volume key brings up Pal\'s island. It only looks at the volume keys. It doesn\'t read the screen or what you type, and it stores nothing.</string>
+<string name="bot">PalOS Recents, Home and Back</string><string name="botmas">Show the PalOS buttons</string>
+<string name="botatras">For Back to work here, turn on PalOS in this list</string>
+</resources>

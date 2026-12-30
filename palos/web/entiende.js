@@ -42,7 +42,7 @@ const AJ = [
   ['Idioma', 'idioma lengua ingles espanol traducir language english spanish', 'set', '[data-idi]'],
   ['Sonidos de PalOS', 'sonidos ruidos clic palos sounds', 'set', '[data-z="s:son"]'],
   ['Tonos y volumen', 'tono llamada melodia ringtone sonido silencio vibrar no molestar do not disturb mute avisos', 'tonos', ''],
-  ['Lado de las letras', 'teclado escribir letras zurdo mano keyboard typing left handed', 'set', '[data-z="s:kl"]'],
+  ['Sitio de las letras', 'teclado escribir letras zurdo mano ancho grande keyboard typing left handed wide', 'set', '[data-z="s:ka"]'],
   ['Pantalla de bloqueo de PalOS', 'bloqueo bloquear pantalla lock screen', 'set', '[data-z="s:bloq"]'],
   ['Girar dos veces rápido', 'gesto muneca girar wrist gesture twist', 'set', '[data-s=wrist]'],
   ['Levanta el brazo y míralo', 'modo brazo levantar andar arm mode raise', 'set', '[data-s=brazo]'],

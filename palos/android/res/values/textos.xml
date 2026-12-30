@@ -1,2 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><string name="teclas">Sirve para una sola cosa: que al mantener pulsada una tecla de volumen salga la isla de Pal encima de cualquier app. Solo mira las teclas de volumen. No lee la pantalla, ni lo que escribes, ni guarda nada.</string></resources>
+<resources>
+<string name="teclas">Sirve para dos cosas en las demás apps: que el botón Atrás de PalOS vaya hacia atrás y que al mantener una tecla de volumen salga la isla de Pal. Solo mira las teclas de volumen. No lee la pantalla, ni lo que escribes, ni guarda nada.</string>
+<string name="bot">Recientes, Inicio y Atrás de PalOS</string><string name="botmas">Sacar los botones de PalOS</string>
+<string name="botatras">Para que Atrás funcione aquí, activa PalOS en esta lista</string>
+</resources>

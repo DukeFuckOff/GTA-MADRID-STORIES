@@ -10,7 +10,7 @@
 svg.i { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
 </style>
 <link rel="stylesheet" href="casa.css"><link rel="stylesheet" href="vivo.css">
-<style>#kb { height: 100%; } #kb .kt { width: 72%; max-width: 480px; } @media (max-width: 480px) { #kb .kt { width: 100%; max-width: none; } #kb .klado { display: none; } }</style>
+<style>#kb { height: 100%; } #kb .kt { width: 72%; max-width: 480px; } @media (max-width: 480px) { #kb .kt { width: 100%; max-width: none; } #kb .klado { display: none; } #kb .kx { display: flex; } #kb .kx button { width: 38px; } }</style>
 </head>
 <body><div id="kb"></div>
 <script src="base.js"></script><script src="vivo.js"></script><script src="lenguas.js"></script><script src="idioma.js"></script><script src="sonido.js"></script><script src="palabras.js"></script><script src="teclado.js"></script>
@@ -21,7 +21,7 @@ svg.i { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-widt
   function mira() { try { D = JSON.parse(Tec.datos()); } catch (x) { D = {}; } var t = PalBase.TEMA[D.t] ? D.t : 'liquido', c = D.c || PalBase.TEMA[t].cols[Object.keys(PalBase.TEMA[t].cols)[0]]; if (D.dal && c[1] >= 12) { var h = (c[0] + 360) % 360, a = h < 100 || h > 320; c = [a ? 40 : 214, Math.max(c[1], 70), c[2]]; } D.t = t; PalBase.paint({ t: t, c: c }); var R = document.documentElement.style, Q = PalBase.raw(c, t), T = PalBase.tonos(Q, t, false), Z = PalBase.luz(Q, t, !!D.contra, false, false); R.setProperty('--car', T[1]); for (var k in Z) R.setProperty('--' + k, Z[k]); document.body.className = 't-' + t + (t === 'clasico' ? '' : ' lux') + (D.contra ? ' contra' : ''); }
   mira();
   var K = PalBase.teclado(e, { txt: function (s) { Tec.txt(s); }, borra: function (n) { Tec.borra(n); }, entra: function () { Tec.entra(); }, mueve: function (n) { Tec.mueve(n); }, clips: function () { try { return JSON.parse(Tec.clips()); } catch (x) { return []; } }, pega: function (i) { var c = this.clips().filter(function (x) { return x.i === i; })[0]; if (c) Tec.txt(c.t); return c && c.t; },
-    son: function (k) { if (D.son !== false && !D.sil) PalBase.son.toca(D.t, k, (D.vs || 45) / 125); }, vib: function (n) { if (D.vib !== false) Tec.vib(n); }, lado: function () { return D.kl || 'R'; }, cambia: function () { D.kl = D.kl === 'L' ? 'R' : 'L'; Tec.lado(D.kl); }, cierra: function () { Tec.cierra(); }, loc: function (x) { return { x: x.clientX, y: x.clientY }; } });
+    son: function (k) { if (D.son !== false && !D.sil) PalBase.son.toca(D.t, k, (D.vs || 45) / 125); }, vib: function (n) { if (D.vib !== false) Tec.vib(n); }, lado: function () { return D.ka || 'A'; }, cambia: function () { D.ka = { A: 'R', R: 'L', L: 'A' }[D.ka || 'A']; Tec.lado(D.ka); }, cierra: function () { Tec.cierra(); }, loc: function (x) { return { x: x.clientX, y: x.clientY }; } });
   window.abre = function (i, a) { mira(); K.abre(i, a); }; window.pon = function (a) { K.pon(a); }; window.addEventListener('resize', function () { K.mide(); }); K.abre({}, ''); Tec.lista();
 })();
 </script>
