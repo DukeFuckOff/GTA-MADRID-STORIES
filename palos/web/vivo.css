@@ -161,3 +161,11 @@ input[type=date], input[type=time] { position: relative; } input[type=date]::-we
 #view.anc:not(.dosp) .vv-pla { height: 424px; } .t-bunker #view.anc:not(.dosp) .mg7 button, .t-bunker #view.anc:not(.dosp) .tk button { border-radius: 0; }
 .abi:not(.sep) #lamp { top: -379px; height: auto; }
 .l2 #mod button { font-size: 14.5px; padding: 0 3px; } .l2 #mod svg.i { width: 17px; height: 17px; margin-right: 4px; }
+/* la cuenta va en su pantalla, hundida como la de una calculadora */
+#view:not(.dosp):not(.mesa) #cd { background: linear-gradient(rgba(0,0,0,.07), transparent 45%, rgba(255,255,255,.09)), var(--tl); box-shadow: var(--hu); border-radius: var(--rc); padding: 12px 18px 10px !important; margin: 2px 14px 4px 0; } .t-bunker #view:not(.dosp):not(.mesa) #cd { border-radius: 0; box-shadow: var(--sc); background: none; }
+/* marcar: sin número escrito no hay nada que borrar */
+#view .tn b:empty::before { content: attr(data-v); font-size: 19px; opacity: .72; } #view .tn b:empty + .rd { visibility: hidden; }
+.t-clasico .vv-fi { background: hsl(var(--fh),82%,91%); color: hsl(var(--fh),78%,30%); }
+.t-clasico .gbo { background: rgba(255,255,255,.94); }
+.anc .vv-cta { width: 520px !important; } .anc .vv-mi { height: 408px; } .anc .vv-cts { padding-top: 26px; }
+.t-onix .vv-fi { background: linear-gradient(155deg, rgba(255,255,255,.09), rgba(255,255,255,.02)); color: var(--acc); }
