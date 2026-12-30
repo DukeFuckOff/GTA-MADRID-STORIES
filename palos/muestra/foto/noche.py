@@ -306,6 +306,23 @@ def infinito(k):
     return lz
 def t_inf(u, i): g = math.radians(76); n = Vector((0, -math.sin(g), math.cos(g))); c = Vector((0, 35.1 + 35.5 * math.cos(g), .25 + 35.5 * math.sin(g))); brillo(1.2, 1); return tuple(c + n * 760), tuple(c), 104
 for q, k in (('titanio', 0), ('negro', 0), ('rojo', 0), ('azul', 0), ('oro', 1), ('nogal', 2), ('caramelo', 5), ('jade', 6)): TOMAS['i_' + q] = (1, infinito(k), 'cosmos', 82, 40, t_inf)
+# ---- Pal en Marte: gravedad de poca monta. 15 fotogramas por golpe
+def marte2():
+    global oscuro
+    q = oscuro; oscuro = lambda *a: None; pal3(); oscuro = q; marte(); O['pal'].parent = O['raiz']
+def t_marte2(u, i):
+    b = i / 15; r = O['pal']; brillo(1.5, 1); W_ = lambda a, c: ent((b - a) / (c - a)); pos = Vector((-34, -8, .4)); sq = 1.; hu = lambda t: math.exp(-t * 3.2) * math.cos(t * 9)
+    S = [(1., 2.1, (-34, -8, .4), (-12, -14, .4), 26), (2.4, 3.5, (-12, -14, .4), (8, -10, .4), 30), (4.6, 5.3, (8, -10, .4), (8, -10, 420), 0), (10.2, 10.75, (8, -10, 420), (8, -10, .4), 0), (12.6, 14.4, (8, -10, .4), (8, -10, .4), 78)]
+    for a, c, p, q, h in S:
+        if b >= a:
+            v = min(1, (b - a) / (c - a)); pos = Vector(p).lerp(Vector(q), v ** (1.6 if a == 10.2 else 1)) + Vector((0, 0, h * 4 * v * (1 - v))); t = (b - c) / .5; k = .62 if a == 10.2 else .28
+            sq = 1 + (.45 if h == 0 else .16) * math.sin(PI * min(1, v * 1.2) * .5) if v < 1 else 1 - k * hu(t) if a != 4.6 else 1
+        elif 0 < a - b < (.8 if a == 4.6 else .25) and pos.z < 1: sq = 1 - (.42 if a == 4.6 else .24) * ent((1 - (a - b) / (.8 if a == 4.6 else .25)) * 1.3)
+    sq = max(.34, sq); gi = -.5 * (W_(.1, .3) - W_(.5, .7)) + .1; ca = .10 * math.sin(b * 25) * (W_(4.0, 4.5) * (b < 4.6)); z = 1 / math.sqrt(sq); r.location = pos * K; r.scale = (z, z, sq); r.rotation_euler = (-.12 * (W_(3.6, 3.9) - W_(4.5, 4.6)), ca, gi)
+    bl = min([abs(b - q) for q in (.8, 2.25, 3.7, 11.5, 11.75, 14.9)]); pa = max(.08, min(1, bl / .09)); su = 1 + .25 * (W_(11, 11.3) - W_(12, 12.3)) + .2 * (W_(3.7, 4) - W_(5, 5.2))
+    for o in O['ojos']: o.scale = (su, 1, pa * su)
+    a = -.02 + .012 * b; m = W_(4.8, 5.8) - W_(9.7, 10.5); d = 350; return (d * math.sin(a), -d * math.cos(a), 112 - 26 * m), (0, 0, 22 + 34 * m), 108
+TOMAS['c_marte2'] = (240, marte2, 'cosmos', 38, 18, t_marte2)
 def pantalla(n, f0, f1, W4=((.05, .97), (.95, .97), (.95, .56), (.05, .56))):  # dónde cae la mitad de arriba de la pantalla en cada fotograma, sin renderizar: (fotograma, 4 esquinas, xy de 0 a 1)
     from bpy_extras.object_utils import world_to_camera_view as wv
     N, _, tema, mm, f, fn = TOMAS[n]; limpia(); hace(*tex(tema)); O['co'] = []; ajusta(810, 1440, 1); c = camara_foto((0, -400, 100), (0, 0, 0), mm=mm, f=f); L = []

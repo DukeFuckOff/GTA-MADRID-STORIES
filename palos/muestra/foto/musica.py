@@ -340,4 +340,13 @@ def infinito():  # 120 BPM, 24 golpes y vuelta a empezar: escala que sube sin ac
         ac = AC[b // 3 % 4]; pon(b, bombo(), .75); agacha(b, .3); b % 3 == 1 and pon(b + .5, palma(), .4); pon(b + .5, plato(.05, 80), .28); [pon(b + k, bajo(ac[0] - 24, .25 * B / SR), .4, bus=sec) for k in (0, .5, .75)]; [pon(b + k / 4, lata(ac[(b + k) % 4] + 12, .18), .26, pan=.5 * (-1) ** k, bus=sec) for k in range(4)]
         if b % 3 == 0: pon(b, stab(ac, .8), .6, bus=sec); b and pon(b - .5, aire(.25), .35)
     cierra(sys.argv[1], .0)
+def marte2():  # 120 BPM: vals raro de theremín, silencio mientras no vuelve, y golpe
+    pista(120, 18); n = B * 18; v = filtro(R.normal(size=n), 120, 700) * (.6 + .4 * np.sin(np.arange(n) / SR * 1.1)); pon(0, v, .13); me_ = (64, 67, 71, 74, 72, 71, 67, 66)
+    def silba(a, b, s): t = T(s); f = hz(a) * (hz(b) / hz(a)) ** (t / s); return np.sin(2 * np.pi * np.cumsum(f * (1 + .012 * np.sin(2 * np.pi * 6 * t))) / SR) * np.minimum(1, t * 30) * np.minimum(1, (s - t) * 12)
+    for b in (*range(4), *range(11, 17)): pon(b, bajo((28, 35, 31, 35)[b % 4], .3 * B / SR), .4, bus=sec); pon(b, bombo(), .45 if b < 5 else .6); [pon(b + k / 2, lata(me_[(2 * b + k) % 8] + 12, .2), .4, pan=.2 * (-1) ** k, bus=sec) for k in (0, 1)]; pon(b + .5, clic(1700, 120), .25); b > 10 and b % 2 and pon(b, palma(), .4)
+    for h, m in ((1, 64), (2.4, 67)): pon(h, boing(m, .5, 5), .5); pon(h + 1.1, bombo(), .4)
+    pon(3.7, rasga(.35) * .6, .4); pon(3.8, silba(52, 57, .4), .15); pon(4.6, boing(55, .7, 5), .9); pon(4.6, silba(60, 96, 1.1), .30); pon(4.6, golpe(), .5)
+    pon(6.4, silba(91, 93, 1.6), .06, pan=-.5); [pon(6.4 + k, clic(1900, 200), .18) for k in range(4)]; pon(7.9, voz([88, 91], .1), .10, pan=.4)
+    pon(9.6, silba(98, 50, .57), .35); pon(10.75, golpe(), 1); pon(10.75, puno(), .8); pon(10.78, boing(45, .6, 5), .6); pon(11.5, voz([69, 72, 76], .1), .5)
+    pon(12.6, boing(62, 1., 4), .6); pon(14.4, bombo(), .6); pon(14.5, voz([76, 81], .13), .5); pon(17, stab([40, 52, 59, 64, 67], .8), .8); cierra(sys.argv[1], .25)
 if __name__ == '__main__': globals()[sys.argv[2] if len(sys.argv) > 2 else 'edit']()
