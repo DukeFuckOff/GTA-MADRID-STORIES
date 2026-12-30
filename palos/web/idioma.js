@@ -219,6 +219,7 @@ días=days
 día=day
 Se guarda sola=Saves itself
 Lo que apuntes se queda aquí.=What you write down stays here.
+No tienes contactos guardados.=You have no saved contacts.
 Duerme tranquilo. Aún no hay nada que te despierte.=Sleep tight. Nothing will wake you up yet.
 Mañana a las 10:30=Tomorrow at 10:30
 ~Cargando=Charging
@@ -408,6 +409,7 @@ Música, Galería, Calendario, Alarmas, Teléfono y Cámara. Si lo quitas, se ab
 Ahorro=Battery saver
 Fondo negro y sin efectos, reposo ni modo brazo=Black background, no effects, rest screen or arm mode
 ~Al 20 %=At 20%
+Quita los efectos al 20 % y pone el fondo negro al 10 %=Removes effects at 20% and goes black at 10%
 Accesibilidad=Accessibility
 Tamaño de la letra=Text size
 En las apps, el panel y el buscador=In apps, the panel and search
@@ -1271,6 +1273,9 @@ Salir=Exit
 ¿A dónde vamos?=Where to?
 ~Favoritos de=Favourites from
 Pestañas=Tabs
+Portada=Home page
+Instaladas=Installed
+Ir a una letra=Go to a letter
 Busca o escribe una web=Search or type a site
 ~rastreadores y anuncios parados en esta sesión.=trackers and ads blocked this session.
 Demo: aquí no se pueden abrir webs, en el móvil sí.=Demo: websites can't open here, on the phone they do.
@@ -1346,7 +1351,7 @@ const PAT = [
   [/^(.+) ya está en su sitio$/, (m, x) => t(x) + ' is back'],
   [/^Llevas (\d+)$/, '$1 so far'], [/^Te has comido (\d+) y Pal doce$/, 'You ate $1, Pal ate twelve'],
   [new RegExp('^(' + RD + '),? (\\d+)(?: de (' + RM + '))?$', 'i'), (m, d, n, k) => dia(d) + ' ' + n + (k ? ' ' + mes(k) : '')], [new RegExp('^(\\d+) de (' + RM + ')$'), (m, n, k) => n + ' ' + mes(k)], [new RegExp('^(' + RM + ') de (\\d+)$'), (m, k, n) => mes(k) + ' ' + n], [new RegExp('^Foto del (\\d+) de (' + RM + ')$'), (m, n, k) => 'Photo from ' + n + ' ' + mes(k)], [new RegExp('^(' + RD + ')$', 'i'), dia],
-  [/^(\d+) avisos?$/, (m, n) => n + (n === '1' ? ' alert' : ' alerts')], [/^(\d+) de (\d+)$/, '$1 of $2'], [/^([\d.,]+) (GB|MB|KB) de ([\d.,]+) (GB|MB|KB)$/, (m, a, u, b, v) => dec(a) + ' ' + u + ' of ' + dec(b) + ' ' + v], [/^([\d.,]+) (GB|MB|KB) libres$/, (m, n, u) => dec(n) + ' ' + u + ' free'], [/^\d+,\d+ (GB|MB|KB)$/, dec], [/^(\d+), (\d+) citas?$/, (m, a, b) => a + ', ' + b + (b === '1' ? ' event' : ' events')], [/^(\d+) minutos?$/, '$1 minutes'], [/^Foto del (.+)$/, (m, x) => 'Photo from ' + t(x)], [/^(Quitar|Escuchar|Parar) (.+)$/, (m, a, x) => ({ Quitar: 'Remove ', Escuchar: 'Play ', Parar: 'Stop ' })[a] + t(x)], [/^Volumen de (.+)$/, (m, x) => 'Volume for ' + ({ avisos: 'alerts' }[x] || t(x))],
+  [/^Fondo negro para llegar: queda un (\d+) %$/, 'Black background to last longer: $1% left'], [/^Ahorro puesto: queda un (\d+) %$/, 'Battery saver on: $1% left'], [/^(\d+) avisos?$/, (m, n) => n + (n === '1' ? ' alert' : ' alerts')], [/^(\d+) de (\d+)$/, '$1 of $2'], [/^([\d.,]+) (GB|MB|KB) de ([\d.,]+) (GB|MB|KB)$/, (m, a, u, b, v) => dec(a) + ' ' + u + ' of ' + dec(b) + ' ' + v], [/^([\d.,]+) (GB|MB|KB) libres$/, (m, n, u) => dec(n) + ' ' + u + ' free'], [/^\d+,\d+ (GB|MB|KB)$/, dec], [/^(\d+), (\d+) citas?$/, (m, a, b) => a + ', ' + b + (b === '1' ? ' event' : ' events')], [/^(\d+) minutos?$/, '$1 minutes'], [/^Foto del (.+)$/, (m, x) => 'Photo from ' + t(x)], [/^(Quitar|Escuchar|Parar) (.+)$/, (m, a, x) => ({ Quitar: 'Remove ', Escuchar: 'Play ', Parar: 'Stop ' })[a] + t(x)], [/^Volumen de (.+)$/, (m, x) => 'Volume for ' + ({ avisos: 'alerts' }[x] || t(x))],
   [/^Coge paraguas: a las (\S+) puede llover\.?$/, 'Take an umbrella: it may rain at $1.'], [/^Coge paraguas: (.+)$/, 'Take an umbrella, rain is likely.'], [/^Mañana refresca: (\S+) grados menos\.?$/, 'Colder tomorrow: $1 degrees less.'], [/^Mañana hace más calor: (\S+) grados más\.?$/, 'Warmer tomorrow: $1 degrees more.'],
   [/^Avisarme en (.+)$/, 'Remind me in $1'], [/^Tema (.+)$/, (m, x) => t(x) + ' theme'], [/^Modo (.+)$/, (m, x) => t(x[0].toUpperCase() + x.slice(1)) + ' mode'], [/^(Buscar|Enseñar|Apuntar|Preguntar) «(.+)»$/, (m, a, x) => ({ Buscar: 'Search', 'Enseñar': 'Show', Apuntar: 'Note', Preguntar: 'Ask' })[a] + ' “' + (a === 'Buscar' && dicho || (x[0].toUpperCase() + x.slice(1) in D ? D[x[0].toUpperCase() + x.slice(1)] : x)) + '”'], [/^(\S+) y (\S+)$/, (m, a, b) => D[a] && D[b] ? D[a] + ' and ' + D[b] : m],
   [/^Pal: (.+)$/, (m, x) => 'Pal: ' + t(x)], [/^(\d\d:\d\d) (.+)$/, (m, h, x) => h + ' ' + t(x)], [/^(.+) con (\d+) avisos$/, (m, x, n) => t(x) + ', ' + n + ' alerts']

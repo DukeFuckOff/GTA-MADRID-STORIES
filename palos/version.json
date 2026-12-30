@@ -1,6 +1,6 @@
 {
- "code": 50,
- "v": "9.25",
- "n": "Todas las pantallas rehechas, con luz y volumen: reloj con aro, notas de colores, calculadora con cinta, panel y editor nuevos",
- "sha": "a1fabafec42d514f3e855512797407415d2a967bd3e62b034608425dbb715478"
+ "code": 54,
+ "v": "9.29",
+ "n": "Tu fondo se queda aunque baje la batería, avisos con cara y nombres largos que caben",
+ "sha": "a9cfb79defe95aceece51492de1e8c47eafc3ddb607bfeaef7129b3864a02e99"
 }
