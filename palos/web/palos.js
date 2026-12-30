@@ -727,6 +727,7 @@ const sinOrd = t => String(t).replace(/\s*\[\[[^\]]*\]\]/g, '').trim();
 function alMomento(t) {
   const en = PalBase.idioma.entra(t.replace(/[.!]+$/, '')).replace(/[\[\]]/g, ''), R = pide(en)[0]; if (!R) return ''; if (R[6]) return R[6].replace(/\[\[|\]\]/g, ''); if (R[0] === 'calc' || R[0] === 'size') return 'Son ' + R[1]; const b = '[[orden: ' + en + ']]'; if (en.length > 118) return '';
   if (R[0] === 'cielo') { const v = CIE && CIE.mira(); return (v ? 'En ' + v.n + ', ' + v.a[1] + '°. ' + CIE.frase(v) : 'Dime tu ciudad en Cielo y te lo cuento.') + b; }
+  if (/^En (?:Ajustes|Interfaz|Personalizar)$/.test(R[2])) return 'Aquí lo cambias' + b;
   return R[3] && !/^(?:web|ia)$/.test(R[0]) && (R[0] === 'phone' || R[0] === 'msg' || R[0] === 'cartel' || clara(R, en) || /^Tema /.test(R[1])) ? 'Toca tú y lo hago' + b : '';
 }
 function preg(t, ya) {
@@ -903,7 +904,7 @@ function cuenta(s) {
 const llano = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 const MED = { km: ['l', 1000], m: ['l', 1], metro: ['l', 1], cm: ['l', .01], mm: ['l', .001], milla: ['l', 1609.344], pie: ['l', .3048], pulgada: ['l', .0254], kg: ['p', 1], kilo: ['p', 1], g: ['p', .001], gramo: ['p', .001], libra: ['p', .45359237], onza: ['p', .028349523], l: ['v', 1], litro: ['v', 1], ml: ['v', .001], c: ['t'], grado: ['t'], f: ['t'], fahrenheit: ['t'], celsius: ['t'] };
 const uni = s => MED[s] ? s : MED[s.replace(/s$/, '')] ? s.replace(/s$/, '') : null;
-const ALIAS = { time: 'crono cronometro temporizador reloj', web: 'navegador internet buscador brujula', ia: 'pal ia asistente gemini chat preguntar', gal: 'fotos imagenes', cam: 'camara', cloud: 'nube', arch: 'ficheros carpetas descargas documentos', copia: 'portapapeles copiar pegar', brz: 'seguridad antivirus virus proteger permisos espia hackear', cap: 'pantallazo captura', cielo: 'tiempo clima meteorologia temperatura lluvia paraguas', graba: 'grabadora voz nota audio microfono grabar', alarm: 'despertador', set: 'configuracion', caln: 'agenda', phone: 'llamar', msg: 'sms', store: 'play', apps: 'aplicaciones', moon: 'dormir apagar', music: 'canciones' };
+const ALIAS = { time: 'crono cronometro temporizador reloj hora en el mundo', web: 'navegador internet buscador brujula', ia: 'pal ia asistente gemini chat preguntar', gal: 'fotos imagenes', cam: 'camara', cloud: 'nube', arch: 'ficheros carpetas descargas documentos almacenamiento espacio storage', copia: 'portapapeles copiar pegar', brz: 'seguridad antivirus virus proteger permisos espia hackear', cap: 'pantallazo captura de pantalla screenshot', cielo: 'tiempo clima meteorologia temperatura lluvia paraguas', graba: 'grabadora voz nota audio microfono grabar', alarm: 'despertador', set: 'configuracion', caln: 'agenda', phone: 'llamar', msg: 'sms', store: 'play', apps: 'aplicaciones', moon: 'dormir apagar', music: 'canciones' };
 function buscaApp(t) { const z = llano(t); if (!z) return []; return DOS.concat(OWN, EXT, lista(), S.rec.filter(k => k.slice(0, 2) === 's:')).filter((k, i, a) => a.indexOf(k) === i && k !== 'rec').map(k => { const n = llano(nom(k)) + (ALIAS[k] ? ' ' + ALIAS[k] : ''), i = n.indexOf(z); return [k, llano(nom(k)) === z ? 0 : i === 0 ? 1 : i > 0 && n[i - 1] === ' ' ? 2 : i > 0 && z.length > 2 ? 3 : 9]; }).filter(x => x[1] < 9).sort((a, b) => a[1] - b[1]).map(x => x[0]); }
 function web(t) { if (N) N.busca(t); else navega('q=' + t); }
 const entero = n => String(+n.toPrecision(10)).replace('.', ','), dur = ms => { const s = Math.round(ms / 1000), h = s / 3600 | 0, m = (s / 60 | 0) % 60; return [h ? h + ' h' : '', m ? m + ' min' : '', s % 60 ? s % 60 + ' s' : ''].filter(Boolean).join(' '); };
@@ -923,6 +924,12 @@ function sabida(z) {
 }
 // el mismo resultado mientras no se cambie lo escrito: si no, saldría otro al repintar
 const azar = (z, n) => { if (azar.z !== z || Date.now() - azar.t > 4000) { azar.v = Math.random(); azar.z = z; } azar.t = Date.now(); return Math.floor(azar.v * n); };
+// abre un ajuste y lo señala un momento para que no haya que buscarlo
+function vaAj(v, q) {
+  if (v === 'edit') { go('edit'); return void setTimeout(() => { if (editing) sheet(q); }, 60); }
+  go(v); if (!q) return; let n = 0; const mira = () => { const P = pane(v), e = P && P.querySelector(q); if (!e) { if (n++ < 12) setTimeout(mira, 80); return; } const f = e.closest('.row') || e.closest('.cols') || e; let c = f.parentNode; while (c && c.nodeType === 1 && !(c.scrollHeight > c.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(c).overflowY))) c = c.parentNode; if (c && c.nodeType === 1) { let y = 0, x = f; while (x && x !== c && c.contains(x)) { y += x.offsetTop; x = x.offsetParent; } if (x !== c) y -= c.offsetTop; c.scrollTop = y - c.clientHeight / 3; } /* con offsetTop: mientras se abre, la app va escalada */ f.classList.add('vv-aqui'); setTimeout(() => f.classList.remove('vv-aqui'), 2400); };
+  setTimeout(mira, 120);
+}
 const ENT = PalBase.entiende, subeB = () => [Math.max(0, Math.min(100, st.vol || 0)), st.bri == null ? 50 : st.bri];
 function pide(t) {
   t = ENT.corta(t); const R = [], z = llano(t); let m; if (!z) return R; const sab = sabida(z); if (sab) R.push(sab);
@@ -952,6 +959,8 @@ function pide(t) {
   if (/^(?:la )?(?:interfaz|ui|aspecto|apariencia|animaciones|isla(?: de pal)?)$/.test(z)) R.unshift(['edit', 'Interfaz', 'Temas, botones, animaciones y la isla de Pal', () => go('ui')]);
   if (/^(?:volver?|vuelve|pasar?|cambiar?|ir)(?:me)? (?:a |al )?(?:android|samsung)(?: de samsung)?$|\bknox\b/.test(z) && VUE.test()) R.unshift(['set', 'Volver a Android', 'El Android de Samsung y cómo está Knox', () => go('vuelta')]);
   if (/^(?:los )?(?:tonos?|tono de llamada|volumen|sonidos?|vibrar|silencio)$/.test(z)) R.unshift(['vol', 'Tonos y volumen', 'Llamada, avisos y alarma', () => go('tonos')]);
+  if (/^(?:el )?brillo(?: de la pantalla)?$|^brightness$/.test(z)) R.unshift(['bri', 'Brillo', 'En el panel', () => setOpen(true)]);
+  ENT.ajustes([z, llano(PalBase.idioma.crudo(t))]).forEach(a => { if (a[2] === 'set' && a[3] === '[data-s=dob]' && !PLEG) return; if (R.some(r => r[1] === a[0] && r[0] !== 'web')) return; const ed = a[2] === 'edit'; R.push([ed ? 'edit' : 'set', a[0], ed ? 'En Personalizar' : a[2] === 'ui' ? 'En Interfaz' : 'En Ajustes', () => vaAj(a[2], a[3]), 0, ed ? 'edit' : 'set']); });
   if (z.length > 2) S.notes.forEach((n, i) => { if (R.length < 9 && llano(n.t).includes(z)) R.push(['note', n.t.slice(0, 60), 'Está en tus notas', () => { go('note'); edit = i; draw('note'); }]); });
   const P = ['ia', 'Preguntar a Pal', iaOn ? 'Contesta con Gemini' : 'Del Armpal sabe bastante', () => { go('ia'); preg(t.trim()); }, 0, 'ia'], W = ['web', 'Buscar «' + t.trim() + '»', 'Con Brújula, el buscador de Rumbo', () => web(PalBase.idioma.crudo(t.trim()))];
   if (/[?¿]|^(?:que|quien|como|cuando|donde|cual|cuanto|cuanta|por que|explica|dime|oye|pal|escribe|traduce|dame|cuentame)\b|armpal/.test(z)) R.push(P, W); else R.push(W, P); return R;

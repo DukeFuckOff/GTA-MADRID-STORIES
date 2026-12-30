@@ -171,3 +171,11 @@ input[type=date], input[type=time] { position: relative; } input[type=date]::-we
 .t-onix .vv-fi { background: linear-gradient(155deg, rgba(255,255,255,.09), rgba(255,255,255,.02)); color: var(--acc); }
 /* abierto, la grabadora va en grande: el tiempo arriba, la onda y el botón debajo */
 .anc .grb { flex-direction: column; justify-content: flex-start; height: 344px; padding: 28px 26px 24px; margin: 6px 0 18px; position: relative; } .anc .gti { order: -2; font-size: 68px; line-height: 1; text-align: center; } .anc .gon { order: -1; flex: none; width: 100%; height: 96px; margin: 16px 0; } .anc .gon i { margin: 0 5px; border-radius: 5px; } .anc .gbo { width: 96px; height: 96px; } .anc .gbo i { width: 70px; height: 70px; border-radius: 35px; } .anc .va .gbo i { border-radius: 16px; } .anc .grb .pil { position: absolute; margin: 0; left: 50%; bottom: 48px; transform: translateX(76px); }
+/* reposo con el plegable abierto: todo más grande. El Pal de línea va siempre en el color claro del reposo */
+.una #aod { --u: 5px; } .una #aod .hr > .face { width: 124px; height: 98px; margin-top: 18px; } .una #aod .dt { font-size: 23px; margin-bottom: 18px; } .una #aod .ws > span { font-size: 17px; padding: 13px 0; } .una #aod .ws b { font-size: 28px; }
+#aod .hr > .face.e-nubes { --m: var(--aa) !important; }
+/* en el bloqueo, los dibujos del fondo no se comen la fecha ni los avisos */
+#bloq .bre::before { content: ''; position: absolute; left: -90px; right: -70px; top: -70px; bottom: -60px; z-index: -1; pointer-events: none; background: radial-gradient(ellipse closest-side, var(--bg), transparent); opacity: .62; } #bloq .bre { z-index: 1; }
+/* el ajuste al que te ha llevado el buscador */
+.vv-aqui { animation: vvaq 1.1s ease-in-out 2; border-radius: 16px; } @keyframes vvaq { 0%, 100% { box-shadow: inset 0 0 0 0 transparent; } 40% { box-shadow: inset 0 0 0 3px var(--acc); } } 
+.quie .vv-aqui { animation: none; box-shadow: inset 0 0 0 3px var(--acc); }

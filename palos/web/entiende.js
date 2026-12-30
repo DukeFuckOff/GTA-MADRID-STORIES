@@ -17,6 +17,7 @@ const cifras = z => {
   }
   return o.join(' ');
 };
+const llano = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 const DIAS = { lunes: 0, martes: 1, miercoles: 2, jueves: 3, viernes: 4, sabado: 5, sabados: 5, domingo: 6, domingos: 6 };
 // «las 8 y media de la tarde» → { h: 20, m: 30 }
 const hora = s => {
@@ -36,7 +37,54 @@ const calculo = z => {
     .replace(new RegExp('^(?:el )?' + num + ' ?(?:%|por ciento) de ' + num + '(?= |$)'), '($1%*$2)').replace(/ (?:al cuadrado|a la 2)\b/g, '^2').replace(/ al cubo\b/g, '^3').replace(/ elevado a(?: la)? /g, '^').replace(/ (?:dividido (?:entre|por)|entre) /g, '/').replace(/ (?:multiplicado por|por) /g, '*').replace(/ mas /g, '+').replace(/ menos /g, '-').replace(/ ?por ciento\b/g, '%');
   return /^[\d.,+\-*x×÷\/()%^ ]+$/.test(s) && /\d/.test(s) && (pre || /[+\-*x×÷\/^%]/.test(s.slice(1))) ? s : null;
 };
+// los ajustes, por su nombre y por cómo los llama la gente (español y luego inglés): [título, palabras, pantalla, dónde está]
+const AJ = [
+  ['Idioma', 'idioma lengua ingles espanol traducir language english spanish', 'set', '[data-idi]'],
+  ['Sonidos de PalOS', 'sonidos ruidos clic palos sounds', 'set', '[data-z="s:son"]'],
+  ['Tonos y volumen', 'tono llamada melodia ringtone sonido silencio vibrar no molestar do not disturb mute avisos', 'tonos', ''],
+  ['Lado de las letras', 'teclado escribir letras zurdo mano keyboard typing left handed', 'set', '[data-z="s:kl"]'],
+  ['Pantalla de bloqueo de PalOS', 'bloqueo bloquear pantalla lock screen', 'set', '[data-z="s:bloq"]'],
+  ['Girar dos veces rápido', 'gesto muneca girar wrist gesture twist', 'set', '[data-s=wrist]'],
+  ['Levanta el brazo y míralo', 'modo brazo levantar andar arm mode raise', 'set', '[data-s=brazo]'],
+  ['Contesta en voz alta', 'voz de pal hablar contestar voice speak talk', 'set', '[data-s=voz]'],
+  ['Todo en horizontal', 'horizontal girar rotar pantalla rotate landscape', 'set', '[data-s=giro]'],
+  ['Reposo siempre encendido', 'reposo siempre encendido always on display aod pantalla', 'set', '[data-s=aod]'],
+  ['Se apaga sola', 'apagar pantalla tiempo segundos dormir timeout screen off sleep', 'set', '[data-z="tr:toff"]'],
+  ['Luz cálida', 'luz calida azul noche nocturno vista night light blue warm', 'set', '[data-z="tr:cal"]'],
+  ['Toques de vibración', 'vibracion vibrar tacto vibration haptics', 'set', '[data-s=vib]'],
+  ['Tápalo para dormirlo', 'tapar dormir sensor palma cover palm', 'set', '[data-s=palma]'],
+  ['Ahorro', 'ahorro bateria energia carga battery saver power', 'set', '[data-z="s:aho"]'],
+  ['Guardar una copia', 'copia de seguridad guardar archivo exportar backup save export', 'set', '[data-s="ar:guarda"]'],
+  ['Traer una copia', 'copia de seguridad recuperar restaurar importar backup restore import', 'set', '[data-s="ar:trae"]'],
+  ['Ver la bienvenida', 'bienvenida tutorial empezar version actualizar welcome tour update about', 'set', '[data-z="s:hola"]'],
+  ['Pantalla plegable', 'plegable doblar abrir pantalla fold foldable', 'set', '[data-s=dob]'],
+  ['Usar las de PalOS', 'apps de palos android predeterminadas default apps', 'set', '[data-z="s:casa"]'],
+  ['Tamaño de la letra', 'tamano letra grande enorme texto fuente font text size bigger', 'ui', '[data-z="s:letra"]'],
+  ['Más contraste', 'contraste alto ver mejor high contrast', 'ui', '[data-z="s:contra"]'],
+  ['Modo daltónico', 'modo daltonico daltonismo colores colour blind color blind', 'ui', '[data-z="s:dal"]'],
+  ['Isla de Pal', 'isla de pal mantener boton island hold button', 'ui', '[data-s="ui:b:home"]'],
+  ['Movimiento', 'movimiento animaciones velocidad rapido lento motion animations speed', 'ui', '[data-s="ui:v:normal"]'],
+  ['Esquinas', 'esquinas redondas rectas aspecto tarjetas listas corners cards look', 'ui', '[data-s="ui:e:tema"]'],
+  ['Efectos', 'efectos rendimiento va lento lag potencia effects performance slow', 'movil', ''],
+  ['Botones de abajo', 'botones atras inicio abajo navegacion orden navigation buttons back', 'ui', '[data-s="ui:o:dcha"]'],
+  ['Lado de la pestaña', 'pestana panel lateral lado side panel tab edge', 'ui', '[data-s=side]'],
+  ['Añadir', 'anadir poner widget widgets app inicio add home', 'edit', 'add'],
+  ['Tema', 'tema temas estilo theme themes style', 'edit', 'tema'],
+  ['Color', 'color colores colour colours', 'edit', 'color'],
+  ['Fondo', 'fondo de pantalla fondos foto wallpaper background', 'edit', 'wall'],
+  ['Reloj', 'reloj del inicio esfera estilo clock face', 'edit', 'clock'],
+  ['Iconos', 'iconos estilo de iconos icons icon pack', 'edit', 'apps'],
+  ['Pal', 'pal ropa disfraz gorro material vestir outfit clothes', 'edit', 'pal'],
+  ['Panel', 'panel botones del panel quick settings', 'edit', 'pan']
+];
+const VER = /^(?:(?:cambia(?:r|me)?|pon(?:er|me)?|quita(?:r|me)?|activa(?:r)?|desactiva(?:r)?|configura(?:r)?|ajusta(?:r)?|elegir|elige|abre|abrir|ve a|ajustes?(?: de)?|donde (?:esta|se cambia)|como (?:cambio|pongo|quito|activo)|change|set|turn (?:on|off)|open|where is|how do i change) )+(?:(?:el|la|los|las|un|una|mi|de|del|the|my) )*/;
+const ajustes = zs => {
+  const o = []; zs.forEach(z0 => { const z = z0.replace(/[¿?¡!.]/g, '').trim().replace(VER, ''), W = z.split(/\s+/).filter(w => !/^(?:de|del|la|el|los|las|en|mi|the|my|of|a)$/.test(w)); if (!W.some(w => w.length > 2)) return;
+    AJ.forEach((a, i) => { const H = (llano(a[0]) + ' ' + a[1]).split(' '), k = W.every(w => H.some(h => h === w || w.length > 3 && h.indexOf(w) === 0)); if (!k) return; const n = (llano(a[0]) === z ? 0 : a[1].indexOf(z) === 0 ? 1 : (a[1].split(' ').indexOf(W[0]) + 1 || 8) + 1) + i / 100; const y = o.filter(x => x.a === a)[0]; if (y) y.n = Math.min(y.n, n); else o.push({ a, n }); }); });
+  return o.sort((a, b) => a.n - b.n).slice(0, 3).map(x => x.a);
+};
 PalBase.entiende = {
+  ajustes,
   cifras, hora, alarma: z => alarma(cifras(z)), calculo: z => calculo(cifras(z)),
   // quita el saludo y los «por favor», también en el texto tal cual, que es el que se apunta
   corta: t => { const s = String(t).trim().replace(/^[¿¡]+/, '').replace(/^(?:(?:oye|hey|eh|ok|vale)[, ]+)?(?:pal[, ]+)?(?=\S)/i, '').replace(/^(?:por favor|porfa(?:vor)?)[, ]+/i, '').replace(/^(?:(?:me )?(?:puedes|podr[ií]as)|quiero que(?: me)?) /i, '').replace(/(?:[, ]+(?:por favor|porfa(?:vor)?)|, *(?:gracias|anda|t[ií]o))[.!?]*$/i, '').trim(); return s || String(t).trim(); }
