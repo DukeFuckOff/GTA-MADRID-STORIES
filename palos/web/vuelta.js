@@ -25,7 +25,7 @@ PalBase.vuelta = K => {
   };
   const click = o => {
     if (o === 'tecl') return N && N.settings('tecl');
-    if (o === 'nota') { const t = nota(lee()); if (!S.notes.some(n => n.t === t)) S.notes.unshift({ t }); save(); return toast('Apuntado en Notas'); }
+    if (o === 'nota') { const t = nota(lee()); if (!S.notes.some(n => n.t === t)) K.notaN(t); save(); return toast('Apuntado en Notas'); }
     if (!N || !N.vuelta) return toast('Esto solo va en el móvil');
     if (!N.vuelta(o)) toast('Android no me deja abrirlo');
   };
