@@ -16,7 +16,7 @@ def cuadro(f):
     for j in range(-1, 5):
         M = V @ (np.linalg.inv(S) if j < 0 else np.linalg.matrix_power(S, j)) @ np.float64([[1 / Z, 0, 0], [0, 1 / Z, -yo], [0, 0, 1]]); g = nivel((k + j) % 8); e = math.hypot(M[0, 0], M[1, 0])
         if e < .5: q = max(1, int(.7 / e)); g = cv2.resize(g, (g.shape[1] // q, g.shape[0] // q), interpolation=cv2.INTER_AREA); M = M @ np.diag([int(W * Z) / g.shape[1], int(LA * Z) / g.shape[0], 1])
-        r = np.zeros(g.shape[:2], np.float32); ra = max(1, int(g.shape[1] * .085)); cv2.rectangle(r, (0, ra), (g.shape[1], g.shape[0] - ra), 1, -1); cv2.rectangle(r, (0, 0), (g.shape[1] - ra, g.shape[0]), 1, -1); [cv2.circle(r, (g.shape[1] - ra, y), ra, 1, -1, cv2.LINE_AA) for y in (ra, g.shape[0] - ra)]; r[ra:-ra] = 1
+        r = np.zeros(g.shape[:2], np.float32); ra = max(1, int(g.shape[1] * .085)); cv2.rectangle(r, (0, ra), (g.shape[1], g.shape[0] - ra), 1, -1); cv2.rectangle(r, (ra, 0), (g.shape[1], g.shape[0]), 1, -1); [cv2.circle(r, (ra, y), ra, 1, -1, cv2.LINE_AA) for y in (ra, g.shape[0] - ra)]; r[ra:-ra] = 1
         a = cv2.warpAffine(r, M[:2], (W, H), flags=cv2.INTER_LINEAR)[..., None]; c = cv2.warpAffine(g, M[:2], (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); im = im * (1 - a) + c * a
     rotulo(im, (('How deep does it go?', 104, 800),), NG_, 9, 250, hal=.9); rotulo(im, (('3D design. The foldable isn’t built yet.', 46, 700),), '#ffffff', 9, 1590, hal=.9); return (np.clip(im * VIN + grano(f), 0, 1) * 255 + .5).astype(np.uint8)
 if __name__ == '__main__': monta(cuadro, 24, 30)
