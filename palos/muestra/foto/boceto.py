@@ -11,7 +11,7 @@ def plano(q, t):
     m = np.clip((260 + 1500 * t - y) / 60, 0, 1) if t < 1.1 else 1.; e = np.clip(e * 1.25, 0, 1) * m; gl = cv2.GaussianBlur(e, (0, 0), 7) * .8; im += (e + gl)[..., None] * np.float32([1, .93, .8]); return im
 def cuadro(f):
     b = f / 30; i = int(min(149, f / 2)); ba = pl('x_barro', i); re = pl('x_real', i) if b > 5.2 else None
-    a = plano(ba, (b + .5) / 1.6) if b < 3.9 else None; c = fondo('#8d857b', '#ddd5ca') * (1 - ba[..., 3:]) + ba[..., :3] if b > 3 and b < 6.3 else None; r = None
+    a = plano(ba, (b + .5) / 1.6) if b < 4.1 else None; c = fondo('#8d857b', '#ddd5ca') * (1 - ba[..., 3:]) + ba[..., :3] if b > 3 and b < 6.5 else None; r = None
     if re is not None: k = ent((b - 7.35) * 3, 1); r = (fondo('#8a90a4', '#e8ebf4') * (1 - k) + fondo('#05040d', '#4b2f9e') * k) * (1 - re[..., 3:]) + re[..., :3]
     im = a if b < 3.2 else c if b < 5.5 else r
     for t0, x, y in ((3.2, a, c), (5.5, c, r)):  # barrido con una línea de luz

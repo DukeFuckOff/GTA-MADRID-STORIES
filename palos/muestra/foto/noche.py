@@ -155,7 +155,7 @@ def barro(): claro(); bpy.context.view_layer.material_override = mat('barro', (.
 for n, lz in (('x_barro', barro), ('x_real', claro)): TOMAS[n] = (150, lz, 'cosmos', 50, 14, t_x)
 # ---- temas
 TEMAS = 'cosmos solar aurora neon abismo onix bunker orbita clasico alba nubes liquido cristal armpal'.split(); LUCES = {'alba', 'nubes', 'liquido', 'armpal', 'cristal', 'clasico'}
-for t in TEMAS: TOMAS['y_' + t] = (1, claro_k if t in LUCES else oscuro, t, 50, 12, lambda u, i: ((-130, -430, 235), (0, 10, -16), 112))
+for t in TEMAS: TOMAS['y_' + t] = (1, claro_k if t in LUCES else oscuro, t, 50, 12, lambda u, i, t=t: (brillo(.62 if t in ('nubes', 'liquido', 'cristal', 'armpal') else 1.35, 1), ((-130, -430, 235), (0, 10, -16), 112))[1])
 # ---- lluvia de bolas: física de Bullet, calculada una vez y guardada en _bolas.npz. La gravedad es de juguete para que se vea
 NB, AB = 280, 126  # cuántas, y fotograma en el que se abre
 def ab_bolas(i): t = (i - AB) / 8; return 0 if t <= 0 else 104 * (1 - (1 - min(1, t)) ** 2) + 5 * math.sin((t - 1) * 1.6) * math.exp(-(t - 1) * .9) * (t > 1)
