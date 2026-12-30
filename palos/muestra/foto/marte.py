@@ -9,10 +9,10 @@ def cielo():
     for _ in range(90): v = R.random() ** 2; x, y_ = R.integers(4, W - 4), int(R.random() ** 1.6 * 460); es = np.zeros((9, 9, 3), np.float32); cv2.circle(es, (4, 4), 1, (v,) * 3, -1, cv2.LINE_AA); y0 = max(4, y_); im[y0 - 4:y0 + 5, x - 4:x + 5] = np.maximum(im[y0 - 4:y0 + 5, x - 4:x + 5], es[:, :min(9, W - x + 4)])
     return cv2.resize(im, (W, H))
 PO = np.random.default_rng(9).uniform(0, 1, (170, 4)).astype(np.float32)
-def polvo(b):  # polvo que cruza con el viento
-    im = np.zeros((H // 2, W // 2), np.float32); t = b / 1.5
-    for x, y, z, w in PO: v = .16 + .5 * z; X = ((x + t * v) % 1.15 - .08) * W / 2; Y = (.30 + .72 * y + .012 * math.sin(t * 2 + w * 20)) * H / 2; cv2.line(im, (int(X), int(Y)), (int(X - 3 - 16 * z), int(Y + 1)), float(.10 + .22 * w * z), 1 + (z > .8))
-    return cv2.resize(cv2.GaussianBlur(im, (0, 0), 1.1), (W, H))[..., None] * np.float32([.55, .78, 1])
+def polvo(b):  # polvo que cruza con el viento: cerca, grande y desenfocado; lejos, fino
+    t = b / 1.5; ca = [np.zeros((H, W), np.uint8) for _ in range(3)]
+    for x, y, z, w in PO: v = .16 + .5 * z; X = ((x + t * v) % 1.15 - .08) * W; Y = (.28 + .74 * y + .014 * math.sin(t * 2 + w * 20) + .006 * math.sin(t * 5 + w * 60)) * H; q = 2 if z > .9 else int(z > .5); cv2.ellipse(ca[q], ((float(X), float(Y)), (float((5, 9, 34)[q] + 8 * w), float((1.6, 2.4, 20)[q])), -4.), int(90 + 150 * w), -1, cv2.LINE_AA)
+    return sum(cv2.GaussianBlur(c, (0, 0), d).astype(np.float32) / 255 * k for c, d, k in zip(ca, (.8, 1.8, 11), (.40, .42, .42)))[..., None] * np.float32([.55, .78, 1])
 def cuadro(f):
     b = f / 40; i = min(209, f / 2); a = int(i); q = capa('c_marte', a); q = q if i == a else (q + capa('c_marte', a + 1)) / 2; im = cielo().copy(); q = q.copy(); g = q[..., :3].mean(2, keepdims=True); q[..., :3] = g + (q[..., :3] - g) * .88
     pega(im, q, 1.02 + max(0, b - 10.4) * .006, W / 2, 965); y = np.arange(H, dtype=np.float32)[:, None, None]; im += np.exp(-((y - 700) / 210) ** 2) * np.float32([.10, .15, .22]) * .8 + polvo(b)
