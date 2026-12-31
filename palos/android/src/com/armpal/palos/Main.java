@@ -34,7 +34,7 @@ public class Main extends Activity implements android.hardware.SensorEventListen
                 return true;
             }
         });
-        setContentView(web); fondo();
+        setContentView(new Tapa(this, web)); fondo();
         me = this;
         Cloud.clean(this); Copias.abre(this);
     }

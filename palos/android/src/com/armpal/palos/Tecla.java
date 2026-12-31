@@ -23,7 +23,7 @@ public class Tecla extends InputMethodService {
     @Override public boolean onEvaluateFullscreenMode() { return false; } // en horizontal Android taparía la app entera
     @Override public View onCreateInputView() {
         if (web != null) web.destroy(); lista = false; web = Bridge.webView(this, null, ""); web.getSettings().setMediaPlaybackRequiresUserGesture(false); web.setBackgroundColor(0xff101418); web.addJavascriptInterface(new Puente(), "Tec"); web.loadUrl("file:///android_asset/teclado.html");
-        FrameLayout f = new FrameLayout(this); f.addView(web, new FrameLayout.LayoutParams(-1, Math.round(206 * getResources().getDisplayMetrics().density))); return f;
+        FrameLayout f = new FrameLayout(this); f.addView(web, new FrameLayout.LayoutParams(-1, Math.round(224 * getResources().getDisplayMetrics().density))); return f;
     }
     static boolean clave(int t) { int c = t & InputType.TYPE_MASK_CLASS, v = t & InputType.TYPE_MASK_VARIATION; return c == InputType.TYPE_CLASS_TEXT && (v == InputType.TYPE_TEXT_VARIATION_PASSWORD || v == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD || v == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD) || c == InputType.TYPE_CLASS_NUMBER && v == InputType.TYPE_NUMBER_VARIATION_PASSWORD; }
     static JSONObject info(EditorInfo e) throws Exception {

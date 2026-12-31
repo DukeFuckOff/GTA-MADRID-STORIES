@@ -63,13 +63,13 @@ public class Edge extends Service implements SensorEventListener {
 
         web = Bridge.webView(this, new Bridge(this, null, this), "#panel");
         web.setBackgroundColor(Color.TRANSPARENT);
-        panel = new FrameLayout(this) {
+        panel = new Tapa(this, web) {
             @Override public boolean dispatchKeyEvent(KeyEvent e) {
                 if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) { if (e.getAction() == KeyEvent.ACTION_UP) js("close()"); return true; }
                 return super.dispatchKeyEvent(e);
             }
         };
-        panel.addView(web); oido = new Oido(this, new Ia.Sale() { public void js(String x) { if (islaOn) Edge.this.js(x); } });
+        oido = new Oido(this, new Ia.Sale() { public void js(String x) { if (islaOn) Edge.this.js(x); } });
 
         grip = new FrameLayout(this);
         View line = new View(this);

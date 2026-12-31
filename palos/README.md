@@ -178,6 +178,11 @@ Los widgets llevan fondo propio en `.wfo` (batería que llena la tarjeta, agua c
 `web/interfaz.js` es el apartado Interfaz (`S.ui`): listas, esquinas, separación, animaciones, botones de abajo, panel lateral y accesibilidad. `web/ui.css` pone las filas en tarjetas (`tarjetas()` en `palos.js`) y los controles nuevos.
 `web/isleta.js` es la isla de Pal (`S.isl`): sale al mantener el botón elegido. Dentro de PalOS la pinta la página; encima de otras apps, la ventana del panel (`Edge.isla()`), con la pestaña, con el asistente de Android (`Asiste.java`) o con las teclas de volumen (`Teclas.java`, accesibilidad opcional que solo mira esas teclas y no puede leer la pantalla). No sale con el móvil bloqueado ni en llamada. Llamar y escribir a alguien siempre piden un toque. Lo que la isla manda a PalOS va por `Main.orden`, nunca en un Intent.
 
+## Escribir encima del teclado (9.33)
+
+- Lo que escribes va pegado encima del teclado: buscador, charla con Pal, isla, notas y cualquier campo de Ajustes. En el móvil, `Tapa.java` mide cuánto tapa el teclado (a pantalla completa Android 9 no encoge la ventana) y se lo dice a la página con `PalUI.teclado(0 a 1)`; la página solo mueve lo que hace falta y no cambia de tamaño.
+- Los números tienen su fila encima de las letras, siempre a la vista. `!#1` pasa a los símbolos.
+
 ## Pal con la IA que quieras (9.32)
 
 `web/cerebro.js` cuenta cada IA (qué cuesta, dónde se saca la clave, qué hace con lo que mandas) y `Ia.java` habla con ellas: tres formatos, el de Gemini, el de Anthropic y el de OpenAI, que usan todas las demás. Cada una tiene su clave cifrada, que solo se manda a su servicio y sin seguir redirecciones. Se puede tener varias puestas y cambiar con un toque. En automático coge el modelo principal y, si está ocupado o ya no existe, el siguiente; en OpenRouter solo usa los gratis. Si eliges un modelo a mano no se cambia por otro. Al cambiar de IA, la nueva no recibe lo hablado con la anterior. «Otra» pide una dirección https. Probado contra un servidor de mentira con las respuestas de cada formato, no con claves reales.

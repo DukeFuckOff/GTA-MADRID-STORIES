@@ -3,9 +3,8 @@
 // Sirve igual para la demo y para Android (teclado.html). No guarda nada de lo que escribes.
 {
 const esc = PalBase.esc, llana = s => s.toLowerCase().replace(/ñ/g, '\u0001').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0001/g, 'ñ');
-const FILAS = { abc: ['qwertyuiop', 'asdfghjklñ', '⇧zxcvbnm⌫'], num: ['1234567890', '@#€_&-+()/', '≡*"\':;!?⌫'], mas: ['~`|·¡¿«»…^', '$£¥%°={}[]', '≡\\<>©®™⌫'] }, PAD = ['123', '456', '789', ',0⌫'];
+const FILAS = { abc: ['qwertyuiop', 'asdfghjklñ', '⇧zxcvbnm⌫'], num: ['@#€_&-+()/', '¡¿%=«»[]{}', '≡*"\':;!?⌫'], mas: ['~`|·…^°ºª§', '$£¥±×÷©®™¶', '≡\\<>•¬†⌫'] }, NUM = '1234567890', PAD = ['123', '456', '789', ',0⌫'];
 const LARGO = { a: 'áàäâãª', e: 'éèëê€', i: 'íìïî', o: 'óòöôõº', u: 'úüùû', n: 'ñ', c: 'ç', s: 'ß$', y: 'ý', '.': '…,:;', ',': ';:', '?': '¿', '!': '¡', '-': '–—_', '"': '«»“”', "'": '‘’', '€': '$£¥', '0': 'º°' };
-'1234567890'.split('').forEach((n, i) => { const l = 'qwertyuiop'[i]; LARGO[l] = (LARGO[l] || '') + n; });
 const EMO = [0x1f602, 0x1f62d, 0x1f979, 0x1f64f, 0x1f525, 0x1f494, 0x1f940, 0x1f91d, 0x2764, 0x1f60d, 0x1f970, 0x1f618, 0x1f60a, 0x1f609, 0x1f605, 0x1f923, 0x1f642, 0x1f643, 0x1f914, 0x1f928, 0x1f610, 0x1f644, 0x1f62c, 0x1f634, 0x1f631, 0x1f633, 0x1f621, 0x1f60e, 0x1f973, 0x1f62e, 0x1f44d, 0x1f44e, 0x1f44f, 0x1f64c, 0x1f4aa, 0x270c, 0x1f918, 0x1f44b, 0x1f440, 0x1f9e0, 0x1f389, 0x1f381, 0x1f37b, 0x2615, 0x1f355, 0x26bd, 0x1f3b5, 0x1f4f7, 0x1f697, 0x2708, 0x1f3e0, 0x2600, 0x1f319, 0x2b50, 0x1f4af, 0x2705, 0x274c, 0x26a0, 0x1f4a1, 0x1f499];
 
 // ---------------------------------------------------------------- palabras
@@ -52,7 +51,7 @@ PalBase.teclado = (el, o) => {
   el.classList.add('kb'); el.innerHTML = '<div class="klado"></div><div class="kt"><div class="kz"><div class="ks"></div><div class="kx"></div></div><div class="kg"><svg class="kr" aria-hidden="true"><polyline/></svg></div></div>';
   const L = el.children[0], C = el.children[1], S = C.querySelector('.ks'), X = C.querySelector('.kx'), G = C.children[1], raya = G.firstChild.firstChild, ico = PalBase.ico;
   const KI = { '⌫': '<path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 9.500l5 5M17 9.500l-5 5"/>', '⇧': '<path d="M12 4l8 8h-4v7H8v-7H4z"/>', '↵': '<path d="M20 5v8H5M9 8.500L4.500 13 9 17.500"/>', baja: '<path d="M5 9l7 7 7-7"/>', lado: '<path d="M4 12h16M8 7l-5 5 5 5M16 7l5 5-5 5"/>', cara: '<circle cx="12" cy="12" r="8.500"/><path d="M8.500 14.500q3.500 3 7 0M9 9.500v.5M15 9.500v.5"/>', pega: '<rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2M9 11h6M9 15h4"/>' };
-  const di = k => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + KI[k] + '</svg>', NOMK = { '⌫': 'Borrar', '⇧': 'Mayúsculas', '↵': 'Intro', ' ': 'Espacio', pag: 'Números y símbolos', emo: 'Emoticonos', '≡': 'Más símbolos' };
+  const di = k => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + KI[k] + '</svg>', NOMK = { '⌫': 'Borrar', '⇧': 'Mayúsculas', '↵': 'Intro', ' ': 'Espacio', pag: 'Símbolos', emo: 'Emoticonos', '≡': 'Más símbolos' };
   const palabra = () => { const m = /[a-záéíóúüñ]+$/i.exec(T.antes); return m ? m[0] : ''; };
   const frase = () => !T.info.clave && !T.info.nomay && pag === 'abc' && /(^|[.!?…]\s+|\n)$/.test(T.antes);
   const M = c => may ? c.toUpperCase() : c;
@@ -61,8 +60,8 @@ PalBase.teclado = (el, o) => {
     
     [].slice.call(G.querySelectorAll('.kf, .ke')).forEach(x => G.removeChild(x));
     if (pag === 'emo') G.insertAdjacentHTML('beforeend', '<div class="ke">' + EMO.map(n => '<b data-c="' + String.fromCodePoint(n) + '" role="button">' + String.fromCodePoint(n) + (n < 0x3000 ? '\ufe0f' : '') + '</b>').join('') + '</div>');
-    else G.insertAdjacentHTML('beforeend', F.map((f, y) => '<div class="kf">' + f.split('').map(c => tk(c, y === 2 && !pad && /[⌫⇧≡]/.test(c) ? 1.5 : 1, KI[c] ? di(c) : c === '≡' ? pag === 'num' ? '#+=' : '123' : esc(M(c)))).join('') + '</div>').join(''));
-    if (!pad) G.insertAdjacentHTML('beforeend', '<div class="kf">' + tk('pag', 1.5, pag === 'abc' ? '123' : 'abc') + (T.info.clave ? '' : tk('emo', 1, di('cara'))) + tk(',', 1, ',') + tk(' ', 4, '<i></i>') + tk('.', 1, '.') + tk('↵', 1.5, T.info.ir ? ico('env') : di('↵')) + '</div>'); else G.lastChild.insertAdjacentHTML('beforeend', '');
+    else G.insertAdjacentHTML('beforeend', (pad ? '' : '<div class="kf knu">' + NUM.split('').map(c => tk(c, 1, c)).join('') + '</div>') + F.map((f, y) => '<div class="kf' + (y === 1 && !pad ? ' kme' : '') + '">' + f.split('').map(c => tk(c, y === 2 && !pad && /[⌫⇧≡]/.test(c) ? 1.5 : 1, KI[c] ? di(c) : c === '≡' ? pag === 'num' ? '~\\{' : '!#1' : esc(M(c)))).join('') + '</div>').join(''));
+    if (!pad) G.insertAdjacentHTML('beforeend', '<div class="kf">' + tk('pag', 1.5, pag === 'abc' ? '!#1' : 'abc') + (T.info.clave ? '' : tk('emo', 1, di('cara'))) + tk(',', 1, ',') + tk(' ', 4, '<i></i>') + tk('.', 1, '.') + tk('↵', 1.5, T.info.ir ? ico('env') : di('↵')) + '</div>'); else G.lastChild.insertAdjacentHTML('beforeend', '');
     if (pad) { G.lastChild.insertAdjacentHTML('beforeend', tk('↵', 1, di('↵'))); }
     G.classList.toggle('pad', !!pad); K = [];
   }

@@ -1,6 +1,6 @@
 {
- "code": 57,
- "v": "9.32",
- "n": "Pal piensa con la IA que quieras: Gemini, Groq, OpenRouter, Mistral, ChatGPT, Claude, DeepSeek u otra",
- "sha": "e7fde651f1c0ea6edb20c17592a75e1cdd766f8fdb7fe52646e26b8766317f25"
+ "code": 58,
+ "v": "9.33",
+ "n": "Lo que escribes sale pegado encima del teclado, y los números están con las letras",
+ "sha": "8dce5e54e338dc0b04df116868bb2cfab63366e7f4be445ed295994e03fc9ce2"
 }
