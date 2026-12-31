@@ -8,7 +8,7 @@ const lee = N => { const o = Object.assign({}, TODO, { demo: !N }); if (N && N.m
 const tope = m => m.baja || m.ram < 1400 || m.nuc < 3 ? 0 : m.ram < 1900 || m.nuc < 4 ? 1 : 2;
 const segun = ms => ms > 34 ? 0 : ms > 23 ? 1 : 2;
 // apps que sin su pieza no pintan nada
-const PIEZA = { cam: 'cam', phone: 'tel', msg: 'tel', bt: 'bt' }, hay = (m, k) => !PIEZA[k] || !!m[PIEZA[k]];
+const PIEZA = { cam: 'cam', phone: 'tel', msg: 'tel', bt: 'bt', enl: 'bt' }, hay = (m, k) => !PIEZA[k] || !!m[PIEZA[k]];
 // quita del inicio lo que este móvil no puede abrir; dice si ha tocado algo
 const poda = (m, W) => { let n = 0; const f = k => hay(m, k) || !++n; W.forEach(w => { const cr = L => L.filter(i => i.k.slice(0, 2) !== 'a:' || f(i.k.slice(2))); w.pg = w.pg.map(cr); if (w.up) w.up = cr(w.up); w.pg.concat(w.up ? [w.up] : []).forEach(L => L.forEach(i => { if (i.a) i.a = i.a.filter(f); })); }); return n > 0; };
 // Tamaño de la interfaz: está dibujada para unos 640 x 360. En pantallas parecidas no se toca; en las demás se agranda o se encoge entera.

@@ -568,6 +568,76 @@ Datos de=Data from
 (CC BY 4.0). Solo se le manda el punto del mapa, redondeado.=(CC BY 4.0). Only the map point is sent, rounded.
 Ciudad o pueblo=City or town
 Madrid, Vallecas, Getafe…=Madrid, London, New York…
+Enlace=Link
+Escribe en él desde el brazo=Type on it from your arm
+Este móvil no puede=This phone can't
+Le falta la parte de Bluetooth que hace de teclado. Hace falta Android 9 y que la marca la haya dejado puesta.=It lacks the part of Bluetooth that acts as a keyboard. It takes Android 9 and a maker that left it in.
+Bluetooth apagado=Bluetooth is off
+Enciéndelo para conectar el Armpal a tu ordenador.=Turn it on to connect the Armpal to your computer.
+Encender Bluetooth=Turn on Bluetooth
+Conectado a=Connected to
+Ese ordenador=That computer
+Idioma de su teclado=Its keyboard language
+Si salen símbolos cambiados, prueba el otro=If the wrong symbols come out, try the other one
+Inglés (EE. UU.)=English (US)
+Conectando…=Connecting…
+Si el otro te pregunta, dile que sí.=If the other one asks, say yes.
+Preparando…=Getting ready…
+Un segundo.=One second.
+Búscame desde el otro=Look for me from the other one
+Conecta el Armpal=Connect the Armpal
+A un ordenador, una tele o una tablet. Aquí no se instala nada, ni allí tampoco.=To a computer, a TV or a tablet. Nothing to install here or there.
+Aparato nuevo=New device
+Otra vez visible=Visible again
+Los que ya conoces=The ones you know
+Ordenador=Computer
+Si uno no conecta, quítalo del Bluetooth de los dos y vuelve a añadirlo con PalOS abierto aquí.=If one won't connect, remove it from Bluetooth on both and add it again with PalOS open here.
+Se ha desconectado=It disconnected
+En el móvil pide permiso para que lo encuentren=On the phone it asks before others can find it
+Ese teclado no tiene ñ ni tildes=That keyboard has no ñ or accents
+Eso no se puede escribir en un ordenador=That can't be typed on a computer
+Mayús=Shift
+Supr=Del
+Portátil de ejemplo=Sample laptop
+Tele del salón=Living room TV
+¿Sirve de teclado?=Does it work as a keyboard?
+Sí. En Enlace lo conectas por Bluetooth a un ordenador, una tele o una tablet y escribes desde el brazo. Hace falta Android 9 y que la marca lo permita.=Yes. In Link you connect it over Bluetooth to a computer, a TV or a tablet and type from your arm. It needs Android 9 and a maker that allows it.
+Lector=Reader
+Mira si funciona y manéjalo aunque no se vea nada=See if it works and run it even with no picture
+Seguir normal=Carry on as normal
+Lo dejas conectado y ya está=Just leave it connected
+Elegir modo=Choose mode
+Al conectar=When connecting
+Preguntar qué modo quieres=Ask which mode you want
+Sale solo cuando se conecta un ordenador o una tele=Pops up when a computer or a TV connects
+No se ha podido conectar=Couldn't connect
+Despertar=Wake up
+Por si solo está dormido=In case it's just asleep
+Reiniciar la imagen=Restart the picture
+Windows vuelve a arrancar la gráfica. Si pita, está vivo=Windows restarts the graphics. If it beeps, it's alive
+Cambiar de pantalla=Switch screen
+Windows: pasa a la siguiente opción de proyectar=Windows: moves to the next projection option
+Que lea en voz alta=Read out loud
+Enciende o apaga el Narrador de Windows: te dice lo que hay en pantalla=Turns Windows Narrator on or off: it tells you what's on screen
+Reiniciarlo=Restart it
+Apagarlo=Turn it off
+Windows, con la sesión abierta. Tarda 15 segundos=Windows, while signed in. Takes 15 seconds
+Probando…=Testing…
+Responde=Responding
+No contesta=No answer
+Sin probar=Not tested
+Tarda=Takes
+Bloq Mayús=Caps Lock
+Quitado=Off
+Conectado hace=Connected for
+Está encendido y su sistema funciona. Si no ves nada, mira la pantalla, el cable o la gráfica.=It's on and its system works. If you see nothing, check the screen, the cable or the graphics card.
+El Bluetooth va, pero el sistema no ha contestado. Puede estar colgado, o ser de los que no contestan a esto, como muchas teles.=Bluetooth works, but the system didn't answer. It may be frozen, or one that never answers this, like many TVs.
+Prueba si responde. No hace falta que se vea nada en su pantalla.=Test if it responds. Its screen doesn't need to show anything.
+¿Está vivo?=Is it alive?
+Manejarlo a ciegas=Run it blind
+Abre el teclado=Opens the keyboard
+Enviado=Sent
+Un segundo, que aún me estoy preparando=One second, still getting ready
 Tus grabaciones=Your recordings
 Idea para el Armpal=Idea for the Armpal
 Empezar a grabar=Start recording
@@ -1452,6 +1522,8 @@ const mes = x => MEN[MES.indexOf(x)] || x, dia = x => DIN[DIA.indexOf(x.toLowerC
 const dec = s => s.replace(/(\d),(\d)/g, '$1.$2');
 const deIA = x => x === 'Tu IA' ? 'Your AI' : x;
 const PAT = [
+  [/^Conectado a (.+)$/, 'Connected to $1'],
+  [/^En el ordenador: Bluetooth, añadir dispositivo y elige «(.+)»\.$/, 'On the computer: Bluetooth, add device and choose “$1”.'],
   [/^Batería al (\d+) %$/, 'Battery at $1%'],
   [/^Contesta con (.+)$/, (m, x) => 'Answers with ' + t(x)], [/^Le mando a (.+) la búsqueda y los primeros resultados\.$/, (m, x) => 'This sends ' + deIA(x) + ' your search and the first results.'],
   [/^(.+) dice que esa clave no vale$/, (m, x) => deIA(x) + ' says that key isn’t valid'], [/^(.+) pide que esperes: vas muy rápido o se ha gastado el cupo$/, (m, x) => deIA(x) + ' asks you to wait: too fast, or the quota is used up'], [/^En (.+) no te queda saldo$/, (m, x) => 'You’re out of credit on ' + deIA(x)],

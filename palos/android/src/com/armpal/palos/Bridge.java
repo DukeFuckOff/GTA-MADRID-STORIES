@@ -202,6 +202,8 @@ public class Bridge implements Ia.Sale {
     @JavascriptInterface public String comidos() { return aod != null || Aod.locked(c) ? "[]" : Notifs.comidos(); }
     /** Brazal, la seguridad. Contesta por PalUI.casa('brazal'). */
     @JavascriptInterface public void brazal(String op, String a) { if (main != null) Brazal.cmd(c, op, a); }
+    /** Hacer de teclado de otro aparato. Bloqueado o con PalOS detrás no contesta ni manda nada. */
+    @JavascriptInterface public String enlace(String op, String a) { return main == null ? "{\"st\":\"no\"}" : Enlace.cmd(main, op, a); }
     /** Grabadora. "mira" contesta al momento; lo demás, por PalUI.casa('graba'). Bloqueado no graba ni enseña nada. */
     @JavascriptInterface public String graba(String op, String a) { if (op.equals("mira")) return Graba.mira(); if (main != null && !Aod.locked(c)) Graba.cmd(main, op, a); return ""; }
     @JavascriptInterface public String volumenes() { return Trastos.volumenes(c); }

@@ -44,7 +44,8 @@ const DIB = {
   cielo: [3, '#2f8fe0', C(24, 23, 13, 'b') + D('M24 3v4M9.900 8.900l2.800 2.800M4 23h4M38.100 8.900l-2.800 2.800', 'bs', 5) + D('M22 56a11.500 11.500 0 0 1-1-23 15 15 0 0 1 28.500-2A12.700 12.700 0 0 1 48 56z', 'a')],
   brz: [1, '#2f6fb0', D('M11 13Q22 11 32 3Q42 11 53 13L47 46Q43 55 32 61Q21 55 17 46z', 'a') + D('M14 23L32 32L50 23M16.500 37L32 45.500L47.500 37', 'zs', 5)],
   copia: [3, '#4c7d9c', R(11, 9, 42, 49, 9, 'a') + R(21, 4, 22, 12, 4.5, 'b') + D('M21 28h22M21 38h22M21 48h12', 'zs', 5)],
-  cap: [2, '#8a5ad0', R(8, 8, 48, 48, 13, 'a') + D('M18 28v-6a4 4 0 0 1 4-4h6M46 36v6a4 4 0 0 1-4 4h-6', 'zs', 5.5) + C(32, 32, 6, 'b')]
+  cap: [2, '#8a5ad0', R(8, 8, 48, 48, 13, 'a') + D('M18 28v-6a4 4 0 0 1 4-4h6M46 36v6a4 4 0 0 1-4 4h-6', 'zs', 5.5) + C(32, 32, 6, 'b')],
+  enl: [3, '#2a86b8', R(4, 19, 35, 26, 13, 'b') + R(25, 19, 35, 26, 13, 'a') + D('M23 32h18', 'zs', 6)]
 };
 const mez = h => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.substr(i, 2), 16) * .52 + 255 * .48).toString(16)).join('');
 const PIX = {
@@ -85,7 +86,8 @@ const PIX = {
   rec: ['M4 4h1v1h-1zM1 5h11v1h-11zM1 6h11v1h-11zM1 7h2v1h-2zM10 7h2v1h-2zM1 8h2v1h-2zM10 8h2v1h-2zM1 9h11v1h-11zM1 10h2v1h-2zM8 10h4v1h-4zM1 11h2v1h-2zM7 11h5v1h-5zM1 12h11v1h-11zM1 13h11v1h-11zM2 14h9v1h-9z', 'M5 1h9v1h-9zM5 2h10v1h-10zM5 3h10v1h-10zM5 4h10v1h-10zM12 5h3v1h-3zM12 6h3v1h-3zM12 7h3v1h-3zM12 8h3v1h-3zM12 9h2v1h-2z'],
   gym: ['M2 3h3v1h-3zM11 3h3v1h-3zM2 4h3v1h-3zM11 4h3v1h-3zM0 5h5v1h-5zM11 5h5v1h-5zM0 6h6v1h-6zM10 6h6v1h-6zM0 7h5v1h-5zM11 7h5v1h-5zM0 8h5v1h-5zM11 8h5v1h-5zM0 9h6v1h-6zM10 9h6v1h-6zM0 10h5v1h-5zM11 10h5v1h-5zM2 11h3v1h-3zM11 11h3v1h-3zM2 12h3v1h-3zM11 12h3v1h-3z', 'M5 7h6v1h-6zM5 8h6v1h-6z'],
   cartel: ['M2 1h12v1h-12zM1 2h14v1h-14zM0 3h16v1h-16zM0 4h2v1h-2zM14 4h2v1h-2zM0 5h3v1h-3zM13 5h3v1h-3zM0 6h16v1h-16zM0 7h4v1h-4zM12 7h4v1h-4zM0 8h5v1h-5zM11 8h5v1h-5zM0 9h16v1h-16zM1 10h14v1h-14zM3 11h4v1h-4zM9 11h4v1h-4z', 'M7 11h2v1h-2zM7 12h2v1h-2zM7 13h2v1h-2zM7 14h2v1h-2zM7 15h2v1h-2z'],
-  pal: ['M5 3h6v1h-6zM4 4h8v1h-8zM3 5h3v1h-3zM7 5h2v1h-2zM10 5h2v1h-2zM3 6h3v1h-3zM7 6h2v1h-2zM10 6h2v1h-2zM3 7h3v1h-3zM7 7h2v1h-2zM10 7h3v1h-3zM3 8h10v1h-10zM4 9h1v1h-1zM4 10h2v1h-2zM5 11h2v1h-2zM9 12h1v1h-1z', 'M12 5h3v1h-3zM12 6h4v1h-4zM14 7h2v1h-2zM13 8h2v1h-2zM2 9h2v1h-2zM11 9h3v1h-3zM1 10h3v1h-3zM10 10h2v1h-2zM0 11h2v1h-2zM7 11h4v1h-4zM0 12h9v1h-9zM1 13h5v1h-5z']
+  pal: ['M5 3h6v1h-6zM4 4h8v1h-8zM3 5h3v1h-3zM7 5h2v1h-2zM10 5h2v1h-2zM3 6h3v1h-3zM7 6h2v1h-2zM10 6h2v1h-2zM3 7h3v1h-3zM7 7h2v1h-2zM10 7h3v1h-3zM3 8h10v1h-10zM4 9h1v1h-1zM4 10h2v1h-2zM5 11h2v1h-2zM9 12h1v1h-1z', 'M12 5h3v1h-3zM12 6h4v1h-4zM14 7h2v1h-2zM13 8h2v1h-2zM2 9h2v1h-2zM11 9h3v1h-3zM1 10h3v1h-3zM10 10h2v1h-2zM0 11h2v1h-2zM7 11h4v1h-4zM0 12h9v1h-9zM1 13h5v1h-5z'],
+  enl: ['M9 4h5v2h-5zM13 6h2v4h-2zM9 10h5v2h-5zM5 7h6v2h-6z', 'M2 4h5v2h-5zM1 6h2v4h-2zM2 10h5v2h-5z']
 };
 const ACABADO = { liquido: 'Cristal', armpal: 'Cromo', onix: 'Oro grabado', orbita: 'Rayado', neon: 'Esmalte', cristal: 'Tecla', bunker: 'Píxel', clasico: 'Color' };
 // devuelve el icono de la app `k` en el acabado `p`

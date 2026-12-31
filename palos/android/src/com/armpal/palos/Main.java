@@ -25,7 +25,7 @@ public class Main extends Activity implements android.hardware.SensorEventListen
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        web = Bridge.webView(this, new Bridge(this, this, null), "");
+        web = Bridge.webView(this, new Bridge(this, this, null), ""); enlaza = Enlace.escucha(this);
         web.setWebChromeClient(new WebChromeClient() { // elegir foto de fondo
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (photo != null) photo.onReceiveValue(null);
@@ -93,6 +93,8 @@ public class Main extends Activity implements android.hardware.SensorEventListen
         Captura.entrega(); Nueva.cadaDia(this);
         if (getIntent().getBooleanExtra("rest", false)) { getIntent().removeExtra("rest"); js("rest()"); }
     }
+    android.content.BroadcastReceiver enlaza;
+    @Override protected void onStop() { super.onStop(); Enlace.cierra(); }
     @Override protected void onPause() {
         super.onPause();
         front = false; fue = android.os.SystemClock.elapsedRealtime(); pliegue(false);
@@ -108,7 +110,7 @@ public class Main extends Activity implements android.hardware.SensorEventListen
         if (!i.getBooleanExtra("rest", false) && !i.getBooleanExtra("pal", false) && i.getStringExtra("app") == null && orden == null && !mini) js("home()");
     }
     @Override public void onBackPressed() { js("back()"); }
-    @Override protected void onDestroy() { if (me == this) me = null; web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { if (me == this) me = null; if (enlaza != null) unregisterReceiver(enlaza); web.destroy(); super.onDestroy(); }
 
     void pick(boolean release) {
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);

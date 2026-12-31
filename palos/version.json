@@ -1,6 +1,6 @@
 {
- "code": 59,
- "v": "9.34",
- "n": "Menú de PalOS al mantener el botón de encendido: actualizar, reiniciar y apagar",
- "sha": "3fca2e357b09ce55f9cc632bcfaaa3b95be950b0f9d74f942cc0967efa4cedc5"
+ "code": 60,
+ "v": "9.35",
+ "n": "Enlace: el Armpal como teclado Bluetooth, selector de modo al conectar y Lector para ver si un ordenador funciona",
+ "sha": "d7e05977f0a1a157d0f845623916bbbb3ed11c9bc3af1229f3cc34d6614e308d"
 }
