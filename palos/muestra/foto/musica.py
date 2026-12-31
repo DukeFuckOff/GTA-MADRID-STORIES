@@ -376,11 +376,11 @@ def ficha():  # 150 BPM: entrada 5, specs 8x3, usos 6x2, notas 1+8x2+1 y final 9
         if not no: [pon(b + q, stab([n + 12 for n in ac], .3), .36, bus=sec) for q in ((0, .67) if b % 2 == 0 else (.33,))]
     [pon(k / 4, clic(1500 + 60 * k, 200), .22) for k in range(16)]; pon(4, aire(.4), .45); pon(5, golpe(), .7)
     for k in range(8): b = 5 + 3 * k; pon(b, puno(), .45); k and pon(b - .5, aire(.2), .28)
-    pon(11, obturador(), .8); pon(11.5, obturador(), .7); pon(17, encaje(), .6); pon(17.7, encaje(.8), .6); pon(20.4, encaje(1.2), .7); pon(21, clic(900, 90), .6); [pon(23.4 + .5 * k, boing(52 - 5 * k, .4, 5), .5) for k in range(3)]; [pon(26 + k / 4, chip((72, 76, 79, 84)[k % 4], .1), .22) for k in range(12)]; pon(27.6, voz([76, 81], .1), .4)
+    pon(11, obturador(), .8); pon(11.5, obturador(), .7); pon(17, encaje(), .6); pon(17.7, encaje(.8), .6); pon(20.4, encaje(1.2), .7); pon(21, clic(900, 90), .6); [pon(23.4 + .33 * k, chip(72 + 4 * k, .14), .3) for k in range(4)]; [pon(26 + k / 4, chip((72, 76, 79, 84)[k % 4], .1), .22) for k in range(12)]; pon(27.6, voz([76, 81], .1), .4)
     [pon(U0 + 2 * k, obturador(), .5) for k in range(6)]; pon(N0 - .5, aire(.3), .4); pon(N0, golpe(), .7)
-    for k, n in enumerate((9, 6.5, 7, 4, 9.5, 7, 9.5, 10)):
+    for k, n in enumerate((10, 9.5, 9.7, 9, 10, 9.8, 10, 99)):
         b = N0 + 1 + 2 * k
-        if n == 4: pon(b, boing(50, .5, 5), .6); pon(b + .5, boing(43, .7, 5), .7)
+        if n == 99: [pon(b + j * .06, chip(64 + j, .07), .22) for j in range(24)]; pon(b + .6, golpe(), .9); pon(b + .6, puno(), .7)
         else: [pon(b + j * .12, chip(64 + 2 * j, .08), .20) for j in range(int(n))]; pon(b + 1, stab([60 + int(n), 64 + int(n), 67 + int(n)], .25), .4)
     pon(FI - 1, aire(.75), .5); [pon(FI + j * .07, chip(60 + j, .07), .2) for j in range(20)]; pon(FI + 1.5, golpe(), 1); pon(FI + 1.5, palma(), .6); pon(FI + 1.5, stab([57, 64, 69, 72, 76], 1.1), .8); pon(FI + 2.6, voz([72, 76, 79, 84], .09), .45); pon(FI + 8, stab([57, 64, 69, 72, 76], .4), .7); pon(FI + 8, bombo(), .8); cierra(sys.argv[1], .12)
 if __name__ == '__main__': globals()[sys.argv[2] if len(sys.argv) > 2 else 'edit']()

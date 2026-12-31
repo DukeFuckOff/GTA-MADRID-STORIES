@@ -36,7 +36,7 @@ Otros edits, con el mismo modelo y `edit.py` como motor (`python X.py SAL salida
 | `infinito.py` | `i_*` de `noche.py` (una foto por color) | `infinito` |
 | `dia.py` | `c_dia` de `noche.py` | `dia` |
 | `busca.py` | `q_busca` de `noche.py` | `busca` |
-| `ficha.py` | `abre`, `cerrado`, `l_cams`, `l_puertos`, `m_monta`, `y_*`, `s_*` (specs de `despiece/piezas.js`; las notas son opinión nuestra) | `ficha` |
+| `ficha.py` | `abre`, `cerrado`, `l_cams`, `l_puertos`, `m_monta`, `y_*`, `s_*` (specs de `despiece/piezas.js`; las notas son de broma) | `ficha` |
 | `nochevieja.py` | `c_ciudad` (los fuegos los pinta el montaje) | `nochevieja` |
 
 `BISEL=0` casi dobla la velocidad; para fotos, sin él.
