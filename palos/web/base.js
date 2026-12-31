@@ -8,6 +8,7 @@ const PalBase = (() => {
     caln: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
     alarm: '<circle cx="12" cy="13" r="7.500"/><path d="M12 9v4.500l3 1.500M4 6l3-2.500M20 6l-3-2.500"/>',
     store: '<path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/>',
+    apag: '<path d="M12 4v8M7.600 6.700a7 7 0 1 0 8.800 0"/>',
     down: '<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/>',
     sys: '<rect x="6" y="3" width="12" height="18" rx="2.500"/><path d="M10.500 18h3"/>',
     panel: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M15 5v14"/>',

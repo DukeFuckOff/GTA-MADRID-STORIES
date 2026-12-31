@@ -1,6 +1,6 @@
 {
- "code": 58,
- "v": "9.33",
- "n": "Lo que escribes sale pegado encima del teclado, y los números están con las letras",
- "sha": "8dce5e54e338dc0b04df116868bb2cfab63366e7f4be445ed295994e03fc9ce2"
+ "code": 59,
+ "v": "9.34",
+ "n": "Menú de PalOS al mantener el botón de encendido: actualizar, reiniciar y apagar",
+ "sha": "3fca2e357b09ce55f9cc632bcfaaa3b95be950b0f9d74f942cc0967efa4cedc5"
 }

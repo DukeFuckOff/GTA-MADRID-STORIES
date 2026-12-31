@@ -1403,6 +1403,25 @@ A mandar.=Any time.
 Mayúsculas=Shift
 Intro=Enter
 Símbolos=Symbols
+Actualizar=Update
+Reiniciar=Restart
+Cancelar=Cancel
+Encender=Turn on
+Toca para encender=Tap to turn on
+Apagar o reiniciar=Power off or restart
+Menú de Android=Android menu
+¿Lo apago?=Turn it off?
+¿Lo reinicio?=Restart it?
+Se cierra todo lo que tengas abierto=Everything you have open will close
+Mantén otra vez el botón=Hold the button again
+Ahora sale el de Android y ahí lo eliges. Para que salga solo, enciende PalOS en Accesibilidad=This time Android’s menu shows up and you choose there. To have it open by itself, turn on PalOS in Accessibility
+Botón de encendido=Power button
+Menú de apagar de PalOS=PalOS power menu
+En este Android manda el suyo. Aquí lo abres tú=This Android always uses its own. You can open ours here
+Sale al mantener el botón de encendido=Shows up when you hold the power button
+En el móvil sale al mantener el botón de encendido=On the phone it shows up when you hold the power button
+Abre el menú de apagar=Opens the power menu
+En el móvil busca la versión nueva=On the phone it looks for the new version
 Emoticonos=Emoticons
 Más símbolos=More symbols
 Contraseña: aquí no se sugiere ni se guarda nada.=Password: nothing is suggested or saved here.
@@ -1433,6 +1452,7 @@ const mes = x => MEN[MES.indexOf(x)] || x, dia = x => DIN[DIA.indexOf(x.toLowerC
 const dec = s => s.replace(/(\d),(\d)/g, '$1.$2');
 const deIA = x => x === 'Tu IA' ? 'Your AI' : x;
 const PAT = [
+  [/^Batería al (\d+) %$/, 'Battery at $1%'],
   [/^Contesta con (.+)$/, (m, x) => 'Answers with ' + t(x)], [/^Le mando a (.+) la búsqueda y los primeros resultados\.$/, (m, x) => 'This sends ' + deIA(x) + ' your search and the first results.'],
   [/^(.+) dice que esa clave no vale$/, (m, x) => deIA(x) + ' says that key isn’t valid'], [/^(.+) pide que esperes: vas muy rápido o se ha gastado el cupo$/, (m, x) => deIA(x) + ' asks you to wait: too fast, or the quota is used up'], [/^En (.+) no te queda saldo$/, (m, x) => 'You’re out of credit on ' + deIA(x)],
   [/^Esa clave no tiene permiso en (.+)$/, (m, x) => 'That key isn’t allowed on ' + deIA(x)], [/^Ese modelo ya no está en (.+)\. Elige otro$/, (m, x) => 'That model is no longer on ' + deIA(x) + '. Pick another'], [/^(.+) está saturado\. Prueba en un momento$/, (m, x) => deIA(x) + ' is overloaded. Try in a moment'],

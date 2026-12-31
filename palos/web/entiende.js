@@ -49,6 +49,7 @@ const AJ = [
   ['Contesta en voz alta', 'voz de pal hablar contestar voice speak talk', 'set', '[data-s=voz]'],
   ['Todo en horizontal', 'horizontal girar rotar pantalla rotate landscape', 'set', '[data-s=giro]'],
   ['Reposo siempre encendido', 'reposo siempre encendido always on display aod pantalla', 'set', '[data-s=aod]'],
+  ['Apagar o reiniciar', 'apagar reiniciar menu boton encendido power off restart shut down', 'set', '[data-s=apaver]'],
   ['Se apaga sola', 'apagar pantalla tiempo segundos dormir timeout screen off sleep', 'set', '[data-z="tr:toff"]'],
   ['Luz cálida', 'luz calida azul noche nocturno vista night light blue warm', 'set', '[data-z="tr:cal"]'],
   ['Toques de vibración', 'vibracion vibrar tacto vibration haptics', 'set', '[data-s=vib]'],

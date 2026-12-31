@@ -126,7 +126,7 @@ public class Bridge implements Ia.Sale {
             o.put("flash", Build.VERSION.SDK_INT >= 23 && p.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)).put("cam", p.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)).put("bt", BluetoothAdapter.getDefaultAdapter() != null);
             android.telephony.TelephonyManager t = (android.telephony.TelephonyManager) c.getSystemService(Context.TELEPHONY_SERVICE);
             o.put("tel", p.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)).put("sims", t == null || Build.VERSION.SDK_INT < 23 ? 1 : t.getPhoneCount());
-            o.put("oido", android.speech.SpeechRecognizer.isRecognitionAvailable(c) || Main.dictado().resolveActivity(p) != null).put("wa", Vuelta.hay(c, "com.whatsapp")).put("pais", t == null || t.getSimCountryIso() == null ? "" : t.getSimCountryIso().toLowerCase(java.util.Locale.US)).put("cambio", cambio()).put("sis", (c.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0);
+            o.put("oido", android.speech.SpeechRecognizer.isRecognitionAvailable(c) || Main.dictado().resolveActivity(p) != null).put("wa", Vuelta.hay(c, "com.whatsapp")).put("pais", t == null || t.getSimCountryIso() == null ? "" : t.getSimCountryIso().toLowerCase(java.util.Locale.US)).put("ene", Energia.vale()).put("cambio", cambio()).put("sis", (c.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0);
         } catch (Exception e) { android.util.Log.e("PalOS", "movil", e); }
         return o.toString();
     }
@@ -358,6 +358,12 @@ public class Bridge implements Ia.Sale {
     @JavascriptInterface public int oye(boolean on) { return main != null ? main.oye(on) : edge != null && edge.islaOn ? edge.oye(on) : -1; }
     /** Los botones encima de las demás apps. */
     @JavascriptInterface public void botones(boolean on, boolean izda, boolean gra) { android.content.SharedPreferences s = c.getSharedPreferences("edge", 0); if (s.getBoolean("bot", true) == on && s.getBoolean("botizda", false) == izda && s.getBoolean("botgra", false) == gra) return; s.edit().putBoolean("bot", on).putBoolean("botizda", izda).putBoolean("botgra", gra).apply(); ui.post(new Runnable() { @Override public void run() { Edge.refresh(); } }); }
+    /** Apagar y reiniciar. Solo desde el menú que ha abierto la persona, nunca bloqueado. */
+    @JavascriptInterface public String energia(final String op) {
+        if (op.equals("si") || op.equals("no")) { c.getSharedPreferences("edge", 0).edit().putBoolean("apa", op.equals("si")).apply(); return ""; }
+        if (op.equals("mira")) return Energia.como(c); if (!op.matches("apaga|reinicia|android") || aod != null || !alguien() || Aod.locked(c)) return "";
+        ui.postDelayed(new Runnable() { @Override public void run() { Energia.haz(c, op); } }, 220); return "ok";
+    }
     /** El botón que se mantiene para sacar la isla. */
     @JavascriptInterface public void isla(String k) { if (k != null && k.matches("home|back|rec|lupa|tab|up|down|no")) c.getSharedPreferences("edge", 0).edit().putString("isla", k).apply(); }
     /** Desde la isla, encima de otra app: lo que necesita PalOS entero se abre allí. */

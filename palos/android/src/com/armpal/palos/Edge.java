@@ -170,14 +170,15 @@ public class Edge extends Service implements SensorEventListener {
     }
 
     /** Al irte a Inicio o apagar la pantalla, la isla se quita sola. */
-    final android.content.BroadcastReceiver aparta = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, Intent i) { String r = i.getStringExtra("reason"); if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) bot.quita(); if (islaOn && (Intent.ACTION_SCREEN_OFF.equals(i.getAction()) || "homekey".equals(r) || "recentapps".equals(r))) hidePanel(); } };
+    final android.content.BroadcastReceiver aparta = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, Intent i) { String r = i.getStringExtra("reason"); if (Intent.ACTION_CLOSE_SYSTEM_DIALOGS.equals(i.getAction())) Energia.sale(Edge.this, r); if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) bot.quita(); if (islaOn && (Intent.ACTION_SCREEN_OFF.equals(i.getAction()) || "homekey".equals(r) || "recentapps".equals(r))) hidePanel(); } };
     /** La mini isla de Pal, encima de la app que haya. Nunca con el móvil bloqueado ni en una llamada. */
-    boolean isla() {
+    boolean isla() { return abre("mini()"); }
+    boolean abre(String q) {
         if (((android.media.AudioManager) getSystemService(AUDIO_SERVICE)).getMode() != android.media.AudioManager.MODE_NORMAL) return false;
-        if (islaOn) { js("mini()"); return true; } if (panelOn || Main.front || Aod.me != null || Aod.locked(this)) return false;
+        if (islaOn) { js(q); return true; } if (panelOn || Main.front || Aod.me != null || Aod.locked(this)) return false;
         WindowManager.LayoutParams p = params(-1, -1, 0); p.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
         try { wm.addView(panel, p); } catch (RuntimeException e) { stopSelf(); return false; }
-        panelOn = islaOn = true; bot.quita(); web.onResume(); web.requestFocus(); js("mini()"); return true;
+        panelOn = islaOn = true; bot.quita(); web.onResume(); web.requestFocus(); js(q); return true;
     }
     int oye(final boolean on) {
         if (!android.speech.SpeechRecognizer.isRecognitionAvailable(this)) return -1; if (on && !Casa.tiene(this, android.Manifest.permission.RECORD_AUDIO)) return -2;

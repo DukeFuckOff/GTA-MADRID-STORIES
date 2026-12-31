@@ -178,6 +178,11 @@ Los widgets llevan fondo propio en `.wfo` (batería que llena la tarjeta, agua c
 `web/interfaz.js` es el apartado Interfaz (`S.ui`): listas, esquinas, separación, animaciones, botones de abajo, panel lateral y accesibilidad. `web/ui.css` pone las filas en tarjetas (`tarjetas()` en `palos.js`) y los controles nuevos.
 `web/isleta.js` es la isla de Pal (`S.isl`): sale al mantener el botón elegido. Dentro de PalOS la pinta la página; encima de otras apps, la ventana del panel (`Edge.isla()`), con la pestaña, con el asistente de Android (`Asiste.java`) o con las teclas de volumen (`Teclas.java`, accesibilidad opcional que solo mira esas teclas y no puede leer la pantalla). No sale con el móvil bloqueado ni en llamada. Llamar y escribir a alguien siempre piden un toque. Lo que la isla manda a PalOS va por `Main.orden`, nunca en un Intent.
 
+## Botón de encendido (9.34)
+
+- Al mantener el botón de encendido sale el menú de PalOS: actualizar, reiniciar y apagar. `Energia.java` se entera cuando Android saca el suyo (aviso `globalactions`), lo cierra y pone este. Hasta Android 11; bloqueado o en una llamada se queda el de Android.
+- Apagar de verdad solo lo puede hacer el sistema. PalOS no pide `REBOOT`: en la ROM, un permiso «privileged» sin declarar es un bucle de arranque. Si `com.armpal.cambio` es app del sistema y atiende `com.armpal.cambio.ENERGIA` (extra `op`: `apaga` o `reinicia`), lo hace ella tras un segundo toque. Si no, se abre el menú de Android para el último toque.
+
 ## Escribir encima del teclado (9.33)
 
 - Lo que escribes va pegado encima del teclado: buscador, charla con Pal, isla, notas y cualquier campo de Ajustes. En el móvil, `Tapa.java` mide cuánto tapa el teclado (a pantalla completa Android 9 no encoge la ventana) y se lo dice a la página con `PalUI.teclado(0 a 1)`; la página solo mueve lo que hace falta y no cambia de tamaño.
