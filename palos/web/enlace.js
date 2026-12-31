@@ -2,7 +2,7 @@
 // El ordenador recibe teclas, no letras: qué letra sale lo decide el idioma de SU teclado, por eso hay que saber cuál es (MAPA).
 PalBase.enlace = K => {
 const { N, S, esc, ico, toast, save, pane, draw, vib, z, mov } = K, t = s => PalBase.idioma.t(s);
-let E = { st: 'busca' }, modo = '', tic = 0, F = null, KB = null, mods = 0, demo = '', nuevoT = 0, viene = '', pend = '', iba = false, desde = 0, hecho = '';
+let E = { st: 'busca' }, modo = '', tic = 0, F = null, KB = null, mods = 0, demo = '', nuevoT = 0, deMan = '', viene = '', pend = '', iba = false, desde = 0, hecho = '';
 
 // ---------------------------------------------------------------- de letra a tecla: [mayús 2 o AltGr 40, código]. Con tres datos, antes va un acento suelto
 const MAPA = (() => {
@@ -26,24 +26,24 @@ function teclas(s, d, m) {
 
 // ---------------------------------------------------------------- el aparato
 const orden = (op, a) => { if (!N) return simula(op, a); if (!N.enlace) return { st: 'no' }; try { return JSON.parse(N.enlace(op, a || '')); } catch (e) { return { st: 'no' }; } };
-let dE = { st: 'listo', l: [{ n: 'Portátil de ejemplo', pc: true }, { n: 'Tele del salón' }] };
-function simula(op, a) { if (op === 'prueba') { dE.p = 'va'; setTimeout(() => { dE.p = 'bien'; dE.ms = 38; }, 700); } if (op === 'con') { dE = Object.assign({}, dE, { st: 'espera' }); setTimeout(() => { if (dE.st === 'espera') dE = Object.assign({}, dE, { st: 'con', n: dE.l[+a].n }); }, 900); } if (op === 'suelta' || op === 'sal') dE = Object.assign({}, dE, { st: 'listo', n: '' }); return Object.assign({}, dE); }
+let dE = { st: 'listo', l: [{ n: 'Portátil de ejemplo', pc: true }, { n: 'Tele del salón' }, { n: 'Móvil de ejemplo' }] };
+function simula(op, a) { if (op === 'prueba') { dE.p = 'va'; setTimeout(() => { dE.p = 'bien'; dE.ms = 38; }, 700); } if (op === 'con') { dE = Object.assign({}, dE, { st: 'espera' }); setTimeout(() => { if (dE.st === 'espera') dE = Object.assign({}, dE, { st: 'con', n: dE.l[+a].n, pc: !!dE.l[+a].pc }); }, 900); } if (op === 'suelta' || op === 'sal') dE = Object.assign({}, dE, { st: 'listo', n: '' }); return Object.assign({}, dE); }
 const firma = e => JSON.stringify([e.st, e.n, e.l, e.p, e.ms, e.luz]);
 function mira() {
   if (!pane('enl')) return sal(); const era = firma(E); E = orden('mira'); if (E.st === 'con') { nuevoT = 0; if (!desde) desde = Date.now(); if (pend) { modo = pend; pend = viene = ''; vib(20); return draw('enl'); } } else desde = 0;
   if (E.st === 'espera') iba = true; else if (iba) { iba = false; if (E.st === 'listo') { pend = viene = ''; toast('No se ha podido conectar'); } }
-  if (E.st !== 'con' && modo) { modo = ''; KB = null; mods = 0; toast('Se ha desconectado'); }
-  if (firma(E) !== era) { if (E.st === 'con' && JSON.parse(era)[0] !== 'con') vib(20); if (modo !== 'tec') draw('enl'); }
+  if (E.st !== 'con' && modo) { modo = deMan = ''; KB = null; mods = 0; toast('Se ha desconectado'); }
+  if (firma(E) !== era) { if (E.st === 'con' && JSON.parse(era)[0] !== 'con') vib(20); if (modo !== 'tec' && modo !== 'man') draw('enl'); }
 }
 function entra() { modo = ''; pend = viene = hecho = ''; iba = false; desde = 0; mods = 0; demo = ''; nuevoT = 0; E = orden('entra'); clearInterval(tic); tic = setInterval(mira, 800); }
 // al salir se corta: el ordenador no se queda enganchado a un teclado que nadie ve
-function sal() { clearInterval(tic); tic = 0; if (KB || modo) { modo = ''; KB = null; } mods = 0; orden('sal'); E = { st: 'busca' }; }
+function sal() { clearInterval(tic); tic = 0; if (KB || modo) { modo = ''; KB = null; } deMan = ''; mods = 0; orden('sal'); E = { st: 'busca' }; }
 
-const FUN = [['tec', 'tec', 'Teclado', 'Escribe en él desde el brazo'], ['lec', 'lect', 'Lector', 'Mira si funciona y manéjalo aunque no se vea nada'], ['nada', 'fwd', 'Seguir normal', 'Lo dejas conectado y ya está']];
+const FUN = [['man', 'raton', 'Control', 'Manéjalo entero con el dedo'], ['tec', 'tec', 'Teclado', 'Escribe en él desde el brazo'], ['lec', 'lect', 'Lector', 'Mira si funciona y manéjalo aunque no se vea nada'], ['nada', 'fwd', 'Seguir normal', 'Lo dejas conectado y ya está']];
 const modos = n => '<div class="vv-enc"><i></i><div><small>Conectado a</small><strong>' + esc(n) + '</strong></div>' + (E.st === 'con' ? z('en:suelta', 'Desconectar', 'pil') : '') + '</div><div class="vv-enf" role="group" aria-label="Elegir modo">' + FUN.map(f => '<button data-z="en:' + f[0] + '"><i>' + ico(f[1]) + '</i><b>' + f[2] + '</b><small>' + f[3] + '</small></button>').join('') + '</div><h2>Al conectar</h2>' + '<button class="row' + (S.enq === false ? '' : ' on') + '" role="switch" aria-checked="' + (S.enq !== false) + '" data-z="en:pre"><span>Preguntar qué modo quieres<small>Sale solo cuando se conecta un ordenador o una tele</small></span><i class="sw"></i></button>';
 const cara = (c, a, b, m) => '<div class="vv-enh">' + K.face(c, null, 'en') + '<div><strong>' + a + '</strong><p>' + b + '</p>' + (m || '') + '</div></div>';
 function V() {
-  if (modo === 'tec') return teclado(); if (modo === 'lec') return lector(); const st = E.st; if (viene && (st === 'busca' || st === 'listo')) return modos(viene);
+  if (modo === 'tec') return teclado(); if (modo === 'man') return control(); if (modo === 'lec') return lector(); const st = E.st; if (viene && (st === 'busca' || st === 'listo')) return modos(viene);
   if (st === 'no') return cara('triste', 'Este móvil no puede', 'Le falta la parte de Bluetooth que hace de teclado. Hace falta Android 9 y que la marca la haya dejado puesta.');
   if (st === 'off') return cara('sueño', 'Bluetooth apagado', 'Enciéndelo para conectar el Armpal a tu ordenador.', '<button class="big" data-z="en:enciende">Encender Bluetooth</button>');
   if (st === 'con') return modos(E.n || '') + K.fila('en:dis', 'Idioma de su teclado', 'Si salen símbolos cambiados, prueba el otro', MAC[dis()]);
@@ -63,13 +63,36 @@ const CIEGO = [
   ['voz', 'Que lea en voz alta', 'Enciende o apaga el Narrador de Windows: te dice lo que hay en pantalla', () => manda('09-28')],
   ['rein', 'Reiniciarlo', 'Windows, con la sesión abierta. Tarda 15 segundos', () => corre('shutdown /r /t 15'), 1],
   ['apag', 'Apagarlo', 'Windows, con la sesión abierta. Tarda 15 segundos', () => corre('shutdown /s /t 15'), 1]];
+// en un móvil no valen los atajos de Windows
+const CIEGOM = [
+  ['pow', 'Encender o apagar la pantalla', 'Como darle a su botón', () => boton('30')],
+  ['ini', 'Ir al inicio', 'Sale de lo que haya abierto', () => boton('223')],
+  ['sub', 'Subir el volumen', 'Si suena o vibra, está vivo', () => boton('e9')],
+  ['mus', 'Poner o parar la música', 'Si suena, lo que falla es la pantalla', () => boton('cd')]];
+const ciego = () => E.pc ? CIEGO : CIEGOM, boton = k => { if (N) N.enlace('boton', k); };
 const corre = s => { const con = E.n; manda('08-15'); setTimeout(() => { if (E.st === 'con' && E.n === con && modo === 'lec') manda(teclas(s + '\n', dis(), 0).t); }, 900); };
 const dato = (a, b, m) => '<div class="' + (m || '') + '"><small>' + a + '</small><b>' + b + '</b></div>';
 function lector() {
   const p = E.p, l = E.luz, min = desde ? Math.floor((Date.now() - desde) / 60000) : 0;
   return '<div class="vv-enl"><div class="vv-end">' + dato('Conectado hace', min + ' min', 'bi') + dato('Sistema', p === 'va' ? 'Probando…' : p === 'bien' ? 'Responde' : p === 'mal' ? 'No contesta' : 'Sin probar', p === 'bien' ? 'bi' : p === 'mal' ? 'ma' : '') + dato('Tarda', p === 'bien' ? E.ms + ' ms' : '–') + dato('Bloq Mayús', l == null || l < 0 ? '–' : l & 2 ? 'Puesto' : 'Quitado') + '</div>' +
     '<p>' + (p === 'bien' ? 'Está encendido y su sistema funciona. Si no ves nada, mira la pantalla, el cable o la gráfica.' : p === 'mal' ? 'El Bluetooth va, pero el sistema no ha contestado. Puede estar colgado, o ser de los que no contestan a esto, como muchas teles.' : 'Prueba si responde. No hace falta que se vea nada en su pantalla.') + '</p>' + z('en:prueba', p === 'va' ? 'Probando…' : '¿Está vivo?', 'big') +
-    '<h2>Manejarlo a ciegas</h2>' + CIEGO.map(c => K.fila('en:c-' + c[0], c[1], c[2], hecho === c[0] ? c[4] ? 'Toca otra vez' : 'Enviado' : '')).join('') + K.fila('en:tec', 'Escribir', 'Abre el teclado', '') + K.fila('en:dis', 'Idioma de su teclado', 'Si salen símbolos cambiados, prueba el otro', MAC[dis()]) + '</div>';
+    '<h2>Manejarlo a ciegas</h2>' + ciego().map(c => K.fila('en:c-' + c[0], c[1], c[2], hecho === c[0] ? c[4] ? 'Toca otra vez' : 'Enviado' : '')).join('') + K.fila('en:man', 'Control', 'Panel táctil y botones', '') + K.fila('en:tec', 'Escribir', E.pc ? 'Abre el teclado' : 'Sirve para meter el PIN', '') + K.fila('en:dis', 'Idioma de su teclado', 'Si salen símbolos cambiados, prueba el otro', MAC[dis()]) + '</div>';
+}
+
+// ---------------------------------------------------------------- control: panel táctil a la izquierda, botones donde cae el pulgar
+// Un dedo mueve, un toque pulsa, mantener agarra (para deslizar páginas o arrastrar), dos dedos bajan por la página
+const BOTM = [['at', 'back', 'Atrás', () => boton('224')], ['in', 'home', 'Inicio', () => boton('223')], ['re', 'rec', 'Recientes', () => boton('1a2')], ['av', 'more', 'Avisos', () => manda('08-11')], ['vb', 'vol', 'Vol. −', () => boton('ea')], ['vs', 'vol', 'Vol. +', () => boton('e9')], ['pl', 'play', 'Música', () => boton('cd')], ['pa', 'apag', 'Pantalla', () => boton('30')]];
+const BOTP = [['de', 'more', 'Clic dcho.', () => { raton('2,0,0,0'); raton('0,0,0,0'); }], ['es', 'home', 'Escritorio', () => manda('08-07')], ['ve', 'rec', 'Ventanas', () => manda('08-2b')], ['x', 'x', 'Esc', () => manda('00-29')], ['vb', 'vol', 'Vol. −', () => boton('ea')], ['vs', 'vol', 'Vol. +', () => boton('e9')], ['pl', 'play', 'Música', () => boton('cd')], ['in', 'ok', 'Intro', () => manda('00-28')]];
+const botones = () => E.pc ? BOTP : BOTM, raton = s => { if (N) N.enlace('raton', s); };
+const control = () => '<div class="vv-enm"><div class="vv-enp" aria-label="Panel táctil"><p>Un dedo mueve y un toque pulsa. Mantén para agarrar. Con dos dedos, bajas.</p><i></i><button data-z="en:tec" aria-label="Teclado">' + ico('tec') + '</button></div><div class="vv-enb">' + botones().map(b => '<button data-z="en:b-' + b[0] + '">' + ico(b[1]) + '<span>' + b[2] + '</span></button>').join('') + '</div></div>';
+function panel(v) {
+  const el = v.querySelector('.vv-enp'), cur = el.querySelector('i'), D = {}; let n = 0, max = 0, bt = 0, ax = 0, ay = 0, aw = 0, reloj = 0, larga = 0, t0 = 0, lejos = 0, cx = el.clientWidth / 2, cy = el.clientHeight * .74; if (!N) cur.style.display = 'block'; const pinto = () => { if (!N) cur.style.transform = 'translate(' + cx + 'px,' + cy + 'px)' + (bt ? ' scale(.7)' : ''); }; pinto();
+  const va = () => { reloj = 0; const x = Math.trunc(ax), y = Math.trunc(ay), w = Math.trunc(aw); ax -= x; ay -= y; aw -= w; if (x || y || w) raton([bt, x, y, w].join()); cx = Math.max(0, Math.min(el.clientWidth - 18, cx + x / 2)); cy = Math.max(0, Math.min(el.clientHeight - 18, cy + y / 2)); pinto(); };
+  const pulsa = b => { if (reloj) { clearTimeout(reloj); va(); } bt = b; raton(b + ',0,0,0'); el.classList.toggle('ag', !!b); pinto(); };
+  el.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.stopPropagation(); if (e.cancelable) e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {} const p = K.loc(e); D[e.pointerId] = p; n++; if (n === 1) { max = 1; lejos = 0; t0 = Date.now(); el.classList.add('ya'); clearTimeout(larga); larga = setTimeout(() => { if (n === 1 && max === 1 && lejos < 8) { pulsa(1); vib(18); } }, 380); } else { max = Math.max(max, n); clearTimeout(larga); } });
+  el.addEventListener('pointermove', e => { const a = D[e.pointerId]; if (!a) return; const p = K.loc(e), x = p.x - a.x, y = p.y - a.y; a.x = p.x; a.y = p.y; const d = Math.hypot(x, y); lejos += d; if (lejos < 4 && !bt) return; if (lejos >= 8) clearTimeout(larga); if (n > 1) aw += y / 18 / n; else if (max === 1) { /* despacio, fino; deprisa, cruza la pantalla */ const g = 1.3 + Math.min(2.6, d / 7); ax += x * g; ay += y * g; } if (!reloj) reloj = setTimeout(va, 12); });
+  const fin = e => { if (!D[e.pointerId]) return; delete D[e.pointerId]; n--; if (n) return; clearTimeout(larga); if (reloj) { clearTimeout(reloj); va(); } if (bt) return pulsa(0); if (e.type === 'pointerup' && lejos < 10 && Date.now() - t0 < 380) { vib(8); if (max === 1) { pulsa(1); pulsa(0); } else if (E.pc) { pulsa(2); pulsa(0); } else boton('224'); } };
+  el.addEventListener('pointerup', fin); el.addEventListener('pointercancel', fin); el.addEventListener('lostpointercapture', fin);
 }
 
 // ---------------------------------------------------------------- el teclado
@@ -83,22 +106,24 @@ let avisado = 0;
 function escribe(s) { const m = mods; /* con Ctrl puesto cuenta la tecla, no la mayúscula */ if (m) s = s.trim().toLowerCase() || s; const r = teclas(m && s.length > 1 ? s[0] : s, dis(), m); manda(r.t); suelta(); if (!N) pinta(demo = (demo + s).slice(-60)); if (r.no.length && Date.now() - avisado > 6000) { avisado = Date.now(); toast(/[a-zñ]/i.test(r.no.join('').normalize('NFD')) ? 'Ese teclado no tiene ñ ni tildes' : 'Eso no se puede escribir en un ordenador'); } }
 const pinta = s => { const h = pane('enl') && pane('enl').parentNode.querySelector('h1'); if (h) h.textContent = s || t('Teclado'); };
 function monta(v) { if (modo === 'lec') { const h = v.parentNode.querySelector('h1'); if (h) h.textContent = E.n || t('Lector'); }
+  if (modo === 'man') { const h = v.parentNode.querySelector('h1'); if (h) h.textContent = E.n || t('Control'); v.classList.add('vv-entc'); return panel(v); }
   if (modo !== 'tec') { v.classList.remove('vv-entc'); return; } v.classList.add('vv-entc'); pinta(N ? E.n : demo); const e = v.querySelector('.vv-enk'); mods = 0;
   // el teclado mide en su sitio; el dedo, en la pantalla entera
   const loc = x => { let p = K.loc(x), X = 0, Y = 0, q = e.offsetParent; const os = document.getElementById('os'); while (q && q !== os) { X += q.offsetLeft - q.scrollLeft; Y += q.offsetTop - q.scrollTop; q = q.offsetParent; } return { x: p.x - X, y: p.y - Y }; };
-  KB = PalBase.teclado(e, { txt: escribe, borra: n => { codigo(0x2a, n); if (!N) pinta(demo = demo.slice(0, Math.max(0, demo.length - n))); }, entra: () => { codigo(0x28); if (!N) pinta(demo = ''); }, mueve: d => codigo(d < 0 ? 0x50 : 0x4f, Math.abs(d)), clips: () => [], pega: () => '', son: k => K.suena(k, .8), vib, lado: () => S.ka, cambia: () => { S.ka = { A: 'R', R: 'L', L: 'A' }[S.ka] || 'A'; save(true); }, cierra: () => { modo = ''; KB = null; draw('enl'); }, loc });
+  KB = PalBase.teclado(e, { txt: escribe, borra: n => { codigo(0x2a, n); if (!N) pinta(demo = demo.slice(0, Math.max(0, demo.length - n))); }, entra: () => { codigo(0x28); if (!N) pinta(demo = ''); }, mueve: d => codigo(d < 0 ? 0x50 : 0x4f, Math.abs(d)), clips: () => [], pega: () => '', son: k => K.suena(k, .8), vib, lado: () => S.ka, cambia: () => { S.ka = { A: 'R', R: 'L', L: 'A' }[S.ka] || 'A'; save(true); }, cierra: () => { modo = deMan || ''; deMan = ''; KB = null; draw('enl'); }, loc });
   KB.abre({ nomay: true }, '');
 }
 function click(x) {
   const i = x.indexOf('-'), k = i < 0 ? x : x.slice(0, i), a = i < 0 ? '' : x.slice(i + 1); vib(8);
   if (k === 'x') { const e = EXTRA.filter(q => q[0] === a)[0]; if (!e) return; if (e[3]) { mods ^= e[3]; pane('enl').querySelector('.vv-enx').innerHTML = extra(); return; } K.suena('tecla', .8); return codigo(e[2]); }
   if (k === 'nada') return K.home(); if (k === 'pre') { S.enq = S.enq === false; save(true); return draw('enl'); }
-  if (k === 'tec' || k === 'lec') { hecho = ''; if (E.st === 'con') { modo = k; return draw('enl'); } const i = (E.l || []).map(q => q.n).indexOf(viene); if (i < 0) return toast('Un segundo, que aún me estoy preparando'); pend = k; iba = true; E = orden('con', i); return draw('enl'); }
-  if (k === 'c') { const c = CIEGO.filter(q => q[0] === a)[0]; if (!c || E.st !== 'con') return; if (c[4] && hecho !== a) { hecho = a; return draw('enl'); } hecho = c[4] ? '' : a; c[3](); if (c[4]) toast('Enviado'); return draw('enl'); } if (k === 'dis') { S.enl = dis() === 'es' ? 'us' : 'es'; save(true); return draw('enl'); }
+  if (k === 'b') { const b = botones().filter(q => q[0] === a)[0]; return b && E.st === 'con' ? b[3]() : 0; }
+  if (k === 'tec' || k === 'lec' || k === 'man') { hecho = ''; deMan = k === 'tec' && modo; if (E.st === 'con') { modo = k; return draw('enl'); } const i = (E.l || []).map(q => q.n).indexOf(viene); if (i < 0) return toast('Un segundo, que aún me estoy preparando'); pend = k; iba = true; E = orden('con', i); return draw('enl'); }
+  if (k === 'c') { const c = ciego().filter(q => q[0] === a)[0]; if (!c || E.st !== 'con') return; if (c[4] && hecho !== a) { hecho = a; return draw('enl'); } hecho = c[4] ? '' : a; c[3](); if (c[4]) toast('Enviado'); return draw('enl'); } if (k === 'dis') { S.enl = dis() === 'es' ? 'us' : 'es'; save(true); return draw('enl'); }
   if (k === 'nuevo') { nuevoT = 1; if (!N) toast('En el móvil pide permiso para que lo encuentren'); orden('visible'); return draw('enl'); }
   E = orden(k, a); draw('enl');
 }
 // se ha conectado un ordenador o una tele: se pregunta, si no estás con otra cosa
 const llega = n => { if (S.enq === false || pane('enl')) return; if (K.cur() || K.ocupa()) return toast('Conectado a ' + n); K.go('enl'); viene = String(n); draw('enl'); };
-return { V, click, monta, entra, llega, atras: () => { if (modo && pane('enl')) { modo = ''; KB = null; draw('enl'); return true; } return false; }, teclas, vivo: () => E.st === 'con' ? E.n : '' };
+return { V, click, monta, entra, llega, atras: () => { if (modo && pane('enl')) { modo = modo === 'tec' && deMan || ''; deMan = ''; KB = null; draw('enl'); return true; } return false; }, teclas, vivo: () => E.st === 'con' ? E.n : '' };
 };

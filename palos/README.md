@@ -178,14 +178,14 @@ Los widgets llevan fondo propio en `.wfo` (batería que llena la tarjeta, agua c
 `web/interfaz.js` es el apartado Interfaz (`S.ui`): listas, esquinas, separación, animaciones, botones de abajo, panel lateral y accesibilidad. `web/ui.css` pone las filas en tarjetas (`tarjetas()` en `palos.js`) y los controles nuevos.
 `web/isleta.js` es la isla de Pal (`S.isl`): sale al mantener el botón elegido. Dentro de PalOS la pinta la página; encima de otras apps, la ventana del panel (`Edge.isla()`), con la pestaña, con el asistente de Android (`Asiste.java`) o con las teclas de volumen (`Teclas.java`, accesibilidad opcional que solo mira esas teclas y no puede leer la pantalla). No sale con el móvil bloqueado ni en llamada. Llamar y escribir a alguien siempre piden un toque. Lo que la isla manda a PalOS va por `Main.orden`, nunca en un Intent.
 
-## Enlace: el Armpal como teclado (9.35)
+## Enlace: el Armpal como teclado y mando (9.35 y 9.36)
 La app **Enlace** conecta el Armpal por Bluetooth a un ordenador, una tele o una tablet. Al conectar pregunta el modo: **Teclado**, **Lector** o **Seguir normal**. Si el ordenador o la tele se conecta con PalOS en el inicio, la pregunta sale sola (se puede quitar). Para añadir otro modo: una línea en `FUN` de `web/enlace.js` y su pantalla.
 
 **Lector** no instala nada en el otro. Pulsa Bloq Mayús y mira si le devuelve la luz: si contesta, su sistema está vivo aunque la pantalla no. También manda órdenes a ciegas (reiniciar la imagen, Narrador, apagar…), pensadas para Windows. No puede leer temperaturas ni errores: para eso haría falta un programa en el ordenador. Hacer de altavoz tampoco: Android no deja a una app recibir sonido por Bluetooth.
 
 - `android/.../Enlace.java` usa `BluetoothHidDevice` (Android 9 o más). Hay marcas que lo quitan: si no contesta en 8 segundos se dice «Este móvil no puede».
 - Se mandan teclas, no letras, así que hay que saber el idioma del teclado del otro (español o inglés de EE. UU.); se cambia en la misma pantalla. Los acentos en español van como en uno de verdad: tecla del acento y luego la letra.
-- Ya se anuncia también como ratón y teclas de música, sin usar: si se añadiera después, habría que volver a emparejar todo.
+- **Control** (9.36): panel táctil que mueve el cursor del otro (un dedo mueve, toque pulsa, mantener agarra, dos dedos bajan) y botones de atrás, inicio, recientes, avisos, volumen y pantalla en móviles, u otros en ordenadores. Atrás, inicio y recientes son los de Android. En un iPhone hay que encender AssistiveTouch para ver el cursor. La imagen del otro no se ve aquí: el Bluetooth de teclado no la lleva.
 - Solo manda con PalOS delante, sin bloquear y con la app abierta. Al salir se corta. No se guarda nada de lo escrito y nadie más (ni Pal) puede escribir por ahí.
 
 ## Botón de encendido (9.34)
