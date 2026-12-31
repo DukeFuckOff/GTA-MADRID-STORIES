@@ -1,6 +1,6 @@
 {
- "code": 61,
- "v": "9.36",
- "n": "Control: maneja otro móvil u ordenador con el dedo, desde Enlace",
- "sha": "0e80cc200839f115e44ca2bc4d7cc93fb890fe5d9d628eb6a42cd2aecb648b8f"
+ "code": 62,
+ "v": "9.37",
+ "n": "Control: mira la pantalla de otro móvil y tócala desde el Armpal, por WiFi",
+ "sha": "ea8f032d21f63d3a8fa83b8e5212f7acbf9bd01540c440662e4dfe53ec7ab275"
 }

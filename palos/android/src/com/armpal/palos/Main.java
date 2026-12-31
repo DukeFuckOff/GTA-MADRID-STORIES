@@ -94,7 +94,7 @@ public class Main extends Activity implements android.hardware.SensorEventListen
         if (getIntent().getBooleanExtra("rest", false)) { getIntent().removeExtra("rest"); js("rest()"); }
     }
     android.content.BroadcastReceiver enlaza;
-    @Override protected void onStop() { super.onStop(); Enlace.cierra(); }
+    @Override protected void onStop() { super.onStop(); Enlace.cierra(); Pantalla.cierra(); }
     @Override protected void onPause() {
         super.onPause();
         front = false; fue = android.os.SystemClock.elapsedRealtime(); pliegue(false);

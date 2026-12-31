@@ -109,3 +109,10 @@ Lista de palabras frecuentes sacada de wordfreq, de Robyn Speer (https://github.
 Los datos tienen licencia Creative Commons Attribution-ShareAlike 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
 Cambios: solo las 14.000 más usadas en español, sin cifras, sin palabras sueltas de una o dos letras raras y sin las que solo son otra a la que le falta la tilde.
 La lista resultante se comparte con la misma licencia.
+
+
+Conscrypt 2.5.2
+Copyright 2016-2021 The Android Open Source Project
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
+Conscrypt includes BoringSSL, which is a fork of OpenSSL. This product includes software developed by the OpenSSL Project for use in the OpenSSL Toolkit (http://www.openssl.org/) and cryptographic software written by Eric Young (eay@cryptsoft.com).

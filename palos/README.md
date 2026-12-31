@@ -188,6 +188,16 @@ La app **Enlace** conecta el Armpal por Bluetooth a un ordenador, una tele o una
 - **Control** (9.36): panel táctil que mueve el cursor del otro (un dedo mueve, toque pulsa, mantener agarra, dos dedos bajan) y botones de atrás, inicio, recientes, avisos, volumen y pantalla en móviles, u otros en ordenadores. Atrás, inicio y recientes son los de Android. En un iPhone hay que encender AssistiveTouch para ver el cursor. La imagen del otro no se ve aquí: el Bluetooth de teclado no la lleva.
 - Solo manda con PalOS delante, sin bloquear y con la app abierta. Al salir se corta. No se guarda nada de lo escrito y nadie más (ni Pal) puede escribir por ahí.
 
+## Control: ver y tocar otro móvil (9.37)
+En **Enlace**, Control enseña la pantalla de otro Android dentro del Armpal y la toca, por WiFi. Usa la **depuración inalámbrica** de Android 11 o más: en el otro móvil se enciende en Opciones de desarrollador y se empareja una vez con el código de seis cifras. No se instala nada allí.
+
+- `Adb.java`: el protocolo. Emparejar es SPAKE2 sobre Ed25519 más AES-GCM dentro de TLS 1.3; conectar es TLS 1.3 con la llave de este Armpal. Probado contra el `adb` oficial haciendo de móvil.
+- `Pantalla.java`: busca el otro en la WiFi (mDNS), pide la imagen a `screenrecord` en H.264, la pinta con `MediaCodec` en una `TextureView` encima de la página y manda los toques con `input motionevent`. Si no hay vídeo, tira de `screencap`.
+- `web/enlace.js` solo deja el hueco (`rect`) y recoge los dedos. Si algo tapa el hueco, la imagen se quita.
+- Android 9 no trae TLS 1.3, así que va dentro **Conscrypt** (Google, licencia Apache 2.0). `build.sh` lo baja de Maven Central y comprueba su huella. Las `.so` van sin comprimir y alineadas (`extractNativeLibs="false"`), que también sirve para meter PalOS en la ROM.
+- Seguridad: solo direcciones de la red de casa; las órdenes están contadas (tocar, unas pocas teclas y texto entre comillas); la llave va sellada con Android Keystore y no sale del móvil; se corta al salir, al bloquear o al apagar la pantalla; no se guarda ninguna imagen; Pal no puede usarlo.
+- Límites: hay pantallas que Android deja en negro (bancos, a veces el PIN); por WiFi no van tildes ni ñ, por Bluetooth sí; normalmente hay que volver a encender la depuración al reiniciar el otro.
+
 ## Botón de encendido (9.34)
 
 - Al mantener el botón de encendido sale el menú de PalOS: actualizar, reiniciar y apagar. `Energia.java` se entera cuando Android saca el suyo (aviso `globalactions`), lo cierra y pone este. Hasta Android 11; bloqueado o en una llamada se queda el de Android.
