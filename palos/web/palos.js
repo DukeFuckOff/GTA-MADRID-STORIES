@@ -1192,7 +1192,7 @@ window.PalUI = { vol, teclado: t => tecTapa(+t || 0), deVuelta: c => VUE.vuelve(
 // al enfocar un campo el navegador intenta desplazar la pantalla: aquí no se mueve
 $('os').addEventListener('scroll', () => { $('os').scrollLeft = $('os').scrollTop = 0; });
 const cop = u => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width || 1280, im.height || 720)), c = document.createElement('canvas'); c.width = (im.width || 1280) * k; c.height = (im.height || 720) * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); try { localStorage.setItem('palfoto' + S.w, c.toDataURL('image/jpeg', .72)); M().wall = 'foto'; M().ph = avg(c); save(); look(); } catch (x) { toast('La foto no cabe'); } }; im.src = u; };
-let KB = null; const VER = '9.37';
+let KB = null; const VER = '9.38';
 // el campo donde escribes queda pegado encima del teclado. `t`: lo que tapa el teclado, de 0 a 1 (Tapa.java)
 const alCampo = () => { const i = document.activeElement; if (!i || !/^(INPUT|TEXTAREA)$/.test(i.tagName)) return; $('os').classList.toggle('kb1', $('p1').contains(i)); $('os').classList.toggle('kbs', i.id === 'ta' || i.id === 'iq'); if (i.id !== 'cq' && i.id !== 'mq' && i.scrollIntoView) i.scrollIntoView({ block: 'nearest' }); $('os').scrollTop = $('os').scrollLeft = 0; };
 const tecTapa = t => { const o = $('os'), h = Math.round(t * window.innerHeight / EZ); if (h) o.style.setProperty('--kb', h + 'px'); o.classList.toggle('conkb', h > 0); if (h) setTimeout(alCampo, 40); };

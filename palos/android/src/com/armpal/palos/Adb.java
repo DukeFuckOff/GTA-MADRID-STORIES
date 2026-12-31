@@ -119,10 +119,22 @@ class Adb implements Closeable {
         } catch (IOException x) { s.close(); throw x; } catch (GeneralSecurityException x) { s.close(); throw x; }
         Thread t = new Thread("adb") { @Override public void run() { oye(); } }; t.setDaemon(true); t.start();
     }
+    /** Por cable: el otro manda un reto, se firma con la llave de este Armpal y, si no la conoce, le pregunta a su dueño en su pantalla. */
+    Adb(InputStream i, OutputStream o, Closeable c, Llave k, Runnable pregunta) throws IOException, GeneralSecurityException {
+        cable = c; in = new DataInputStream(i); out = o; boolean firmado = false, dada = false;
+        try {
+            saluda(); while (true) { Msj m = recibe(); if (m.c == CNXN) { max = Math.max(4096, Math.min(TOPE, m.b)); cartel = new String(m.d, "UTF-8"); break; } if (m.c != AUTH || m.a != 1) continue; // restos de otra vez
+                if (!firmado) { firmado = true; byte[] f = firma(k, m.d); envia(AUTH, 2, 0, f, 0, f.length); } else if (!dada) { dada = true; byte[] q = (k.publica() + "\0").getBytes(); envia(AUTH, 3, 0, q, 0, q.length); if (pregunta != null) pregunta.run(); } }
+        } catch (IOException x) { c.close(); throw x; } catch (GeneralSecurityException x) { c.close(); throw x; }
+        Thread t = new Thread("adb") { @Override public void run() { oye(); } }; t.setDaemon(true); t.start();
+    }
+    static final int AUTH = 0x48545541; Closeable cable; static final byte[] SHA = {0x30, 0x21, 0x30, 9, 6, 5, 0x2b, 14, 3, 2, 0x1a, 5, 0, 4, 20};
+    /** El reto se firma como si ya fuera un resumen SHA-1, que es lo que espera adbd. */
+    static byte[] firma(Llave k, byte[] reto) throws IOException, GeneralSecurityException { if (reto.length != 20) throw new Malo("trato"); Signature g = Signature.getInstance("NONEwithRSA"); g.initSign(k.pri); g.update(SHA); g.update(reto); return g.sign(); }
     void saluda() throws IOException { byte[] b = "host::features=shell_v2,cmd".getBytes(); envia(CNXN, 0x01000001, TOPE, b, 0, b.length); }
     static final class Msj { int c, a, b; byte[] d; }
     Msj recibe() throws IOException { byte[] h = new byte[24]; in.readFully(h); Msj m = new Msj(); m.c = lee(h, 0); m.a = lee(h, 4); m.b = lee(h, 8); int n = lee(h, 12); if (n < 0 || n > TOPE || lee(h, 20) != ~m.c) throw new Malo("mensaje"); m.d = new byte[n]; in.readFully(m.d); return m; }
-    synchronized void envia(int c, int a, int b, byte[] d, int o, int n) throws IOException { byte[] r = new byte[24 + n]; int q = 0; for (int i = 0; i < n; i++) q += d[o + i] & 255; pon(r, 0, c); pon(r, 4, a); pon(r, 8, b); pon(r, 12, n); pon(r, 16, q); pon(r, 20, ~c); System.arraycopy(d, o, r, 24, n); out.write(r); out.flush(); }
+    synchronized void envia(int c, int a, int b, byte[] d, int o, int n) throws IOException { byte[] r = new byte[24 + n]; int q = 0; for (int i = 0; i < n; i++) q += d[o + i] & 255; pon(r, 0, c); pon(r, 4, a); pon(r, 8, b); pon(r, 12, n); pon(r, 16, q); pon(r, 20, ~c); if (cable != null) { out.write(r, 0, 24); if (n > 0) out.write(d, o, n); return; } /* por USB, la cabecera y lo demás van en envíos distintos */ System.arraycopy(d, o, r, 24, n); out.write(r); out.flush(); }
     void oye() {
         try { while (!rota) { Msj m = recibe(); Flujo f = F.get(m.b); if (m.c == OKAY && f != null) { f.otro = m.a; f.paso.release(); } else if (m.c == WRTE && f != null) f.cola.add(m.d); else if (m.c == CLSE && f != null) f.fin(); } }
         catch (IOException x) { } finally { close(); }
@@ -130,7 +142,7 @@ class Adb implements Closeable {
     Flujo abre(String serv) throws IOException { Flujo f; synchronized (F) { f = new Flujo(sig++); F.put(f.id, f); } byte[] b = (serv + "\0").getBytes("UTF-8"); envia(OPEN, f.id, 0, b, 0, b.length); if (!f.espera(8000) || f.otro == 0) { f.close(); throw new Malo("canal"); } return f; }
     /** Una orden corta y lo que contesta. */
     String di(String orden) throws IOException { Flujo f = abre("exec:" + orden); ByteArrayOutputStream o = new ByteArrayOutputStream(); try { byte[] b; while ((b = f.lee(6000)) != null && b.length > 0 && o.size() < 1 << 18) o.write(b); } finally { f.close(); } return o.toString("UTF-8"); }
-    @Override public void close() { rota = true; try { s.close(); } catch (IOException x) { } for (Flujo f : F.values()) f.fin(); F.clear(); }
+    @Override public void close() { rota = true; try { if (cable != null) cable.close(); else s.close(); } catch (IOException x) { } for (Flujo f : F.values()) f.fin(); F.clear(); }
 
     class Flujo implements Closeable {
         final int id; volatile int otro; volatile boolean cerrado; final Semaphore paso = new Semaphore(0); final LinkedBlockingQueue<byte[]> cola = new LinkedBlockingQueue<byte[]>(); final byte[] FIN = new byte[0];

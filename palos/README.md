@@ -188,6 +188,13 @@ La app **Enlace** conecta el Armpal por Bluetooth a un ordenador, una tele o una
 - **Control** (9.36): panel táctil que mueve el cursor del otro (un dedo mueve, toque pulsa, mantener agarra, dos dedos bajan) y botones de atrás, inicio, recientes, avisos, volumen y pantalla en móviles, u otros en ordenadores. Atrás, inicio y recientes son los de Android. En un iPhone hay que encender AssistiveTouch para ver el cursor. La imagen del otro no se ve aquí: el Bluetooth de teclado no la lleva.
 - Solo manda con PalOS delante, sin bloquear y con la app abierta. Al salir se corta. No se guarda nada de lo escrito y nadie más (ni Pal) puede escribir por ahí.
 
+## Control por cable y ordenadores (9.38)
+Control pregunta primero qué quieres manejar y lleva de la mano, un paso por pantalla. Los fallos salen en grande, con qué hacer y una línea técnica debajo para poder ayudarte.
+
+- **Móvil por cable** (`Cable.java`): el Armpal hace de USB OTG y habla con la depuración USB del otro. No hay código: el otro pregunta y su dueño toca Permitir. Se detecta solo con Control abierto. Hace falta un adaptador OTG en el Armpal; con un cable directo de micro-USB a USB-C manda siempre el otro, y PalOS lo avisa. La firma del reto está comprobada con la del `adb` oficial.
+- **Ordenador** (`Vnc.java`): cliente de VNC propio (RFB 3.3 a 3.8, sin clave o con contraseña VNC; Raw, CopyRect y ZRLE). Probado contra TigerVNC y x11vnc. Solo direcciones de la red de casa, porque VNC no cifra. La contraseña se guarda sellada con Android Keystore y nunca vuelve a la página. Lo que se copia en el ordenador no se lee.
+- **Lo demás** (tele, tablet, iPhone): por Bluetooth, como ratón y teclado, sin imagen.
+
 ## Control: ver y tocar otro móvil (9.37)
 En **Enlace**, Control enseña la pantalla de otro Android dentro del Armpal y la toca, por WiFi. Usa la **depuración inalámbrica** de Android 11 o más: en el otro móvil se enciende en Opciones de desarrollador y se empareja una vez con el código de seis cifras. No se instala nada allí.
 
