@@ -188,6 +188,17 @@ La app **Enlace** conecta el Armpal por Bluetooth a un ordenador, una tele o una
 - **Control** (9.36): panel táctil que mueve el cursor del otro (un dedo mueve, toque pulsa, mantener agarra, dos dedos bajan) y botones de atrás, inicio, recientes, avisos, volumen y pantalla en móviles, u otros en ordenadores. Atrás, inicio y recientes son los de Android. En un iPhone hay que encender AssistiveTouch para ver el cursor. La imagen del otro no se ve aquí: el Bluetooth de teclado no la lleva.
 - Solo manda con PalOS delante, sin bloquear y con la app abierta. Al salir se corta. No se guarda nada de lo escrito y nadie más (ni Pal) puede escribir por ahí.
 
+## Fondo vivo (9.39)
+
+Los fondos de espacio, mar y cielo se mueven (`web/universo.js`, WebGL). `escenas.js` sigue siendo el dibujo: lo que se mueve va dentro de `mv('tipo datos', …)`, y `universo.js` convierte lo demás en láminas fijas y pinta cada `tipo` con su propio movimiento.
+
+- **Desde la órbita** (tema Alba): la Tierra gira con el mapa de la NASA; de noche se ven las ciudades y el alba se queda en el borde.
+- **Sistema solar**: un año de la Tierra dura 90 s y los demás planetas guardan la proporción real; Venus y Urano giran al revés. La luz de cada uno viene del Sol.
+- **Anillos** y **Otro mundo**: sombras entre planeta, anillos y lunas. **Galaxia**: las estrellas cruzan los brazos. **Eclipse**: corona y anillo de diamante. **Perseidas**: todas salen del mismo punto.
+- También Nebulosa, Aurora, Bajo el agua, Medusas, Arrecife, Mar de nubes, Niebla y Ocaso.
+
+Solo corre con el inicio o el bloqueo a la vista. Se para con una app abierta, en reposo, en ahorro, con el móvil caliente o sin animaciones; baja a 12 fotogramas si nadie toca, y si el móvil no llega baja el detalle y al final se queda quieto. Sin WebGL sale el dibujo de siempre. Se quita en Ajustes > Interfaz > Fondo vivo. Las texturas van en `globos.js` (ver `licencias.txt`).
+
 ## Control por cable y ordenadores (9.38)
 Control pregunta primero qué quieres manejar y lleva de la mano, un paso por pantalla. Los fallos salen en grande, con qué hacer y una línea técnica debajo para poder ayudarte.
 

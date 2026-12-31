@@ -116,3 +116,11 @@ Copyright 2016-2021 The Android Open Source Project
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
 Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
 Conscrypt includes BoringSSL, which is a fork of OpenSSL. This product includes software developed by the OpenSSL Project for use in the OpenSSL Toolkit (http://www.openssl.org/) and cryptographic software written by Eric Young (eay@cryptsoft.com).
+
+-----------------------------------------------------------
+Mapas del fondo vivo (globos.js)
+-----------------------------------------------------------
+La Tierra de día y de noche: Blue Marble y Black Marble, de la NASA (Visible Earth, https://visibleearth.nasa.gov). Son de dominio público. La NASA no respalda este producto.
+Las nubes: Fair Clouds, de Tom Patterson (https://www.shadedrelief.com). Son de dominio público.
+Copias tomadas del paquete three-globe, de Vasco Asturiano (licencia MIT). Cambios: más pequeñas, y de la noche solo las luces de las ciudades.
+Los demás planetas están generados con ruido para PalOS.

@@ -317,8 +317,16 @@ function look() {
   $('grip').style.top = S.y + '%'; $('os').classList.toggle('rest', !$('aod').hidden); if (PANEL) return;
   let ph = null; if (m.wall === 'foto') try { ph = localStorage.getItem('palfoto' + S.w); } catch (e) {}
   if (negro) ph = null; $('foto').hidden = !ph; if (ph && $('foto').src !== ph) $('foto').src = ph; { const os = !ph && PalBase.raw(m.c, m.t).ink[2] > 50, v = os && CLARAS.includes(m.wall), s = os && !v && FUERTES.includes(m.wall) && (['onix', 'neon', 'bunker'].includes(PalBase.tema(m.t)) || ['onix', 'cosmos'].includes(pack())); $('veil').hidden = !ph && !v && !s; $('veil').className = 'fill' + (v ? ' vclar' : s ? ' vfuer' : ''); document.body.classList.toggle('escen', os && (v || FUERTES.includes(m.wall))); } put($('wall'), ph ? '' : (WALL[m.wall] || WALL[TEMA[m.t].wall])('w')); $('wall').style.transform = m.wall === 'soleil' ? 'rotate(' + lx * 24 + 'deg)' : 'none'; $('lz').hidden = !!ph && m.t !== 'bunker';
-  eje(); cristal();
+  eje(); cristal(); fondoVivo(m, ph);
   if (N && N.fondo && !SOLO) { const c = (getComputedStyle($('os')).backgroundColor.match(/\d+/g) || []).map(Number); if (c.length === 3) { const h = '#' + c.map(x => ('0' + x.toString(16)).slice(-2)).join(''); if (h !== look.h) N.fondo(look.h = h); } }
+}
+// el fondo vivo: solo se mueve con el inicio (o el bloqueo) a la vista; en ahorro, con el móvil caliente o en quieto, se para donde esté
+const UNI = PalBase.universo({ sitio: () => CASA.bloqueado() && document.querySelector('#bloq .bfo') || $('sky'), puesto: x => $('os').classList.toggle('univ', x),
+  toca: () => S.fv !== false && !aho && !calor && !quieto() && !document.hidden && !editing && $('aod').hidden && !document.body.classList.contains('panel') && (CASA.bloqueado() || $('view').hidden && $('navf').hidden && $('fold').hidden && $('brz').hidden) && !$('trk').classList.contains('pasando'), quieta: () => lento || Date.now() - UNI.dedo > 20000 });
+PalBase.uni = UNI; UNI.dedo = Date.now(); document.addEventListener('pointerdown', () => { UNI.dedo = Date.now(); }, true);
+function fondoVivo(m, ph) {
+  if (PANEL || SOLO) return; const w = WALL[m.wall] ? m.wall : TEMA[m.t].wall; if (ph || negro || S.fv === false || quieto()) return UNI.pon(null);
+  UNI.pon(w, WALL[w]('w'), m.t + JSON.stringify(vale(m.c)) + !!S.contra, PalBase.raw(m.c, m.t).ink[2] <= 50, Math.abs(((vale(m.c)[0] - 212) % 360 + 540) % 360 - 180) < 20 ? 0 : .42);
 }
 const icoC = {}; const appIcon = p => icoC[p] || (icoC[p] = N ? N.icon(p) : (PalBase.FALSAS.filter(f => f[0] === p)[0] || [])[2] || '');
 function world(i) { setTimeout(() => CASA.sonidos(), 600); S.w = (i + S.worlds.length) % S.worlds.length; page = 0; sel2 = null; save(); look(); if (PANEL) tick(); else build(); }
@@ -327,7 +335,7 @@ let lx = 0, lp = 0;
 function light(x) {
   if (!S.brillo || PANEL || SOLO || lento || Math.abs(x - lx) < .02) return; lx = x; if (!lp) lp = requestAnimationFrame(() => { lp = 0; const m = M(), t = PalBase.tema(m.t);
     if (t === 'liquido' || t === 'onix') { const v = (Math.round(lx * 4) * .55).toFixed(2) + 'px', P = $('trk').children[page]; if (P && P._bx !== v && !$('trk').classList.contains('pasando') && (P._bx = v)) [].forEach.call(P.querySelectorAll('.k-w .c > button, .ho, .k-dir .c'), e => e.style.setProperty('--bx', v)); }/* solo en los cristales que se ven: en #os recalculaba la página entera */
-    if (m.wall === 'soleil') $('wall').style.transform = 'rotate(' + lx * 24 + 'deg)'; else if (m.wall !== 'foto') $('wall').style.transform = 'scale(1.05) translateX(' + (lx * 1.6).toFixed(2) + '%)';
+    if (m.wall === 'soleil') $('wall').style.transform = 'rotate(' + lx * 24 + 'deg)'; else if (m.wall !== 'foto') $('wall').style.transform = $('uni') && $('uni').style ? ($('uni').style.transform = 'scale(1.05) translateX(' + (lx * 1.6).toFixed(2) + '%)') : 'scale(1.05) translateX(' + (lx * 1.6).toFixed(2) + '%)';
     $('lz').style.transform = 'translateX(' + (lx * -16).toFixed(2) + '%)'; }); // la luz va al revés que el fondo: por eso parece que hay fondo
 }
 // tocar el fondo o una app deja huella, y en cada material es distinta
@@ -836,7 +844,7 @@ $('view').onclick = e => {
   if (D.n) { const x = S.notes[+D.n]; if (edit >= 0) endNote(); edit = S.notes.indexOf(x); }
   else if (s === 'swgo') { if (S.sw.run) S.sw = { run: 0, acc: swMs() }; else S.sw.run = Date.now(); setTimeout(late, 40); } else if (s === 'sw0') { S.sw = { run: 0, acc: 0 }; S.lap = []; }
   else if (s === 'nnew') { if (edit >= 0) endNote(); S.notes.unshift({ t: '' }); edit = 0; } else if (s === 'nok') endNote(); else if (s === 'ndel') { const x = S.notes[edit], i = edit; S.notes.splice(i, 1); edit = -1; if (x && x.t.trim()) toast('Nota borrada', 'Deshacer', () => { if (edit >= 0) endNote(); S.notes.splice(Math.min(i, S.notes.length), 0, x); save(); if (pane('note')) draw('note'); }); }
-  else if (s === 'side') S.left = !S.left; else if (s === 'dob') { S.dob = { auto: 'una', una: 'dos', dos: 'auto' }[S.dob] || 'auto'; setTimeout(dobla, 0); } else if (s === 'y') S.y = S.y < 15 ? 22 : S.y < 40 ? 48 : 6; else if (s === 'rec0') S.rec = []; else if (s === 'giro') S.giro = !S.giro; else if (s === 'brillo') S.brillo = !S.brillo; else if (s === 'vib') { S.vib = !S.vib; vib(20); } else if (s === 'palma') S.palma = !S.palma; else if (s === 'apa') S.apa = S.apa === false; else if (s === 'apaver') return APA.abre(); else if (s === 'brazo') S.brazo = !S.brazo; else if (s === 'fino') S.fino = (S.fino + 1) % 3; else if (s === 'voz') S.voz = { hablo: 'siempre', siempre: 'no', no: 'hablo' }[S.voz] || 'hablo'; else if (s === 'aod') S.aod = !S.aod; else if (s === 'wrist') { const L = ['no', 'torch', 'panel', 'web']; S.wrist = L[(L.indexOf(S.wrist) + 1) % 4]; }
+  else if (s === 'side') S.left = !S.left; else if (s === 'dob') { S.dob = { auto: 'una', una: 'dos', dos: 'auto' }[S.dob] || 'auto'; setTimeout(dobla, 0); } else if (s === 'y') S.y = S.y < 15 ? 22 : S.y < 40 ? 48 : 6; else if (s === 'rec0') S.rec = []; else if (s === 'giro') S.giro = !S.giro; else if (s === 'brillo') S.brillo = !S.brillo; else if (s === 'fv') { S.fv = S.fv === false; look(); } else if (s === 'vib') { S.vib = !S.vib; vib(20); } else if (s === 'palma') S.palma = !S.palma; else if (s === 'apa') S.apa = S.apa === false; else if (s === 'apaver') return APA.abre(); else if (s === 'brazo') S.brazo = !S.brazo; else if (s === 'fino') S.fino = (S.fino + 1) % 3; else if (s === 'voz') S.voz = { hablo: 'siempre', siempre: 'no', no: 'hablo' }[S.voz] || 'hablo'; else if (s === 'aod') S.aod = !S.aod; else if (s === 'wrist') { const L = ['no', 'torch', 'panel', 'web']; S.wrist = L[(L.indexOf(S.wrist) + 1) % 4]; }
   else if (s === 'dok') { S.dia = { n: $('dn').value.trim(), d: $('dd').value }; save(); toast('Guardado'); }
   else if (s) return N.settings(s);
   save(); look(); build(); setX(0); dim(); draw(yo); if (s === 'nnew') $('ta').focus();
@@ -1192,7 +1200,7 @@ window.PalUI = { vol, teclado: t => tecTapa(+t || 0), deVuelta: c => VUE.vuelve(
 // al enfocar un campo el navegador intenta desplazar la pantalla: aquí no se mueve
 $('os').addEventListener('scroll', () => { $('os').scrollLeft = $('os').scrollTop = 0; });
 const cop = u => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width || 1280, im.height || 720)), c = document.createElement('canvas'); c.width = (im.width || 1280) * k; c.height = (im.height || 720) * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); try { localStorage.setItem('palfoto' + S.w, c.toDataURL('image/jpeg', .72)); M().wall = 'foto'; M().ph = avg(c); save(); look(); } catch (x) { toast('La foto no cabe'); } }; im.src = u; };
-let KB = null; const VER = '9.38';
+let KB = null; const VER = '9.39';
 // el campo donde escribes queda pegado encima del teclado. `t`: lo que tapa el teclado, de 0 a 1 (Tapa.java)
 const alCampo = () => { const i = document.activeElement; if (!i || !/^(INPUT|TEXTAREA)$/.test(i.tagName)) return; $('os').classList.toggle('kb1', $('p1').contains(i)); $('os').classList.toggle('kbs', i.id === 'ta' || i.id === 'iq'); if (i.id !== 'cq' && i.id !== 'mq' && i.scrollIntoView) i.scrollIntoView({ block: 'nearest' }); $('os').scrollTop = $('os').scrollLeft = 0; };
 const tecTapa = t => { const o = $('os'), h = Math.round(t * window.innerHeight / EZ); if (h) o.style.setProperty('--kb', h + 'px'); o.classList.toggle('conkb', h > 0); if (h) setTimeout(alCampo, 40); };
