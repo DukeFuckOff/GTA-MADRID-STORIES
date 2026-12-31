@@ -21,7 +21,7 @@ El sistema del **Armpal**, para el de pantalla normal y para el plegable. No tie
 - **Temas**: Líquido (cristal, el que sale puesto), Armpal (blanco, celeste y líneas negras), Ónix (negro y champán), Vector (futurista, cinta de minutos), Esmalte (lacado con reflejo soleil), Porcelana (claro), Búnker (terminal retro) y Clásico. Los colores salen de uno solo (`web/base.js`) y el aspecto está en `web/temas.css` e `index.html` (`.lux`).
 - **Mundos**: varias pantallas de inicio, cada una con su tema, color, fondo, reloj, distribución y favoritos. Se cambia desde el panel; deslizando pasas de página.
 - **Pal**: cada tema lo fabrica con su material (`web/pal.js`): goma, cristal, piedra, vinilo, esmalte, porcelana, píxel o papel. Es una forma blandita con dos ojos y sin boca: se expresa con la postura (`POSE`) y la mirada. Reacciona a la batería, el calor, la red, los avisos y la hora.
-- **Pal piensa**: charla con Gemini usando la clave gratis de quien lleva el móvil (`Ia.java`, cifrada en el móvil). Los modelos se piden a Google, no hay nombres fijos. Lo que sabe del Armpal está en `web/sabe.js` y cada uno puede añadir apuntes. Las acciones que propone la IA son botones, nunca se hacen solas. Sin clave contesta solo lo del Armpal.
+- **Pal piensa**: charla con la IA que elija quien lleva el móvil, con su propia clave (`Ia.java`, cifrada en el móvil): Gemini, Groq, OpenRouter, Mistral, ChatGPT, Claude, DeepSeek u otra que hable el formato de OpenAI. Los modelos se piden a cada servicio, no hay nombres fijos. Lo que sabe del Armpal está en `web/sabe.js` y cada uno puede añadir apuntes. Las acciones que propone la IA son botones, nunca se hacen solas. Sin clave contesta solo lo del Armpal.
 - **Brújula**: el buscador de Rumbo. Directorio propio, tu rastro (páginas y titulares que has visto, solo en el móvil), Wikipedia y el índice abierto de Mwmbl (`Busca.java`), todo ordenado por `web/brujula.js`. Sin anuncios. El índice es mucho más pequeño que el de Google, así que también se puede preguntar fuera.
 - **Pantalla apagada**: hora y widgets sobre negro puro. En Android puede salir al pulsar el botón de apagar (Personalizar → Apagado); la segunda pulsación apaga de verdad. No sale en llamadas ni con menos del 15 %.
 - **Panel lateral**: arrastra la pestaña del borde derecho hacia la izquierda.
@@ -39,7 +39,7 @@ Sin probar en un móvil de verdad: sensores, voz, micrófono, cámara, alarmas, 
 3. «Launcher por defecto» → PalOS.
 4. Nube: pide una contraseña **de aplicación** a tu proveedor, no uses la principal.
 
-5. Para que Pal piense: app Pal → ajustes → pegar una clave de Google AI Studio. Es para uso propio: Google no deja repartir en Europa una app con el plan gratis.
+5. Para que Pal piense: app Pal → ajustes → elegir IA y pegar su clave. Con Google es para uso propio: no deja repartir en Europa una app con el plan gratis.
 
 Compilar: `android/build.sh`. Hace falta `palos.keystore` (no está en el repo) para poder actualizar encima.
 
@@ -133,7 +133,7 @@ El mismo PalOS, con otra forma. Se activa con `#plegable` y se fía de la forma 
 - **Teclado** (`web/teclado.js`, `web/teclado.html`, `Tecla.java`): a todo el ancho o con las letras a un lado (`S.ka`: `A`, `R`, `L`), escritura sin levantar el dedo, tildes y lo copiado. Funciona en todas las apps. No tiene red, no aprende ni guarda lo que escribes, y en las contraseñas no hay sugerencias ni copias. El diccionario es `web/palabras.js` (licencia en `licencias.txt`).
 - **Bloqueo**: es `Aod.java`, delante del bloqueo de Android. Enseña qué app avisa, nunca el texto. El PIN lo sigue pidiendo Android.
 - **Apps de la casa** (`web/casa.js`, `Casa.java`, `Disco.java`, `Citas.java`, `Camara.java`): música, galería, archivos, calendario, alarmas, teléfono y cámara. La cámara hace fotos, no vídeo. El calendario del móvil solo se lee; las citas nuevas se quedan en PalOS. Se puede volver a las apps del móvil en Ajustes.
-- **Copiado** (`Copias.java`): en memoria y una hora; solo lo fijado se guarda. No sube a la nube ni lo ve Gemini. Desde Android 10 solo se puede leer con PalOS delante o con su teclado puesto.
+- **Copiado** (`Copias.java`): en memoria y una hora; solo lo fijado se guarda. No sube a la nube ni lo ve la IA. Desde Android 10 solo se puede leer con PalOS delante o con su teclado puesto.
 - **Captura** (`Captura.java`): directa en PalOS; en otras apps Android pregunta cada vez. El editor pinta, tapa con un bloque macizo y recorta.
 - **Ahorro y accesibilidad**: fondo negro y sin efectos al 20 %, letra más grande, más contraste y modo daltónico.
 - **Actualizaciones** (`Nueva.java`): mira `version.json` una vez al día. Antes de instalar comprueba la suma, la firma y que sea más nueva; Android pide permiso siempre.
@@ -144,7 +144,7 @@ Para sacar versión: subir `versionCode` y `versionName` en el manifiesto y `VER
 
 60: español e inglés enteros, y 58 más con lo que más se ve (175 frases por idioma). Lo que falte sale en inglés, o en español en catalán, gallego y euskera. Las frases están en `idiomas/`, en el orden de `00.txt`, y `python3 idiomas/hacer.py` las junta en `web/lenguas.js`. `web/idioma.js` elige (el puesto o el del móvil), traduce lo que se pinta y pone las fechas; a los que algunos navegadores no traen, con los nombres de `fechas.json`.
 
-Árabe, hebreo, persa y urdu giran las apps de derecha a izquierda; inicio, línea y panel no, porque dependen del brazo. Las letras europeas de más van en los `*-ext.woff2`; vietnamita y azerí usan la letra del móvil. El micro escucha en el idioma puesto y Gemini contesta en él. El teclado de PalOS sigue siendo solo latino.
+Árabe, hebreo, persa y urdu giran las apps de derecha a izquierda; inicio, línea y panel no, porque dependen del brazo. Las letras europeas de más van en los `*-ext.woff2`; vietnamita y azerí usan la letra del móvil. El micro escucha en el idioma puesto y la IA contesta en él. El teclado de PalOS sigue siendo solo latino.
 
 La bienvenida empieza por el saludo en varios idiomas, elegir idioma y los ajustes básicos. En el móvil la página no puede recargarse sola: lo hace `Pal.recarga()`, y la bienvenida sigue donde estaba.
 
@@ -178,6 +178,10 @@ Los widgets llevan fondo propio en `.wfo` (batería que llena la tarjeta, agua c
 `web/interfaz.js` es el apartado Interfaz (`S.ui`): listas, esquinas, separación, animaciones, botones de abajo, panel lateral y accesibilidad. `web/ui.css` pone las filas en tarjetas (`tarjetas()` en `palos.js`) y los controles nuevos.
 `web/isleta.js` es la isla de Pal (`S.isl`): sale al mantener el botón elegido. Dentro de PalOS la pinta la página; encima de otras apps, la ventana del panel (`Edge.isla()`), con la pestaña, con el asistente de Android (`Asiste.java`) o con las teclas de volumen (`Teclas.java`, accesibilidad opcional que solo mira esas teclas y no puede leer la pantalla). No sale con el móvil bloqueado ni en llamada. Llamar y escribir a alguien siempre piden un toque. Lo que la isla manda a PalOS va por `Main.orden`, nunca en un Intent.
 
+## Pal con la IA que quieras (9.32)
+
+`web/cerebro.js` cuenta cada IA (qué cuesta, dónde se saca la clave, qué hace con lo que mandas) y `Ia.java` habla con ellas: tres formatos, el de Gemini, el de Anthropic y el de OpenAI, que usan todas las demás. Cada una tiene su clave cifrada, que solo se manda a su servicio y sin seguir redirecciones. Se puede tener varias puestas y cambiar con un toque. En automático coge el modelo principal y, si está ocupado o ya no existe, el siguiente; en OpenRouter solo usa los gratis. Si eliges un modelo a mano no se cambia por otro. Al cambiar de IA, la nueva no recibe lo hablado con la anterior. «Otra» pide una dirección https. Probado contra un servidor de mentira con las respuestas de cada formato, no con claves reales.
+
 ## Teclado a todo el ancho y mejor lazo (9.31)
 
 Primera prueba real en el brazo, en un J7: las letras a un lado cansaban. Ahora el teclado ocupa todo el ancho y el botón de las flechas lo junta a un lado. `desliza()` casa cada letra con el punto del trazo que mejor le va (`encaja`), con la posición real de las teclas (`coloca`). En la prueba simulada acierta a la primera un 91 % con dedo normal (antes 84) y un 65 % con dedo torpe (antes 36). Las tres primeras veces se enseña solo (`palkv`).
@@ -190,6 +194,6 @@ Primera prueba real en el brazo, en un J7: las letras a un lado cansaban. Ahora 
 
 `web/entiende.js` pasa lo dicho a la forma corta que ya sabía hacer `pide()`: números con letra, «las nueve menos cuarto de la noche», días de una alarma, cuentas («la mitad de 9», «raíz de 81»), y quita «oye Pal» y «por favor». Solo cambia texto dentro del móvil. «Enciende la linterna» ya no la apaga si estaba encendida.
 Los iconos teñidos se guardan en el móvil (`despensa` en `tinte.js`, IndexedDB `palico`, dos semanas): tras reiniciar no se vuelven a calcular. En Apps solo se pinta lo que se ve (`icoVe`).
-En el chat, `alMomento()` contesta lo que PalOS ya sabe (cuentas, horas, agenda, órdenes) sin llamar a Gemini. Esos mensajes llevan `loc` y no se incluyen en lo que se manda después: así la agenda no sale del móvil.
+En el chat, `alMomento()` contesta lo que PalOS ya sabe (cuentas, horas, agenda, órdenes) sin llamar a la IA. Esos mensajes llevan `loc` y no se incluyen en lo que se manda después: así la agenda no sale del móvil.
 «Pídeme algo» también encuentra ajustes: el índice `AJ` de `entiende.js` tiene cada uno con sus palabras (español e inglés) y el selector de su fila; `vaAj()` abre la pantalla, baja hasta él y lo señala. Si se añade un ajuste, se añade ahí.
 También en la 9.30: el campanero de las uvas con noche de ciudad; grabadora, Rumbo, cámara, reposo, foto y editor a pantalla completa con el plegable en una pieza; «Deshacer» al quitar citas y alarmas; la nota abierta se sigue por lo que es y no por su puesto (`notaN()` y `load()`), así que una nota que entra arriba ya no se mezcla con ella.

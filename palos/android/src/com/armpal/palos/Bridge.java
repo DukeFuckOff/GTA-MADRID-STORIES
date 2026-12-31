@@ -323,7 +323,7 @@ public class Bridge implements Ia.Sale {
     @JavascriptInterface public boolean site(String u) { return (u.startsWith("https://") || u.startsWith("http://")) && start(new Intent(Intent.ACTION_VIEW, Uri.parse(u), c, Nav.class)); }
     /** Busca en Brújula, el buscador de Rumbo. */
     @JavascriptInterface public boolean busca(String q) { return start(new Intent(c, Nav.class).putExtra("q", q)); }
-    /** Pal piensa con Gemini. Contesta por PalUI.ia(). */
+    /** Pal piensa con la IA elegida. Contesta por PalUI.ia(). */
     @JavascriptInterface public void ia(final String op, final String arg) {
         if (alguien()) ui.post(new Runnable() { @Override public void run() { Ia.get(c).cmd(op, arg, Bridge.this); } });
     }

@@ -8,12 +8,13 @@ import java.net.URL;
 class Red {
     int code; String body = "";
 
-    static Red pide(String url, String key, String json, int espera, int max) throws IOException {
+    /** cab: cabeceras de más, por parejas (nombre, valor), o null. */
+    static Red pide(String url, String[] cab, String json, int espera, int max) throws IOException {
         HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
         try {
             h.setConnectTimeout(8000); h.setReadTimeout(espera); h.setInstanceFollowRedirects(false); h.setUseCaches(false);
             h.setRequestProperty("User-Agent", "PersonalMobileBrowser/1.0"); h.setRequestProperty("Accept", "application/json");
-            if (key != null) h.setRequestProperty("x-goog-api-key", key);
+            for (int i = 0; cab != null && i + 1 < cab.length; i += 2) h.setRequestProperty(cab[i], cab[i + 1]);
             if (json != null) {
                 byte[] b = json.getBytes("UTF-8"); h.setDoOutput(true); h.setRequestMethod("POST"); h.setRequestProperty("Content-Type", "application/json; charset=utf-8"); h.setFixedLengthStreamingMode(b.length);
                 OutputStream o = h.getOutputStream(); o.write(b); o.close();

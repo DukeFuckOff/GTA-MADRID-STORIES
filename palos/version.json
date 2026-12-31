@@ -1,6 +1,6 @@
 {
- "code": 56,
- "v": "9.31",
- "n": "Los botones Recientes, Inicio y Atrás salen también en las demás apps. Teclado a todo el ancho y escritura sin levantar el dedo mucho más fina",
- "sha": "49802d76a449a7260fe66194ae357709699f3a740ec596c5dd46609ccb7613a0"
+ "code": 57,
+ "v": "9.32",
+ "n": "Pal piensa con la IA que quieras: Gemini, Groq, OpenRouter, Mistral, ChatGPT, Claude, DeepSeek u otra",
+ "sha": "e7fde651f1c0ea6edb20c17592a75e1cdd766f8fdb7fe52646e26b8766317f25"
 }

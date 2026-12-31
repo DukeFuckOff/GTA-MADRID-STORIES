@@ -3,7 +3,7 @@
 {
 const N = window.Nav || null, $ = id => document.getElementById(id), { ico, esc } = PalBase;
 const Q = PalBase.brujula;
-let world, F = {}, full = true, bus = null, iaOn = null;
+let world, F = {}, full = true, bus = null, iaOn = null, iaDe = 'Google';
 let s = { tabs: [], cur: -1, prog: 100, blocked: 0, back: false, fwd: false, pc: false };
 const DEF = [['Wikipedia', 'https://es.wikipedia.org'], ['YouTube', 'https://m.youtube.com'], ['El tiempo', 'https://www.aemet.es'], ['Noticias', 'https://www.rtve.es/noticias']];
 // rosa de los vientos grabada, para todos los temas menos el clásico
@@ -39,14 +39,14 @@ const cita = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^[*-] /
 function pinta() {
   // cuando Pal ya ha leído la lista no se mueve: si no, los números de sus citas mentirían
   const L = bus.L = bus.pal ? bus.pal.L : Q.ordena(bus.q, bus.src), P = bus.pal, mal = Object.keys(bus.mal), F = Q.FTE;
-  const pal = '<div id="pal">' + PalBase.muneco(P && P.id ? 'serio' : P && P.text ? 'feliz' : 'bien', PalBase.tema(world.t), PalBase.skin('auto', world), { auto: true }) + (P ? P.id ? '<p>Leyendo lo de arriba…</p>' : '<p>' + (P.text ? cita(P.text) : esc(P.err)) + '</p>' : !L.length ? '<p>' + (bus.esp.length ? 'Estoy mirando en varios sitios.' : 'Prueba con otras palabras.') + '</p>' : !N ? '<p>En el móvil, con tu clave de Google, te lo resumo yo.</p>' : iaOn ? '<button class="go" data-a="resume">Resúmemelo</button><small>Le mando a Google la búsqueda y los primeros resultados.</small>' : '<p>Dame una clave de Google en mi app y te lo resumo.</p>') + '</div>';
+  const pal = '<div id="pal">' + PalBase.muneco(P && P.id ? 'serio' : P && P.text ? 'feliz' : 'bien', PalBase.tema(world.t), PalBase.skin('auto', world), { auto: true }) + (P ? P.id ? '<p>Leyendo lo de arriba…</p>' : '<p>' + (P.text ? cita(P.text) : esc(P.err)) + '</p>' : !L.length ? '<p>' + (bus.esp.length ? 'Estoy mirando en varios sitios.' : 'Prueba con otras palabras.') + '</p>' : !N ? '<p>En el móvil, con la IA que elijas, te lo resumo yo.</p>' : iaOn ? '<button class="go" data-a="resume">Resúmemelo</button><small>Le mando a ' + esc(iaDe) + ' la búsqueda y los primeros resultados.</small>' : '<p>Ponme una IA en mi app y te lo resumo.</p>') + '</div>';
   $('mid').innerHTML = '<div id="res"><div id="li"><h1>Brújula</h1>' + (L.length ? '' : '<p>' + (bus.esp.length ? 'Buscando…' : 'No encuentro nada de «' + esc(bus.q) + '».') + '</p>' + (bus.esp.length ? '<div class="esq" aria-hidden="true"><i></i><i></i><i></i></div>' : '')) +
     L.map(r => '<button class="re" data-u="' + esc(r.u) + '"><i style="--fh:' + PalBase.fichas.tinta(Q.host(r.u)) + '">' + esc(Q.host(r.u)[0] || '?').toUpperCase() + '</i><small>' + esc(Q.host(r.u)) + ' <em>' + r.f.map(f => F[f]).join(' y ') + '</em></small><b>' + esc(r.t) + '</b>' + (r.d ? '<span>' + esc(r.d) + '</span>' : '') + '</button>').join('') +
     (bus.esp.length && L.length ? '<p>Falta por contestar: ' + bus.esp.map(f => F[f]).join(' y ') + '.</p>' : '') + (mal.length ? '<p>No contesta: ' + mal.map(f => F[f]).join(' y ') + '.</p>' : '') + (N ? '' : '<p><small>Demo: aquí solo mira el directorio propio. En el móvil suma la Wikipedia, un índice abierto y lo que hayas visitado.</small></p>') +
     '</div><div id="la">' + pal + '<h2>Buscar dentro de</h2><div class="ch">' + Q.DENTRO.map((d, i) => '<button data-d="' + i + '">' + d[0] + '</button>').join('') + '</div><h2>¿No está? Pregunta fuera</h2><div class="ch">' + Q.FUERA.map((d, i) => '<button data-o="' + i + '">' + d[0] + '</button>').join('') + '</div></div></div>';
 }
 function resume() { const L = bus.L.slice(0, 7), id = 'b' + bus.n; bus.pal = { id, L: bus.L }; N.ia('ask', JSON.stringify({ id, sys: 'Eres Pal, el asistente del buscador Brújula. Hablas claro y breve, y no te inventas nada.', turns: [{ r: 'yo', t: Q.encargo(bus.q, L) }] })); draw(); }
-function ia(o) { if (o.on != null) iaOn = o.on; else if (bus && bus.pal && o.id === bus.pal.id) bus.pal = { L: bus.pal.L, text: o.text, err: o.err }; if (bus && full) draw(); }
+function ia(o) { if (o.on != null) { iaOn = o.on; iaDe = o.n || iaDe; } else if (bus && bus.pal && o.id === bus.pal.id) bus.pal = { L: bus.pal.L, text: o.text, err: o.err }; if (bus && full) draw(); }
 function quit() { if (N) N.quit(); else parent.postMessage('cerrar', '*'); }
 $('mid').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const D = b.dataset;
