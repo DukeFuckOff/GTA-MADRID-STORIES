@@ -365,4 +365,22 @@ def busca():  # 120 BPM, 20 golpes: tictac cada vez más tenso, pillado, y despi
     pon(11.2, aire(.4), .4); pon(12, golpe(), .9); pon(12, stab([45, 57, 60, 64], .5), .7); pon(12.3, rasga(.3) * .6, .35); pon(14.6, voz([72, 79, 84], .09), .6); pon(14.6, boing(66, .6, 5), .7); pon(15.6, bombo(), .5)
     for b in range(16, 20): pon(b, bombo(), .7); pon(b + .5, palma(), .4); pon(b, stab([[57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67], [57, 60, 64, 69]][b - 16], .5), .55, bus=sec)
     cierra(sys.argv[1], .2)
+def ficha():  # 150 BPM: entrada 5, specs 8x3, usos 6x2, notas 1+8x2+1 y final 9 (mismos golpes que ficha.py)
+    U0, N0, FI = 29, 41, 59; pista(150, FI + 9); GR = [33, 29, 36, 31]; AC = [(57, 60, 64, 67), (53, 57, 60, 64), (60, 64, 67, 71), (55, 59, 62, 67)]
+    for b in range(FI + 8):
+        g, ac = GR[b // 4 % 4], AC[b // 4 % 4]; no = b >= N0 and b < FI; pre = b < 5 or b >= FI + 2 and b < FI + 3
+        if b in (FI - 1, FI): continue
+        [pon(b + k / 2, plato(), .14 + .16 * k, pan=.2) for k in (0, 1)]; pon(b, bajo(g, .45 * B / SR), .5, bus=sec); pon(b + .5, bajo(g, .3 * B / SR), .35, bus=sec)
+        if not pre: pon(b, bombo(), .8); agacha(b, .3, .35); b % 2 and pon(b, palma(), .48)
+        [pon(b + k / 2, lata(ac[(b * 3 + k * 2) % 4] + 24, .16), .26, pan=.35 * (-1) ** (b + k), bus=sec) for k in (0, 1)]
+        if not no: [pon(b + q, stab([n + 12 for n in ac], .3), .36, bus=sec) for q in ((0, .67) if b % 2 == 0 else (.33,))]
+    [pon(k / 4, clic(1500 + 60 * k, 200), .22) for k in range(16)]; pon(4, aire(.4), .45); pon(5, golpe(), .7)
+    for k in range(8): b = 5 + 3 * k; pon(b, puno(), .45); k and pon(b - .5, aire(.2), .28)
+    pon(11, obturador(), .8); pon(11.5, obturador(), .7); pon(17, encaje(), .6); pon(17.7, encaje(.8), .6); pon(20.4, encaje(1.2), .7); pon(21, clic(900, 90), .6); [pon(23.4 + .5 * k, boing(52 - 5 * k, .4, 5), .5) for k in range(3)]; [pon(26 + k / 4, chip((72, 76, 79, 84)[k % 4], .1), .22) for k in range(12)]; pon(27.6, voz([76, 81], .1), .4)
+    [pon(U0 + 2 * k, obturador(), .5) for k in range(6)]; pon(N0 - .5, aire(.3), .4); pon(N0, golpe(), .7)
+    for k, n in enumerate((9, 6.5, 7, 4, 9.5, 7, 9.5, 10)):
+        b = N0 + 1 + 2 * k
+        if n == 4: pon(b, boing(50, .5, 5), .6); pon(b + .5, boing(43, .7, 5), .7)
+        else: [pon(b + j * .12, chip(64 + 2 * j, .08), .20) for j in range(int(n))]; pon(b + 1, stab([60 + int(n), 64 + int(n), 67 + int(n)], .25), .4)
+    pon(FI - 1, aire(.75), .5); [pon(FI + j * .07, chip(60 + j, .07), .2) for j in range(20)]; pon(FI + 1.5, golpe(), 1); pon(FI + 1.5, palma(), .6); pon(FI + 1.5, stab([57, 64, 69, 72, 76], 1.1), .8); pon(FI + 2.6, voz([72, 76, 79, 84], .09), .45); pon(FI + 8, stab([57, 64, 69, 72, 76], .4), .7); pon(FI + 8, bombo(), .8); cierra(sys.argv[1], .12)
 if __name__ == '__main__': globals()[sys.argv[2] if len(sys.argv) > 2 else 'edit']()
