@@ -37,6 +37,7 @@ Otros edits, con el mismo modelo y `edit.py` como motor (`python X.py SAL salida
 | `dia.py` | `c_dia` de `noche.py` | `dia` |
 | `busca.py` | `q_busca` de `noche.py` | `busca` |
 | `ficha.py` | `abre`, `cerrado`, `l_cams`, `l_puertos`, `m_monta`, `y_*`, `s_*` (specs de `despiece/piezas.js`; las notas son de broma) | `ficha` |
+| `palos10.py` | `p10/` con lo que graba `capturas10.js` de PalOS de verdad (`temas`, `muros`, `iconos`, `sueltas`, `vivo:solar,,12`, `vivo:alba,,12`, `vivo:cosmos,saturno,12`, `vivo:abismo,medusas,2`, `toca:pal`, `toca:musica`, `toca:calc`), `y_*` y `abre` con las pantallas de la 10 | `palos10` |
 | `nochevieja.py` | `c_ciudad` (los fuegos los pinta el montaje) | `nochevieja` |
 
 `BISEL=0` casi dobla la velocidad; para fotos, sin él.

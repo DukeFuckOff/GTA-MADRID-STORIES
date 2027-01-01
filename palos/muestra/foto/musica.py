@@ -383,4 +383,26 @@ def ficha():  # 150 BPM: entrada 5, specs 8x3, usos 6x2, notas 1+8x2+1 y final 9
         if n == 99: [pon(b + j * .06, chip(64 + j, .07), .22) for j in range(24)]; pon(b + .6, golpe(), .9); pon(b + .6, puno(), .7)
         else: [pon(b + j * .12, chip(64 + 2 * j, .08), .20) for j in range(int(n))]; pon(b + 1, stab([60 + int(n), 64 + int(n), 67 + int(n)], .25), .4)
     pon(FI - 1, aire(.75), .5); [pon(FI + j * .07, chip(60 + j, .07), .2) for j in range(20)]; pon(FI + 1.5, golpe(), 1); pon(FI + 1.5, palma(), .6); pon(FI + 1.5, stab([57, 64, 69, 72, 76], 1.1), .8); pon(FI + 2.6, voz([72, 76, 79, 84], .09), .45); pon(FI + 8, stab([57, 64, 69, 72, 76], .4), .7); pon(FI + 8, bombo(), .8); cierra(sys.argv[1], .12)
+def palos10():  # 150 BPM, mismos golpes que palos10.py: cuenta atrás 3, año nuevo 3, el diez 4, Pal 14, iconos 6, fondos 8, apps 9, temas 7 y final 8
+    H0, PA, IC, VI, FE, TE, FI = 6, 10, 24, 30, 38, 47, 54; pista(150, FI + 8); GR = [33, 29, 36, 31]; AC = [(57, 60, 64, 67), (53, 57, 60, 64), (60, 64, 67, 71), (55, 59, 62, 67)]
+    for k in range(6): pon(k / 2, clic(1700 if k % 2 == 0 else 1250, 130), .55 + .05 * k); k % 2 == 0 and pon(k / 2, bombo(), .5)
+    pon(0, capa_((45, 52, 57), 3 * B / SR, 900, 1, .1), .5); pon(1.2, aire(1.8 * B / SR), .6); pon(3, golpe(), 1); pon(3, stab([57, 64, 69, 72, 76], 1.3), .8); pon(3, plato(1.4, 3), .35)
+    for b0, p in ((3, -.5), (3.35, .5), (3.9, 0), (4.5, -.6), (4.9, .6)): pon(b0, golpe(), .28, pan=p); [pon(b0 + .25 + j * .09, clic(2400 + 300 * (j * 7 % 5), 240), .17, pan=p) for j in range(9)]
+    [pon(5 + k / 6, palma(), .15 + .07 * k) for k in range(6)]; pon(5, aire(B / SR), .5)
+    for b in range(H0, FI + 7):
+        g, ac = GR[(b - H0) // 4 % 4], AC[(b - H0) // 4 % 4]; vivo = VI <= b < FE; cae = b in (IC - 1, FI - 1)
+        if cae: continue
+        pon(b, bajo(g, .45 * B / SR), .5, bus=sec); vivo or pon(b + .5, bajo(g, .3 * B / SR), .36, bus=sec)
+        if not vivo or b % 2 == 0: pon(b, bombo(), .85); agacha(b, .3, .35)
+        if b % 2 and not vivo: pon(b, palma(), .5)
+        [pon(b + k / 2, plato(), .13 + .17 * k, pan=.2) for k in (0, 1)]; vivo or pon(b + .75, plato(.03, 130), .14, pan=-.3)
+        if vivo: b % 2 == 0 and pon(b, capa_(ac, 2 * B / SR, 2600, 1, .1), .6, bus=sec); [pon(b + k / 4, lata(ac[(b + k) % 4] + 12 * (1 + (k > 1)), .2), .24, pan=.5 * (-1) ** k, bus=sec) for k in range(4)]
+        else: [pon(b + q, stab([n + 12 for n in ac], .3), .36, bus=sec) for q in ((0, .67) if b % 2 == 0 else (.33,))]; [pon(b + k / 2, lata(ac[(b * 3 + k * 2) % 4] + 24, .16), .24, pan=.35 * (-1) ** (b + k), bus=sec) for k in (0, 1)]
+    pon(H0, golpe(), .8); [pon(H0 + k / 2, chip(60 + 2 * k, .1), .22) for k in range(8)]; pon(PA - .5, aire(.2), .35); pon(PA, boing(57), .5)
+    [pon(PA + 2 + k, boing(57 + k), .30) for k in range(12)]; [pon(PA + 2 + k, lata((69, 72, 74, 76, 79, 81, 79, 76, 74, 76, 79, 84)[k], .2), .3) for k in range(12)]; pon(IC - 1, aire(B / SR), .55); pon(IC - 1, golpe(), .55)
+    pon(IC, golpe(), .7); pon(IC + 3, golpe(), .5); [pon(IC + k / 4, clic(900 + 90 * (k % 5), 200), .2, pan=.5 * (-1) ** k) for k in range(12)]; [pon(IC + 3 + .2 * k, lata(76 + (0, 3, 7, 5)[k % 4], .1), .2, pan=.5 * (-1) ** k) for k in range(14)]
+    [(pon(VI + 2 * k - .4, aire(.16), .3), pon(VI + 2 * k, golpe(), .4)) for k in range(4)]; pon(FE - 1, aire(B / SR), .5); pon(FE, golpe(), .6); pon(FE + .05, voz([76, 81], .1), .4)
+    [pon(FE + q, boing(62), .4) for q in (.1, 1.1, 2.1)]; [pon(FE + q, aire(.14), .3) for q in (2.6, 4.6, 6.6)]; pon(FE + 3.3, puno(), .5); [pon(FE + 5.4 + .25 * k, clic(1500, 190), .45) for k in range(5)]; pon(FE + 7.3, voz([72, 76, 79], .1), .42)
+    pon(TE, golpe(), .7); [pon(TE + k / 2, obturador(), .4) for k in range(14)]; [pon(TE + k / 2, chip(60 + k, .09), .2) for k in range(14)]; pon(FI - 1, aire(B / SR), .55)
+    pon(FI, golpe(), 1); pon(FI, stab([57, 64, 69, 72, 76], 1.2), .7); pon(FI + 2.6, voz([72, 76, 79, 84], .09), .45); pon(FI + 7, stab([57, 64, 69, 72, 76], .7), .8); pon(FI + 7, golpe(), .8); cierra(sys.argv[1], .12)
 if __name__ == '__main__': globals()[sys.argv[2] if len(sys.argv) > 2 else 'edit']()
