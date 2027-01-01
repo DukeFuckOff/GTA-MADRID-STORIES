@@ -2,7 +2,7 @@
 // Sin boca: habla con la postura y con la mirada.
 {
 const n1 = v => +v.toFixed(1), P = (c, d, x) => '<path class="' + c + '" d="' + d + '"' + (x || '') + '/>', El = (c, x, y, rx, ry, z) => '<ellipse class="' + c + '" cx="' + n1(x) + '" cy="' + n1(y) + '" rx="' + n1(rx) + '" ry="' + n1(ry) + '"' + (z || '') + '/>';
-const NOM = { liquido: 'Leche', armpal: 'Fieltro', onix: 'Mármol', orbita: 'Vinilo', neon: 'Esmalte', cristal: 'Porcelana', bunker: 'Píxel', clasico: 'Plastilina', cosmos: 'Resina', abismo: 'Agua', alba: 'Luna', solar: 'Lava', aurora: 'Hielo', nubes: 'Algodón' };
+const NOM = { liquido: 'Leche', armpal: 'Fieltro', original: 'Goma', onix: 'Mármol', orbita: 'Vinilo', neon: 'Esmalte', cristal: 'Porcelana', bunker: 'Píxel', clasico: 'Plastilina', cosmos: 'Resina', abismo: 'Agua', alba: 'Luna', solar: 'Lava', aurora: 'Hielo', nubes: 'Algodón' };
 const CUE = 'M85 17C118 17 133 36 133 67 133 97 113 116 80 116 46 116 26 97 26 65 26 35 50 17 85 17Z';
 
 // s: escala x, y y giro del cuerpo · g: hacia dónde mira · o: ojo izquierdo y derecho [ancho, alto], con alto 0 cerrado
@@ -40,11 +40,11 @@ const MAT = {
   clasico: { d: () => P('so', CUE, ' transform="translate(4 5)"'), a: () => P('r', CUE), luz: K => K.rw }
 };
 const cuerpo = p => ' transform="translate(79 116) rotate(' + p.s[2] + ') scale(' + p.s[0] + ' ' + p.s[1] + ') translate(-79 -116)"';
-const G = 1.62, cada = (p, f) => [[-14, p.o[0]], [14, p.o[1]]].map(q => f(q[0] * G, [q[1][0] * G, q[1][1] * G])).join('');
+MAT.original = MAT.armpal; const G = 1.62, cada = (p, f) => [[-14, p.o[0]], [14, p.o[1]]].map(q => f(q[0] * G, [q[1][0] * G, q[1][1] * G])).join('');
 const mira = (m, p, O) => '<g class="look"><g transform="translate(' + n1(81 + p.g[0] * 1.7) + ' ' + n1(66 + p.g[1] * 1.7 - (m === 'comer' ? 12 : 0)) + ')"><g class="ojs"><g class="eyes">' + O + '</g></g></g></g>';
 function dibuja(m, t, K, x, r) {
   const p = POSE[m] || POSE.bien, M = MAT[t], [id, def] = luz(M.luz(K, x), 'a');
-  return def(id) + '<g' + cuerpo(p) + '>' + (PalBase.cuerpo ? (t === 'solar' ? M.d(K) : '') + El('sue', 79, 118, 60, 8, ' fill="url(#sue)"') : M.d ? M.d(K) : '') + '<g class="' + (m === 'comer' ? 'boca' : '') + '">' + (PalBase.cuerpo ? PalBase.cuerpo(t, K, x.auto, M.a(x, K)) : M.a(x, K)) + '</g>' + mira(m, p, cada(p, (X, o) => (o[1] ? El('cuen', X + 1, 2, o[0] * .7, o[1] * .63, ' fill="url(#cuen)"') + El('ne', X, 0, o[0] / 2, o[1] / 2) : '') + ojo(n1(X), o, id))) + r + '</g>';
+  return def(id) + '<g' + cuerpo(p) + '>' + (PalBase.cuerpo && t !== 'original' ? (t === 'solar' ? M.d(K) : '') + El('sue', 79, 118, 60, 8, ' fill="url(#sue)"') : M.d ? M.d(K) : '') + '<g class="' + (m === 'comer' ? 'boca' : '') + '">' + (PalBase.cuerpo && t !== 'original' ? PalBase.cuerpo(t, K, x.auto, M.a(x, K)) : M.a(x, K)) + '</g>' + mira(m, p, cada(p, (X, o) => (o[1] ? (t === 'original' ? '' : El('cuen', X + 1, 2, o[0] * .7, o[1] * .63, ' fill="url(#cuen)"')) + El('ne', X, 0, o[0] / 2, o[1] / 2) : '') + ojo(n1(X), o, id))) + r + '</g>';
 }
 // solo la línea: para la pantalla apagada, que no debe encender manchas, y para el Pal simple
 function linea(m) {

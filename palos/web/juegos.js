@@ -121,7 +121,7 @@ const FOR = (() => { const pol = (n, r, g) => { let d = ''; for (let i = 0; i < 
 const LACA = [['#8a2138', '#5d1224'], ['#20539f', '#12336a'], ['#17463a', '#0a2a22'], ['#c07a30', '#8d5216'], ['#5a2a63', '#371540'], ['#127078', '#094449']];
 const orden = Object.keys(HILO), insignia = (i, x, e) => { const F = FOR[i % 9], Lc = LACA[(i * 5 + (i / 6 | 0)) % 6], s = e || F[1]; return P('nz', F[0], ' transform="translate(0 3)"') + P('n0', F[0]) + G('translate(32 32) scale(.9) translate(-32 -32)', P('n1', F[0], ' style="fill:' + Lc[0] + '"') + P('n2', rueda(20, 9, 23, 32, 32), ' style="stroke:' + Lc[1] + '"') + P('n3', F[0])) + '<g class="n4" style="--ic:' + Lc[1] + '" transform="translate(32 ' + (i % 9 === 1 || i % 9 === 8 ? 30 : i % 9 === 5 ? 34 : 32) + ') scale(' + s * 1.1 + ') translate(-32 -32)">' + x + '<g class="n6" clip-path="url(#jc)">' + x + '</g></g>'; };
 
-const NOM = { liquido: 'Vidrio', armpal: 'Trazo', onix: 'Hilo de oro', orbita: 'Módulos', neon: 'Insignias', cristal: 'Objetos', bunker: 'Píxel', clasico: 'Pegatinas', cosmos: 'Luz de estrella', abismo: 'Burbujas', alba: 'Eclipses', solar: 'Planetas', aurora: 'Hielo', nubes: 'Algodón' }, DIB = PalBase.DIB, viejo = PalBase.icono, vieja = PalBase.letra, hoy = x => x.replace(/#<\/text>/g, new Date().getDate() + '</text>');
+const NOM = { liquido: 'Vidrio', armpal: 'Fieltro', original: 'Trazo', onix: 'Hilo de oro', orbita: 'Módulos', neon: 'Insignias', cristal: 'Objetos', bunker: 'Píxel', clasico: 'Pegatinas', cosmos: 'Luz de estrella', abismo: 'Burbujas', alba: 'Eclipses', solar: 'Planetas', aurora: 'Hielo', nubes: 'Algodón' }, DIB = PalBase.DIB, viejo = PalBase.icono, vieja = PalBase.letra, hoy = x => x.replace(/#<\/text>/g, new Date().getDate() + '</text>');
 Object.assign(PalBase.ACABADO, NOM);
 const abre = (p, k, st) => '<svg class="ic j-' + p + ' i-' + k + '" viewBox="' + (p === 'clasico' ? '-5 -5 74 74' : p === 'onix' || p === 'orbita' ? '-4 -4 72 72' : p === 'liquido' ? '-13 -13 90 90' : p === 'cristal' ? '-3 -3 70 70' : p === 'solar' ? '-3 -3 70 70' : p === 'neon' ? '-1 -1 66 68' : '0 0 64 64') + '" aria-hidden="true"' + (st ? ' style="' + st + '"' : '') + '>';
 const pega = (x, c, c2) => '<g class="pg0" transform="translate(1.500 3.500)">' + x + '</g><g class="pg1">' + x + '</g><g class="pg2" style="--ia:' + c + ';--ib:' + c2 + '">' + x + '</g>';
@@ -146,10 +146,11 @@ const JUEGO = {
   clasico: k => DIB[k] && pega(DIB[k][2], DIB[k][1], oscuro(DIB[k][1]))
 };
 PalBase.insigne = (n, x) => { let h = 0; for (let i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 9973; return abre('neon', 'otra') + insignia(h, x) + '</svg>'; };
-PalBase.icono = (k, p) => { const x = JUEGO[p] && JUEGO[p](k); return x ? hoy(abre(p, k) + x + '</svg>') : viejo(k, p); };
+PalBase.icono = (k, p) => { if (p === 'original') p = 'armpal'; const x = JUEGO[p] && JUEGO[p](k); return x ? hoy(abre(p, k) + x + '</svg>') : viejo(k, p); };
 // las webs llevan su inicial, hecha de lo mismo
 const tx = (c, l, y, s, x) => '<text class="' + c + '" x="32" y="' + y + '" text-anchor="middle" style="font-size:' + s + 'px"' + (x || '') + '>' + l + '</text>';
 PalBase.letra = (n, p) => {
+  if (p === 'original') p = 'armpal';
   if (!JUEGO[p]) return vieja(n, p); const l = PalBase.esc((n[0] || '?').toUpperCase()), t = n.charCodeAt(0);
   return abre(p, 'web2') + ({ onix: () => P('hl', O(32, 32, 27) + O(32, 32, 23.5)) + tx('ht', l, 43, 31), orbita: () => P('mb', 'M0 0h16v16H0z') + tx('ma mg', l, 62, 66), armpal: () => tx('st', l, 47, 42) + P('s1', 'M17 54h30', W(5)), liquido: () => C('x1', 22, 22, 17) + R('x2', 7, 9, 52, 50, 15) + tx('xt', l, 47, 36), cristal: () => Do(32, 32, 23) + tx('ot', l, 44, 33), neon: () => insignia(t, tx('n5', l, 53, 60), .5), cosmos: () => estrella(O(32, 32, 27)) + tx('e5', l, 44, 33), abismo: () => burbuja(tx('a', l, 44, 33)), alba: () => eclipse(tx('st', l, 44, 33)), solar: () => planeta(t, tx('a', l, 44, 33)), aurora: () => tx('a', l, 48, 45), nubes: () => algodon(tx('st', l, 47, 43)), clasico: () => pega(tx('a pt', l, 56, 66), ['#d8522f', '#2b7de9', '#23966f', '#7a55d1'][t % 4], '#fff') })[p]() + '</svg>';
 };

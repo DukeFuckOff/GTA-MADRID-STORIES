@@ -44,6 +44,7 @@ const PalBase = (() => {
   // cada uno trae sus colores, fondos, reloj y forma de icono; el aspecto está en temas.css
   const TEMA = {
     armpal: { n: 'Armpal', d: 'Fieltro y correa cosida', wall: 'pliegues', walls: ['pliegues', 'bruma', 'correa', 'anillo', 'liso', 'olas'], clock: 'grande', shape: 'suave', cols: { Celeste: [198, 90, 68], Menta: [164, 62, 62], Lila: [258, 80, 78], Chicle: [338, 88, 78] } },
+    original: { n: 'Original', d: 'Blanco y celeste', wall: 'bruma', walls: ['bruma', 'correa', 'anillo', 'liso', 'olas'], clock: 'grande', shape: 'suave', cols: { Celeste: [198, 90, 68], Menta: [164, 62, 62], Lila: [258, 80, 78], Chicle: [338, 88, 78] } },
     liquido: { n: 'Líquido', d: 'Leche y tinta sobre cristal', wall: 'marea', walls: ['marea', 'cauce', 'burbujas', 'anillo', 'olas'], clock: 'grande', shape: 'suave', cols: { Agua: [198, 90, 66], Menta: [166, 62, 58], Coral: [12, 88, 70], Limón: [48, 92, 60] } },
     onix: { n: 'Ónix', d: 'Negro y champán', wall: 'brasa', walls: ['brasa', 'cepillado', 'ginebra', 'guilloche', 'liso'], clock: 'grande', shape: 'suave', cols: { Champán: [38, 34, 66], Acero: [210, 6, 74], 'Oro rosa': [16, 36, 68], Bronce: [27, 42, 52] } },
     orbita: { n: 'Vector', d: 'Futurista', wall: 'horizonte', walls: ['horizonte', 'liso', 'cepillado', 'relieve'], clock: 'cinta', shape: 'suave', cols: { Señal: [14, 92, 58], Blanco: [0, 0, 92], Cobalto: [222, 85, 66], Lima: [74, 72, 58] } },
@@ -61,6 +62,8 @@ const PalBase = (() => {
   };
   const COL = TEMA.clasico.cols, OLD = { volcan: 'Rojo Volcán', azul: 'Azul Oscuro', menta: 'Verde Menta', rosa: 'Rosa Pastel', titanio: 'Titanio', nebulosa: 'Nebulosa' };
   const tema = t => TEMA[t] ? t : 'clasico';
+  // Original es Armpal sin la piel de fieltro: mismos colores y mismas reglas, y piel.css no lo toca
+  const fam = t => (t = tema(t)) === 'original' ? 'armpal' : t, clase = t => (t = tema(t)) === 'original' ? 't-original t-armpal' : 't-' + t;
 
   const claro = t => tema(t) === 'cristal' || tema(t) === 'liquido' || tema(t) === 'nubes';
   function clasico(c) {
@@ -71,7 +74,7 @@ const PalBase = (() => {
   }
   // los colores del tema como [tono, saturación, claridad]
   function raw(c, t) {
-    const h = c[0], s = c[1]; let p; t = tema(t);
+    const h = c[0], s = c[1]; let p; t = fam(t);
     if (t === 'clasico') p = clasico(c);
     else if (t === 'armpal') return { bg: [h, 0, 100], lo: [h, s * .75, 95], hi: [h, s * .8, 91], ink: [h, 25, 7], acc: c.slice(0, 2).concat(Math.max(60, Math.min(80, c[2]))), ac2: [h, 14, 38], on: [h, 25, 7] }; // blanco, su color y negro para las líneas
     else if (t === 'orbita') p = { bg: [h, 4, 6], lo: [h, 4, 10], hi: [h, 4, 19], ink: [h, 5, 93], acc: [h, s, 62], ac2: [h, 3, 56], on: [h, 10, 6] };
@@ -98,10 +101,10 @@ const PalBase = (() => {
     o.gl = css(f('acc')[0], f('acc')[1], f('acc')[2], .38); o.ed = css(f('ink')[0], f('ink')[1], f('ink')[2], L ? .2 : .2);
     o.tl = K ? o.lo : css(f('ink')[0], f('ink')[1], f('ink')[2], L ? .07 : .075); o.t2 = K ? css(f('ink')[0], f('ink')[1], f('ink')[2], .14) : css(f('ink')[0], f('ink')[1], f('ink')[2], L ? .1 : .11);
     // iconos (azul hondo del cromo, metal) y grupos: translúcidos y algo más oscuros que lo de detrás
-    const Hu = f('acc')[0], Sa = f('acc')[1], g = tema(t); o.i1 = css(Hu + 8, Math.max(Sa * .9, g === 'armpal' ? 74 : 0), 40); o.o1 = css(Hu, Math.min(Sa, 60) + 6, 84); o.o2 = css(Hu, Math.min(Sa, 52), 66); o.o3 = css(Hu - 4, Math.min(Sa, 48), 44);
+    const Hu = f('acc')[0], Sa = f('acc')[1], g = fam(t); o.i1 = css(Hu + 8, Math.max(Sa * .9, g === 'armpal' ? 74 : 0), 40); o.o1 = css(Hu, Math.min(Sa, 60) + 6, 84); o.o2 = css(Hu, Math.min(Sa, 52), 66); o.o3 = css(Hu - 4, Math.min(Sa, 48), 44);
     o.grp = g === 'armpal' ? css(Hu + 6, 80, 28, .2) : g === 'liquido' ? 'rgba(255,255,255,.2)' : g === 'nubes' ? css(Hu, 60, 40, .14) : g === 'cristal' ? 'rgba(20,28,36,.15)' : g === 'neon' || g === 'clasico' ? 'rgba(0,0,0,.26)' : css(p.ink[0], p.ink[1], 80, .13);
     o.ag = css(c[0], c[1], c[2]); if (g === 'liquido') { o.tl = 'rgba(255,255,255,.26)'; o.t2 = 'rgba(255,255,255,.5)'; o.sh = css(c[0], c[1] * .6, 95, .72); }
-    if (tema(t) === 'armpal') { const h = c[0], s = c[1]; o.sh = o.bg; o.tl = css(h, s * .85, 87); o.t2 = css(h, s * .9, 78); o.tico = o.ink; o.stp = css(h, s * .9, 80); o.som = css(h, s * .7, 40, .16); }
+    if (fam(t) === 'armpal') { const h = c[0], s = c[1]; o.sh = o.bg; o.tl = css(h, s * .85, 87); o.t2 = css(h, s * .9, 78); o.tico = o.ink; o.stp = css(h, s * .9, 80); o.som = css(h, s * .7, 40, .16); }
     // luz para las escenas: z0 lo más hondo … z5 el brillo; y1, y2 los vecinos, y3 el contraluz; zs la sombra y ze las estrellas. Con letra oscura, la escena es de día
     { const noche = p.ink[2] > 50, h = g === 'solar' ? 234 : c[0], s = g === 'solar' ? 62 : c[1] < 12 ? c[1] : Math.max(46, c[1]), H = (h + 720) % 360, cal = H < 70 || H > 330 ? 44 : H < 172 ? 352 : 28, Z = noche ? { z0: [h + 10, s * .7, 5], z1: [h + 8, s * .8, 12], z2: [h + 3, s * .85, 26], z3: [h - 3, s * .95, 48], z4: [h - 9, s, 73], z5: [h - 12, s * .8, 93], y1: [h + 52, s * .8, 46], y2: [h - 48, s * .8, 46], y3: g === 'solar' ? [c[0], c[1], 62] : [cal, Math.min(94, s + 6), 64], zs: [h + 12, s * .6, 2.5], ze: [h, 40, 97] } : { z0: [h, s * .75, 80], z1: [h, s * .75, 88], z2: [h, s * .8, 83], z3: [h, s * .85, 74], z4: [h - 6, s * .7, 94], z5: [h, 40, 99.5], y1: [h + 42, s * .7, 83], y2: [h - 42, s * .7, 85], y3: [cal, s * .85, 84], zs: [h + 6, s * .5, 48], ze: [h, 30, 100] }; for (const k in Z) o[k] = css(Z[k][0], Z[k][1], Z[k][2]); }
     return o;
@@ -115,7 +118,7 @@ const PalBase = (() => {
   const back = w => w.wall === 'foto' && w.ph ? w.ph : tema(w.t) === 'clasico' ? raw(w.c, w.t).lo : raw(w.c, w.t).bg;
   function skin(name, w, off) {
     if (!SKIN[name]) name = 'auto';
-    const B = off ? [0, 0, 0] : back(w), t = tema(w.t), foto = w.wall === 'foto' && w.ph, dark = lum(B[0], B[1], B[2]) < .2, h = w.c[0], s = w.c[1];
+    const B = off ? [0, 0, 0] : back(w), t = fam(w.t), foto = w.wall === 'foto' && w.ph, dark = lum(B[0], B[1], B[2]) < .2, h = w.c[0], s = w.c[1];
     let r, body, line;
     if (name === 'fosforo' || name === 'auto' && t === 'bunker' && !foto) { const g = name === 'fosforo' ? [128, 90, 62] : raw(w.c, t).acc; const q = reach(g, dark ? B : [g[0], 60, 6], 4.5, 1), k = css(g[0], g[1] * .7, 6), z = css(q[0], q[1], q[2]); return { l: z, b: k, s: css(g[0], g[1] * .8, 15), r: css(g[0], g[1] * .8, 22), rb: k, rw: z, e: z, g: k, ring: dark ? q : [g[0], g[1] * .7, 6], back: B }; }
     if (name === 'hielo') r = [186, 92, 70]; else if (name === 'fuego') r = [18, 96, 60]; else if (name === 'oro') r = [43, 78, 58]; else if (name === 'chicle') r = [326, 92, 70]; else if (name === 'carbon') r = [220, 14, 62];
@@ -240,5 +243,5 @@ const PalBase = (() => {
     if (!o.worlds[o.w]) o.w = 0;
     return o;
   }
-  return { ico, esc, TEMA, SKIN, WALL, WN, pal, raw, vars, paint, skin, con, read, tema, plantilla };
+  return { ico, esc, TEMA, SKIN, WALL, WN, pal, raw, vars, paint, skin, con, read, tema, fam, clase, plantilla };
 })();

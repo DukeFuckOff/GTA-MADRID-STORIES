@@ -23,7 +23,7 @@ function luz(P, t, aho, plano, lento, negro) {
   return o;
 }
 // hoja y tarjeta: siempre un paso de claridad entre las dos, en cualquier tema y color
-function tonos(P, t, aho) { const h = c => 'hsl(' + c[0].toFixed(0) + ',' + Math.min(100, c[1]).toFixed(1) + '%,' + c[2].toFixed(1) + '%)', L = P.ink[2] < 50; return aho ? ['#000', '#141414'] : t === 'armpal' ? [h([P.bg[0], 62, 95.5]), '#fff'] : t === 'clasico' ? [h(P.bg), h(P.hi)] : L ? [h(P.bg), h([P.hi[0], P.hi[1], Math.min(99, P.hi[2] + 1)])] : [h(P.bg), h([P.hi[0], P.hi[1], P.bg[2] + (P.hi[2] - P.bg[2]) * .55])]; }
+function tonos(P, t, aho) { const h = c => 'hsl(' + c[0].toFixed(0) + ',' + Math.min(100, c[1]).toFixed(1) + '%,' + c[2].toFixed(1) + '%)', L = P.ink[2] < 50; return aho ? ['#000', '#141414'] : PalBase.fam(t) === 'armpal' ? [h([P.bg[0], 62, 95.5]), '#fff'] : t === 'clasico' ? [h(P.bg), h(P.hi)] : L ? [h(P.bg), h([P.hi[0], P.hi[1], Math.min(99, P.hi[2] + 1)])] : [h(P.bg), h([P.hi[0], P.hi[1], P.bg[2] + (P.hi[2] - P.bg[2]) * .55])]; }
 Object.assign(PalBase, { luz, tonos });
 PalBase.fichas = { tinta, ficha, tipo, cara, cancion, copiado, pieza };
 }
