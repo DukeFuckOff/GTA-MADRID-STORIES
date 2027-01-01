@@ -188,6 +188,14 @@ La app **Enlace** conecta el Armpal por Bluetooth a un ordenador, una tele o una
 - **Control** (9.36): panel táctil que mueve el cursor del otro (un dedo mueve, toque pulsa, mantener agarra, dos dedos bajan) y botones de atrás, inicio, recientes, avisos, volumen y pantalla en móviles, u otros en ordenadores. Atrás, inicio y recientes son los de Android. En un iPhone hay que encender AssistiveTouch para ver el cursor. La imagen del otro no se ve aquí: el Bluetooth de teclado no la lleva.
 - Solo manda con PalOS delante, sin bloquear y con la app abierta. Al salir se corta. No se guarda nada de lo escrito y nadie más (ni Pal) puede escribir por ahí.
 
+## Hecho a mano, pieza a pieza (10.0)
+
+- **Pal** ya no es un dibujo plano: es fieltro en Armpal, leche derramada en Líquido, mármol, vinilo, esmalte, porcelana, plastilina, resina, agua, luna, lava, hielo o algodón. Búnker sigue en píxeles. Son relieves calculados con luz (`cuerpos.js`) y `taller.js` les pone el color del tema o el que elijas. Mientras uno se tiñe se ve el dibujo de siempre, y en la pantalla apagada sigue siendo solo la línea.
+- **Armpal** es tela: iconos de fieltro cosido, tarjetas con pespunte y una correa de fondo que respira. **Líquido** es leche y tinta sobre cristal, con el fondo ondulándose. Los iconos van en `materia.js`; `tinte.js` borda o vierte igual las apps que PalOS no conoce.
+- **Texturas** (`t-*.webp`, `piel.css`): tela, grano, papel, metal cepillado y cuero según el tema. Se quitan con contraste alto, ahorro y efectos al mínimo.
+- **Movimiento**: las pantallas llegan por partes, el inicio se reparte al cambiar de mundo y Pal se aplasta y rebota al tocarlo. Con las animaciones quitadas no hay nada de esto.
+- Quien llevaba el fondo de serie en Armpal o Líquido estrena el nuevo una sola vez (`v10`); los demás fondos no se tocan.
+
 ## Fondo vivo (9.39)
 
 Los fondos de espacio, mar y cielo se mueven (`web/universo.js`, WebGL). `escenas.js` sigue siendo el dibujo: lo que se mueve va dentro de `mv('tipo datos', …)`, y `universo.js` convierte lo demás en láminas fijas y pinta cada `tipo` con su propio movimiento.

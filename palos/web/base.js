@@ -43,8 +43,8 @@ const PalBase = (() => {
   // ---------------------------------------------------------------- temas
   // cada uno trae sus colores, fondos, reloj y forma de icono; el aspecto está en temas.css
   const TEMA = {
-    armpal: { n: 'Armpal', d: 'Blanco y celeste', wall: 'bruma', walls: ['bruma', 'correa', 'anillo', 'liso', 'olas'], clock: 'grande', shape: 'suave', cols: { Celeste: [198, 90, 68], Menta: [164, 62, 62], Lila: [258, 80, 78], Chicle: [338, 88, 78] } },
-    liquido: { n: 'Líquido', d: 'Cristal que dobla la luz', wall: 'cauce', walls: ['cauce', 'burbujas', 'anillo', 'olas'], clock: 'grande', shape: 'suave', cols: { Agua: [198, 90, 66], Menta: [166, 62, 58], Coral: [12, 88, 70], Limón: [48, 92, 60] } },
+    armpal: { n: 'Armpal', d: 'Fieltro y correa cosida', wall: 'pliegues', walls: ['pliegues', 'bruma', 'correa', 'anillo', 'liso', 'olas'], clock: 'grande', shape: 'suave', cols: { Celeste: [198, 90, 68], Menta: [164, 62, 62], Lila: [258, 80, 78], Chicle: [338, 88, 78] } },
+    liquido: { n: 'Líquido', d: 'Leche y tinta sobre cristal', wall: 'marea', walls: ['marea', 'cauce', 'burbujas', 'anillo', 'olas'], clock: 'grande', shape: 'suave', cols: { Agua: [198, 90, 66], Menta: [166, 62, 58], Coral: [12, 88, 70], Limón: [48, 92, 60] } },
     onix: { n: 'Ónix', d: 'Negro y champán', wall: 'brasa', walls: ['brasa', 'cepillado', 'ginebra', 'guilloche', 'liso'], clock: 'grande', shape: 'suave', cols: { Champán: [38, 34, 66], Acero: [210, 6, 74], 'Oro rosa': [16, 36, 68], Bronce: [27, 42, 52] } },
     orbita: { n: 'Vector', d: 'Futurista', wall: 'horizonte', walls: ['horizonte', 'liso', 'cepillado', 'relieve'], clock: 'cinta', shape: 'suave', cols: { Señal: [14, 92, 58], Blanco: [0, 0, 92], Cobalto: [222, 85, 66], Lima: [74, 72, 58] } },
     neon: { n: 'Esmalte', d: 'Lacado con reflejo', wall: 'soleil', walls: ['soleil', 'ginebra', 'liso'], clock: 'grande', shape: 'suave', cols: { 'Verde inglés': [156, 62, 16], Burdeos: [350, 62, 20], Cobalto: [222, 66, 24], Petróleo: [192, 62, 18], Tabaco: [24, 50, 20] } },
@@ -144,6 +144,9 @@ const PalBase = (() => {
     fresa: () => all + f('hi') + '/>' + seq(7, y => seq(12, x => '<ellipse cx="' + (x * 60 + y % 2 * 30) + '" cy="' + (y * 56 + 14) + '" rx="5" ry="9.500" transform="rotate(' + (12 - rnd(x * 9 + y) * 24).toFixed(0) + ' ' + (x * 60 + y % 2 * 30) + ' ' + (y * 56 + 14) + ')" class="sv"' + f('ag') + '/>')),
     // Armpal: la correa celeste cruzando el blanco, desenfocada
     bruma: i => bl(i, 32) + all + f('bg') + '/>' + bg(i, '<path d="M-160 420C120 300 260 330 420 190S640 20 820-20"' + st('ag', 150) + '/><path d="M-160 540C160 430 330 440 520 300S700 170 820 150"' + st('hi', 90) + '/>'),
+    // Armpal: la correa cosida sobre la tela · Líquido: leche derramada. En relieve, ver taller.js
+    pliegues: i => all + f('bg') + '/>' + (PalBase.muro ? PalBase.muro('pliegues', i) : ''),
+    marea: i => all + f('bg') + '/>' + (PalBase.muro ? PalBase.muro('marea', i) : ''),
     // Ónix: metal al rojo muy lejos, en la oscuridad
     brasa: i => bl(i, 26) + all + f('bg') + '/>' + bg(i, '<path d="M250-160L760 420"' + st('ac2', 74) + ' opacity=".5"/><path d="M330-160L820 350"' + st('acc', 16) + ' opacity=".75"/><circle cx="40" cy="400" r="130"' + f('hi') + '/>'),
     // Vector: amanece detrás de un planeta
@@ -175,7 +178,7 @@ const PalBase = (() => {
     lunares: () => seq(4, y => seq(6, x => '<circle cx="' + (x * 122 + (y % 2) * 61 - 10) + '" cy="' + (y * 112 + 20) + '" r="' + (12 + ((x * 3 + y * 5) % 4) * 10) + '"' + f((x + y) % 3 ? 'hi' : 'lo', .8) + '/>')),
     liso: () => ''
   };
-  const WN = { bruma: 'Bruma', brasa: 'Brasa', horizonte: 'Horizonte', nata: 'Nata', tubo: 'Tubo', capas: 'Capas', cauce: 'Cauce', burbujas: 'Burbujas', anillo: 'Anillo', correa: 'Correa', soleil: 'Soleil', guilloche: 'Guilloché', ginebra: 'Ginebra', cepillado: 'Cepillado', relieve: 'Relieve', olas: 'Olas', sierra: 'Sierra', arcos: 'Arcos', placas: 'Placas', lunares: 'Lunares', liso: 'Liso', lava: 'Lava', flores: 'El de la abuela', espacio: 'Nebulosa', fresa: 'Fresa' };
+  const WN = { pliegues: 'Correa cosida', marea: 'Leche', bruma: 'Bruma', brasa: 'Brasa', horizonte: 'Horizonte', nata: 'Nata', tubo: 'Tubo', capas: 'Capas', cauce: 'Cauce', burbujas: 'Burbujas', anillo: 'Anillo', correa: 'Correa', soleil: 'Soleil', guilloche: 'Guilloché', ginebra: 'Ginebra', cepillado: 'Cepillado', relieve: 'Relieve', olas: 'Olas', sierra: 'Sierra', arcos: 'Arcos', placas: 'Placas', lunares: 'Lunares', liso: 'Liso', lava: 'Lava', flores: 'El de la abuela', espacio: 'Nebulosa', fresa: 'Fresa' };
   // La plantilla del Armpal: 18 medias columnas por 4 filas. k dice qué es: clock, pal, hot, dir, w:widget o a:app
   function plantilla(mias) {
     const fila = (L, x, y) => L.map((k, i) => ({ k: 'a:' + k, x: x + i * 2, y, w: 2, h: 1 })), m = (mias || []).slice(0, 12);
@@ -232,6 +235,8 @@ const PalBase = (() => {
     if (!o.v95) { const i = o.worlds.findIndex(w => w.t === 'armpal'), a = o.worlds[o.w]; if (i >= 0 && a && a.t === 'liquido') o.w = i; o.v95 = 1; }
     // 8.2: cada tema estrena fondo; solo cambia quien llevaba el que venía puesto
     if (!o.v82) { const A = { armpal: 'correa', onix: 'cepillado', orbita: 'liso', cristal: 'liso', bunker: 'liso', clasico: 'olas' }; o.worlds.forEach(w => { if (A[w.t] && w.wall === A[w.t]) w.wall = TEMA[w.t].wall; }); o.v82 = 1; }
+    // 10: Armpal y Líquido estrenan fondo en relieve; solo cambia quien llevaba el que venía puesto
+    if (!o.v10) { const A = { armpal: 'bruma', liquido: 'cauce' }; o.worlds.forEach(w => { if (A[w.t] && w.wall === A[w.t]) w.wall = TEMA[w.t].wall; }); o.v10 = 1; }
     if (!o.worlds[o.w]) o.w = 0;
     return o;
   }

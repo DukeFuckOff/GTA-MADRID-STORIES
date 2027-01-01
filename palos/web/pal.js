@@ -2,7 +2,7 @@
 // Sin boca: habla con la postura y con la mirada.
 {
 const n1 = v => +v.toFixed(1), P = (c, d, x) => '<path class="' + c + '" d="' + d + '"' + (x || '') + '/>', El = (c, x, y, rx, ry, z) => '<ellipse class="' + c + '" cx="' + n1(x) + '" cy="' + n1(y) + '" rx="' + n1(rx) + '" ry="' + n1(ry) + '"' + (z || '') + '/>';
-const NOM = { liquido: 'Cristal', armpal: 'Goma', onix: 'Piedra', orbita: 'Vinilo', neon: 'Esmalte', cristal: 'Porcelana', bunker: 'Píxel', clasico: 'Papel', cosmos: 'Polvo de estrellas', abismo: 'Agua', alba: 'Luna', solar: 'Sol', aurora: 'Hielo', nubes: 'Nube' };
+const NOM = { liquido: 'Leche', armpal: 'Fieltro', onix: 'Mármol', orbita: 'Vinilo', neon: 'Esmalte', cristal: 'Porcelana', bunker: 'Píxel', clasico: 'Plastilina', cosmos: 'Resina', abismo: 'Agua', alba: 'Luna', solar: 'Lava', aurora: 'Hielo', nubes: 'Algodón' };
 const CUE = 'M85 17C118 17 133 36 133 67 133 97 113 116 80 116 46 116 26 97 26 65 26 35 50 17 85 17Z';
 
 // s: escala x, y y giro del cuerpo · g: hacia dónde mira · o: ojo izquierdo y derecho [ancho, alto], con alto 0 cerrado
@@ -44,7 +44,7 @@ const G = 1.62, cada = (p, f) => [[-14, p.o[0]], [14, p.o[1]]].map(q => f(q[0] *
 const mira = (m, p, O) => '<g class="look"><g transform="translate(' + n1(81 + p.g[0] * 1.7) + ' ' + n1(66 + p.g[1] * 1.7 - (m === 'comer' ? 12 : 0)) + ')"><g class="ojs"><g class="eyes">' + O + '</g></g></g></g>';
 function dibuja(m, t, K, x, r) {
   const p = POSE[m] || POSE.bien, M = MAT[t], [id, def] = luz(M.luz(K, x), 'a');
-  return def(id) + '<g' + cuerpo(p) + '>' + (M.d ? M.d(K) : '') + '<g class="' + (m === 'comer' ? 'boca' : '') + '">' + M.a(x, K) + '</g>' + mira(m, p, cada(p, (X, o) => (o[1] ? El('ne', X, 0, o[0] / 2, o[1] / 2) : '') + ojo(n1(X), o, id))) + r + '</g>';
+  return def(id) + '<g' + cuerpo(p) + '>' + (PalBase.cuerpo ? (t === 'solar' ? M.d(K) : '') + El('sue', 79, 118, 60, 8, ' fill="url(#sue)"') : M.d ? M.d(K) : '') + '<g class="' + (m === 'comer' ? 'boca' : '') + '">' + (PalBase.cuerpo ? PalBase.cuerpo(t, K, x.auto, M.a(x, K)) : M.a(x, K)) + '</g>' + mira(m, p, cada(p, (X, o) => (o[1] ? El('cuen', X + 1, 2, o[0] * .7, o[1] * .63, ' fill="url(#cuen)"') + El('ne', X, 0, o[0] / 2, o[1] / 2) : '') + ojo(n1(X), o, id))) + r + '</g>';
 }
 // solo la línea: para la pantalla apagada, que no debe encender manchas, y para el Pal simple
 function linea(m) {
@@ -71,5 +71,5 @@ PalBase.muneco = (m, t, K, x) => {
 PalBase.carita = (m, t) => '<svg class="face pro sim e-' + (NOM[t] ? t : 'clasico') + ' m-' + (m === 'sueño' ? 'zzz' : m) + '" viewBox="9 8 140 112" aria-hidden="true">' + linea(m) + '</svg>';
 PalBase.PALES = NOM;
 // degradados del Pal de cristal: van una sola vez por página
-{ const sp = (o, a, c) => '<stop offset="' + o + '" style="stop-color:' + (c || '#fff') + ';stop-opacity:' + a + '"/>', D = () => document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="pv0" cx=".5" cy=".46" r=".56">' + sp(.5, .08) + sp(.82, .26) + sp(1, .85) + '</radialGradient><linearGradient id="pv1" x1=".15" y1="0" x2=".85" y2="1">' + sp(0, .12, 'var(--ag)') + sp(.5, .3, 'var(--ag)') + sp(1, .72, 'var(--ag)') + '</linearGradient><linearGradient id="pv3" x1="0" y1="0" x2="1" y2="1">' + sp(0, 1) + sp(.45, .35) + sp(1, .95) + '</linearGradient></defs></svg>'); if (document.body) D(); else document.addEventListener('DOMContentLoaded', D); }
+{ const sp = (o, a, c) => '<stop offset="' + o + '" style="stop-color:' + (c || '#fff') + ';stop-opacity:' + a + '"/>', D = () => document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="cuen"><stop offset=".66" stop-color="#02060a" stop-opacity=".5"/><stop offset="1" stop-color="#02060a" stop-opacity="0"/></radialGradient><radialGradient id="sue"><stop offset=".1" stop-color="#02060a" stop-opacity=".34"/><stop offset="1" stop-color="#02060a" stop-opacity="0"/></radialGradient><radialGradient id="pv0" cx=".5" cy=".46" r=".56">' + sp(.5, .08) + sp(.82, .26) + sp(1, .85) + '</radialGradient><linearGradient id="pv1" x1=".15" y1="0" x2=".85" y2="1">' + sp(0, .12, 'var(--ag)') + sp(.5, .3, 'var(--ag)') + sp(1, .72, 'var(--ag)') + '</linearGradient><linearGradient id="pv3" x1="0" y1="0" x2="1" y2="1">' + sp(0, 1) + sp(.45, .35) + sp(1, .95) + '</linearGradient></defs></svg>'); if (document.body) D(); else document.addEventListener('DOMContentLoaded', D); }
 }

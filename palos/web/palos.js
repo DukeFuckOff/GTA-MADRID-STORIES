@@ -287,7 +287,7 @@ function paintPanel() {
 // piezas de cristal del tema Líquido (y de los iconos «Cristal», que se pueden poner en cualquiera)
 function cristal() {
   if (PANEL || SOLO) return; const T = PalBase.tema(M().t) === 'liquido', I = pack() === 'liquido', no = nivel() < 2 || T && $('os').classList.contains('vuela');
-  PalBase.vidrio(document.querySelectorAll('#home .pg .k-w .c > button, .k-dir .c, .ho, #viva button'), no || !T); PalBase.vidrio(document.querySelectorAll('.lm, #isla, #fold > div, #oye'), no || !T, 7); PalBase.vidrio(document.querySelectorAll('#home .pg .k-a .ap i:not(.im)'), no || !I);
+  PalBase.vidrio(document.querySelectorAll('#home .pg .k-w .c > button, .k-dir .c, .ho, #viva button'), no || !T); PalBase.vidrio(document.querySelectorAll('.lm, #isla, #fold > div, #oye'), no || !T, 7); PalBase.vidrio(document.querySelectorAll('#home .pg .k-a .ap i:not(.im)'), no || !I || !!PalBase.MATERIA);
 }
 // con poca batería: negro, sin efectos y sin sensores
 let aho = false, negro = false, calor = false, medido = 0;
@@ -317,19 +317,20 @@ function look() {
   $('grip').style.top = S.y + '%'; $('os').classList.toggle('rest', !$('aod').hidden); if (PANEL) return;
   let ph = null; if (m.wall === 'foto') try { ph = localStorage.getItem('palfoto' + S.w); } catch (e) {}
   if (negro) ph = null; $('foto').hidden = !ph; if (ph && $('foto').src !== ph) $('foto').src = ph; { const os = !ph && PalBase.raw(m.c, m.t).ink[2] > 50, v = os && CLARAS.includes(m.wall), s = os && !v && FUERTES.includes(m.wall) && (['onix', 'neon', 'bunker'].includes(PalBase.tema(m.t)) || ['onix', 'cosmos'].includes(pack())); $('veil').hidden = !ph && !v && !s; $('veil').className = 'fill' + (v ? ' vclar' : s ? ' vfuer' : ''); document.body.classList.toggle('escen', os && (v || FUERTES.includes(m.wall))); } put($('wall'), ph ? '' : (WALL[m.wall] || WALL[TEMA[m.t].wall])('w')); $('wall').style.transform = m.wall === 'soleil' ? 'rotate(' + lx * 24 + 'deg)' : 'none'; $('lz').hidden = !!ph && m.t !== 'bunker';
+  if (PalBase.vestido) PalBase.vestido(pack());
   eje(); cristal(); fondoVivo(m, ph);
   if (N && N.fondo && !SOLO) { const c = (getComputedStyle($('os')).backgroundColor.match(/\d+/g) || []).map(Number); if (c.length === 3) { const h = '#' + c.map(x => ('0' + x.toString(16)).slice(-2)).join(''); if (h !== look.h) N.fondo(look.h = h); } }
 }
 // el fondo vivo: solo se mueve con el inicio (o el bloqueo) a la vista; en ahorro, con el móvil caliente o en quieto, se para donde esté
 const UNI = PalBase.universo({ sitio: () => CASA.bloqueado() && document.querySelector('#bloq .bfo') || $('sky'), puesto: x => $('os').classList.toggle('univ', x),
   toca: () => S.fv !== false && !aho && !calor && !quieto() && !document.hidden && !editing && $('aod').hidden && !document.body.classList.contains('panel') && (CASA.bloqueado() || $('view').hidden && $('navf').hidden && $('fold').hidden && $('brz').hidden) && !$('trk').classList.contains('pasando'), quieta: () => lento || Date.now() - UNI.dedo > 20000 });
-PalBase.uni = UNI; UNI.dedo = Date.now(); document.addEventListener('pointerdown', () => { UNI.dedo = Date.now(); }, true);
+PalBase.alMuro = () => { clearTimeout(PalBase.alMuro.t); PalBase.alMuro.t = setTimeout(look, 30); }; PalBase.uni = UNI; UNI.dedo = Date.now(); document.addEventListener('pointerdown', () => { UNI.dedo = Date.now(); }, true);
 function fondoVivo(m, ph) {
   if (PANEL || SOLO) return; const w = WALL[m.wall] ? m.wall : TEMA[m.t].wall; if (ph || negro || S.fv === false || quieto()) return UNI.pon(null);
   UNI.pon(w, WALL[w]('w'), m.t + JSON.stringify(vale(m.c)) + !!S.contra, PalBase.raw(m.c, m.t).ink[2] <= 50, Math.abs(((vale(m.c)[0] - 212) % 360 + 540) % 360 - 180) < 20 ? 0 : .42);
 }
 const icoC = {}; const appIcon = p => icoC[p] || (icoC[p] = N ? N.icon(p) : (PalBase.FALSAS.filter(f => f[0] === p)[0] || [])[2] || '');
-function world(i) { setTimeout(() => CASA.sonidos(), 600); S.w = (i + S.worlds.length) % S.worlds.length; page = 0; sel2 = null; save(); look(); if (PANEL) tick(); else build(); }
+function world(i) { setTimeout(() => CASA.sonidos(), 600); S.w = (i + S.worlds.length) % S.worlds.length; page = 0; sel2 = null; save(); look(); if (PANEL) tick(); else { build(); llegan($('home'), 'vv-repar'); } }
 // el reflejo del soleil gira con el dedo o al inclinar el móvil, como una esfera de verdad
 let lx = 0, lp = 0;
 function light(x) {
@@ -541,7 +542,7 @@ function go(k, src, enP1) {
   if (k.slice(0, 2) === 's:') { const u = k.split('|')[1]; if (N) { deDonde(k, src); N.site(u); } else { navega(u, src); $('navf')._k = k; const f = enVuelo($('navf')); if (f) f.k = k; } return; }
   if (k === 'edit') { if (cur) home(); return editMode(true); }
   if (k === 'panel') return setOpen(true); if (k === 'moon') { if (cur) home(); return rest(true); } if (k === 'torch') return torch(!st.torch);
-  if (k === 'pal') { const casa = src && src.closest('.k-pal'); happy = Date.now() + 2500; poke++; tick(); if (B) vuelve(); else if (!sale(casa && $('home').contains(casa) ? casa : null)) toast(mood()[1]); setTimeout(tick, 2600); return; }
+  if (k === 'pal') { const casa = src && src.closest('.k-pal'); if (casa) llegan(casa, 'vv-toca'); happy = Date.now() + 2500; poke++; tick(); if (B) vuelve(); else if (!sale(casa && $('home').contains(casa) ? casa : null)) toast(mood()[1]); setTimeout(tick, 2600); return; }
   if (k === 'agua') { S.agua = { d: today(), n: (S.agua.d === today() ? S.agua.n : 0) + 1 }; if (S.agua.n > 8) S.agua.n = 0; save(); return tick(); }
   if (k === 'tonos' && cur2) cur2 = null;
   if (k === 'cap') return CASA.pide('captura'); if (k === 'cam' && propia(k) && N) { deDonde(k, src); return N.camara('abre'); }
@@ -554,7 +555,10 @@ function go(k, src, enP1) {
   if (cur && cur2 && DOS.includes(k)) { if (pane(k)) return; if (enP1) cur2 = k; else cur = k; reparte(); return draw(k); }
   if (cur !== k && !cur2) VIV.guarda(cur); const rec = cur === 'rec'; vengo = null; cur = k; cur2 = null; S.div = 50; if (rec && src && !quieto() && !enVuelo($('view'))) { const r = caja(src), f = { el: $('view'), k, v: { x: 0, y: 0, w: 0, h: 0 }, x: r.x, y: r.y, w: r.w, h: r.h, r: r.r, casa: r, abre: true }; capa(f, src); abre(null); $('view')._k = k; $('home').classList.remove('lejos'); dibuja(f); vuela(f); } else abre(src);
   if (k === 'fuera') { $('view')._k = fueraK; const f = enVuelo($('view')); if (f) f.k = fueraK; }
+  llegan($('view'), 'vv-llega');
 }
+// lo de dentro llega por partes y se asienta; al cambiar de mundo, el inicio se reparte como cartas
+function llegan(e, c) { if (lento || quieto() || negro || PANEL) return; e.classList.remove(c); void e.offsetWidth; e.classList.add(c); clearTimeout(e._ll); e._ll = setTimeout(() => e.classList.remove(c), 1250); }
 // Recientes recuerda desde dónde se abrió: Atrás te devuelve ahí
 let vengo = null;
 const deAqui = () => !$('navf').hidden && $('navf')._k && !(enVuelo($('navf')) && !enVuelo($('navf')).abre) ? { nav: $('navf')._k, k: $('navf')._k } : cur && cur !== 'rec' ? { a: cur, b: cur2, d: S.div, k: cur === 'fuera' ? fueraK : cur } : null;
@@ -1200,7 +1204,7 @@ window.PalUI = { vol, teclado: t => tecTapa(+t || 0), deVuelta: c => VUE.vuelve(
 // al enfocar un campo el navegador intenta desplazar la pantalla: aquí no se mueve
 $('os').addEventListener('scroll', () => { $('os').scrollLeft = $('os').scrollTop = 0; });
 const cop = u => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width || 1280, im.height || 720)), c = document.createElement('canvas'); c.width = (im.width || 1280) * k; c.height = (im.height || 720) * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); try { localStorage.setItem('palfoto' + S.w, c.toDataURL('image/jpeg', .72)); M().wall = 'foto'; M().ph = avg(c); save(); look(); } catch (x) { toast('La foto no cabe'); } }; im.src = u; };
-let KB = null; const VER = '9.39';
+let KB = null; const VER = '10.0';
 // el campo donde escribes queda pegado encima del teclado. `t`: lo que tapa el teclado, de 0 a 1 (Tapa.java)
 const alCampo = () => { const i = document.activeElement; if (!i || !/^(INPUT|TEXTAREA)$/.test(i.tagName)) return; $('os').classList.toggle('kb1', $('p1').contains(i)); $('os').classList.toggle('kbs', i.id === 'ta' || i.id === 'iq'); if (i.id !== 'cq' && i.id !== 'mq' && i.scrollIntoView) i.scrollIntoView({ block: 'nearest' }); $('os').scrollTop = $('os').scrollLeft = 0; };
 const tecTapa = t => { const o = $('os'), h = Math.round(t * window.innerHeight / EZ); if (h) o.style.setProperty('--kb', h + 'px'); o.classList.toggle('conkb', h > 0); if (h) setTimeout(alCampo, 40); };
@@ -1245,7 +1249,7 @@ load(); fit(); aplica();
 // sin sensor de proximidad, dormirlo es tocar dos veces el fondo
 if (N && !mov.prox && !PANEL && !SOLO) { let t = 0; $('home').addEventListener('click', e => { if (!S.palma || editing || cur || e.target.closest('.t')) { t = 0; return; } const n = Date.now(); if (n - t < 380) { t = 0; rest(true); } else t = n; }); }
 if (N && !S.fill && !SOLO && !PANEL) { S.fill = 1; const L = lista().filter(k => k.indexOf('com.armpal.') < 0); S.worlds.forEach(w => { let n = 0; (w.pg[1] || []).forEach(i => { if (i.x > 5 && i.y > 1 && i.k.startsWith('a:') && i.k.slice(0, 4) !== 'a:p:' && L[n]) i.k = 'a:' + L[n++]; }); }); save(true); } // primera vez: la página 2 se llena con tus apps
-if (SOLO && location.hash.indexOf('#aod') === 0) { $('aod').hidden = false; $('aod').classList.toggle('negra', location.hash === '#aod-negra'); } look(); build(); tick(); setX(0); dim(); if (N && !SOLO) { N.edge(S.left, S.y); if (!PANEL) { N.wrist(S.wrist); N.palma(S.palma); N.screenOff(S.off); N.turn(S.giro); N.brazo(S.brazo, S.fino); if (N.botones) N.botones(S.ui.x !== false, S.ui.o === 'izda', !!S.ui.g); if (!SOLO) N.cloud('state', ''); } }
+if (SOLO && location.hash.indexOf('#aod') === 0) { $('aod').hidden = false; $('aod').classList.toggle('negra', location.hash === '#aod-negra'); } look(); build(); tick(); setX(0); dim(); if (!SOLO) llegan($('home'), 'vv-repar'); if (N && !SOLO) { N.edge(S.left, S.y); if (!PANEL) { N.wrist(S.wrist); N.palma(S.palma); N.screenOff(S.off); N.turn(S.giro); N.brazo(S.brazo, S.fino); if (N.botones) N.botones(S.ui.x !== false, S.ui.o === 'izda', !!S.ui.g); if (!SOLO) N.cloud('state', ''); } }
 setInterval(() => { if (document.hidden) return; if (!PANEL || open) tick(); }, 1000);
 // el cronómetro solo late mientras se está viendo y corre: suelto despertaba al móvil cinco veces por segundo todo el día
 let lat = 0; const dig = (e, s) => { if (e && e._d !== s) { e._d = s; e.textContent = s; } }, late = () => { const s = $('sw'), m = $('tm'), v = !document.hidden && (s || m) && (s || m).getClientRects().length; if (v) { dig(s, fmt(swMs())); if (S.tmp) dig(m, fmt(tmMs() + 999)); VIV.late(); } const c = v && (S.sw.run || S.tmp); if (c && !lat) lat = setInterval(late, 200); else if (!c && lat) { clearInterval(lat); lat = 0; } };
