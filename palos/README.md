@@ -188,6 +188,10 @@ La app **Enlace** conecta el Armpal por Bluetooth a un ordenador, una tele o una
 - **Control** (9.36): panel táctil que mueve el cursor del otro (un dedo mueve, toque pulsa, mantener agarra, dos dedos bajan) y botones de atrás, inicio, recientes, avisos, volumen y pantalla en móviles, u otros en ordenadores. Atrás, inicio y recientes son los de Android. En un iPhone hay que encender AssistiveTouch para ver el cursor. La imagen del otro no se ve aquí: el Bluetooth de teclado no la lleva.
 - Solo manda con PalOS delante, sin bloquear y con la app abierta. Al salir se corta. No se guarda nada de lo escrito y nadie más (ni Pal) puede escribir por ahí.
 
+## Encendido con firma (10.0, código 66)
+
+- `enciende.js`: se abren los ojos en negro, se hace la luz, sale el logo de Armpal y abajo se traza **Loxen**, la empresa. Al abrir una versión nueva por primera vez (`palv` en localStorage), además PalOS y su número, que rueda desde el que había. Un toque lo salta. Sin movimiento sale todo quieto. Se puede ver en Ajustes > PalOS > Ver el encendido.
+
 ## Hecho a mano, pieza a pieza (10.0)
 
 - **Pal** ya no es un dibujo plano: es fieltro en Armpal, leche derramada en Líquido, mármol, vinilo, esmalte, porcelana, plastilina, resina, agua, luna, lava, hielo o algodón. Búnker sigue en píxeles. Son relieves calculados con luz (`cuerpos.js`) y `taller.js` les pone el color del tema o el que elijas. Mientras uno se tiñe se ve el dibujo de siempre, y en la pantalla apagada sigue siendo solo la línea.

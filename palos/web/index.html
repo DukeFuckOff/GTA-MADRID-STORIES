@@ -13,7 +13,7 @@
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; }
 body { background: var(--lo); color: var(--ink); font: 400 16px/1.4 var(--font); -webkit-user-select: none; user-select: none; }
-body.panel { background: transparent; }
+body.panel { background: transparent; } .nace { visibility: hidden; animation: nace 0s 3s forwards; } @keyframes nace { to { visibility: visible; } } /* nada a medio vestir mientras carga */
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
 svg.i { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
@@ -341,7 +341,7 @@ dt { font-weight: 500; } dd { margin: 0 0 0 12px; font-weight: 700; text-align: 
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="oro" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" style="stop-color:var(--o1)"/><stop offset=".48" style="stop-color:var(--o2)"/><stop offset=".52" style="stop-color:var(--o3)"/><stop offset="1" style="stop-color:var(--o2)"/></linearGradient></defs></svg>
 <div id="strap"></div>
-<main id="os">
+<main id="os" class="nace">
   <div id="sky" class="fill"><svg id="wall" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><img id="foto" alt="" hidden><div id="lz"></div><i id="tq"></i></div>
   <div id="veil" class="fill" hidden></div>
   <section id="home" class="fill"><div id="trk"></div><div id="alto"></div><div id="som" hidden></div><div id="drg" hidden></div></section>
